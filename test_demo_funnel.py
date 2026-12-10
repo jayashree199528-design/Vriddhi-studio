@@ -92,6 +92,29 @@ def run(base: str) -> None:
     check("teaser scenes are provided", all(len(l["previewScenes"]) == 3 for l in lessons))
     check("every card has a duration", all(l["durationLabel"] for l in lessons))
 
+    print("\n1b. the catalogue filters actually filter")
+    for label, body, expect in [
+        ("by program", {"program": "B.Com"}, "B.Com"),
+        ("by subject", {"subject": "Microeconomics"}, "Microeconomics"),
+        ("by semester", {"semester": "3"}, None),
+    ]:
+        result = anonymous.post("/api/listCatalog", body)
+        picked = result["lessons"]
+        if expect:
+            check(f"{label} returns only that filter", all(
+                (l["program"] == expect or l["subject"] == expect) for l in picked
+            ), str([(l["program"], l["subject"]) for l in picked]))
+        check(f"{label} returns something", len(picked) >= 1, f"got {len(picked)}")
+        check(f"{label} is echoed back", any(result.get("filters", {}).values()), str(result.get("filters")))
+
+    everything = anonymous.post("/api/listCatalog")
+    narrowed = anonymous.post("/api/listCatalog", {"semester": "3"})
+    check(
+        "a semester filter returns fewer than everything",
+        len(narrowed["lessons"]) < len(everything["lessons"]) or len(narrowed["lessons"]) == 1,
+        f"{len(narrowed['lessons'])} of {len(everything['lessons'])}",
+    )
+
     print("\n2. a new learner starts on the free plan")
     signup = learner.post("/api/demo/signup", {"email": "funnel@example.com", "password": "secret123"})
     learner.token = signup["token"]

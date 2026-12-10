@@ -32,10 +32,25 @@ and cannot refund it is worse than a shop that is still closed.
 | Hosting | `prep.html`, `prep.js`, `privacy.html`, `terms.html`, `firebase-config.js` | `https://vriddhi-studio.web.app` |
 | Functions | the B2C callables, `asia-south1` | `https://asia-south1-vriddhi-studio.cloudfunctions.net` |
 | Firestore rules | `firestore.rules` | project `vriddhi-studio` |
-| Firestore indexes | `firestore.indexes.json` | project `vriddhi-studio` |
+| Firestore indexes | `firestore.indexes.json` (6 composite indexes) | project `vriddhi-studio` |
 
 Excluded from Hosting on purpose: `demo_server.py`, the test files, `docs/`,
 `functions/`, `server.py`. They live in the repo, not on the public site.
+
+---
+
+## The indexes take a few minutes
+
+`firestore.indexes.json` defines six composite indexes for the catalogue listing
+(status + program/subject/semester + publishedAt). Firestore builds them in the
+background; a fresh index takes a few minutes to become `READY`.
+
+Until an index is ready, `listCatalog` returns "The catalogue index is still
+building" rather than a bare internal error. Check progress with:
+
+```bash
+firebase firestore:indexes --project vriddhi-studio
+```
 
 ---
 

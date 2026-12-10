@@ -316,6 +316,37 @@ test('listCatalog stays within one page of reads', async () => {
   assert.ok(fake.metrics.reads < 25, 'a listing page must stay cheap enough to serve anonymously');
 });
 
+test('every filter the response reports is actually applied', async () => {
+  // listCatalog used to accept `semester`, echo it back in `filters`, and never
+  // put it in the query — so a learner filtering to Semester 2 got Semester 5
+  // lessons and had no way to tell. This asserts the filter filters.
+  const lessons = {
+    'a': publishedLesson('a', { semester: '2', subject: 'Microeconomics', program: 'B.Com' }),
+    'b': publishedLesson('b', { semester: '5', subject: 'Microeconomics', program: 'B.Com' }),
+    'c': publishedLesson('c', { semester: '2', subject: 'Physics', program: 'B.Sc' }),
+  };
+  const fake = createFirestore({ prepCatalog: lessons });
+  const { exports } = loadB2c(fake);
+  const list = callableNamed(exports, 'listCatalog');
+
+  const bySemester = await list({ data: { semester: '2' } });
+  assert.deepEqual(
+    bySemester.lessons.map(l => l.id).sort(),
+    ['a', 'c'],
+    'a semester filter must exclude other semesters'
+  );
+  assert.equal(bySemester.filters.semester, '2', 'the response must report the filter it applied');
+
+  const byBoth = await list({ data: { program: 'B.Com', semester: '2' } });
+  assert.deepEqual(byBoth.lessons.map(l => l.id), ['a'], 'program and semester must combine');
+
+  const bySubject = await list({ data: { subject: 'Microeconomics', semester: '2' } });
+  assert.deepEqual(bySubject.lessons.map(l => l.id), ['a'], 'subject and semester must combine');
+
+  const unfiltered = await list({ data: {} });
+  assert.equal(unfiltered.lessons.length, 3, 'no filter means everything');
+});
+
 test('browsing the catalogue writes nothing at all', async () => {
   const fake = createFirestore({
     prepCatalog: { 'les-a': publishedLesson('les-a') },

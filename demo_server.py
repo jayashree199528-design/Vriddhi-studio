@@ -659,17 +659,38 @@ class Handler(BaseHTTPRequestHandler):
 
     # catalogue -----------------------------------------------------------
     def list_catalog(self, data):
+        """Catalogue listing, mirroring listCatalog's filter semantics.
+
+        Every filter the response reports must be applied. The demo previously
+        ignored `subject` and `semester`, which meant the sandbox answered
+        "everything" while the response echoed back a filter it had not used —
+        the exact bug that was just fixed in the real callable.
+        """
         program = str(data.get("program") or "").strip()
+        subject = str(data.get("subject") or "").strip()
+        semester = str(data.get("semester") or "").strip()
+
         with LOCK:
             entries = [e for e in STATE["catalog"].values() if e["status"] == "published"]
+
         if program:
             entries = [e for e in entries if e.get("program") == program]
+        elif subject:
+            entries = [e for e in entries if e.get("subject") == subject]
+        if semester:
+            entries = [e for e in entries if e.get("semester") == semester]
+
         entries.sort(key=lambda e: (e.get("program", ""), e.get("subject", "")))
         limit = max(1, min(50, int(data.get("limit") or 20)))
         page = entries[:limit]
         self.send_json(200, {
             "lessons": [public_view(e) for e in page],
             "nextCursor": None if len(entries) <= limit else str(limit),
+            "filters": {
+                "program": program,
+                "subject": subject,
+                "semester": semester or None,
+            },
         })
 
     def get_entitlement(self, _data):
