@@ -80,6 +80,31 @@ This runs in CI on every push, and `deploy.sh` blocks a deploy if it fails.
 
 ---
 
+## What to look at in a lesson
+
+The canvas is the product, so judge it as a diagram and not as decoration. Each
+scene draws the subject's own numbers — a wrong or generic picture is a defect,
+not a style choice.
+
+- **Microeconomics → Price elasticity.** Supply and demand with the shift drawn
+  dashed; then a bar chart of |Ed| for salt, coffee and brand water, because the
+  comparison *is* the idea.
+- **Financial Accounting → Depreciation.** Two curves on one chart: the straight
+  line falling evenly, the written-down value flattening. If they were both
+  straight, the lesson would be teaching the opposite of its title.
+- **Physics → Ohm's law.** A closed circuit with a battery gap, a resistor zigzag,
+  and current dots that speed up as V/R rises.
+- **Management → Cash cycle.** The collect/pay ring with the days gap in the
+  middle, then the three components as bars.
+
+A scene with nothing diagrammatic to show hides the canvas and lets the copy take
+the full stage, so you will see some scenes without a drawing. That is deliberate:
+an empty circle is worse than no circle.
+
+`node tools/preview-visuals.js` renders every diagram type to `preview/*.png` if
+you want to look at them without a browser. `docs/VISUALS.md` explains how to
+choose one for a new lesson.
+
 ## What the demo cannot tell you
 
 Be honest with yourself about the gaps, or launch day will find them for you:
