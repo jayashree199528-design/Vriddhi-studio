@@ -200,6 +200,59 @@ async function testCatalogueRendersOnBoot() {
   assert.equal(document.getElementById('moreButton').hidden, false, 'load more must be offered');
 }
 
+async function testCatalogueCardShowsWhatIsInside() {
+  // A card that shows only subject, title and duration is a bibliography entry.
+  // It must say what the lesson contains, so two lessons are distinguishable
+  // without opening both.
+  const catalogue = [{
+    id: 'l1', topic: 'Price elasticity', subject: 'Microeconomics', program: 'B.Com',
+    semester: '3', durationLabel: '4m 12s', summary: 'Elasticity is responsiveness.',
+    freePreview: true, sceneCount: 7, practiceCount: 5,
+  }];
+  const { document } = createHarness({ catalogue });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('7 scenes'), 'the card must say how many scenes');
+  assert.ok(html.includes('5 questions'), 'the card must say there is practice');
+  assert.ok(/Open →/.test(html), 'the card must offer an action');
+}
+
+async function testCatalogueCardSaysNothingItDoesNotKnow() {
+  // No practiceCount means practice has not been written. The card must stay
+  // silent rather than claim "0 questions" or invent a number.
+  const catalogue = [{
+    id: 'l1', topic: 'Ohm law', subject: 'Physics', program: 'B.Sc',
+    semester: '2', durationLabel: '3m', summary: 'V equals IR.', freePreview: true, sceneCount: 7,
+  }];
+  const { document } = createHarness({ catalogue });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('7 scenes'), 'scene count still shows');
+  assert.ok(!html.includes('question'), 'no practice claim when no practice exists');
+}
+
+async function testAnUnlockedLessonIsMarkedAsOwned() {
+  // Telling a learner "you already own this" is the cheapest way to stop them
+  // paying twice, and it is the one thing the paywall must never get wrong.
+  const catalogue = [
+    { id: 'l1', topic: 'Owned lesson', subject: 'Microeconomics', program: 'B.Com', semester: '3', durationLabel: '4m', summary: 's', freePreview: true },
+    { id: 'l2', topic: 'Not owned', subject: 'Physics', program: 'B.Sc', semester: '2', durationLabel: '3m', summary: 's', freePreview: true },
+  ];
+  const { document } = createHarness({
+    catalogue,
+    user: { uid: 'u1', email: 'a@b.c' },
+    entitlements: {
+      planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 1,
+      unlockedLessonIds: ['l1'], plans: [],
+    },
+  });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Unlocked'), 'an owned lesson must be marked');
+  assert.ok(html.includes('Re-watch'), 'an owned lesson offers re-watching, which is free');
+  assert.equal((html.match(/Unlocked/g) || []).length, 1, 'only the owned lesson is marked');
+}
+
 async function testEmptyCatalogueShowsLaunchCopy() {
   const { document } = createHarness({ catalogue: [] });
   await flush();
@@ -499,6 +552,34 @@ async function testPracticeWithoutABankExplainsRatherThanFailing() {
   assert.ok(/being prepared/i.test(html), 'a missing bank must be stated honestly');
 }
 
+async function testPlanCardsSayWhoEachPlanIsFor() {
+  // A price list without a "who this is for" line makes the buyer do the
+  // deciding. Every paid plan must answer it.
+  const { document } = createHarness();
+  await flush();
+  const html = document.getElementById('plansBody').innerHTML;
+  for (const word of ['90 days', 'programme and semester', 'for a year']) {
+    assert.ok(html.includes(word), `plan copy must state its duration: "${word}"`);
+  }
+  const notes = (html.match(/plan-note/g) || []).length;
+  assert.ok(notes >= 4, `every plan needs a "who it is for" note, found ${notes}`);
+}
+
+async function testFreePlanNeverThreatensACharge() {
+  // The free card is where trust is won or lost. It must not read like a trial
+  // that quietly becomes a subscription. Checked as a pattern rather than a word
+  // list: "no trial that turns into a charge" is a promise, not a threat, and a
+  // substring check cannot tell the difference.
+  const { api } = createHarness();
+  const text = JSON.stringify(api.PLAN_COPY.free).toLowerCase();
+
+  for (const pattern of [/(?<!no )auto[- ]?renew/, /free trial(?! that)/, /credit card (on file|required)/, /cancel before/]) {
+    assert.ok(!pattern.test(text), `the free plan must not imply a future charge (${pattern})`);
+  }
+  assert.ok(text.includes('no card'), 'the free plan should say plainly that no card is needed');
+  assert.ok(!/\bafter which\b|\bthen ₹/.test(text), 'free must not quietly become paid');
+}
+
 async function testDemoModeIsNeverEnteredOnARealDomain() {
   // The failure this guards against: a missing or unexpected hostname silently
   // turning the live shop into a demo that takes no money.
@@ -595,6 +676,9 @@ async function testPlanCopyClaimsOnlyWhatIsBuilt() {
 const tests = [
   testEscapesUntrustedCatalogueText,
   testCatalogueRendersOnBoot,
+  testCatalogueCardShowsWhatIsInside,
+  testCatalogueCardSaysNothingItDoesNotKnow,
+  testAnUnlockedLessonIsMarkedAsOwned,
   testEmptyCatalogueShowsLaunchCopy,
   testBackendFailureDoesNotBlankThePage,
   testPlansRenderWithPricesAndFreeDisabled,
@@ -613,6 +697,8 @@ const tests = [
   testEmptyRevisionQueueIsEncouragingNotBlank,
   testPracticeWithoutABankExplainsRatherThanFailing,
   testPlanCopyClaimsOnlyWhatIsBuilt,
+  testPlanCardsSayWhoEachPlanIsFor,
+  testFreePlanNeverThreatensACharge,
   testDemoModeIsNeverEnteredOnARealDomain,
   testDemoModeIsEnteredOnlyOnLocalHosts,
   testDemoCheckoutDoesNotCallRazorpay,

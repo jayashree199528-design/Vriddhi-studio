@@ -196,7 +196,9 @@ const HERO_SCENES = [
     kicker: "TODAY'S IDEA",
     title: 'Price elasticity of demand',
     body: 'Elasticity is about responsiveness, not direction: how much quantity reacts when the price moves.',
-    animation: { visualType: 'concept-map', visualLabels: ['Price change', 'Quantity', 'Responsiveness'] },
+    // The first thing a visitor sees should be a real economics diagram, not a
+    // ring with three words orbiting it.
+    animation: { visualType: 'supply-demand', shift: true },
   },
   {
     kind: 'steps',
@@ -204,14 +206,17 @@ const HERO_SCENES = [
     title: 'Four steps, every time',
     body: '',
     steps: ['Change in quantity', 'Over original quantity', 'Change in price', 'Divide and interpret'],
-    animation: { visualType: 'flow', visualLabels: ['Quantity', 'Price'] },
+    animation: { visualType: 'flow' },
   },
   {
     kind: 'formula',
     kicker: 'FORMULA & KEY TERMS',
     title: 'A ratio of percentages',
     body: 'Ed = (%ΔQ demanded) ÷ (%ΔP). Because it is a ratio of percentages, it has no units.',
-    animation: { visualType: 'equation', visualLabels: ['%ΔQ', '%ΔP'] },
+    animation: {
+      visualType: 'formula-set',
+      visualLabels: ['Ed = %ΔQ ÷ %ΔP', '|Ed| > 1 → elastic', 'no units'],
+    },
   },
 ];
 
@@ -389,11 +394,28 @@ function renderCatalogue() {
     return;
   }
 
-  body.innerHTML = `<div class="cards">${state.lessons.map((lesson) => `
-    <button class="card" type="button" onclick="openLesson(${JSON.stringify(lesson.id)})">
+  const unlocked = new Set(
+    (state.entitlement && state.entitlement.unlockedLessonIds) || []
+  );
+
+  /**
+   * A card has one job: get the right lesson tapped.
+   *
+   * The earlier card showed subject, topic, summary and duration, which is a
+   * bibliography entry — it did not say what the lesson would *do*. Each card now
+   * leads with the scenario line, says whether you already own it, and shows
+   * what is inside (scenes, practice) so a learner can tell two lessons apart
+   * without opening both.
+   */
+  body.innerHTML = `<div class="cards">${state.lessons.map((lesson) => {
+    const owned = unlocked.has(lesson.id);
+    return `
+    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${JSON.stringify(lesson.id)})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
-        ${lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
+        ${owned
+          ? '<span class="tag owned">Unlocked</span>'
+          : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
       </div>
       <h3>${esc(lesson.topic)}</h3>
       <p>${esc(lesson.summary || 'A focused concept explainer.')}</p>
@@ -403,7 +425,13 @@ function renderCatalogue() {
         <span class="dot-sep"></span>
         <span>${esc(lesson.durationLabel || '')}</span>
       </div>
-    </button>`).join('')}</div>`;
+      <div class="card-foot">
+        <span class="card-inside">${lesson.sceneCount ? esc(String(lesson.sceneCount)) + ' scenes' : 'Seven scenes'}${
+          lesson.practiceCount ? ' · ' + esc(String(lesson.practiceCount)) + ' questions' : ''}</span>
+        <span class="card-go">${owned ? 'Re-watch' : 'Open'} →</span>
+      </div>
+    </button>`;
+  }).join('')}</div>`;
 
   more.hidden = !state.cursor;
 }
@@ -725,28 +753,52 @@ const PLAN_COPY = {
     name: 'Free',
     price: '₹0',
     unit: 'forever',
-    features: ['3 lessons every month', 'Full catalogue browsing', 'Progress kept across devices', 'Cancel nothing — it is free'],
+    features: [
+      '3 different lessons every month',
+      'Re-watch those same lessons as often as you like',
+      'Full catalogue browsing and 3-question previews',
+      'No card, no trial that turns into a charge',
+    ],
+    note: 'A good fit for one subject you are stuck on.',
     cta: 'You are here',
   },
   subject_pass: {
     name: 'Subject Pass',
     price: '₹99',
     unit: 'for 90 days',
-    features: ['Every lesson in one subject', 'Practice questions and grading', 'Revision queue for what you miss', 'Cheaper than a photocopy set'],
+    features: [
+      'Every lesson in one subject, for 90 days',
+      'Practice questions, graded with explanations',
+      'Revision queue built from what you got wrong',
+      'Works out at about ₹1 a day',
+    ],
+    note: 'One subject standing between you and the exam.',
     cta: 'Unlock a subject',
   },
   semester: {
     name: 'Semester',
     price: '₹199',
     unit: 'for one semester',
-    features: ['Every lesson in one programme + semester', 'Practice, grading and revision queue', 'New lessons added free as they publish', 'Built for one exam, priced for one exam'],
+    features: [
+      'Every lesson in one programme and semester',
+      'Practice, grading and revision included',
+      'New lessons in that semester are added free',
+      'Priced for one exam, not a whole year',
+    ],
+    note: 'Most students buy this in exam month.',
     cta: 'Take the semester',
   },
   annual: {
     name: 'Annual',
     price: '₹499',
     unit: 'for a full year',
-    features: ['Everything in the catalogue', 'All programmes and semesters', 'Practice and revision included', 'Best value if you have more than one semester left'],
+    features: [
+      'Every lesson in the catalogue for a year',
+      'All programmes, subjects and semesters',
+      'Practice and revision included throughout',
+      'Worth it if you have more than one semester left',
+    ],
+    note: 'Cheapest per month if you will sit two exams.',
     cta: 'Go annual',
   },
 };
@@ -761,6 +813,7 @@ function renderPlans() {
       ${id === featured ? '<span class="plan-badge">Most students pick this</span>' : ''}
       <h3>${esc(plan.name)}</h3>
       <div class="price">${esc(plan.price)} <small>${esc(plan.unit)}</small></div>
+      ${plan.note ? `<p class="plan-note">${esc(plan.note)}</p>` : ''}
       <ul>${plan.features.map((feature) => `
         <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--forest);flex:0 0 auto;margin-top:3px"><path d="m4 12 5 5L20 6"/></svg><span>${esc(feature)}</span></li>`).join('')}
       </ul>

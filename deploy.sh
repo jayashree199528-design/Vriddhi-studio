@@ -67,6 +67,13 @@ npm --prefix functions test --silent >/tmp/vriddhi-functions.log 2>&1 \
 grep -qE '^# fail 0$' /tmp/vriddhi-functions.log || { tail -30 /tmp/vriddhi-functions.log; fail "function tests reported failures"; }
 ok "$(grep -E '^# pass' /tmp/vriddhi-functions.log | head -1) in functions"
 
+step "Lesson diagram tests"
+if ! node --test lesson-visuals.test.js >/tmp/vriddhi-visuals.log 2>&1; then
+  grep -E "^not ok|error:" /tmp/vriddhi-visuals.log | head -20
+  fail "lesson diagrams failed their tests"
+fi
+ok "$(grep -E '# pass' /tmp/vriddhi-visuals.log | head -1) for lesson diagrams"
+
 step "Storefront tests"
 node test_prep.js >/tmp/vriddhi-prep.log 2>&1 || { cat /tmp/vriddhi-prep.log; fail "storefront tests failed"; }
 tail -2 /tmp/vriddhi-prep.log | head -1

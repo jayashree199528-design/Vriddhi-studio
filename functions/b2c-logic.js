@@ -474,6 +474,10 @@ function publicCatalogView(entry) {
     durationLabel: text(source.durationLabel, 24),
     freePreview: source.freePreview !== false,
     sceneCount: scenes.length,
+    // Shown on the catalogue card so a learner can tell two lessons apart before
+    // opening either. Stored on the catalogue entry at publish time; 0 means the
+    // practice set has not been written yet, and the card then says nothing.
+    practiceCount: Math.max(0, Number(source.practiceCount) || 0),
     version: Number(source.version) || 1,
     previewScenes: scenes
       .filter((scene) => previewKinds.includes(scene.kind))

@@ -440,6 +440,7 @@ def seed_catalog():
             "topic": item["topic"],
             "summary": item["summary"],
             "sceneCount": len(scenes),
+            "practiceCount": len(item.get("practice", [])),
             "durationSeconds": duration,
             "durationLabel": format_duration(duration),
             "freePreview": True,
@@ -482,6 +483,7 @@ def public_view(entry):
         "durationLabel": entry.get("durationLabel", ""),
         "freePreview": True,
         "sceneCount": entry.get("sceneCount", 0),
+        "practiceCount": entry.get("practiceCount", 0),
         "version": entry.get("version", 1),
         "previewScenes": [
             {"kind": s["kind"], "kicker": s["kicker"], "title": s["title"],
