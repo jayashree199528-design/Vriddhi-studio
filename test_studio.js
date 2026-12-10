@@ -457,6 +457,20 @@ test('the Studio page is wired to the script and the seed stays out of productio
   }
 });
 
+test('the deploy script reads .firebaserc as data and hard-stops on the wrong project', async () => {
+  const script = fs.readFileSync(path.join(__dirname, 'deploy.sh'), 'utf8');
+  // .firebaserc has no extension: require() parses it as JavaScript and throws,
+  // which left PROJECT empty and silently skipped the project guard.
+  assert.equal(script.includes('require("./.firebaserc")'), false,
+    'read .firebaserc with JSON.parse(fs.readFileSync(...)), never require()');
+  assert.match(script, /readFileSync\("\.firebaserc"/);
+  assert.match(script, /EXPECTED_PROJECT="vriddhi-studio"/);
+  assert.match(script, /Refusing/);
+  assert.match(script, /\/studio\.html/);
+  assert.match(script, /content\/btech-cse-model-2024-sem1\.json/);
+  assert.match(script, /getStudioBootstrap/);
+});
+
 (async () => {
   let failed = 0;
   for (const [name, fn] of tests) {

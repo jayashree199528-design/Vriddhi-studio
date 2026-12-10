@@ -151,7 +151,15 @@ if [ "$MODE" = "dry" ]; then
   exit 0
 fi
 
-PROJECT="$(node -e 'console.log(require("./.firebaserc").projects.default)')"
+# .firebaserc has no extension, so require() would parse it as JavaScript and
+# throw. Read it as data instead, and treat a missing/malformed file as fatal.
+PROJECT="$(node -e '
+  const fs = require("fs");
+  const cfg = JSON.parse(fs.readFileSync(".firebaserc", "utf8"));
+  const project = cfg && cfg.projects && cfg.projects.default;
+  if (!project) process.exit(1);
+  process.stdout.write(project);
+')" || fail "could not read projects.default from .firebaserc"
 
 # A hard stop before the only irreversible step in this script.
 #
