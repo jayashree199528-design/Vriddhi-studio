@@ -42,6 +42,9 @@ jobs:
       - name: Test backend function logic
         run: npm --prefix functions test
 
+      - name: Fail on high or critical dependency advisories
+        run: npm --prefix functions audit --audit-level=high
+
       - name: Check frontend JavaScript syntax
         run: node --check app.js
 
