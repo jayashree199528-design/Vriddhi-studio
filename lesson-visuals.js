@@ -179,7 +179,10 @@ function drawAxes(ctx, plot, axisX, axisY, spec, theme) {
   ctx.font = `500 9px ${theme.font}`;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
-  if (spec.yLabel) ctx.fillText(fitText(spec.yLabel, 14), plot.x, plot.y - 12);
+  // Axis labels sit in the plot margin, which is 46px at most, but they are
+  // allowed to run into the plot rather than be cut: "Book value…" tells the
+  // reader less than "Book value (₹'000)" does.
+  if (spec.yLabel) ctx.fillText(fitText(spec.yLabel, 24), plot.x, plot.y - 12);
   if (spec.xLabel) {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
