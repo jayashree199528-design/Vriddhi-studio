@@ -1,6 +1,12 @@
 # Vriddhi Studio — internal animated-lesson prototype
 
-This standalone prototype is Phase 1 of the internal authoring workflow. It lets approved content staff turn prepared college-course notes into a seven-scene lesson and animated explainer, then share drafts for independent review. It is not yet integrated with the separate Vriddhi Prep Studio catalogue (`vriddhi-engineering`), and it has no B2C/customer publishing module. Gemini may simplify explanations and propose a storyboard; the browser draws animation from safe, built-in vector scenes.
+Vriddhi Studio has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
+
+- **Content Studio** (`studio.html`) — curriculum catalogue: levels, programmes, specialisations, institutions, curriculum versions, terms, courses, modules, topics and subtopics, with draft/publish versioning and an audit trail.
+- **Lesson builder** (`index.html`) — turns prepared notes into a seven-scene lesson, then routes it through internal authoring and review.
+- **Vriddhi Prep** (`prep.html`) — the B2C storefront and player: free tier, subject/semester/annual plans, practice, revision and campus access codes.
+
+Published content is a copy, not a status flag on a draft: a curriculum is compiled into an immutable snapshot, and a lesson becomes a catalogue entry. Nothing is published from a browser. Gemini may simplify explanations and propose a storyboard; the browser draws animation from safe, built-in vector scenes.
 
 ## Run locally
 
@@ -21,6 +27,8 @@ The shared review queue needs the Firebase callable functions and Firestore rule
 - Email/Password sign-in is enabled. There is no public registration form; create approved accounts through Firebase Authentication.
 - Firestore database uses Production mode in `asia-south1`.
 - `firestore.rules` gives shared-draft read access only to authenticated users with an admin-created `/allowedUsers/{uid}` role of `author`, `reviewer`, or `owner`. Browser writes to `/internalLessons/{lessonId}` are denied; callable functions perform all draft and workflow writes.
+- Curriculum collections (`curricula`, `catalogTaxonomy`) have no client read or write path at all; the Studio reads them through callables. Compiled `catalogSnapshots` are readable only when `status == 'published'` **and** `visibility == 'public'`. `catalogAudit` is readable by owners only.
+- An owner cannot approve their own lesson draft, so publishing a lesson needs a second internal reviewer account. Curriculum publishing is owner-only and does not depend on lesson review.
 - Older private drafts under `/users/{uid}/lessons/{lessonId}` remain readable and writable only by that signed-in UID after allow-list approval.
 - Firebase Functions uses the Node.js 22 runtime in `asia-south1`. Every callable verifies the signed-in user and the role stored in the private allow-list.
 
@@ -35,6 +43,47 @@ The shared review queue needs the Firebase callable functions and Firestore rule
 4. Deploy `firestore.rules` before enabling the shared queue.
 
 Never commit a service-account JSON key or provider API key. The Web SDK config is intended to be in the browser; a private key is not. For GitHub deploys, use a narrowly scoped secret or preferably Workload Identity Federation.
+
+## Content Studio and the curriculum model
+
+The catalogue is curriculum-driven, one product rather than one app per degree:
+
+```
+level → programme/degree → specialisation → institution → curriculum version
+      → term (semester / trimester / annual) → course → module → topic → subtopic
+      → lesson → question
+```
+
+- **Editable data:** `curricula/{id}` plus `terms` and `courses` subcollections. Modules, topics and subtopics are embedded in the course document because they are always read together; a separate collection would turn one Studio screen into an N+1 query.
+- **Shared taxonomy:** `catalogTaxonomy/current` holds levels, programmes, specialisations and institutions in one small document. Programmes carry `aliases` so a legacy free-text value such as `B.E. / B.Tech` keeps resolving after a rename.
+- **Published data:** `catalogSnapshots/structure__{curriculumId}` (one compiled outline) and `catalogSnapshots/taxonomy` (one compiled taxonomy). These are the only public curriculum documents, and only when the curriculum was published with `visibility: "public"`. Internal outlines stay behind a callable.
+- **Audit:** every save and publish appends to `catalogAudit/{eventId}`.
+- **Versioning:** a published curriculum is immutable. A correction is a new version id (`…-v1` → `…-v2`), so a lesson or purchase that points at a version keeps its meaning.
+- **Honesty rule:** a syllabus may only be called verified when a reviewer, a date and a source are recorded. The validator rejects a `verified: true` without them, and the published snapshot carries the real coverage claim ("… not fully checked: 0 of 5 courses verified").
+
+### B.E. / B.Tech CSE Semester 1 seed
+
+`content/btech-cse-model-2024-sem1.json` is a repository-authored **model** curriculum, not a reproduction of any university scheme. It contains 5 Semester 1 subjects (Engineering Mathematics I, Engineering Physics, Problem Solving with C, Basic Electrical and Electronics Engineering, Engineering Graphics), 22 modules, 66 topics and 198 subtopics, with course outcomes, and it is explicitly marked unverified.
+
+Validate it with the same logic the callables use:
+
+```powershell
+node tools/validate-curriculum.js
+```
+
+Open `studio.html` from a local server (for example `python3 demo_server.py`, then `http://localhost:8080/studio.html`). On a local or sandbox host the Studio runs in **preview mode**: it renders the seed read-only and says so. Saving and publishing need the deployed Studio callables and an internal role.
+
+### Content Studio callables
+
+| Callable | Role | Purpose |
+|---|---|---|
+| `getStudioBootstrap` | author, reviewer, owner | Role, bounded curriculum list (20), taxonomy and last published taxonomy |
+| `getCurriculum` | internal | One curriculum's full editable structure |
+| `saveCurriculum` | owner | Validate and save draft curriculum + terms + courses + taxonomy, with `expectedRevision` concurrency |
+| `publishCurriculum` | owner | Compile the outline and taxonomy snapshots and append an audit event, transactionally |
+| `getPublishedCurriculum` | internal, or anyone when public | The compiled outline |
+
+Reads and writes are budgeted in `functions/studio.test.js`; a regression fails CI the same way a logic bug does.
 
 ## Internal authoring and review
 
@@ -85,6 +134,9 @@ python -m unittest discover -v
 python -m py_compile server.py test_server.py
 node --check app.js
 node test_app.js
+node tools/validate-curriculum.js
+node --check studio.js
+node test_studio.js
 npm ci --prefix functions
 npm --prefix functions test
 npm --prefix functions run check

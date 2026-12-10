@@ -83,6 +83,15 @@ step "Studio playback tests"
 node test_app.js >/tmp/vriddhi-app.log 2>&1 || { cat /tmp/vriddhi-app.log; fail "app tests failed"; }
 ok "studio playback tests"
 
+step "Content Studio tests and curriculum seed"
+node tools/validate-curriculum.js >/tmp/vriddhi-curriculum.log 2>&1 \
+  || { cat /tmp/vriddhi-curriculum.log; fail "a curriculum seed file is invalid"; }
+grep -q '^ok' /tmp/vriddhi-curriculum.log || fail "no curriculum seed was validated"
+node --check studio.js
+node test_studio.js >/tmp/vriddhi-studio.log 2>&1 \
+  || { cat /tmp/vriddhi-studio.log; fail "Content Studio tests failed"; }
+ok "Content Studio behaves as specified"
+
 step "Syntax checks"
 node --check prep.js
 node --check app.js
@@ -142,7 +151,27 @@ if [ "$MODE" = "dry" ]; then
   exit 0
 fi
 
-PROJECT="$(node -e 'console.log(require("./.firebaserc").projects.default)')"
+# .firebaserc has no extension, so require() would parse it as JavaScript and
+# throw. Read it as data instead, and treat a missing/malformed file as fatal.
+PROJECT="$(node -e '
+  const fs = require("fs");
+  const cfg = JSON.parse(fs.readFileSync(".firebaserc", "utf8"));
+  const project = cfg && cfg.projects && cfg.projects.default;
+  if (!project) process.exit(1);
+  process.stdout.write(project);
+')" || fail "could not read projects.default from .firebaserc"
+
+# A hard stop before the only irreversible step in this script.
+#
+# Firestore rules are project-wide. Deploying this repository's rules to
+# vriddhi-engineering or vriddhi-academic would change access rules for live
+# multi-college data, so the project name is asserted rather than trusted.
+EXPECTED_PROJECT="vriddhi-studio"
+if [ "$PROJECT" != "$EXPECTED_PROJECT" ]; then
+  fail ".firebaserc points at '$PROJECT' but this repository deploys only to '$EXPECTED_PROJECT'. Refusing."
+fi
+ok "project is $PROJECT"
+
 step "Deploying to project: $PROJECT"
 
 if [ "$MODE" = "all" ] || [ "$MODE" = "functions" ]; then
@@ -163,10 +192,28 @@ fi
 
 step "Smoke check"
 BASE="https://${PROJECT}.web.app"
-for page in / /privacy.html /terms.html; do
+for page in / /privacy.html /terms.html /studio.html; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${BASE}${page}" || echo 000)"
   if [ "$code" = "200" ]; then ok "${page} → 200"; else fail "${page} → ${code}"; fi
 done
+
+# The curriculum seed is a source file, not a public asset. It is in the
+# hosting ignore list; this asserts the ignore list actually took effect.
+seed_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15   "${BASE}/content/btech-cse-model-2024-sem1.json" || echo 000)"
+if [ "$seed_code" = "404" ]; then
+  ok "curriculum seed is not served"
+else
+  fail "curriculum seed is publicly readable (HTTP ${seed_code}); check firebase.json hosting.ignore"
+fi
+
+# An anonymous callable must be rejected, which proves the Studio functions
+# deployed and are enforcing authentication.
+studio_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X POST   "https://asia-south1-${PROJECT}.cloudfunctions.net/getStudioBootstrap"   -H 'content-type: application/json' -d '{"data":{}}' || echo 000)"
+if [ "$studio_code" = "401" ] || [ "$studio_code" = "403" ]; then
+  ok "getStudioBootstrap rejects anonymous callers (HTTP ${studio_code})"
+else
+  fail "getStudioBootstrap answered ${studio_code} without auth; stop and inspect the function"
+fi
 
 printf '\n\033[32mDeployed. Open %s\033[0m\n' "$BASE"
 printf 'Next: run a Razorpay test-mode payment before launch day. See docs/DEPLOY.md.\n'
