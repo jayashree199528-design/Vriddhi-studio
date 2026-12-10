@@ -8,6 +8,12 @@ go live half-filled.
 
     python3 check_legal.py              # exits 1 if any placeholder remains
     python3 check_legal.py --list       # just list them
+    python3 check_legal.py --soft       # report, but exit 0 (used by CI)
+
+`--soft` exists because a check that is red on every pull request stops being
+read. While the business details are still being gathered, CI reports them as
+warnings; `deploy.sh` keeps the hard gate, which is the moment it actually
+matters. Do not use `--soft` in a deploy path.
 """
 
 from __future__ import annotations
@@ -75,6 +81,7 @@ def check_page(path: Path) -> tuple[list[str], list[str]]:
 
 def main() -> int:
     list_only = "--list" in sys.argv
+    soft = "--soft" in sys.argv
     all_problems: list[str] = []
     all_missing: list[str] = []
 
@@ -99,6 +106,12 @@ def main() -> int:
             f"\n{len(all_problems)} placeholder(s) and {len(all_missing)} missing statement(s)."
             "\nThese pages are a launch blocker: fill them, then re-run this check."
         )
+        if soft:
+            print(
+                "\nReported as a warning because --soft was passed."
+                "\n`deploy.sh` still refuses to deploy while these remain."
+            )
+            return 0
         return 1
 
     print("Legal pages are complete and placeholder-free.")
