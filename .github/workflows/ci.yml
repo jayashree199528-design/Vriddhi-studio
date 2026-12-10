@@ -56,3 +56,15 @@ jobs:
 
       - name: Test Vriddhi Engineering content adapters
         run: node --test integrations/course-slides/adapter.test.mjs
+
+      - name: Check B2C backend syntax
+        run: node --check functions/b2c.js && npm --prefix functions run check
+
+      - name: Test B2C backend logic
+        run: npm --prefix functions test
+
+      - name: Check storefront syntax
+        run: node --check prep.js
+
+      - name: Test storefront behavior
+        run: node test_prep.js

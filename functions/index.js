@@ -208,3 +208,20 @@ exports.generateAnimatedLesson = callable(async request => {
     throw new HttpsError('internal', 'Could not create the animated explanation. Check the lesson notes and try again.');
   }
 }, { secrets: [GEMINI_API_KEY] });
+
+// ── Vriddhi Prep — B2C module ────────────────────────────────────────────────
+// The catalogue, entitlement, purchase and access-code callables live in their
+// own file so the internal authoring workflow stays readable. Re-exporting them
+// here keeps a single deployable entry point (`functions/index.js`).
+const b2c = require('./b2c');
+
+exports.listCatalog = b2c.listCatalog;
+exports.getLessonPreview = b2c.getLessonPreview;
+exports.getLesson = b2c.getLesson;
+exports.getMyEntitlement = b2c.getMyEntitlement;
+exports.createPlanOrder = b2c.createPlanOrder;
+exports.razorpayWebhook = b2c.razorpayWebhook;
+exports.createAccessCodes = b2c.createAccessCodes;
+exports.redeemAccessCode = b2c.redeemAccessCode;
+exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
+exports.getCatalogCoverage = b2c.getCatalogCoverage;
