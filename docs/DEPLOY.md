@@ -29,10 +29,10 @@ and cannot refund it is worse than a shop that is still closed.
 
 | Target | What | Where |
 |---|---|---|
-| Hosting | `prep.html`, `prep.js`, `privacy.html`, `terms.html`, `firebase-config.js` | `https://vriddhi-studio.web.app` |
+| Hosting | `prep.html`, `prep.js`, `index.html`, `app.js`, `studio.html`, `studio.js`, `lesson-visuals.js`, legal pages, `firebase-config.js` | `https://vriddhi-studio.web.app` |
 | Functions | the B2C callables, `asia-south1` | `https://asia-south1-vriddhi-studio.cloudfunctions.net` |
 | Firestore rules | `firestore.rules` | project `vriddhi-studio` |
-| Firestore indexes | `firestore.indexes.json` (6 composite indexes) | project `vriddhi-studio` |
+| Firestore indexes | `firestore.indexes.json` (6 composite indexes; the Studio needs none) | project `vriddhi-studio` |
 
 Excluded from Hosting on purpose: `demo_server.py`, the test files, `docs/`,
 `functions/`, `server.py`. They live in the repo, not on the public site.
@@ -69,10 +69,13 @@ function with no button is invisible and harmless.
 Set these once. The callables will not take a payment without them.
 
 ```bash
-firebase functions:secrets:set RAZORPAY_KEY_ID
-firebase functions:secrets:set RAZORPAY_KEY_SECRET
-firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
+firebase functions:secrets:set GEMINI_API_KEY --project vriddhi-studio
+firebase functions:secrets:set RAZORPAY_KEY_ID --project vriddhi-studio
+firebase functions:secrets:set RAZORPAY_KEY_SECRET --project vriddhi-studio
+firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET --project vriddhi-studio
 ```
+
+Deployment fails if a secret referenced by a callable does not exist yet. Before paid sales exist, the Razorpay values can be placeholders — `createPlanOrder` will simply fail until real keys are set. `GEMINI_API_KEY` must be a real key for `generateAnimatedLesson`; nothing else calls a model.
 
 Then register the webhook in the Razorpay dashboard:
 
@@ -150,6 +153,25 @@ is much harder to undo than a bad page.
 
 ---
 
+## First Content Studio publish
+
+Do this after the deploy, signed in as an owner. The Studio can write nothing without a role, by design.
+
+1. Firebase Console → Authentication → add the owner's email/password user. Copy the UID.
+2. Firestore → create `allowedUsers/{uid}` with one field: `role` (string) = `owner`.
+3. Open `https://vriddhi-studio.web.app/studio.html` and sign in.
+4. Copy the seed from the checkout (PowerShell): `Get-Content -Raw content/btech-cse-model-2024-sem1.json | Set-Clipboard`.
+   Paste it into **Import or replace a curriculum**, then **Validate & save draft**.
+5. Check the coverage panel: it must say *"modelled but not fully checked: 0 of 5 courses verified"*. Do not change that wording until a reviewer fills **Syllabus check** with a name, a date and a source.
+6. Choose **Visibility once published**. `Internal only` keeps the compiled outline behind the callable; `Public outline` exposes it. **This cannot be changed after publishing** — a published version is immutable, so set it before you publish.
+7. **Publish**. Then verify in Firestore:
+   - `curricula/generic-btech-cse-model-2024-v1` → `status: "published"`
+   - `catalogSnapshots/structure__generic-btech-cse-model-2024-v1` → 5 courses
+   - `catalogSnapshots/taxonomy` → 8 programmes, 1 curriculum summary
+   - `catalogAudit/{id}` → one `save_curriculum` and one `publish_curriculum` event
+
+Re-publishing the same content writes nothing and creates no version. Editing the published version is refused with an instruction to create a new version id (`…-v2`); that is the intended workflow, not a bug.
+
 ## Verifying a deploy
 
 ```bash
@@ -158,6 +180,20 @@ curl -sI https://vriddhi-studio.web.app/ | head -1
 
 # the legal pages exist and are indexable
 curl -sI https://vriddhi-studio.web.app/privacy.html | head -1
+
+# the Content Studio page is served
+curl -sI https://vriddhi-studio.web.app/studio.html | head -1
+
+# the curriculum seed is NOT public (expect 404)
+curl -s -o /dev/null -w '%{http_code}\n' https://vriddhi-studio.web.app/content/btech-cse-model-2024-sem1.json
+
+# the Studio callable exists and rejects anonymous callers (expect 401)
+curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/getStudioBootstrap \
+  -H 'content-type: application/json' -d '{"data":{}}' -w '\n%{http_code}\n'
+
+# the callables are deployed
+firebase functions:list --project vriddhi-studio
+```
 curl -sI https://vriddhi-studio.web.app/terms.html | head -1
 
 # the shop is NOT in demo mode (there must be no demo badge in the HTML)
