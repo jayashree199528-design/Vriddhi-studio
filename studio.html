@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Studio · Vriddhi</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Internal Vriddhi Content Studio for curriculum, lesson and question catalogues.">
+<style>
+  :root {
+    --forest: #1f4d3d;
+    --forest-soft: #2f6a55;
+    --paper: #f7f5ef;
+    --card: #ffffff;
+    --ink: #1d2a24;
+    --muted: #5b6b62;
+    --line: #dfe3da;
+    --line-strong: #c6d0c5;
+    --amber: #9a6b12;
+    --amber-bg: #fdf4dd;
+    --red: #9c3226;
+    --red-bg: #fbeae7;
+    --green-bg: #e8f2ea;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(29, 42, 36, .06), 0 8px 24px rgba(29, 42, 36, .05);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-size: 15px; line-height: 1.5; }
+  a { color: var(--forest-soft); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+  :focus-visible { outline: 3px solid #2f6a55; outline-offset: 2px; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: var(--forest); color: #fff; padding: 10px 14px; z-index: 50; }
+  .skip-link:focus { left: 12px; top: 12px; }
+
+  .top { background: var(--forest); color: #f4faf6; padding: 14px 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; text-decoration: none; color: #fff; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: #f4faf6; color: var(--forest); display: grid; place-items: center; font-weight: 800; }
+  .brand small { display: block; font-weight: 500; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #cfe3d7; }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .top-actions a { color: #e6f2ea; font-size: 13px; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 1px; }
+  .role-chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 4px 11px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .link-button { background: none; border: 0; color: #e6f2ea; font-size: 13px; text-decoration: underline; padding: 0; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px; }
+  .banner { display: flex; gap: 12px; align-items: flex-start; border-radius: var(--radius); padding: 13px 16px; margin-bottom: 18px; border: 1px solid var(--line-strong); background: var(--amber-bg); color: #4d3a12; }
+  .banner strong { display: block; }
+  .banner p { margin: 2px 0 0; font-size: 13.5px; }
+  .banner[data-tone="info"] { background: #eaf1f8; border-color: #c3d6e7; color: #1e3d54; }
+  .banner[data-tone="error"] { background: var(--red-bg); border-color: #e6c3bd; color: var(--red); }
+
+  .auth-gate { max-width: 430px; margin: 8vh auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; box-shadow: var(--shadow); }
+  .auth-gate h1 { margin: 0 0 6px; font-size: 24px; }
+  .auth-gate p { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 13px; font-weight: 600; color: #33463c; }
+  .field input, .field select, .field textarea { border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; background: #fff; width: 100%; }
+  .field input[type="checkbox"] { width: auto; }
+  .field .hint { font-size: 12px; color: var(--muted); }
+  .primary { background: var(--forest); color: #fff; border: 1px solid var(--forest); border-radius: 10px; padding: 10px 16px; font-weight: 600; }
+  .primary:hover:not(:disabled) { background: #173c30; }
+  .secondary { background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; padding: 9px 14px; font-weight: 600; }
+  .secondary:hover:not(:disabled) { border-color: var(--forest-soft); }
+  .ghost { background: transparent; border: 1px dashed var(--line-strong); border-radius: 10px; padding: 9px 13px; }
+  .danger { background: #fff; border: 1px solid #e2bcb6; color: var(--red); border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+  .auth-error { color: var(--red); font-size: 13px; min-height: 18px; margin: 4px 0 0; }
+
+  .overview { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 20px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 22px; line-height: 1.2; }
+  .stat span { font-size: 12.5px; color: var(--muted); }
+  .layout { display: grid; gap: 18px; grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+  @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .panel-head { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: .01em; }
+  .panel-body { padding: 16px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12.5px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+  .curriculum-list { display: grid; gap: 8px; }
+  .curriculum-item { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 11px 12px; display: grid; gap: 3px; width: 100%; }
+  .curriculum-item[aria-current="true"] { border-color: var(--forest); box-shadow: inset 3px 0 0 var(--forest); background: #f5faf6; }
+  .curriculum-item b { font-size: 14px; }
+  .curriculum-item > span:not(.badge) { font-size: 12px; color: var(--muted); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; border: 1px solid transparent; }
+  .badge[data-state="verified"] { background: var(--green-bg); color: #245c3c; border-color: #b9d6bf; }
+  .badge[data-state="partial"] { background: var(--amber-bg); color: var(--amber); border-color: #e6d3a4; }
+  .badge[data-state="none"] { background: #f1f2ef; color: #5b6b62; border-color: #d8dcd4; }
+  .badge[data-state="published"] { background: #e6f0fb; color: #22476d; border-color: #bfd4ea; }
+  .badge[data-state="draft"] { background: #f1f2ef; color: #4e5a53; border-color: #d8dcd4; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .toolbar .spacer { flex: 1; }
+  .status-line { font-size: 12.5px; color: var(--muted); }
+
+  details.import { margin-bottom: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  details.import summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
+  details.import .inner { padding: 0 16px 16px; display: grid; gap: 10px; }
+  details.import textarea { width: 100%; min-height: 150px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+  .term { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .term:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  .term-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .term-head h3 { margin: 0; font-size: 16px; }
+  .term-head .term-count { font-size: 12px; color: var(--muted); }
+  .term-empty { font-size: 13px; color: var(--muted); padding: 10px 0 2px; }
+
+  .course { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: #fdfdfb; }
+  .course-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .course-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1.6fr 90px 130px 130px; align-items: end; margin-top: 10px; }
+  @media (max-width: 760px) { .course-grid { grid-template-columns: 1fr 1fr; } }
+  .course-grid .field { margin: 0; }
+  .course-grid label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .course-grid input, .course-grid select { padding: 7px 9px; border-radius: 8px; font-size: 13.5px; }
+  .modules { margin-top: 12px; display: grid; gap: 10px; }
+  .module { border-left: 3px solid #cfe0d5; padding: 4px 0 4px 12px; }
+  .module-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .module-head h4 { margin: 0; font-size: 14px; }
+  .module-fields { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  .module-fields input { border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 8px; font-size: 13px; }
+  .module-fields input[name="module-name"] { width: 260px; }
+  .module-fields input[name="module-hours"] { width: 78px; }
+  .topics { display: grid; gap: 6px; }
+  .topic { border: 1px solid #e6e9e1; border-radius: 9px; padding: 8px 10px; background: #fff; }
+  .topic-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .topic-head input { flex: 1; min-width: 180px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; }
+  .subtopic-row { display: flex; gap: 6px; align-items: center; margin-top: 5px; }
+  .subtopic-row input { flex: 1; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; font-size: 13px; }
+  .icon-button { border: 1px solid var(--line-strong); background: #fff; border-radius: 8px; width: 28px; height: 28px; display: inline-grid; place-items: center; line-height: 1; color: #54635a; }
+  .icon-button:hover { border-color: var(--red); color: var(--red); }
+  .add-row { margin-top: 8px; }
+
+  .inspector { display: grid; gap: 16px; }
+  .coverage-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .coverage-table th, .coverage-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  .coverage-table th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .issues { margin: 0; padding-left: 18px; font-size: 13px; }
+  .issues li { margin: 4px 0; }
+  .issues[data-tone="error"] li { color: var(--red); }
+  .issues[data-tone="warning"] li { color: #7a5a12; }
+  .empty-state { color: var(--muted); font-size: 13.5px; padding: 8px 0; }
+
+  .field-row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 680px) { .field-row { grid-template-columns: 1fr; } }
+  .syllabus-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fcfdfa; display: grid; gap: 10px; }
+  .syllabus-box legend { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 0 5px; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: #1d2a24; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; max-width: 92vw; z-index: 60; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the studio</a>
+
+<header class="top">
+  <a class="brand" href="./studio.html">
+    <span class="mark" aria-hidden="true">V</span>
+    <span>Vriddhi Content Studio<small>Curriculum · lessons · questions</small></span>
+  </a>
+  <div class="top-actions">
+    <span class="role-chip" id="roleChip" hidden>Checking role</span>
+    <a href="./prep.html">Storefront</a>
+    <a href="./index.html">Lesson builder</a>
+    <button class="link-button" id="signOutButton" type="button" hidden>Sign out</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="modeBanner" hidden>
+    <div>
+      <strong id="modeTitle">Preview mode</strong>
+      <p id="modeDetail"></p>
+    </div>
+  </div>
+
+  <section class="auth-gate" id="authGate" aria-labelledby="authHeading">
+    <h1 id="authHeading">Content Studio</h1>
+    <p>Internal staff only. Accounts are created in Firebase Authentication and given a role in the workspace allow-list.</p>
+    <form id="signInForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" placeholder="you@vriddhi.studio" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      </div>
+      <button class="primary" id="signInButton" type="submit">Sign in</button>
+      <p class="auth-error" id="authError" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="main" hidden>
+    <section class="overview" aria-label="Studio overview">
+      <div class="stat"><b id="statCurricula">0</b><span>curricula in this workspace</span></div>
+      <div class="stat"><b id="statCourses">0</b><span>courses in the open curriculum</span></div>
+      <div class="stat"><b id="statTopics">0</b><span>topics and subtopics</span></div>
+      <div class="stat"><b id="statCoverage">—</b><span>verified courses</span></div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel" aria-labelledby="curriculumListHeading">
+        <div class="panel-head">
+          <h2 id="curriculumListHeading">Curricula</h2>
+          <button class="secondary" id="refreshButton" type="button">Refresh</button>
+        </div>
+        <div class="panel-body">
+          <div class="curriculum-list" id="curriculumList"></div>
+          <p class="empty-state" id="curriculumEmpty" hidden>No curriculum saved yet. Import the Semester 1 seed below, or paste your own JSON.</p>
+          <p class="small muted" id="listHint">A curriculum is a versioned syllabus. Published versions are immutable; corrections become a new version id.</p>
+        </div>
+      </aside>
+
+      <div>
+        <details class="import" id="importDetails">
+          <summary>Import or replace a curriculum (JSON)</summary>
+          <div class="inner">
+            <p class="small muted">Paste a seed file such as <span class="mono">content/btech-cse-model-2024-sem1.json</span>. The same validation that runs on save runs in CI with <span class="mono">node tools/validate-curriculum.js</span>.</p>
+            <input type="file" id="importFile" accept="application/json,.json" aria-label="Choose a curriculum JSON file">
+            <textarea id="importText" spellcheck="false" placeholder="{ &quot;curriculum&quot;: { … }, &quot;terms&quot;: [ … ], &quot;courses&quot;: [ … ] }"></textarea>
+            <div class="toolbar">
+              <button class="primary" id="importButton" type="button">Validate &amp; save draft</button>
+              <span class="status-line" id="importStatus"></span>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel" aria-labelledby="structureHeading">
+          <div class="panel-head">
+            <h2 id="structureHeading">Curriculum structure</h2>
+            <div class="toolbar">
+              <span class="badge" id="curriculumStatus" data-state="draft">Draft</span>
+              <button class="secondary" id="saveButton" type="button" disabled>Save changes</button>
+              <button class="primary" id="publishButton" type="button" disabled>Publish</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="structure" aria-live="polite">
+              <p class="empty-state">Choose a curriculum to see its terms, courses, modules, topics and subtopics.</p>
+            </div>
+            <p class="status-line" id="saveStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="inspector" style="margin-top:18px">
+      <section class="panel" aria-labelledby="coverageHeading">
+        <div class="panel-head">
+          <h2 id="coverageHeading">Coverage and validation</h2>
+          <span class="status-line" id="coverageClaim"></span>
+        </div>
+        <div class="panel-body">
+          <div id="coverageBody"><p class="empty-state">Coverage appears once a curriculum is loaded.</p></div>
+          <div id="validationBody" style="margin-top:14px"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions-compat.js" defer></script>
+<script src="/firebase-config.js" defer></script>
+<script src="/studio.js" defer></script>
+</body>
+</html>

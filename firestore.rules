@@ -13,6 +13,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)).data.role in ['author', 'reviewer', 'owner'];
     }
 
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/allowedUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)).data.role == 'owner';
+    }
+
     // ── internal authoring (unchanged) ──────────────────────────────────────
 
     // This allow-list can only be edited from the Firebase console/Admin SDK.
@@ -30,6 +36,38 @@ service cloud.firestore {
     // All creation, editing, review and approval writes go through callable functions.
     match /internalLessons/{lessonId} {
       allow read: if isInternalMember();
+      allow write: if false;
+    }
+
+    // ── Content Studio — curriculum catalogue ──────────────────────────────
+    //
+    // The editable curriculum lives behind callables. There is deliberately no
+    // client read path: the Studio fetches everything through `getCurriculum`,
+    // so a stale browser bundle cannot leak an unpublished syllabus, and the
+    // rules do not need to model a taxonomy the UI might later outgrow.
+    match /catalogTaxonomy/{docId} {
+      allow read, write: if false;
+    }
+
+    match /curricula/{curriculumId} {
+      allow read, write: if false;
+      match /{document=**} {
+        allow read, write: if false;
+      }
+    }
+
+    // Compiled snapshots are the only public curriculum surface, and only when
+    // an owner published them with `visibility: "public"`. Internal outlines
+    // stay behind the callable even after publishing.
+    match /catalogSnapshots/{docId} {
+      allow read: if resource.data.status == 'published'
+        && resource.data.visibility == 'public';
+      allow write: if false;
+    }
+
+    // Append-only audit trail: owners may read, nobody may write from a browser.
+    match /catalogAudit/{eventId} {
+      allow read: if isOwner();
       allow write: if false;
     }
 

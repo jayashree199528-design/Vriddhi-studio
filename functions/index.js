@@ -228,6 +228,16 @@ exports.getCatalogCoverage = b2c.getCatalogCoverage;
 exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;
 
 // Practice, revision and learner progress.
+// Content Studio: the catalog layer above lessons. Staff-only callables; no
+// curriculum document is readable or writable from a browser.
+const studio = require('./studio');
+
+exports.getStudioBootstrap = studio.getStudioBootstrap;
+exports.getCurriculum = studio.getCurriculum;
+exports.getPublishedCurriculum = studio.getPublishedCurriculum;
+exports.saveCurriculum = studio.saveCurriculum;
+exports.publishCurriculum = studio.publishCurriculum;
+
 exports.getLessonPractice = b2c.getLessonPractice;
 exports.submitPracticeAttempt = b2c.submitPracticeAttempt;
 exports.getRevisionQueue = b2c.getRevisionQueue;

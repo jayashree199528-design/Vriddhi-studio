@@ -195,6 +195,12 @@ level (UG / PG / …)
 
 ### 3.2 Taxonomy collections (owner-authored, callable-written, server-read)
 
+> **Built differently, deliberately (see §9):** the implementation stores the four
+> taxonomy lists in one small document, `catalogTaxonomy/current`, instead of four
+> collections. It is edited as a unit, read once per Studio bootstrap, and published
+> as one snapshot — which is cheaper and avoids a query per entity type. The field
+> shapes below are unchanged.
+
 ```
 catalogLevels/{levelId}
   id, name, order, description, status: 'published'|'hidden'
@@ -239,9 +245,14 @@ curricula/{curriculumId}/courses/{courseId}      // courseId = 'cse301'
               notes: '' }          // coverage may only be claimed when verified is true
 
 curricula/{curriculumId}/courses/{courseId}/modules/{moduleId}
-  ordinal: 2, name: 'Trees and graphs', topics: ['BFS', 'DFS', '…'],
+  ordinal: 2, name: 'Trees and graphs', topics: [{id, name, subtopics: ['…']}],
   outcomeIds: ['co2','co3'], hours: 8
 ```
+
+> **Built differently, deliberately (see §9):** modules, topics and subtopics are
+> embedded in the course document rather than stored one level deeper. They are
+> always read and saved together, and the published snapshot is one document, so a
+> subcollection would only add an N+1 query and more writes per save.
 
 Term is deliberately not called "semester": annual and trimester schemes are modelled by the same
 docs with `termType` + `ordinal`. `semester` remains a *derived display field* on published lessons
@@ -464,6 +475,13 @@ message (`b2c.js:181-190`). Mitigations, all cheap:
 A real emulator run would be better, but the CLI is not available here and adding it to CI is its own
 milestone (§6).
 
+> **Built differently, deliberately (see §9):** this milestone adds **no composite
+> indexes**. Every new query is a single-field equality or a single-field `orderBy`
+> with a `limit`, both covered by automatic indexes: the Studio curriculum list
+> (`curricula` ordered by `updatedAt`, limit 20), its terms and courses
+> subcollections, the published-curricula lookup used to rebuild the taxonomy
+> snapshot, and the snapshot document reads.
+
 ---
 
 ## 6. Test strategy (actual behavior, not signatures)
@@ -545,7 +563,50 @@ and no project credentials); it must happen on the machine that will deploy, bef
 
 ---
 
-## 9. Non-goals
+## 9. Implementation status — first slice (2026-12-10)
+
+Built in this branch, all tests green:
+
+| Area | What exists now |
+|---|---|
+| Curriculum logic | `functions/curriculum-logic.js` — ids, hierarchy validation, caps, coverage states, mapping + display derivation, snapshot compilation, stable hashing, alias resolution |
+| Studio backend | `functions/studio.js` — bootstrap, get curriculum, save (optimistic revision), publish (transactional snapshots + audit), public snapshot read |
+| Studio UI | `studio.html` + `studio.js` — sign-in, curriculum list, full term/course/module/topic/subtopic editor, syllabus-check fields, validation and coverage panels, JSON import, save/publish; read-only seed preview on local/sandbox hosts |
+| Content | `content/btech-cse-model-2024-sem1.json` — B.E. CSE Semester 1: 5 subjects, 22 modules, 66 topics, 198 subtopics, course outcomes, explicitly unverified |
+| Tooling | `tools/validate-curriculum.js` (CI), README corrections, hosting ignore list fixed for tests/schema/seeds |
+| Rules | curriculum/taxonomy server-only, snapshots public only when `visibility == 'public'`, audit owner-readable |
+| Tests | 16 curriculum-logic, 20 Studio backend/cost, 11 Studio frontend, seed validated in CI; existing 100 functions + 21 diagram + 21 adapter + 62 funnel tests still pass |
+
+**Deliberate deviations from the first draft above**
+
+1. **One taxonomy document** (`catalogTaxonomy/current`) instead of four collections.
+2. **Embedded modules/topics/subtopics** inside course documents.
+3. **No new composite indexes** — every new query is single-field.
+4. **No `catalogSlugs` yet.** Lesson publishing is unchanged, so the slug registry
+   (and the duplicate-slug bug it fixes, F3) is still open.
+5. **No question authoring yet.** Practice banks remain owner-written and
+   positional (F5). This milestone touched no learner path.
+6. **Publishing a curriculum is owner-only**, and curriculum publishing does not
+   depend on lesson review, so a single-owner workspace can publish a curriculum
+   today. Lesson publishing still needs a second reviewer (F9 / Q1).
+
+**Still open, in the order they matter**
+
+- Lesson mapping + draft preview in the Studio (callable exists as a library:
+  `mapLesson`; the UI and `saveLessonMapping` are next).
+- Question authoring, stable ids and versioned banks (F5), plus the truthful
+  `duplicate` response (F7).
+- Storefront navigation by level/programme/course using the taxonomy and structure
+  snapshots; the existing hardcoded chips remain until then.
+- Transactional lesson publishing with `catalogSlugs`, versions, unpublish and
+  restore (F3, F8), and coverage per course in the dashboard (F6).
+- Rules unit tests (F10); the rules change in this slice is reviewed by inspection
+  only.
+- Seeding `vriddhi-studio` requires the deployed callables and an owner account.
+  Nothing has been deployed, and the project-dedication check still has to happen
+  on the deploying machine.
+
+## 10. Non-goals
 
 - No new UI framework or bundler. The Studio is plain HTML/JS like the storefront, reusing
   `lesson-visuals.js` for scenes and the existing builder for deck editing.

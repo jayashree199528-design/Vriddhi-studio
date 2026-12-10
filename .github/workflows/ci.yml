@@ -76,6 +76,18 @@ jobs:
       - name: Test storefront behavior
         run: node test_prep.js
 
+      # The Content Studio edits the catalogue every lesson depends on. Its
+      # seed files are validated with the same logic the callables use, so a
+      # typo cannot reach a publish button unnoticed.
+      - name: Validate curriculum seed files
+        run: node tools/validate-curriculum.js
+
+      - name: Check Content Studio syntax
+        run: node --check studio.js
+
+      - name: Test Content Studio behavior
+        run: node test_studio.js
+
       # Firestore bills per document read and write. This suite runs the real
       # callables against a counting fake and fails if any endpoint starts
       # reading in a loop or writing on a read path.

@@ -24,7 +24,12 @@
       "**/__pycache__/**",
       ".github/**",
       "integrations/**",
-      "*.md"
+      "*.md",
+      "content/**",
+      "tools/**",
+      "test_studio.js",
+      "lesson-visuals.test.js",
+      "firestore.indexes.json"
     ],
     "headers": [
       {

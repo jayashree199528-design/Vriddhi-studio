@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check index.js && node --check logic.js && node --check providers/gemini.js"
+    "check": "node --check index.js && node --check logic.js && node --check studio.js && node --check curriculum-logic.js && node --check providers/gemini.js"
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",
