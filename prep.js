@@ -95,8 +95,6 @@ function drawStage(canvas, scene, index, time) {
   const palette = TEMPLATE_PALETTES[index % TEMPLATE_PALETTES.length];
   const w = rect.width;
   const h = rect.height;
-  const labels = Array.isArray(scene.animation?.visualLabels) ? scene.animation.visualLabels : [];
-  const type = scene.animation?.visualType || (scene.kind === 'steps' ? 'flow' : 'concept-map');
 
   ctx.save();
   // Soft field behind the text so copy stays legible over any drawing.
@@ -106,16 +104,9 @@ function drawStage(canvas, scene, index, time) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, w, h);
 
-  const drift = Math.sin(time / 1400) * 0.5 + 0.5;
-
-  if (type === 'flow' || scene.kind === 'steps') {
-    drawFlow(ctx, w, h, labels.length ? labels : (scene.steps || []).slice(0, 4), palette, time);
-  } else if (type === 'equation' || scene.kind === 'formula') {
-    drawOrbit(ctx, w, h, labels, palette, time, drift);
-  } else {
-    drawConceptMap(ctx, w, h, labels, palette, time);
-  }
+  const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
   ctx.restore();
+  return drawn;
 }
 
 function hexAlpha(hex, alpha) {
@@ -124,124 +115,6 @@ function hexAlpha(hex, alpha) {
   const g = parseInt(value.slice(2, 4), 16);
   const b = parseInt(value.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-function drawConceptMap(ctx, w, h, labels, palette, time) {
-  const cx = w * 0.78;
-  const cy = h * 0.52;
-  const radius = Math.min(w, h) * 0.24;
-  const pulse = 1 + Math.sin(time / 900) * 0.03;
-
-  ctx.save();
-  ctx.globalAlpha = 0.16;
-  ctx.fillStyle = palette.accent;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * pulse + 22, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = hexAlpha(palette.fg, 0.55);
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([4, 7]);
-  ctx.lineDashOffset = -time / 60;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius * pulse, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const count = Math.max(1, Math.min(4, labels.length || 3));
-  for (let i = 0; i < count; i += 1) {
-    const angle = (time / 2600) + (i * Math.PI * 2) / count;
-    const x = cx + Math.cos(angle) * (radius + 18);
-    const y = cy + Math.sin(angle) * (radius + 18);
-    ctx.beginPath();
-    ctx.fillStyle = i === 0 ? palette.accent : hexAlpha(palette.fg, 0.85);
-    ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  if (labels[0]) {
-    ctx.fillStyle = hexAlpha(palette.fg, 0.92);
-    ctx.font = '600 13px ' + getComputedStyle(document.body).fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const words = String(labels[0]).split(' ');
-    words.slice(0, 3).forEach((word, i) => {
-      ctx.fillText(word, cx, cy - 8 + i * 16);
-    });
-  }
-}
-
-function drawFlow(ctx, w, h, items, palette, time) {
-  const list = (items || []).filter(Boolean).slice(0, 4);
-  if (!list.length) return;
-  const startX = w * 0.52;
-  const gap = (w * 0.44) / Math.max(1, list.length);
-  const cy = h * 0.52;
-
-  ctx.strokeStyle = hexAlpha(palette.fg, 0.4);
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(startX, cy);
-  ctx.lineTo(w * 0.96, cy);
-  ctx.stroke();
-
-  list.forEach((item, i) => {
-    const progress = Math.max(0, Math.min(1, (time - i * 260) / 620));
-    const x = startX + gap * i;
-    const y = cy + (1 - progress) * 14;
-    ctx.save();
-    ctx.globalAlpha = 0.25 + 0.75 * progress;
-    ctx.fillStyle = i === 0 ? palette.accent : hexAlpha(palette.fg, 0.16);
-    ctx.strokeStyle = hexAlpha(palette.fg, 0.7);
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    roundRect(ctx, x, y - 22, Math.min(96, gap - 10), 44, 10);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = hexAlpha(palette.fg, 0.95);
-    ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const label = String(item).split(' ').slice(0, 3).join(' ');
-    ctx.fillText(label.slice(0, 18), x + Math.min(96, gap - 10) / 2, y);
-    ctx.restore();
-  });
-}
-
-function drawOrbit(ctx, w, h, labels, palette, time, drift) {
-  const cx = w * (0.72 + drift * 0.04);
-  const cy = h * 0.52;
-  const r = Math.min(w, h) * 0.2;
-  ctx.save();
-  ctx.globalAlpha = 0.22;
-  ctx.fillStyle = palette.accent;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = hexAlpha(palette.fg, 0.5);
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([5, 8]);
-  ctx.lineDashOffset = time / 50;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  if (labels.length >= 2) {
-    ctx.fillStyle = hexAlpha(palette.fg, 0.95);
-    ctx.font = '600 15px ' + getComputedStyle(document.body).fontFamily;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(labels[0]).slice(0, 12), cx, cy - 10);
-    ctx.font = '400 13px ' + getComputedStyle(document.body).fontFamily;
-    ctx.globalAlpha = 0.8;
-    ctx.fillText('÷', cx, cy + 10);
-    ctx.globalAlpha = 1;
-    ctx.fillText(String(labels[1]).slice(0, 12), cx, cy + 28);
-  }
 }
 
 function roundRect(ctx, x, y, width, height, radius) {
@@ -253,6 +126,67 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.arcTo(x, y + height, x, y, r);
   ctx.arcTo(x, y, x + width, y, r);
   ctx.closePath();
+}
+
+/**
+ * Draw the diagram for a scene.
+ *
+ * The domain diagrams live in lesson-visuals.js so the studio authoring tool and
+ * the storefront draw identically, and so they can be previewed to PNG without a
+ * browser (tools/preview-visuals.js). This function only decides where the
+ * diagram goes and what colours it uses.
+ *
+ * The copy sits in the left third of the stage, so diagrams get the right of the
+ * stage — except full-width charts, which draw edge to edge behind a scrim.
+ */
+const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'area-growth', 'bars']);
+
+function drawVisual(ctx, w, h, scene, index, time, palette) {
+  const animation = scene.animation || {};
+  const type = animation.visualType || (scene.kind === 'steps' ? 'flow' : 'concept-map');
+  const visuals = window.VriddhiVisuals;
+  if (!visuals) return;
+
+  const theme = {
+    fg: palette.fg,
+    accent: palette.accent,
+    dim: hexAlpha(palette.fg, 0.38),
+    font: (typeof getComputedStyle === 'function' ? getComputedStyle(document.body).fontFamily : '') || 'system-ui, sans-serif',
+  };
+
+  const spec = {
+    ...animation,
+    visualType: type,
+    visualLabels: animation.visualLabels || [],
+    steps: scene.steps,
+  };
+
+  // Animate in over the first 1.6s of the scene, then hold. Looping the growth
+  // forever would make every scene look like it is buffering.
+  const progress = Math.min(1, time / 1600);
+
+  const full = FULL_WIDTH_VISUALS.has(type);
+  const box = full
+    ? { x: w * 0.04, y: h * 0.16, w: w * 0.92, h: h * 0.76 }
+    : { x: w * 0.42, y: h * 0.12, w: w * 0.56, h: h * 0.78 };
+
+  if (full) {
+    // Copy overlays a chart, so it needs a scrim to stay readable.
+    const scrim = ctx.createLinearGradient(0, 0, w * 0.62, 0);
+    scrim.addColorStop(0, hexAlpha(palette.bg, 0.94));
+    scrim.addColorStop(0.72, hexAlpha(palette.bg, 0.72));
+    scrim.addColorStop(1, hexAlpha(palette.bg, 0));
+    ctx.save();
+    ctx.fillStyle = scrim;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
+  ctx.save();
+  if (!full) ctx.globalAlpha = 0.94;
+  const drawn = visuals.renderSceneDiagram(ctx, box, spec, progress, theme);
+  ctx.restore();
+  return drawn || null;
 }
 
 // ── hero animation ──────────────────────────────────────────────────────────
@@ -584,6 +518,11 @@ function renderScene() {
     steps.hidden = true;
     steps.innerHTML = '';
   }
+
+  // A scene with no diagram should not keep a blank right-hand column. Decide
+  // the layout once per scene, from what the renderer actually drew.
+  const hasDiagram = Boolean(drawStage($('sheetCanvas'), scene, state.sceneIndex, 0));
+  stage.classList.toggle('stage-wide-copy', !hasDiagram);
 
   $('sheetDots').innerHTML = state.scenes
     .map((_, i) => `<span class="dot${i === state.sceneIndex ? ' on' : ''}"></span>`).join('');
@@ -1417,6 +1356,7 @@ window.VriddhiPrep = {
   submitPractice,
   openRevision,
   renderRevision,
+  drawVisual,
   runDemoCheckout,
   confirmDemoPayment,
   isLocalPreview,

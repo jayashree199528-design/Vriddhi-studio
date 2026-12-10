@@ -63,8 +63,15 @@ jobs:
       - name: Test B2C backend logic
         run: npm --prefix functions test
 
+      # The domain diagrams are the product. These tests pin the things a learner
+      # notices: geometry escaping the stage, unreadable labels, a chart that
+      # ignores its data, and a scene that draws an empty circle instead of
+      # admitting it has nothing to show.
+      - name: Test lesson diagrams
+        run: node --test lesson-visuals.test.js
+
       - name: Check storefront syntax
-        run: node --check prep.js
+        run: node --check prep.js && node --check lesson-visuals.js
 
       - name: Test storefront behavior
         run: node test_prep.js

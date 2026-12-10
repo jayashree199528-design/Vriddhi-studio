@@ -81,7 +81,33 @@ try {
 SCENE_KINDS = ["intro", "concept", "steps", "formula", "example", "trick", "recap"]
 
 
-def scene(kind, kicker, title, body, narration="", steps=None, visual=None, labels=None):
+def scene(kind, kicker, title, body, narration="", steps=None, visual=None,
+          labels=None, values=None, series=None, marker=None, shift=False,
+          x_label=None, y_label=None):
+    """One lesson scene.
+
+    `visual` picks the diagram from lesson-visuals.js. Passing `values`, `series`,
+    `marker` or `shift` makes the diagram carry the lesson's own numbers, which is
+    the difference between an animation that teaches and one that decorates: a
+    depreciation curve drawn with this lesson's ₹ figures is the explanation.
+    """
+    animation = {
+        "visualType": visual or ("flow" if kind == "steps" else "concept-map"),
+        "visualLabels": labels or [],
+        "durationSeconds": 6,
+    }
+    if values:
+        animation["visualValues"] = values
+    if series:
+        animation["series"] = series
+    if marker:
+        animation["marker"] = marker
+    if shift:
+        animation["shift"] = True
+    if x_label:
+        animation["xLabel"] = x_label
+    if y_label:
+        animation["yLabel"] = y_label
     return {
         "kind": kind,
         "kicker": kicker,
@@ -89,11 +115,7 @@ def scene(kind, kicker, title, body, narration="", steps=None, visual=None, labe
         "body": body,
         "narration": narration or body,
         "steps": steps or [],
-        "animation": {
-            "visualType": visual or ("flow" if kind == "steps" else "concept-map"),
-            "visualLabels": labels or [],
-            "durationSeconds": 6,
-        },
+        "animation": animation,
     }
 
 
@@ -110,11 +132,12 @@ SEED = [
             scene("intro", "TODAY’S IDEA", "Price elasticity of demand",
                   "Why a ₹5 change feels huge on a textbook and invisible on a phone plan.",
                   "Today we look at why the same price change means different things to different products.",
-                  labels=["Price", "Reaction"]),
+                  visual="supply-demand", shift=True),
             scene("concept", "THE CORE IDEA", "Responsiveness, not direction",
                   "Elasticity measures how much quantity reacts to a price change. Because it is a ratio of two percentages, it has no units — which is what lets you compare coffee with cars.",
                   "Elasticity is about responsiveness, not direction. It is a ratio of percentage changes, so it has no units.",
-                  labels=["Price change", "Quantity", "No units"]),
+                  visual="bars", values=[0.25, 0.75, 1.0, 2.4],
+                  labels=["Salt", "Coffee", "Unit", "Brand water"]),
             scene("steps", "BREAK IT DOWN", "Four steps, every time",
                   "Use the percentage method unless the question specifies point elasticity.",
                   "Here is the method you will use in the exam.",
@@ -123,12 +146,12 @@ SEED = [
                   labels=["Quantity", "Price"]),
             scene("formula", "FORMULA & KEY TERMS", "A ratio of percentages",
                   "Ed = (% change in quantity demanded) ÷ (% change in price). A negative sign is normal for most goods; |Ed| > 1 is elastic.",
-                  labels=["%ΔQ", "%ΔP"], visual="equation"),
+                  labels=["Ed = %ΔQ ÷ %ΔP", "|Ed| > 1 → elastic", "no units"], visual="formula-set"),
             scene("example", "APPLY THE IDEA", "Worked example: the filter coffee",
                   "A café raises filter coffee from ₹30 to ₹36 and daily sales fall from 200 to 170 cups. %ΔQ = −15%, %ΔP = +20%, so Ed = −0.75. Demand is inelastic: raising the price still raised revenue."),
             scene("trick", "REMEMBER IT", "The revenue test",
                   "If price goes up and revenue goes up, demand is inelastic. If revenue falls, it is elastic. You can answer a 10-mark question from two numbers.",
-                  labels=["Price ↑", "Revenue ↑", "Inelastic"], visual="memory"),
+                  visual="balance", values=[120, 120], labels=["Price ↑", "Revenue ↑"]),
             scene("recap", "QUICK RECAP", "What to carry into the exam",
                   "Elasticity is a ratio of percentages, so it has no units. Use the revenue test to sanity-check your answer before you write it down."),
         ],
@@ -180,7 +203,8 @@ SEED = [
         "summary": "Two methods, one exam question, and the trap that costs marks.",
         "scenes": [
             scene("intro", "TODAY’S IDEA", "Depreciation is an allocation, not a loss",
-                  "It spreads the cost of an asset across the years that benefit from it."),
+                  "It spreads the cost of an asset across the years that benefit from it.",
+                  visual="area-growth", x_label="Years", y_label="Cost allocated"),
             scene("concept", "THE CORE IDEA", "Matching, not market value",
                   "Depreciation matches an asset’s cost to the revenue it helps earn. It is not a guess at resale value, so a machine does not ‘lose’ ₹40,000 in year one — the business simply charges that slice of its cost.",
                   labels=["Cost", "Useful life", "Matching"]),
@@ -191,12 +215,32 @@ SEED = [
                   labels=["Cost", "Life"]),
             scene("formula", "FORMULA & KEY TERMS", "The two formulas",
                   "Straight line = (Cost − Scrap) ÷ Life. Written down value = Opening book value × Rate. WDV charges more in early years.",
-                  labels=["SLM", "WDV"], visual="equation"),
+                  labels=["SLM = (Cost − Scrap) ÷ Life", "WDV = Book value × Rate"], visual="formula-set"),
             scene("example", "APPLY THE IDEA", "Worked example: a ₹2,00,000 machine",
-                  "Cost ₹2,00,000, scrap ₹20,000, life 6 years. Straight line = (2,00,000 − 20,000) ÷ 6 = ₹30,000 every year. At 15% WDV, year one is ₹30,000 and year two is ₹25,500 — the charge falls as the book value falls."),
+                  "Cost ₹2,00,000, scrap ₹20,000, life 6 years. Straight line = (2,00,000 − 20,000) ÷ 6 = ₹30,000 every year. At 15% WDV, year one is ₹30,000 and year two is ₹25,500 — the charge falls as the book value falls.",
+                  visual="line-chart", x_label="Years", y_label="Book value (₹’000)",
+                  # Straight line: 200 → 50 at a constant 25 a year.
+                  # WDV at 15%: 200, 170, 144.5, 122.8, 104.4, 88.8 — each year's
+                  # drop is smaller than the last, so the curve flattens. That
+                  # flattening *is* the lesson, and a straight line would teach it wrong.
+                  series=[
+                      {"points": [[0, 200], [20, 170], [40, 140], [60, 110], [80, 80], [100, 50]]},
+                      {"points": [[0, 200], [20, 170], [40, 144], [60, 123], [80, 104], [100, 89]],
+                       "dashed": True},
+                  ],
+                  marker={"x": 40, "y": 144, "label": "WDV yr 2"}),
+            scene("example", "READ THE CHART", "Two lines, one exam question",
+                  "The straight line falls evenly; the written-down value curve flattens because each year’s charge is a percentage of a smaller balance. If the question asks why WDV charges less later, the chart is the answer.",
+                  visual="line-chart", x_label="Years", y_label="Book value (₹’000)",
+                  series=[
+                      {"points": [[0, 200], [20, 170], [40, 140], [60, 110], [80, 80], [100, 50]]},
+                      {"points": [[0, 200], [20, 170], [40, 144], [60, 123], [80, 104], [100, 89]],
+                       "dashed": True},
+                  ]),
             scene("trick", "REMEMBER IT", "The under-charge trap",
                   "In WDV, forgetting to apply the rate to the *written down* value rather than the original cost is the single most common mark-losing mistake.",
-                  labels=["Book value", "Not cost"], visual="memory"),
+                  visual="bars", values=[200, 170, 144, 122],
+                  labels=["Cost", "Yr 1", "Yr 2", "Yr 3"]),
             scene("recap", "QUICK RECAP", "Before you write",
                   "Straight line is equal every year; WDV is a fixed rate on a falling balance. Always subtract scrap before dividing."),
         ],
@@ -248,22 +292,28 @@ SEED = [
         "summary": "Why V = IR is a special case, not a law of nature.",
         "scenes": [
             scene("intro", "TODAY’S IDEA", "V = IR, and when it stops being true",
-                  "Ohm’s law is a property of certain materials, not a universal rule."),
+                  "Ohm’s law is a property of certain materials, not a universal rule.",
+                  visual="circuit", labels=["6", "2"]),
             scene("concept", "THE CORE IDEA", "A material property, not a law",
                   "V = IR defines resistance. Ohm’s law is the extra claim that R stays constant as V changes — true for metals at fixed temperature, false for a filament lamp or a diode.",
-                  labels=["Voltage", "Current", "Resistance"]),
+                  visual="line-chart", x_label="Current (A)", y_label="Voltage (V)",
+                  series=[{"points": [[0, 5], [25, 28], [50, 52], [75, 76], [100, 100]]}]),
             scene("steps", "BREAK IT DOWN", "Resistivity in three steps",
                   "Separate the object from the material.",
                   steps=["Measure R from V and I", "Multiply by area A", "Divide by length L"],
                   labels=["R", "A", "L"]),
             scene("formula", "FORMULA & KEY TERMS", "R and ρ are different things",
                   "R = V ÷ I. Resistivity ρ = R·A ÷ L. Resistance depends on shape; resistivity is a property of the material alone.",
-                  labels=["R = V/I", "ρ = RA/L"], visual="equation"),
+                  labels=["R = V ÷ I", "ρ = R·A ÷ L", "ρ is the material, R is the object"], visual="formula-set"),
             scene("example", "APPLY THE IDEA", "Worked example: a copper wire",
                   "A 2 m wire of cross-section 1 mm² has R = 0.034 Ω. Then ρ = (0.034 × 1×10⁻⁶) ÷ 2 = 1.7×10⁻⁸ Ω·m — the textbook value for copper. Same material, any shape, same ρ."),
             scene("trick", "REMEMBER IT", "The filament lamp test",
                   "If a V–I graph curves, Ohm’s law is failing — resistance is rising with temperature. A straight line through the origin is the whole test.",
-                  labels=["Straight line", "Ohmic"], visual="memory"),
+                  visual="line-chart", x_label="Current (A)", y_label="Voltage (V)",
+                  series=[
+                      {"points": [[0, 4], [100, 96]]},
+                      {"points": [[0, 3], [30, 16], [60, 38], [100, 74]], "dashed": True},
+                  ]),
             scene("recap", "QUICK RECAP", "The distinction to write down",
                   "Resistance is a property of an object; resistivity is a property of a material. Ohm’s law is the claim that R is constant."),
         ],
@@ -315,7 +365,8 @@ SEED = [
         "summary": "Profit is an opinion; cash is a fact — and this is the formula that proves it.",
         "scenes": [
             scene("intro", "TODAY’S IDEA", "A profitable company can still run out of cash",
-                  "Growth consumes cash, and the gap is measurable."),
+                  "Growth consumes cash, and the gap is measurable.",
+                  visual="cash-cycle", labels=["20", "45"]),
             scene("concept", "THE CORE IDEA", "Three clocks running at once",
                   "You pay suppliers on one clock, hold inventory on another, and collect from customers on a third. The cash conversion cycle is the net time your money is tied up.",
                   labels=["Payables", "Inventory", "Receivables"]),
@@ -326,12 +377,14 @@ SEED = [
                   labels=["DIO", "DSO", "DPO"]),
             scene("formula", "FORMULA & KEY TERMS", "CCC = DIO + DSO − DPO",
                   "Days inventory (Inventory ÷ COGS × 365), days sales (Receivables ÷ Revenue × 365), days payable (Payables ÷ COGS × 365). A lower CCC frees cash.",
-                  labels=["DIO", "DSO", "DPO"], visual="equation"),
+                  labels=["CCC = DIO + DSO − DPO", "DIO = Inventory ÷ COGS × 365", "DSO = Receivables ÷ Revenue × 365"], visual="formula-set"),
             scene("example", "APPLY THE IDEA", "Worked example: a ₹10 crore retailer",
-                  "DIO 45 days, DSO 30 days, DPO 40 days. CCC = 45 + 30 − 40 = 35 days. At ₹10 crore annual cost, 35 days ties up roughly ₹96 lakh of working capital — the number to argue about in an interview."),
+                  "DIO 45 days, DSO 30 days, DPO 40 days. CCC = 45 + 30 − 40 = 35 days. At ₹10 crore annual cost, 35 days ties up roughly ₹96 lakh of working capital — the number to argue about in an interview.",
+                  visual="bars", values=[45, 30, 40],
+                  labels=["Inventory", "Receivables", "Payables"]),
             scene("trick", "REMEMBER IT", "Sign is the whole trick",
                   "Payables are the only term you subtract: delaying payment to suppliers is free financing. Adding DPO instead of subtracting it is the standard exam error.",
-                  labels=["Add", "Add", "Subtract"], visual="memory"),
+                  visual="process", labels=["Add DIO", "Add DSO", "Subtract DPO"]),
             scene("recap", "QUICK RECAP", "One sentence to remember",
                   "CCC = DIO + DSO − DPO. Lower is better, and payables are the term that helps you."),
         ],
