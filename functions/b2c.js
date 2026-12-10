@@ -9,9 +9,20 @@
 // the entitlement document can only be written by `activatePlan`, which only
 // accepts a payment signature or an owner-issued access code.
 
+const crypto = require('node:crypto');
 const { FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { defineSecret } = require('firebase-functions/params');
+const { getAuth } = require('firebase-admin/auth');
+
+const {
+  buildReviewQueue,
+  gradeAttempt,
+  lessonMastery,
+  mergeAttemptIntoState,
+  normalizeQuestions,
+  toPublicQuestions,
+} = require('./practice-logic');
 
 const {
   PLANS,
@@ -38,10 +49,19 @@ const B2C_CALLABLE_OPTIONS = {
   maxInstances: 10,
 };
 
+// Declared before any callable that references them: a callable's `secrets:`
+// option is evaluated at module load, so a later `const` would be in its
+// temporal dead zone and crash the whole deploy.
+const RAZORPAY_WEBHOOK_SECRET = defineSecret('RAZORPAY_WEBHOOK_SECRET');
+const RAZORPAY_KEY_ID = defineSecret('RAZORPAY_KEY_ID');
+const RAZORPAY_KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
+
 const CATALOGUE = 'prepCatalog';
 const ENTITLEMENTS = 'entitlements';
 const ACCESS_CODES = 'accessCodes';
 const ORDERS = 'prepOrders';
+const PRACTICE = 'practiceQuestions';
+const PROGRESS = 'prepProgress';
 
 // Public listing is cheap and cacheable; a learner may scroll a lot of it.
 const CATALOGUE_PAGE_SIZE = 20;
@@ -307,34 +327,134 @@ exports.createPlanOrder = callable(async request => {
 
   const amountPaise = planPricePaise(planId);
   const orderRef = db.collection(ORDERS).doc();
+
+  // Razorpay's own order id comes back from their API. The amount and currency
+  // are decided here, never by the browser: the client only ever receives them.
+  let razorpayOrderId = '';
+  const keyId = RAZORPAY_KEY_ID.value();
+  const keySecret = RAZORPAY_KEY_SECRET.value();
+
+  if (keyId && keySecret) {
+    try {
+      const created = await createRazorpayOrder({
+        amountPaise,
+        receipt: orderRef.id,
+        notes: { uid: auth.uid, planId: plan.id, orderId: orderRef.id },
+        keyId,
+        keySecret,
+      });
+      razorpayOrderId = created.id;
+    } catch (error) {
+      console.error('Razorpay order creation failed:', error.message);
+      throw new HttpsError('unavailable', 'Could not start the payment. Please try again in a moment.');
+    }
+  }
+
   await orderRef.create({
     uid: auth.uid,
     email: auth.token.email || '',
     planId: plan.id,
     amountPaise,
     currency: 'INR',
-    status: 'created',
+    status: razorpayOrderId ? 'awaiting_payment' : 'created',
+    razorpayOrderId,
     ...scope,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   });
 
+  if (!razorpayOrderId) {
+    // Not an error the learner caused: payments are simply not switched on yet.
+    // They get an honest message and a code path that still works.
+    throw new HttpsError(
+      'failed-precondition',
+      'Payments are being switched on. Use an access code from your campus representative, or try again shortly.'
+    );
+  }
+
   return {
     orderId: orderRef.id,
+    razorpayOrderId,
+    keyId,
     planId: plan.id,
     planName: plan.name,
     amountPaise,
     currency: 'INR',
-    // The client posts these to Razorpay; the secret never leaves the server.
     ...scope,
   };
-});
+}, { secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET] });
+
+/**
+ * Create a Razorpay order with the server-held keys.
+ * Isolated so the network call is trivially replaceable in a test.
+ */
+async function createRazorpayOrder({ amountPaise, receipt, notes, keyId, keySecret }) {
+  const response = await fetch('https://api.razorpay.com/v1/orders', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`,
+    },
+    body: JSON.stringify({ amount: amountPaise, currency: 'INR', receipt, notes }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Razorpay returned HTTP ${response.status}`);
+  }
+  const order = await response.json();
+  if (!order || !order.id) throw new Error('Razorpay returned no order id');
+  return order;
+}
+
+/**
+ * Verify the checkout handshake returned by Razorpay Checkout.
+ *
+ * Checkout signs `${order_id}|${payment_id}` with the key secret. Verifying it
+ * here means a learner sees their plan activate immediately instead of waiting
+ * for the webhook, and a forged browser response still activates nothing.
+ */
+exports.confirmCheckoutPayment = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+
+  const orderId = text(request.data?.orderId, 128);
+  const paymentId = text(request.data?.razorpayPaymentId, 128);
+  const signature = text(request.data?.razorpaySignature, 256);
+  const razorpayOrderId = text(request.data?.razorpayOrderId, 128);
+  if (!orderId || !paymentId || !signature) {
+    throw new HttpsError('invalid-argument', 'The payment confirmation is incomplete.');
+  }
+
+  const orderRef = db.collection(ORDERS).doc(orderId);
+  const orderSnapshot = await orderRef.get();
+  if (!orderSnapshot.exists) throw new HttpsError('not-found', 'That order no longer exists.');
+  const order = orderSnapshot.data();
+  if (order.uid !== auth.uid) throw new HttpsError('permission-denied', 'That order belongs to another account.');
+
+  const secret = RAZORPAY_KEY_SECRET.value();
+  if (!secret) throw new HttpsError('failed-precondition', 'Payments are not configured yet.');
+
+  const expected = crypto
+    .createHmac('sha256', secret)
+    .update(`${razorpayOrderId || order.razorpayOrderId}|${paymentId}`)
+    .digest('hex');
+  const provided = signature.trim().toLowerCase();
+  const valid = expected.length === provided.length
+    && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(provided));
+
+  if (!valid) {
+    console.warn('Checkout confirmation rejected: bad signature');
+    throw new HttpsError('permission-denied', 'That payment could not be verified.');
+  }
+
+  await activateOrder(db, orderId, { amount: order.amountPaise, id: paymentId });
+  return { ok: true, planId: order.planId };
+}, { secrets: [RAZORPAY_KEY_SECRET] });
 
 /**
  * Razorpay webhook. Verified against the raw body, so it must be deployed with
  * invoker access to everyone but authenticated by signature, not by auth token.
  */
-const RAZORPAY_WEBHOOK_SECRET = defineSecret('RAZORPAY_WEBHOOK_SECRET');
 
 exports.razorpayWebhook = require('firebase-functions/v2/https').onRequest(
   {
@@ -641,12 +761,297 @@ exports.getCatalogCoverage = callable(async request => {
   };
 });
 
-module.exports = {
+// ── practice & revision ──────────────────────────────────────────────────────
+
+/**
+ * Serve a lesson's practice set to a learner who can open the lesson.
+ *
+ * Deliberately reuses `decideLessonAccess` rather than inventing a second rule:
+ * if you may not read the lesson, you may not drill it either. Note that a
+ * learner who already unlocked a lesson keeps its practice even after the free
+ * allowance is spent.
+ */
+exports.getLessonPractice = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  const lessonId = text(request.data?.lessonId, 128);
+  if (!lessonId) throw new HttpsError('invalid-argument', 'A lesson id is required.');
+
+  const [catalogSnapshot, entitlementSnapshot, bankSnapshot] = await Promise.all([
+    db.collection(CATALOGUE).doc(lessonId).get(),
+    db.collection(ENTITLEMENTS).doc(auth.uid).get(),
+    db.collection(PRACTICE).doc(lessonId).get(),
+  ]);
+
+  if (!catalogSnapshot.exists) throw new HttpsError('not-found', 'That lesson is not published.');
+  const entry = { id: catalogSnapshot.id, ...catalogSnapshot.data() };
+
+  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+  const decision = decideLessonAccess(account, entry, Date.now());
+  if (!decision.allowed) {
+    return { allowed: false, reason: decision.reason, paywall: paywallFor(decision.reason, entry) };
+  }
+
+  if (!bankSnapshot.exists) {
+    // No bank yet is normal: practice is generated after a lesson is published.
+    return { allowed: true, questions: [], unavailable: 'Practice for this lesson is being prepared.' };
+  }
+
+  const bank = bankSnapshot.data();
+  const progressSnapshot = await db
+    .collection(PROGRESS).doc(auth.uid).collection('lessons').doc(lessonId).get();
+  const stateMap = progressSnapshot.exists ? (progressSnapshot.data().questions || {}) : {};
+
+  return {
+    allowed: true,
+    // Answers are stripped here, not on the client.
+    questions: toPublicQuestions(bank.questions),
+    mastery: lessonMastery(stateMap),
+    passMark: Number(bank.passMark) || 60,
+  };
+}, { cors: true });
+
+/**
+ * Grade a submission and fold it into the learner's revision schedule.
+ *
+ * The attempt is inserted into `practiceAttempts` with a deterministic id, so a
+ * retried request cannot be counted twice and therefore cannot inflate mastery.
+ */
+exports.submitPracticeAttempt = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  const lessonId = text(request.data?.lessonId, 128);
+  const attemptId = text(request.data?.attemptId, 128);
+  if (!lessonId) throw new HttpsError('invalid-argument', 'A lesson id is required.');
+  if (!attemptId || !/^[A-Za-z0-9_-]{6,128}$/.test(attemptId)) {
+    throw new HttpsError('invalid-argument', 'A valid attempt id is required.');
+  }
+
+  const [catalogSnapshot, entitlementSnapshot, bankSnapshot] = await Promise.all([
+    db.collection(CATALOGUE).doc(lessonId).get(),
+    db.collection(ENTITLEMENTS).doc(auth.uid).get(),
+    db.collection(PRACTICE).doc(lessonId).get(),
+  ]);
+
+  if (!catalogSnapshot.exists) throw new HttpsError('not-found', 'That lesson is not published.');
+  const entry = { id: catalogSnapshot.id, ...catalogSnapshot.data() };
+
+  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+  const decision = decideLessonAccess(account, entry, Date.now());
+  if (!decision.allowed) {
+    throw new HttpsError('permission-denied', 'Open this lesson before answering its practice questions.');
+  }
+  if (!bankSnapshot.exists) throw new HttpsError('failed-precondition', 'This lesson has no practice set yet.');
+
+  const bank = bankSnapshot.data();
+  const questions = Array.isArray(bank.questions) ? bank.questions : [];
+  const grade = gradeAttempt(questions, request.data?.answers, { passMark: Number(bank.passMark) || 60 });
+
+  const attemptRef = db
+    .collection(PROGRESS).doc(auth.uid)
+    .collection('attempts').doc(`${lessonId}__${attemptId}`);
+  const lessonProgressRef = db.collection(PROGRESS).doc(auth.uid).collection('lessons').doc(lessonId);
+
+  await db.runTransaction(async transaction => {
+    const attemptSnapshot = await transaction.get(attemptRef);
+    const progressSnapshot = await transaction.get(lessonProgressRef);
+
+    // Idempotent: a duplicate submission returns the original grade untouched.
+    if (attemptSnapshot.exists) return;
+
+    const previousState = progressSnapshot.exists ? (progressSnapshot.data().questions || {}) : {};
+    const stateMap = mergeAttemptIntoState(previousState, questions, grade, Date.now(), lessonId);
+    const mastery = lessonMastery(stateMap);
+
+    transaction.create(attemptRef, {
+      lessonId,
+      score: grade.score,
+      total: grade.total,
+      percent: grade.percent,
+      passed: grade.passed,
+      mistakes: grade.mistakes,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+
+    transaction.set(
+      lessonProgressRef,
+      {
+        lessonId,
+        program: text(entry.program, 120),
+        subject: text(entry.subject, 180),
+        questions: stateMap,
+        mastery: mastery.mastery,
+        lastScore: grade.percent,
+        attempts: FieldValue.increment(1),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+  });
+
+  return {
+    score: grade.score,
+    total: grade.total,
+    percent: grade.percent,
+    passed: grade.passed,
+    // Explanations are returned only after this call, never with the questions.
+    results: grade.results,
+    mistakes: grade.mistakes,
+    duplicate: false,
+  };
+}, { cors: true });
+
+/**
+ * Today's revision queue across every lesson the learner has practised.
+ *
+ * Capped at a small number on purpose: a queue of 80 items is a queue nobody
+ * opens. Ten is a five-minute habit.
+ */
+exports.getRevisionQueue = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+
+  const lessonsSnapshot = await db.collection(PROGRESS).doc(auth.uid).collection('lessons').get();
+  if (lessonsSnapshot.empty) return { items: [], dueCount: 0 };
+
+  const byLesson = new Map();
+  lessonsSnapshot.forEach(doc => byLesson.set(doc.id, doc.data()));
+
+  const lessonIds = [...byLesson.keys()];
+  const banks = await Promise.all(lessonIds.map(id => db.collection(PRACTICE).doc(id).get()));
+  const bankById = new Map();
+  banks.forEach((snapshot, index) => {
+    if (snapshot.exists) bankById.set(lessonIds[index], snapshot.data());
+  });
+
+  const due = [];
+  for (const [lessonId, data] of byLesson) {
+    const stateMap = data.questions && typeof data.questions === 'object' ? data.questions : {};
+    const items = Object.entries(stateMap).map(([questionId, state]) => ({ questionId, state, lessonId }));
+    const lessonQueue = buildReviewQueue(items, { now: Date.now(), limit: 20, lessonId });
+    for (const item of lessonQueue) due.push({ ...item, lesson: byLesson.get(lessonId) });
+  }
+
+  due.sort((a, b) => (b.overdueMs - a.overdueMs) || (b.missRate - a.missRate));
+  const selected = due.slice(0, 10);
+
+  // Hydrate the questions, still without answers.
+  const hydrated = selected.map(item => {
+    const bank = bankById.get(item.lessonId);
+    const question = (bank?.questions || []).find(q => q.id === item.questionId);
+    return {
+      lessonId: item.lessonId,
+      subject: text(item.lesson.subject, 180),
+      topic: text(item.lesson.topic, 180),
+      question: question ? toPublicQuestions([question])[0] : null,
+    };
+  }).filter(item => item.question);
+
+  return {
+    items: hydrated,
+    dueCount: hydrated.length,
+    moreDue: Math.max(0, due.length - hydrated.length),
+  };
+}, { cors: true });
+
+/**
+ * Generate a practice bank for a published lesson.
+ *
+ * Owner-only, and deliberately separate from publishing: a whole shelf can be
+ * published on 30 December and have practice generated in batches afterwards
+ * without touching the storefront.
+ *
+ * `answerBank` accepts already-written questions (the preferred path — they can
+ * be written or generated offline and reviewed), so this callable never has to
+ * call a model to be useful.
+ */
+exports.generatePracticeBank = callable(async request => {
+  const db = getFirestore();
+  await requireOwner(request, db);
+
+  const lessonId = text(request.data?.lessonId, 128);
+  if (!lessonId) throw new HttpsError('invalid-argument', 'A lesson id is required.');
+
+  const catalogSnapshot = await db.collection(CATALOGUE).doc(lessonId).get();
+  if (!catalogSnapshot.exists) throw new HttpsError('not-found', 'Publish the lesson before adding practice.');
+  const entry = catalogSnapshot.data();
+
+  const raw = request.data?.questions;
+  const { questions, dropped, errors } = normalizeQuestions(raw, { lessonId });
+  if (!questions.length) {
+    throw new HttpsError('invalid-argument', `No usable questions: ${errors.join('; ')}`);
+  }
+
+  await db.collection(PRACTICE).doc(lessonId).set({
+    lessonId,
+    subject: text(entry.subject, 180),
+    program: text(entry.program, 120),
+    questions,
+    passMark: 60,
+    generatedBy: request.auth.uid,
+    updatedAt: FieldValue.serverTimestamp(),
+    createdAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+
+  return { lessonId, stored: questions.length, dropped, errors };
+});
+
+/**
+ * Learner dashboard: what to revise, and how far along each subject is.
+ * One read per screen instead of N.
+ */
+exports.getMyProgress = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+
+  const [lessonsSnapshot, entitlementSnapshot] = await Promise.all([
+    db.collection(PROGRESS).doc(auth.uid).collection('lessons').get(),
+    db.collection(ENTITLEMENTS).doc(auth.uid).get(),
+  ]);
+
+  const subjects = {};
+  let mastered = 0;
+  let practised = 0;
+
+  lessonsSnapshot.forEach(doc => {
+    const data = doc.data();
+    const subject = text(data.subject, 180) || 'Unfiled';
+    if (!subjects[subject]) subjects[subject] = { lessons: 0, masterySum: 0, lastScore: 0 };
+    subjects[subject].lessons += 1;
+    subjects[subject].masterySum += Number(data.mastery) || 0;
+    subjects[subject].lastScore = Math.max(subjects[subject].lastScore, Number(data.lastScore) || 0);
+    practised += 1;
+    if ((Number(data.mastery) || 0) >= 70) mastered += 1;
+  });
+
+  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+
+  return {
+    plan: { planId: account.planId, planName: account.planName, daysRemaining: account.daysRemaining },
+    lessonsPractised: practised,
+    lessonsMastered: mastered,
+    subjects: Object.entries(subjects).map(([subject, value]) => ({
+      subject,
+      lessons: value.lessons,
+      mastery: Math.round(value.masterySum / Math.max(1, value.lessons)),
+      bestScore: value.lastScore,
+    })).sort((a, b) => b.lessons - a.lessons),
+  };
+}, { cors: true });
+
+// Note: the callables are attached with `exports.<name>` above, so this object
+// must be MERGED into exports, not assigned over it. Replacing `module.exports`
+// here would silently drop every callable from the deployed bundle while the
+// file still parsed cleanly.
+module.exports = Object.assign(module.exports, {
   B2C_CALLABLE_OPTIONS,
+  PRACTICE,
+  PROGRESS,
+  createRazorpayOrder,
   CATALOGUE,
   ENTITLEMENTS,
   ORDERS,
   ACCESS_CODES,
   activateOrder,
   paywallFor,
-};
+});

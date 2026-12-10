@@ -225,3 +225,11 @@ exports.createAccessCodes = b2c.createAccessCodes;
 exports.redeemAccessCode = b2c.redeemAccessCode;
 exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
 exports.getCatalogCoverage = b2c.getCatalogCoverage;
+exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;
+
+// Practice, revision and learner progress.
+exports.getLessonPractice = b2c.getLessonPractice;
+exports.submitPracticeAttempt = b2c.submitPracticeAttempt;
+exports.getRevisionQueue = b2c.getRevisionQueue;
+exports.generatePracticeBank = b2c.generatePracticeBank;
+exports.getMyProgress = b2c.getMyProgress;

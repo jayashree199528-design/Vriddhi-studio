@@ -237,6 +237,50 @@
     .paywall p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); }
     .paywall-actions { display: flex; gap: 9px; flex-wrap: wrap; }
 
+    /* practice */
+    .practice { margin: 6px 22px 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .practice-head h3 { font-size: 18px; }
+    .mastery {
+      font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+      color: var(--forest-dark); background: var(--forest-soft); padding: 4px 9px; border-radius: 999px;
+    }
+    .qcard { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; background: var(--surface); }
+    .qcard p.qtext { margin: 0 0 12px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex; align-items: flex-start; gap: 10px; text-align: left;
+      border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
+      padding: 11px 13px; font-size: 13.5px; line-height: 1.45; transition: border-color .12s, background .12s;
+    }
+    .opt:hover:not(:disabled) { border-color: #c9c4b6; }
+    .opt[aria-pressed="true"] { border-color: var(--forest); background: var(--forest-soft); }
+    .opt .key {
+      flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 11px; font-weight: 700; background: var(--surface-muted); color: var(--ink-soft);
+    }
+    .opt[aria-pressed="true"] .key { background: var(--forest); color: #fff; }
+    .opt.correct { border-color: #2f6b4f; background: #e9f3ea; }
+    .opt.wrong { border-color: #a8513c; background: #fbeeea; }
+    .opt:disabled { cursor: default; }
+    .qresult { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+    .qresult b { color: var(--ink); }
+    .practice-actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .practice-score {
+      border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+      background: var(--surface-muted); text-align: center; margin-bottom: 12px;
+    }
+    .practice-score .big { font-family: var(--serif); font-size: 34px; letter-spacing: -1px; }
+    .practice-score p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* revision */
+    .dialog-wide { width: min(620px, 100%); max-height: 86vh; overflow-y: auto; }
+    .revision-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+    .revision-topic {
+      font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+      font-weight: 700; margin-bottom: 5px;
+    }
+
     /* dialog */
     .dialog {
       position: fixed; inset: 0; z-index: 60; display: none; place-items: center;
@@ -311,6 +355,7 @@
     </a>
     <div class="top-actions">
       <span class="who" id="whoLabel" hidden></span>
+      <button class="btn btn-ghost btn-sm" id="reviseButton" type="button" onclick="openRevision()" hidden>Revise</button>
       <button class="btn btn-ghost btn-sm" id="planButton" type="button" onclick="scrollToPlans()">Plans</button>
       <button class="btn btn-primary btn-sm" id="authButton" type="button" onclick="openAuth()">Sign in</button>
     </div>
@@ -436,6 +481,13 @@
       <span class="who" id="sceneCounter"></span>
     </div>
     <p class="sheet-note" id="sheetNote"></p>
+    <section class="practice" id="practice" hidden aria-labelledby="practiceHeading">
+      <div class="practice-head">
+        <h3 id="practiceHeading">Check yourself</h3>
+        <span class="mastery" id="practiceMastery"></span>
+      </div>
+      <div id="practiceBody"></div>
+    </section>
     <div class="paywall" id="paywall" hidden>
       <h3 id="paywallHeadline"></h3>
       <p id="paywallDetail"></p>
@@ -486,6 +538,17 @@
       <button class="btn btn-primary btn-block" type="submit">Unlock my plan</button>
     </form>
     <p class="dialog-alt"><button class="btn btn-ghost btn-sm" type="button" onclick="closeRedeem()" style="min-height:0;padding:0;text-decoration:underline">Cancel</button></p>
+  </div>
+</div>
+
+<div class="dialog" id="revisionDialog" role="dialog" aria-modal="true" aria-labelledby="revisionTitle">
+  <div class="dialog-card dialog-wide">
+    <div class="practice-head">
+      <h2 id="revisionTitle">Today's revision</h2>
+      <button class="sheet-close" type="button" aria-label="Close revision" onclick="closeRevision()">✕</button>
+    </div>
+    <p class="revision-sub" id="revisionSub">Five minutes on what you got wrong.</p>
+    <div id="revisionBody"></div>
   </div>
 </div>
 

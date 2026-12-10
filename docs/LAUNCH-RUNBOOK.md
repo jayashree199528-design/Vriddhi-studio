@@ -15,10 +15,17 @@ This is the operational checklist, not the strategy. If a step is not done, the 
 | Callable wiring | `functions/index.js` | Done |
 | Firestore security rules for B2C | `firestore.rules` | Done |
 | Storefront (public, anonymous) | `prep.html` + `prep.js` | Done · **12 tests pass** |
+| Practice, grading and spaced revision | `functions/practice-logic.js`, `b2c.js` | Done · 31 tests |
+| Razorpay order creation + checkout confirmation | `functions/b2c.js` | Done |
 | Storefront served at `/` | `firebase.json` rewrite | Done |
 | CI gates | `.github/workflows/ci.yml` | Done |
 
-Total: **64 automated tests** covering the paid-access boundary.
+Total: **111 automated tests** covering the paid-access boundary, grading, and the storefront.
+
+Two bugs were caught by the new module-load test that `node --check` cannot see, and both would have broken the deploy:
+
+1. The Razorpay secrets were declared *below* the callable that referenced them, so `require()` threw a temporal-dead-zone `ReferenceError`.
+2. `module.exports = {...}` at the bottom of `b2c.js` **replaced** the `exports.<name>` assignments, silently dropping all 16 callables from the bundle while the file still parsed cleanly.
 
 ### The three rules the module enforces
 
@@ -43,6 +50,7 @@ Total: **64 automated tests** covering the paid-access boundary.
 - [ ] Create a Razorpay account, complete KYC (**start now — this is the long pole, 3–7 working days**)
 - [ ] Create the three plans as Razorpay **Orders** (amounts come from `createPlanOrder`, so no Razorpay "Plan" objects are needed for a one-time purchase)
 - [ ] Store the key id client-side in `firebase-config.js` as `window.RAZORPAY_KEY_ID` (public, like the Firebase config)
+- [ ] `firebase functions:secrets:set RAZORPAY_KEY_ID` and `firebase functions:secrets:set RAZORPAY_KEY_SECRET` (server-side order creation and checkout verification)
 - [ ] `firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET`
 - [ ] Register the webhook URL in Razorpay: `https://asia-south1-vriddhi-studio.cloudfunctions.net/razorpayWebhook`, events `payment.captured` and `order.paid`
 - [ ] Test the webhook with Razorpay's test keys and the "resend" button; confirm the order flips to `paid` once and only once
@@ -50,6 +58,7 @@ Total: **64 automated tests** covering the paid-access boundary.
 ### Week of 29 Dec — content
 - [ ] Publish at least **50 lessons**; 200 is the honest target for a shelf worth browsing
 - [ ] Per subject, check coverage with `getCatalogCoverage` — a subject with 2 lessons and a ₹99 pass is a refund waiting to happen
+- [ ] Populate practice banks for at least the 20 most-viewed lessons (`generatePracticeBank` with a reviewed question array — 5 questions each is enough to start)
 - [ ] Generate **500 access codes** (`createAccessCodes`, batch `launch`) for campus ambassadors; store the printed list somewhere safe, they cannot be recovered
 - [ ] Verify every published lesson plays end to end on a real phone, on 4G, in Chrome and Safari
 
@@ -83,8 +92,9 @@ Run these in order; each must pass before you tell anyone the URL.
 3. Open a lesson → plays, narration works, note says "one of your three free lessons".
 4. Open it again → **no** second credit consumed.
 5. Open two more → paywall on the 4th.
-6. Buy a Subject Pass with a Razorpay test card → within ~10 s the plan shows active.
+6. Buy a Subject Pass with a Razorpay test card → the checkout handler confirms the signature and the plan shows active **immediately** (not after the webhook).
 7. Replay the same webhook from the Razorpay dashboard → **plan is not extended twice**.
+7b. Open a lesson → practice panel appears → answer all, submit → score and explanations render → open Revise → the missed question is queued for tomorrow.
 8. Redeem a launch code on a second account → single use confirmed; second attempt is refused.
 9. Sign out → catalogue still browsable anonymously; lesson tap asks for sign-in.
 10. Throttle to 3G → first screen usable in under ~5 s.
@@ -95,10 +105,11 @@ Run these in order; each must pass before you tell anyone the URL.
 
 Being explicit so nobody assumes it exists:
 
-- **No Razorpay server-side order creation call.** `createPlanOrder` records our order and returns the amount; the Razorpay Order must be created either by an additional callable or by passing `amount` to Checkout. Wiring that is the first task on 22 Dec.
+- **No Razorpay account yet.** The code now creates the real Razorpay order server-side and verifies the checkout signature, but it needs three secrets set before it can: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`. Until they exist, `createPlanOrder` fails with an honest "payments are being switched on" message and access codes still work.
 - **No server-rendered lesson pages.** The catalogue is client-fetched, so Google indexes the storefront but not individual lesson URLs. For SEO this matters in month 2, not launch week — the fix is a static page per lesson, not a rewrite.
 - **No video.** Playback is the live canvas plus browser narration, which is honest and needs no render pipeline. Server TTS + MP4 is the month-2 upgrade.
-- **No practice questions or revision queue.** The plan cards mention "practice questions included" — either ship them in the first fortnight or **remove that line before launch**, because a paid feature that does not exist is a refund, not a roadmap.
+- **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
+- **Offline audio is not built**, and the Annual card no longer claims it.
 
 That last point is the one to fix today: the copy is written for the product you are about to have, and copy is cheaper to change than a refund.
 

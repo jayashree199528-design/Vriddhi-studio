@@ -25,6 +25,12 @@ const state = {
   sceneIndex: 0,
   speaking: false,
   pendingLessonId: null,
+  // practice
+  practice: null,
+  answers: {},
+  graded: null,
+  submitting: false,
+  revision: null,
 };
 
 const TEMPLATE_PALETTES = [
@@ -452,6 +458,7 @@ async function openLesson(lessonId) {
     }
     state.scenes = data.lesson.scenes || [];
     state.sceneIndex = 0;
+    state.activeLessonId = lessonId;
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
     $('sheetSub').textContent = [data.lesson.program, data.lesson.subject, data.lesson.module]
@@ -460,7 +467,11 @@ async function openLesson(lessonId) {
       ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
       : 'Included in your plan. Re-open this lesson any time.';
     renderScene();
-    if (data.consumedFreeCredit) refreshEntitlement();
+    loadPractice(lessonId);
+    if (data.consumedFreeCredit) {
+      refreshEntitlement();
+      refreshRevisionButton();
+    }
   } catch (error) {
     showSheet('Could not open the lesson', friendlyError(error));
   }
@@ -481,6 +492,10 @@ function closeSheet() {
   if (sheetFrame) cancelAnimationFrame(sheetFrame);
   sheetFrame = null;
   state.scenes = [];
+  state.practice = null;
+  state.graded = null;
+  state.answers = {};
+  $('practice').hidden = true;
 }
 
 function renderPaywall(data) {
@@ -489,6 +504,7 @@ function renderPaywall(data) {
   state.scenes = (data.lesson?.previewScenes || []).slice(0, 1);
   state.sceneIndex = 0;
   if (state.scenes.length) renderScene();
+  $('practice').hidden = true;
   $('paywall').hidden = false;
   $('paywallHeadline').textContent = data.paywall?.headline || 'Unlock this lesson';
   $('paywallDetail').textContent = data.paywall?.detail || '';
@@ -694,21 +710,21 @@ const PLAN_COPY = {
     name: 'Subject Pass',
     price: '₹99',
     unit: 'for 90 days',
-    features: ['Every lesson in one subject', 'Practice questions included', 'Works across all your devices', 'Cheaper than a photocopy set'],
+    features: ['Every lesson in one subject', 'Practice questions and grading', 'Revision queue for what you miss', 'Cheaper than a photocopy set'],
     cta: 'Unlock a subject',
   },
   semester: {
     name: 'Semester',
     price: '₹199',
     unit: 'for one semester',
-    features: ['Every lesson in one programme + semester', 'Practice and revision queue', 'New lessons added free as they publish', 'Built for one exam, priced for one exam'],
+    features: ['Every lesson in one programme + semester', 'Practice, grading and revision queue', 'New lessons added free as they publish', 'Built for one exam, priced for one exam'],
     cta: 'Take the semester',
   },
   annual: {
     name: 'Annual',
     price: '₹499',
     unit: 'for a full year',
-    features: ['Everything in the catalogue', 'All programmes and semesters', 'Offline audio download', 'Best value if you have more than one semester left'],
+    features: ['Everything in the catalogue', 'All programmes and semesters', 'Practice and revision included', 'Best value if you have more than one semester left'],
     cta: 'Go annual',
   },
 };
@@ -792,7 +808,9 @@ async function launchCheckout(order) {
     toast('Could not reach the payment window. Check your connection and try again.');
     return;
   }
-  const key = window.RAZORPAY_KEY_ID;
+  // The key id arrives with the order: the browser never holds a pricing or
+  // configuration source of its own.
+  const key = order.keyId || window.RAZORPAY_KEY_ID;
   if (!key) {
     toast('Payments are being switched on. Use an access code from your campus representative, or try again shortly.');
     return;
@@ -808,10 +826,27 @@ async function launchCheckout(order) {
     prefill: { email: state.user.email || '' },
     notes: { orderId: order.orderId, uid: state.user.uid },
     theme: { color: '#315b49' },
-    handler: () => {
-      toast('Payment received. Your plan will be active in a moment.');
-      // Webhook activates the plan; poll once so the UI catches up without a reload.
-      setTimeout(refreshEntitlement, 4000);
+    handler: async (response) => {
+      // Razorpay Checkout hands back a signed handshake. Confirming it server
+      // side activates the plan immediately; the webhook remains the backstop
+      // if the learner closes the tab before this resolves.
+      toast('Payment received. Activating your plan…');
+      try {
+        await call('confirmCheckoutPayment', {
+          orderId: order.orderId,
+          razorpayOrderId: response.razorpay_order_id,
+          razorpayPaymentId: response.razorpay_payment_id,
+          razorpaySignature: response.razorpay_signature,
+        });
+        toast('Your plan is active. Enjoy the lessons.');
+        await refreshEntitlement();
+        await refreshRevisionButton();
+      } catch (error) {
+        // Never tell a paying learner the payment failed because a network
+        // call did: the webhook may still activate it a few seconds later.
+        toast('Payment received. Your plan will appear shortly.');
+        setTimeout(refreshEntitlement, 6000);
+      }
     },
     modal: {
       ondismiss: () => toast('Payment window closed. Nothing was charged.'),
@@ -873,6 +908,241 @@ async function refreshEntitlement() {
   }
 }
 
+
+// ── practice ────────────────────────────────────────────────────────────────
+/* Questions arrive from the server with answers already stripped, so this
+ * module cannot "know" the right option until the attempt is graded. That is
+ * the point: the UI must not be the source of truth for grading. */
+
+async function loadPractice(lessonId) {
+  const panel = $('practice');
+  const body = $('practiceBody');
+  const mastery = $('practiceMastery');
+  panel.hidden = false;
+  body.innerHTML = '<p class="qresult">Loading practice…</p>';
+  mastery.textContent = '';
+  state.practice = null;
+  state.answers = {};
+  state.graded = null;
+
+  try {
+    const data = await call('getLessonPractice', { lessonId });
+    if (!data.allowed) {
+      // A learner can open a lesson but be outside the practice scope only if
+      // the plan changed mid-session; render it as a small, non-blocking note.
+      body.innerHTML = '<p class="qresult">Practice is included with the paid plans.</p>';
+      return;
+    }
+    if (!data.questions || !data.questions.length) {
+      body.innerHTML = `<p class="qresult">${esc(data.unavailable || 'Practice for this lesson is being prepared.')}</p>`;
+      return;
+    }
+    state.practice = data;
+    renderPractice();
+  } catch (error) {
+    body.innerHTML = `<p class="qresult">${esc(friendlyError(error))}</p>`;
+  }
+}
+
+function renderPractice() {
+  const data = state.practice;
+  const body = $('practiceBody');
+  if (!data) return;
+
+  if (data.mastery && data.mastery.total) {
+    $('practiceMastery').textContent = `${data.mastery.mastery}% secure`;
+  } else {
+    $('practiceMastery').textContent = '';
+  }
+
+  if (state.graded) {
+    renderPracticeResult();
+    return;
+  }
+
+  body.innerHTML = data.questions.map((question, index) => `
+    <div class="qcard">
+      <p class="qtext">${index + 1}. ${esc(question.question)}</p>
+      <div class="opts" role="group" aria-label="Question ${index + 1}">
+        ${question.options.map((option, optionIndex) => `
+          <button class="opt" type="button"
+            aria-pressed="${state.answers[question.id] === optionIndex}"
+            onclick="chooseAnswer(${JSON.stringify(question.id)}, ${optionIndex})">
+            <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
+            <span>${esc(option)}</span>
+          </button>`).join('')}
+      </div>
+    </div>`).join('') + `
+    <div class="practice-actions">
+      <button class="btn btn-primary btn-sm" type="button" id="practiceSubmit" onclick="submitPractice()">
+        Check my answers
+      </button>
+      <span class="who" id="practiceHint">${Object.keys(state.answers).length} of ${data.questions.length} answered</span>
+    </div>`;
+}
+
+function chooseAnswer(questionId, optionIndex) {
+  if (state.graded || state.submitting) return;
+  state.answers[questionId] = optionIndex;
+  renderPractice();
+}
+
+async function submitPractice() {
+  if (!state.practice || state.submitting) return;
+  const unanswered = state.practice.questions.filter(question => state.answers[question.id] === undefined);
+  if (unanswered.length) {
+    toast(`Answer all ${state.practice.questions.length} questions before checking — or leave them blank and they count as wrong.`);
+  }
+  state.submitting = true;
+  const button = $('practiceSubmit');
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Checking…';
+  }
+
+  try {
+    const data = await call('submitPracticeAttempt', {
+      lessonId: state.activeLessonId,
+      // A stable id makes the request idempotent: a retry cannot double-count.
+      attemptId: `att-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      answers: state.answers,
+    });
+    state.graded = data;
+    renderPractice();
+    refreshRevisionButton();
+  } catch (error) {
+    toast(friendlyError(error));
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Check my answers';
+    }
+  } finally {
+    state.submitting = false;
+  }
+}
+
+function renderPracticeResult() {
+  const grade = state.graded;
+  const data = state.practice;
+  const body = $('practiceBody');
+
+  body.innerHTML = `
+    <div class="practice-score">
+      <div class="big">${grade.correct}/${grade.total}</div>
+      <p>${grade.passed
+        ? 'That is a pass. The missed ones will come back in your revision queue.'
+        : 'Not quite. The ones you missed are now in your revision queue for tomorrow.'}</p>
+    </div>
+    ${data.questions.map((question, index) => {
+      const result = grade.results.find(item => item.id === question.id) || {};
+      return `
+      <div class="qcard">
+        <p class="qtext">${index + 1}. ${esc(question.question)}</p>
+        <div class="opts">
+          ${question.options.map((option, optionIndex) => {
+            const isAnswer = optionIndex === result.answerIndex;
+            const isChosen = optionIndex === result.chosen;
+            const cls = isAnswer ? ' correct' : (isChosen ? ' wrong' : '');
+            return `
+            <button class="opt${cls}" type="button" disabled>
+              <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
+              <span>${esc(option)}${isAnswer ? ' · correct' : (isChosen ? ' · your answer' : '')}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${result.explanation ? `<p class="qresult"><b>Why:</b> ${esc(result.explanation)}</p>` : ''}
+      </div>`;
+    }).join('')}
+    <div class="practice-actions">
+      <button class="btn btn-sm" type="button" onclick="retryPractice()">Try again</button>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="openRevision()">Go to revision</button>
+    </div>`;
+}
+
+function retryPractice() {
+  state.graded = null;
+  state.answers = {};
+  renderPractice();
+}
+
+// ── revision ────────────────────────────────────────────────────────────────
+
+async function openRevision() {
+  if (!state.user) {
+    openAuth('Sign in to keep a revision queue.');
+    return;
+  }
+  const dialog = $('revisionDialog');
+  const body = $('revisionBody');
+  dialog.classList.add('open');
+  body.innerHTML = '<p class="qresult">Loading your queue…</p>';
+  $('revisionSub').textContent = 'Five minutes on what you got wrong.';
+
+  try {
+    const data = await call('getRevisionQueue');
+    state.revision = data;
+    renderRevision();
+  } catch (error) {
+    body.innerHTML = `<p class="qresult">${esc(friendlyError(error))}</p>`;
+  }
+}
+
+function closeRevision() {
+  $('revisionDialog').classList.remove('open');
+}
+
+function renderRevision() {
+  const data = state.revision;
+  const body = $('revisionBody');
+  if (!data) return;
+
+  if (!data.items.length) {
+    body.innerHTML = `
+      <div class="practice-score">
+        <div class="big">All clear</div>
+        <p>Nothing is due today. Practise a lesson and anything you miss will appear here tomorrow.</p>
+      </div>
+      <div class="practice-actions">
+        <button class="btn btn-primary btn-sm" type="button" onclick="closeRevision();scrollToCatalogue()">Find a lesson</button>
+      </div>`;
+    return;
+  }
+
+  $('revisionSub').textContent = `${data.items.length} question${data.items.length === 1 ? '' : 's'} due${data.moreDue ? ` · ${data.moreDue} more later` : ''}`;
+
+  body.innerHTML = data.items.map((item, index) => `
+    <div class="qcard">
+      <div class="revision-topic">${esc(item.subject || 'Lesson')}${item.topic ? ' · ' + esc(item.topic) : ''}</div>
+      <p class="qtext">${index + 1}. ${esc(item.question.question)}</p>
+      <div class="opts" role="group" aria-label="Revision question ${index + 1}">
+        ${item.question.options.map((option, optionIndex) => `
+          <button class="opt" type="button"
+            aria-pressed="${state.answers[item.question.id] === optionIndex}"
+            onclick="chooseAnswer(${JSON.stringify(item.question.id)}, ${optionIndex})">
+            <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
+            <span>${esc(option)}</span>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+async function refreshRevisionButton() {
+  const button = $('reviseButton');
+  if (!button) return;
+  if (!state.user) {
+    button.hidden = true;
+    return;
+  }
+  try {
+    const data = await call('getRevisionQueue');
+    button.hidden = false;
+    button.textContent = data.dueCount ? `Revise (${data.dueCount})` : 'Revise';
+  } catch (_) {
+    button.hidden = false;
+    button.textContent = 'Revise';
+  }
+}
+
 // ── boot ────────────────────────────────────────────────────────────────────
 function renderAuthState() {
   const button = $('authButton');
@@ -885,6 +1155,8 @@ function renderAuthState() {
   } else {
     button.textContent = 'Sign in';
     button.onclick = () => openAuth();
+    const revise = $('reviseButton');
+    if (revise) revise.hidden = true;
     who.hidden = true;
     who.textContent = '';
   }
@@ -907,13 +1179,14 @@ function boot() {
   // Escape closes whichever layer is open, topmost first.
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if ($('redeemDialog').classList.contains('open')) closeRedeem();
+    if ($('revisionDialog').classList.contains('open')) closeRevision();
+    else if ($('redeemDialog').classList.contains('open')) closeRedeem();
     else if ($('authDialog').classList.contains('open')) closeAuth();
     else if ($('sheet').classList.contains('open')) closeSheet();
   });
 
   // Click the backdrop to dismiss.
-  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet]]) {
+  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet], ['revisionDialog', closeRevision]]) {
     const el = $(id);
     el.addEventListener('click', (event) => {
       if (event.target === el) close();
@@ -948,7 +1221,10 @@ function initBackend() {
     state.auth.onAuthStateChanged((user) => {
       state.user = user;
       renderAuthState();
-      if (user) refreshEntitlement();
+      if (user) {
+        refreshEntitlement();
+        refreshRevisionButton();
+      }
       else {
         state.entitlement = null;
         renderPlans();
@@ -973,6 +1249,12 @@ window.VriddhiPrep = {
   state,
   drawStage,
   initBackend,
+  loadPractice,
+  renderPractice,
+  chooseAnswer,
+  submitPractice,
+  openRevision,
+  renderRevision,
   esc,
   friendlyError,
   renderPlans,

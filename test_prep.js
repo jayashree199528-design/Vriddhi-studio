@@ -59,7 +59,16 @@ function canvasContext() {
   };
 }
 
-function createHarness({ user = null, entitlements = null, catalogue = [], lessonResult = null, failCalls = false } = {}) {
+function createHarness({
+  user = null,
+  entitlements = null,
+  catalogue = [],
+  lessonResult = null,
+  failCalls = false,
+  practiceResponse = { allowed: true, questions: [], passMark: 60 },
+  gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
+  revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
+} = {}) {
   const elements = new Map();
   const calls = [];
 
@@ -84,6 +93,10 @@ function createHarness({ user = null, entitlements = null, catalogue = [], lesso
     getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
     createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
     redeemAccessCode: () => ({ ok: true, planId: 'subject_pass', planName: 'Subject Pass' }),
+    getLessonPractice: () => practiceResponse,
+    submitPracticeAttempt: (data) => gradeResponse(data),
+    getRevisionQueue: () => revisionResponse,
+    confirmCheckoutPayment: () => ({ ok: true }),
   };
 
   const firebase = {
@@ -335,6 +348,164 @@ async function testPlanCopyMatchesServerPrices() {
   assert.equal(api.PLAN_COPY.annual.price, `₹${PLANS.annual.pricePaise / 100}`);
 }
 
+
+async function testPracticeStripsAnswersBeforeDisplay() {
+  const practice = {
+    allowed: true,
+    passMark: 60,
+    mastery: { mastery: 0, total: 0, secure: 0 },
+    questions: [
+      { id: 'q1', question: 'What is elasticity?', options: ['A', 'B', 'C', 'D'], skill: 'recall' },
+      { id: 'q2', question: 'Second?', options: ['A', 'B', 'C', 'D'], skill: 'recall' },
+    ],
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, practiceResponse: practice });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('What is elasticity?'), 'questions must render');
+  assert.equal(html.includes('answerIndex'), false, 'the answer index must never be rendered');
+  assert.equal(html.includes('correct'), false, 'nothing may reveal the answer before grading');
+  assert.equal(prep.state.practice.questions.length, 2);
+}
+
+async function testChoosingAnAnswerMarksItWithoutSubmitting() {
+  const practice = {
+    allowed: true,
+    questions: [{ id: 'q1', question: 'Q?', options: ['A', 'B', 'C', 'D'] }],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, practiceResponse: practice });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+
+  prep.chooseAnswer('q1', 2);
+  assert.equal(prep.state.answers.q1, 2);
+  assert.equal(harness.calls.some((c) => c.name === 'submitPracticeAttempt'), false, 'choosing must not submit');
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('aria-pressed="true"'), 'the chosen option must be marked for assistive tech');
+}
+
+async function testSubmittingSendsAnswersAndRendersResults() {
+  const practice = {
+    allowed: true,
+    questions: [
+      { id: 'q1', question: 'First?', options: ['A', 'B', 'C', 'D'] },
+      { id: 'q2', question: 'Second?', options: ['A', 'B', 'C', 'D'] },
+    ],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const grade = {
+    correct: 1, total: 2, percent: 50, passed: false, mistakes: ['q2'],
+    results: [
+      { id: 'q1', chosen: 1, answerIndex: 1, correct: true, explanation: 'Because reasons.' },
+      { id: 'q2', chosen: 0, answerIndex: 2, correct: false, explanation: 'It is option C.' },
+    ],
+  };
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    practiceResponse: practice,
+    gradeResponse: () => grade,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+  prep.chooseAnswer('q1', 1);
+  prep.chooseAnswer('q2', 0);
+  await prep.submitPractice();
+  await flush();
+
+  const submitCall = harness.calls.find((c) => c.name === 'submitPracticeAttempt');
+  assert.ok(submitCall, 'the attempt must be submitted to the server');
+  // The answers object is created inside the vm realm, so compare by value
+  // rather than by prototype identity.
+  assert.equal(JSON.stringify(submitCall.data.answers), JSON.stringify({ q1: 1, q2: 0 }));
+  assert.ok(submitCall.data.attemptId, 'an attempt id is required for idempotency');
+
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('1/2'), 'the score must be shown');
+  assert.ok(html.includes('It is option C'), 'the explanation is revealed only after grading');
+  assert.ok(html.includes('· correct'), 'the right option must be marked');
+  assert.ok(html.includes('· your answer'), 'the wrong choice must be marked');
+}
+
+async function testPracticeIsHiddenWhenTheLessonIsPaywalled() {
+  const lessonResult = {
+    allowed: false,
+    reason: 'free_limit_reached',
+    paywall: { headline: 'Limit', detail: 'Buy', suggestedPlan: 'subject_pass', scopeHint: 'Micro' },
+    lesson: { topic: 'Locked', previewScenes: [] },
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, lessonResult });
+  await flush();
+  harness.document.getElementById('practice').hidden = false;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l2');
+  await flush();
+  assert.equal(harness.document.getElementById('practice').hidden, true, 'practice must not be offered on a paywalled lesson');
+}
+
+async function testRevisionQueueRendersAndHandlesEmpty() {
+  const revision = {
+    dueCount: 2,
+    moreDue: 3,
+    items: [
+      { lessonId: 'l1', subject: 'Microeconomics', topic: 'Elasticity', question: { id: 'q1', question: 'Why?', options: ['A', 'B', 'C', 'D'] } },
+      { lessonId: 'l2', subject: 'Physics', topic: 'Ohm', question: { id: 'q2', question: 'How?', options: ['A', 'B', 'C', 'D'] } },
+    ],
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, revisionResponse: revision });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openRevision();
+  await flush();
+
+  const html = harness.document.getElementById('revisionBody').innerHTML;
+  assert.ok(html.includes('Why?'));
+  assert.ok(html.includes('Microeconomics'), 'the subject context must be shown');
+  assert.match(harness.document.getElementById('revisionSub').textContent, /3 more later/);
+}
+
+async function testEmptyRevisionQueueIsEncouragingNotBlank() {
+  const harness = createHarness({ user: { uid: 'u1' }, revisionResponse: { items: [], dueCount: 0, moreDue: 0 } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openRevision();
+  await flush();
+  const html = harness.document.getElementById('revisionBody').innerHTML;
+  assert.ok(/All clear/i.test(html), 'an empty queue must say so plainly');
+  assert.ok(/tomorrow/i.test(html), 'and explain how items get there');
+}
+
+async function testPracticeWithoutABankExplainsRatherThanFailing() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    practiceResponse: { allowed: true, questions: [], unavailable: 'Practice for this lesson is being prepared.' },
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(/being prepared/i.test(html), 'a missing bank must be stated honestly');
+}
+
+async function testPlanCopyClaimsOnlyWhatIsBuilt() {
+  const { api } = createHarness();
+  const all = Object.values(api.PLAN_COPY).flatMap((plan) => plan.features).join(' ').toLowerCase();
+  // Every promise on a price card must correspond to something in the build.
+  for (const promise of ['practice', 'revision']) {
+    assert.ok(all.includes(promise), `plan cards should mention ${promise} because it now exists`);
+  }
+  assert.equal(all.includes('offline audio'), false, 'offline audio is not built, so it must not be sold');
+}
+
 // ── runner ──────────────────────────────────────────────────────────────────
 
 const tests = [
@@ -350,6 +521,14 @@ const tests = [
   testCanvasRendererToleratesEmptyAndHostileScenes,
   testPalettesAreDefinedForEverySceneIndex,
   testPlanCopyMatchesServerPrices,
+  testPracticeStripsAnswersBeforeDisplay,
+  testChoosingAnAnswerMarksItWithoutSubmitting,
+  testSubmittingSendsAnswersAndRendersResults,
+  testPracticeIsHiddenWhenTheLessonIsPaywalled,
+  testRevisionQueueRendersAndHandlesEmpty,
+  testEmptyRevisionQueueIsEncouragingNotBlank,
+  testPracticeWithoutABankExplainsRatherThanFailing,
+  testPlanCopyClaimsOnlyWhatIsBuilt,
 ];
 
 (async () => {
