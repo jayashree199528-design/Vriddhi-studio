@@ -13,6 +13,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/allowedUsers/$(request.auth.uid)).data.role in ['author', 'reviewer', 'owner'];
     }
 
+    // ── internal authoring (unchanged) ──────────────────────────────────────
+
     // This allow-list can only be edited from the Firebase console/Admin SDK.
     // The app client cannot read, create, update, or delete these documents.
     match /allowedUsers/{uid} {
@@ -26,10 +28,68 @@ service cloud.firestore {
 
     // Shared internal drafts are visible only to explicitly assigned staff.
     // All creation, editing, review and approval writes go through callable functions.
-    // Approved items are still internal in this prototype; there is no B2C read path.
     match /internalLessons/{lessonId} {
       allow read: if isInternalMember();
       allow write: if false;
+    }
+
+    // ── Vriddhi Prep — B2C module ───────────────────────────────────────────
+
+    // The public catalogue is readable by anyone, signed in or not: it is the
+    // shop window and the surface search engines index.
+    //
+    // Writes are denied outright. Publishing happens through
+    // `publishLessonToCatalog`, so an approved lesson can only reach customers
+    // via an audited staff action — never from a browser.
+    //
+    // Note what is NOT in this document: the internal review state, author and
+    // reviewer emails, and the full deck. `toCatalogEntry` whitelists the
+    // fields, and the deck is served by the `getLesson` callable only after an
+    // entitlement check.
+    match /prepCatalog/{lessonId} {
+      allow read: if resource.data.status == 'published';
+      allow write: if false;
+    }
+
+    // A learner may read their own plan so the UI can show days remaining.
+    // They may never write it: `resolveAccount` treats the client as untrusted,
+    // and granting a plan requires a verified payment or an owner-issued code.
+    match /entitlements/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Order records and access codes are server-only. An access code document
+    // is keyed by the HASH of the code, but it still must not be readable: a
+    // readable hash lets anyone test candidate codes offline.
+    // Practice banks hold the answers, so they are server-only. A learner gets
+    // questions through `getLessonPractice`, which strips answerIndex first.
+    match /practiceQuestions/{lessonId} {
+      allow read, write: if false;
+    }
+
+    // Progress is the learner's own record: readable so a dashboard can render
+    // without a callable, writable only through `submitPracticeAttempt` so an
+    // attempt cannot be replayed or its score edited.
+    match /prepProgress/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+      match /lessons/{lessonId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+      match /attempts/{attemptId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    match /prepOrders/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /accessCodes/{codeHash} {
+      allow read, write: if false;
     }
 
     match /{document=**} {

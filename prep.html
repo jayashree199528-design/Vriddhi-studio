@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <!-- SEO: this is the page that has to rank. The catalogue pages are the
+       product; anonymous access is what makes them findable. -->
+  <title>Vriddhi Prep — Four-minute animated concept explainers for Indian degree courses</title>
+  <meta name="description" content="Every concept you are stuck on, explained in about four minutes, by an animated lesson reviewed by an academic before it ships. B.Com, B.Sc, BBA and BA — semester-wise.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Vriddhi Prep — the concept you're stuck on, explained in four minutes">
+  <meta property="og:description" content="Animated, human-reviewed concept explainers for Indian undergraduate syllabi. Three free lessons every month.">
+  <meta property="og:site_name" content="Vriddhi Prep">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://vriddhi-studio.web.app/prep.html">
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f5ef;
+      --paper-deep: #f0eee6;
+      --surface: #fffefa;
+      --surface-muted: #f4f2eb;
+      --ink: #26372f;
+      --ink-soft: #43574b;
+      --muted: #58635c;
+      --line: #e2ded4;
+      --forest: #315b49;
+      --forest-dark: #254736;
+      --forest-soft: #e8efe8;
+      --terracotta: #a8553b;
+      --gold: #b8934d;
+      --danger: #9c3d2f;
+      --shadow-sm: 0 5px 18px rgba(40, 53, 44, .06);
+      --shadow-md: 0 18px 48px rgba(40, 53, 44, .1);
+      --focus: 0 0 0 3px rgba(83, 133, 104, .28);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 0; box-shadow: var(--focus); border-radius: 6px; }
+    a { color: var(--forest-dark); }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.18; margin: 0; }
+    .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; z-index: 50;
+      background: var(--forest); color: #fff; padding: 10px 16px; border-radius: 0 0 8px 0;
+    }
+    .skip-link:focus { left: 0; }
+
+    /* header */
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 245, 239, .92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px 11px 11px 4px;
+      background: var(--forest); color: #f3f8f1;
+      display: grid; place-items: center;
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
+    .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .who { font-size: 12px; color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 44px; padding: 0 18px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface);
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn-primary:hover { background: var(--forest-dark); }
+    .btn-ghost { background: transparent; }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+
+    /* hero */
+    .hero { padding: 56px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 44px; align-items: center; }
+    .eyebrow {
+      display: inline-block; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+      color: var(--forest-dark); background: var(--forest-soft);
+      padding: 5px 11px; border-radius: 999px; margin-bottom: 18px; font-weight: 700;
+    }
+    .hero h1 { font-size: clamp(32px, 4.4vw, 50px); letter-spacing: -.9px; }
+    .hero h1 em { font-style: normal; color: var(--forest); }
+    .hero p.lede { font-size: 17px; color: var(--ink-soft); margin: 18px 0 26px; max-width: 46ch; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .hero-note { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+
+    /* the animated slide preview */
+    .stage-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+      padding: 14px; box-shadow: var(--shadow-md);
+    }
+    .stage {
+      position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
+      background: #145e61; color: #f6fcf8; padding: 26px 26px 54px; display: flex; flex-direction: column;
+    }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; height: 100%; max-width: 62%; }
+    /* A scene with no diagram gets the whole stage for its copy. */
+    .stage-wide-copy .stage-body { max-width: 100%; }
+    .stage-wide-copy canvas { opacity: 0; }
+    .stage-kicker { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .8; font-weight: 700; }
+    .stage h2 { font-size: clamp(17px, 2vw, 23px); letter-spacing: -.3px; }
+    .stage p { margin: 0; font-size: 12.5px; line-height: 1.5; opacity: .93; }
+    .stage ol { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; }
+    .stage-foot {
+      position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stage-foot .dots { display: flex; gap: 5px; flex: 1; }
+    .stage-foot .dot { width: 18px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); }
+    .stage-foot .dot.on { background: rgba(255,255,255,.92); }
+    .stage-play {
+      width: 34px; height: 34px; border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.94); color: #17372f; display: grid; place-items: center; font-size: 12px;
+    }
+    .stage-caption { font-size: 12px; color: var(--muted); padding: 10px 4px 2px; display: flex; gap: 6px; align-items: center; }
+    .stage-caption b { color: var(--ink); }
+
+    /* credibility strip */
+    .strip { border-block: 1px solid var(--line); background: var(--surface-muted); }
+    .strip-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 18px 0; }
+    .strip div { font-size: 12.5px; color: var(--ink-soft); display: flex; gap: 9px; align-items: flex-start; }
+    .strip b { display: block; color: var(--ink); font-size: 13px; }
+    .tick { color: var(--forest); flex: 0 0 auto; margin-top: 2px; }
+
+    /* sections */
+    section.block { padding: 52px 0; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; flex-wrap: wrap; }
+    .section-head h2 { font-size: clamp(23px, 2.6vw, 31px); letter-spacing: -.5px; }
+    .section-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
+
+    /* filters */
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .chip {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+      border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600;
+    }
+    .chip[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: #fff; }
+
+    /* catalogue */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: left;
+      transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); border-color: #d3cfc3; }
+    .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 10px; letter-spacing: .9px; text-transform: uppercase; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; background: var(--forest-soft); color: var(--forest-dark);
+    }
+    .tag.free { background: #fbf1de; color: #7d5a17; }
+    .card h3 { font-size: 18px; letter-spacing: -.2px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-meta { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+    .card-meta .dot-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); }
+
+    /* states */
+    .state {
+      border: 1px dashed var(--line); border-radius: var(--radius); padding: 34px 24px;
+      text-align: center; color: var(--muted); background: var(--surface);
+    }
+    .state strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 6px; font-family: var(--serif); }
+    .state p { margin: 0 auto; max-width: 52ch; font-size: 13.5px; }
+
+    /* pricing */
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .plan {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative;
+    }
+    .plan.featured { border-color: var(--forest); box-shadow: var(--shadow-sm); }
+    .plan-badge {
+      position: absolute; top: -11px; left: 18px; background: var(--forest); color: #fff;
+      font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .plan h3 { font-size: 19px; }
+    .price { font-family: var(--serif); font-size: 32px; letter-spacing: -.8px; }
+    .price small { font-family: var(--sans); font-size: 12.5px; color: var(--muted); font-weight: 400; letter-spacing: 0; }
+    .plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 13px; color: var(--ink-soft); }
+    .plan li { display: flex; gap: 8px; align-items: flex-start; }
+    .plan .btn { margin-top: auto; }
+
+    /* lesson viewer */
+    .sheet {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      background: rgba(24, 34, 29, .55); backdrop-filter: blur(3px);
+      padding: 20px; overflow-y: auto;
+    }
+    .sheet.open { display: block; }
+    .sheet-panel {
+      width: min(880px, 100%); margin: 24px auto; background: var(--surface);
+      border-radius: 18px; box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .sheet-head { display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px 0; }
+    .sheet-head h2 { font-size: 22px; letter-spacing: -.3px; }
+    .sheet-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    .sheet-close {
+      margin-left: auto; width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface); flex: 0 0 auto;
+    }
+    .sheet-stage { margin: 16px 22px 0; }
+    .sheet-stage .stage { aspect-ratio: 16 / 9; }
+    .sheet-controls { display: flex; align-items: center; gap: 8px; padding: 12px 22px; flex-wrap: wrap; }
+    .sheet-controls .spacer { margin-left: auto; }
+    .sheet-note { padding: 0 22px 18px; font-size: 12px; color: var(--muted); }
+    .paywall {
+      margin: 16px 22px 22px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface-muted); padding: 22px;
+    }
+    .paywall h3 { font-size: 19px; margin-bottom: 6px; }
+    .paywall p { margin: 0 0 14px; font-size: 13.5px; color: var(--ink-soft); }
+    .paywall-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+    .plan-note {
+      font-size: 11.5px; line-height: 1.45; color: var(--muted);
+      margin: 0 0 2px; min-height: 2.9em;
+    }
+
+    /* catalogue cards */
+    .card { display: flex; flex-direction: column; gap: 7px; text-align: left; }
+    .card .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tag.owned { background: var(--forest); color: #f3f8f1; border-color: transparent; }
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: auto; padding-top: 9px; border-top: 1px solid var(--line);
+      font-size: 11.5px; color: var(--muted);
+    }
+    .card-inside { font-variant-numeric: tabular-nums; }
+    .card-go { font-weight: 650; color: var(--forest); white-space: nowrap; }
+    .card:hover .card-go { text-decoration: underline; }
+    .card-owned { border-color: #cfdcd2; background: #fbfdfa; }
+
+    .demo-badge {
+      font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 700;
+      color: #7d5a17; background: #fbf1de; border: 1px solid #ecd9ac;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .demo-notice {
+      border: 1px dashed #d9c9a5; background: #fdf8ec; border-radius: 10px;
+      padding: 11px 13px; font-size: 12.5px; color: #6b5a34; margin-bottom: 14px;
+    }
+    .demo-pay-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+    }
+    .demo-pay-row:last-child { border-bottom: 0; }
+    .demo-pay-row code { font-size: 11.5px; color: var(--muted); }
+
+    /* practice */
+    .practice { margin: 6px 22px 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .practice-head h3 { font-size: 18px; }
+    .mastery {
+      font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+      color: var(--forest-dark); background: var(--forest-soft); padding: 4px 9px; border-radius: 999px;
+    }
+    .qcard { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; background: var(--surface); }
+    .qcard p.qtext { margin: 0 0 12px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex; align-items: flex-start; gap: 10px; text-align: left;
+      border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
+      padding: 11px 13px; font-size: 13.5px; line-height: 1.45; transition: border-color .12s, background .12s;
+    }
+    .opt:hover:not(:disabled) { border-color: #c9c4b6; }
+    .opt[aria-pressed="true"] { border-color: var(--forest); background: var(--forest-soft); }
+    .opt .key {
+      flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 11px; font-weight: 700; background: var(--surface-muted); color: var(--ink-soft);
+    }
+    .opt[aria-pressed="true"] .key { background: var(--forest); color: #fff; }
+    .opt.correct { border-color: #2f6b4f; background: #e9f3ea; }
+    .opt.wrong { border-color: #a8513c; background: #fbeeea; }
+    .opt:disabled { cursor: default; }
+    .qresult { margin-top: 10px; font-size: 12.5px; color: var(--ink-soft); }
+    .qresult b { color: var(--ink); }
+    .practice-actions { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+    .practice-score {
+      border: 1px solid var(--line); border-radius: 12px; padding: 18px;
+      background: var(--surface-muted); text-align: center; margin-bottom: 12px;
+    }
+    .practice-score .big { font-family: var(--serif); font-size: 34px; letter-spacing: -1px; }
+    .practice-score p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    /* revision */
+    .dialog-wide { width: min(620px, 100%); max-height: 86vh; overflow-y: auto; }
+    .revision-sub { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+    .revision-topic {
+      font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+      font-weight: 700; margin-bottom: 5px;
+    }
+
+    /* dialog */
+    .dialog {
+      position: fixed; inset: 0; z-index: 60; display: none; place-items: center;
+      background: rgba(24, 34, 29, .5); padding: 20px;
+    }
+    .dialog.open { display: grid; }
+    .dialog-card {
+      width: min(400px, 100%); background: var(--surface); border-radius: 16px;
+      padding: 24px; box-shadow: var(--shadow-md);
+    }
+    .dialog-card h2 { font-size: 21px; margin-bottom: 6px; }
+    .dialog-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .field { display: grid; gap: 6px; margin-bottom: 13px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .field input {
+      min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; background: var(--surface); font-size: 14px;
+    }
+    .error-text { color: var(--danger); font-size: 12.5px; min-height: 18px; margin: 6px 0 0; }
+    .dialog-alt { font-size: 12.5px; color: var(--muted); margin-top: 14px; text-align: center; }
+
+    /* toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px);
+      background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 10px;
+      font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 80;
+      max-width: min(460px, calc(100% - 32px)); text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* footer */
+    footer { border-top: 1px solid var(--line); padding: 30px 0 44px; color: var(--muted); font-size: 12.5px; }
+    .footer-inner { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between; }
+    .footer-links { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+      .strip-inner { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding: 34px 0 26px; }
+      section.block { padding: 36px 0; }
+      .strip-inner { grid-template-columns: 1fr; gap: 12px; }
+      .sheet { padding: 0; }
+      .sheet-panel { margin: 0; border-radius: 0; min-height: 100%; }
+      .sheet-stage, .sheet-controls, .sheet-note, .paywall { margin-inline: 14px; padding-inline: 0; }
+      .sheet-head { padding-inline: 14px; }
+      .top-inner { min-height: 58px; gap: 10px; }
+      .who { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#catalogue">Skip to the lessons</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="./prep.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 12 4l8 15H4Z"/><path d="M8.5 15h7M12 11l4 8"/></svg>
+      </span>
+      <span><strong>Vriddhi Prep</strong><small>Concept explainers</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="who" id="whoLabel" hidden></span>
+      <span class="demo-badge" id="demoBadge" hidden title="No real payments are taken in this preview">Demo</span>
+      <button class="btn btn-ghost btn-sm" id="reviseButton" type="button" onclick="openRevision()" hidden>Revise</button>
+      <button class="btn btn-ghost btn-sm" id="planButton" type="button" onclick="scrollToPlans()">Plans</button>
+      <button class="btn btn-primary btn-sm" id="authButton" type="button" onclick="openAuth()">Sign in</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Reviewed by an academic before it ships</span>
+        <h1>The concept you're stuck on, explained in <em>four minutes</em>.</h1>
+        <p class="lede">
+          Animated, narration-ready explainers for Indian undergraduate syllabi — one idea, one worked example,
+          one memory cue. No 40-minute video, no scrolling a PDF at midnight.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" type="button" onclick="scrollToCatalogue()">Browse the lessons</button>
+          <button class="btn" type="button" onclick="scrollToPlans()">See plans</button>
+        </div>
+        <p class="hero-note" id="heroNote">Three free lessons every month. No card needed.</p>
+      </div>
+
+      <div class="stage-card">
+        <div class="stage" id="heroStage" data-template="campus" aria-hidden="true">
+          <canvas id="heroCanvas" aria-hidden="true"></canvas>
+          <div class="stage-body">
+            <div class="stage-kicker" id="heroKicker">TODAY'S IDEA</div>
+            <h2 id="heroTitle">Price elasticity of demand</h2>
+            <p id="heroCopy">Elasticity is about responsiveness, not direction: how much quantity reacts when the price moves.</p>
+            <ol id="heroSteps" hidden></ol>
+          </div>
+          <div class="stage-foot">
+            <div class="dots" id="heroDots"></div>
+          </div>
+        </div>
+        <p class="stage-caption"><b>Live preview</b> · this canvas is the actual lesson renderer, not a screenshot.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div class="wrap strip-inner">
+      <div>
+        <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+        <span><b>Human-reviewed</b>A second reviewer approves every lesson before it reaches you.</span>
+      </div>
+      <div>
+        <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+        <span><b>Semester-wise</b>Filed by programme, subject and semester — not by a search box.</span>
+      </div>
+      <div>
+        <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+        <span><b>Seven scenes</b>Idea, steps, formula, worked example, memory cue, recap.</span>
+      </div>
+      <div>
+        <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+        <span><b>₹99 a subject</b>No monthly lock-in. A semester costs less than a photocopy set.</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="block wrap" id="catalogue" aria-labelledby="catalogueHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="catalogueHeading">Browse the lessons</h2>
+        <p>Every lesson here has passed internal review. Open one free to see the format.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by programme"></div>
+    </div>
+    <div id="catalogueBody" aria-live="polite">
+      <div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>
+    </div>
+    <div style="margin-top:18px;display:flex;justify-content:center">
+      <button class="btn" id="moreButton" type="button" hidden onclick="loadMore()">Load more lessons</button>
+    </div>
+  </section>
+
+  <section class="block wrap" id="plans" aria-labelledby="plansHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="plansHeading">Plans</h2>
+        <p>Start free. Pay only when one specific subject is standing between you and the exam.</p>
+      </div>
+    </div>
+    <div class="plans" id="plansBody"></div>
+    <p class="hero-note" style="margin-top:16px">
+      Prices include taxes. Pay by UPI or card. Have a code from your campus representative?
+      <button class="btn btn-ghost btn-sm" type="button" onclick="openRedeem()" style="padding:0 6px;min-height:0;text-decoration:underline">Redeem it here</button>.
+    </p>
+  </section>
+</main>
+
+<!-- lesson viewer -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <div>
+        <h2 id="sheetTitle">Lesson</h2>
+        <p id="sheetSub"></p>
+      </div>
+      <button class="sheet-close" type="button" aria-label="Close lesson" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="sheet-stage">
+      <div class="stage" id="sheetStage">
+        <canvas id="sheetCanvas" aria-hidden="true"></canvas>
+        <div class="stage-body">
+          <div class="stage-kicker" id="sheetKicker"></div>
+          <h2 id="sheetSceneTitle"></h2>
+          <p id="sheetCopy"></p>
+          <ol id="sheetSteps" hidden></ol>
+        </div>
+        <div class="stage-foot">
+          <div class="dots" id="sheetDots"></div>
+          <button class="stage-play" type="button" id="sheetPlay" aria-label="Play narration">▶</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-controls">
+      <button class="btn btn-sm" type="button" onclick="stepScene(-1)">← Previous</button>
+      <button class="btn btn-sm" type="button" onclick="stepScene(1)">Next →</button>
+      <span class="spacer"></span>
+      <span class="who" id="sceneCounter"></span>
+    </div>
+    <p class="sheet-note" id="sheetNote"></p>
+    <section class="practice" id="practice" hidden aria-labelledby="practiceHeading">
+      <div class="practice-head">
+        <h3 id="practiceHeading">Check yourself</h3>
+        <span class="mastery" id="practiceMastery"></span>
+      </div>
+      <div id="practiceBody"></div>
+    </section>
+    <div class="paywall" id="paywall" hidden>
+      <h3 id="paywallHeadline"></h3>
+      <p id="paywallDetail"></p>
+      <div class="paywall-actions">
+        <button class="btn btn-primary" type="button" id="paywallCta" onclick="scrollToPlans(true)">See plans</button>
+        <button class="btn btn-ghost" type="button" onclick="closeSheet()">Keep browsing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- auth + redeem -->
+<div class="dialog" id="authDialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="dialog-card">
+    <h2 id="authTitle">Sign in to keep your lessons</h2>
+    <p>Free accounts keep track of what you have already opened, and give you three new lessons every month.</p>
+    <form onsubmit="submitSignIn(event)">
+      <div class="field">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+      </div>
+      <p class="error-text" id="authError" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
+    </form>
+    <p class="dialog-alt">
+      New here? <button class="btn btn-ghost btn-sm" type="button" id="authModeToggle" onclick="toggleAuthMode()" style="min-height:0;padding:0 4px;text-decoration:underline">Create an account</button>
+    </p>
+    <p class="dialog-alt">
+      <button class="btn btn-ghost btn-sm" type="button" onclick="sendReset()" style="min-height:0;padding:0 4px;text-decoration:underline">Forgot your password?</button>
+    </p>
+  </div>
+</div>
+
+<div class="dialog" id="redeemDialog" role="dialog" aria-modal="true" aria-labelledby="redeemTitle">
+  <div class="dialog-card">
+    <h2 id="redeemTitle">Redeem an access code</h2>
+    <p>Codes look like <b>VRIDDHI-XXXX-XXXX</b>. Each one works once.</p>
+    <form onsubmit="submitRedeem(event)">
+      <div class="field">
+        <label for="redeemCode">Access code</label>
+        <input id="redeemCode" required placeholder="VRIDDHI-ABCD-2345" autocapitalize="characters">
+      </div>
+      <p class="error-text" id="redeemError" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">Unlock my plan</button>
+    </form>
+    <p class="dialog-alt"><button class="btn btn-ghost btn-sm" type="button" onclick="closeRedeem()" style="min-height:0;padding:0;text-decoration:underline">Cancel</button></p>
+  </div>
+</div>
+
+<div class="dialog" id="revisionDialog" role="dialog" aria-modal="true" aria-labelledby="revisionTitle">
+  <div class="dialog-card dialog-wide">
+    <div class="practice-head">
+      <h2 id="revisionTitle">Today's revision</h2>
+      <button class="sheet-close" type="button" aria-label="Close revision" onclick="closeRevision()">✕</button>
+    </div>
+    <p class="revision-sub" id="revisionSub">Five minutes on what you got wrong.</p>
+    <div id="revisionBody"></div>
+  </div>
+</div>
+
+<div class="dialog" id="demoPayDialog" role="dialog" aria-modal="true" aria-labelledby="demoPayTitle">
+  <div class="dialog-card">
+    <h2 id="demoPayTitle">Sandbox checkout</h2>
+    <p>This preview takes no money. Confirming here runs the same activation path a real Razorpay payment would.</p>
+    <div class="demo-notice">
+      No card, UPI or bank details are collected in this preview.
+    </div>
+    <div id="demoPaySummary"></div>
+    <p class="error-text" style="margin-top:10px"></p>
+    <button class="btn btn-primary btn-block" type="button" id="demoPayConfirm" onclick="confirmDemoPayment()">
+      Simulate successful payment
+    </button>
+    <p class="dialog-alt">
+      <button class="btn btn-ghost btn-sm" type="button" onclick="closeDemoPay()" style="min-height:0;padding:0;text-decoration:underline">Cancel</button>
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>© 2027 Vriddhi Prep · Built in Karnataka · Every lesson reviewed before publication.</div>
+    <div class="footer-links">
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms and refunds</a>
+      <a href="./index.html">Studio (staff)</a>
+      <span>Support: help@vriddhi.studio</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions-compat.js" defer></script>
+<script src="/lesson-visuals.js" defer></script>
+<script src="/firebase-config.js" defer></script>
+<script src="/prep.js" defer></script>
+</body>
+</html>

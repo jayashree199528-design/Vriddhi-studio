@@ -1,0 +1,621 @@
+// functions/b2c-logic.js
+//
+// Pure decision logic for the Vriddhi Prep B2C module.
+//
+// Nothing in this file touches Firestore, network or the clock: every function
+// takes the data and the current time as arguments. That keeps the paid-access
+// rules — the part a customer can lose money over — fully unit-testable without
+// an emulator, which is the same bar the internal review workflow sets.
+//
+// The rule the whole module exists to enforce: a plan is decided by the SERVER.
+// The client may read its own entitlement, never write it.
+
+const crypto = require('node:crypto');
+
+// ── plans ────────────────────────────────────────────────────────────────────
+
+/**
+ * Prices are in paise (₹1 = 100 paise) because that is what Razorpay takes.
+ * Keeping integers avoids the float rounding that turns ₹199 into ₹198.99.
+ */
+const PLANS = {
+  free: {
+    id: 'free',
+    name: 'Free',
+    pricePaise: 0,
+    durationDays: 0,
+    // Distinct lessons per calendar month. Re-watching an unlocked lesson is
+    // always allowed — a free learner must never be locked out of a lesson
+    // they already started.
+    monthlyLessonLimit: 3,
+    scope: 'none',
+  },
+  subject_pass: {
+    id: 'subject_pass',
+    name: 'Subject Pass',
+    pricePaise: 9_900,
+    durationDays: 90,
+    monthlyLessonLimit: null,
+    scope: 'subject',
+  },
+  semester: {
+    id: 'semester',
+    name: 'Semester',
+    pricePaise: 19_900,
+    durationDays: 150,
+    monthlyLessonLimit: null,
+    scope: 'programme',
+  },
+  annual: {
+    id: 'annual',
+    name: 'Annual',
+    pricePaise: 49_900,
+    durationDays: 365,
+    monthlyLessonLimit: null,
+    scope: 'all',
+  },
+};
+
+const PAID_PLAN_IDS = ['subject_pass', 'semester', 'annual'];
+
+function getPlan(planId) {
+  return Object.prototype.hasOwnProperty.call(PLANS, planId) ? PLANS[planId] : null;
+}
+
+/** Amount a plan costs, in paise. Throws for unknown or free plans. */
+function planPricePaise(planId) {
+  const plan = getPlan(planId);
+  if (!plan) throw new Error(`Unknown plan: ${planId}`);
+  if (plan.pricePaise <= 0) throw new Error(`Plan ${planId} cannot be purchased.`);
+  return plan.pricePaise;
+}
+
+/**
+ * Reverse lookup used by the webhook, which only knows the amount paid.
+ * Strictly numeric: a string amount ("19900") is rejected rather than coerced,
+ * because the only caller is a webhook and its payload should never be trusted
+ * to carry a numeric value in a string.
+ */
+function planForPricePaise(amountPaise) {
+  if (typeof amountPaise !== 'number') return null;
+  if (!Number.isFinite(amountPaise) || amountPaise <= 0 || !Number.isInteger(amountPaise)) return null;
+  return PAID_PLAN_IDS.map(getPlan).find((plan) => plan.pricePaise === amountPaise) || null;
+}
+
+/** Browse-only plans cannot open a full lesson. */
+function isPaidPlan(planId) {
+  return PAID_PLAN_IDS.includes(planId);
+}
+
+// ── dates & periods ──────────────────────────────────────────────────────────
+
+function toMillis(value) {
+  if (value === null || value === undefined || value === '') return null;
+  if (value instanceof Date) {
+    const time = value.getTime();
+    return Number.isFinite(time) ? time : null;
+  }
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  // Firestore Timestamp
+  if (typeof value === 'object' && typeof value.toMillis === 'function') {
+    try {
+      return value.toMillis();
+    } catch (_) {
+      return null;
+    }
+  }
+  const parsed = Date.parse(String(value));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function pad(value) {
+  return String(value).padStart(2, '0');
+}
+
+/**
+ * Calendar month key in UTC, e.g. "2027-01". Used to reset the free allowance.
+ * UTC rather than IST keeps the boundary identical for every server instance;
+ * a learner is not meaningfully harmed by a reset that happens at 05:30 IST.
+ */
+function periodKey(now) {
+  const date = new Date(now);
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}`;
+}
+
+function addDays(now, days) {
+  return new Date(now).getTime() + days * 24 * 60 * 60 * 1000;
+}
+
+// ── account normalisation ────────────────────────────────────────────────────
+
+const MAX_UNLOCKED = 500;
+
+/**
+ * Turn whatever is stored in `entitlements/{uid}` into a safe, predictable
+ * account object. Unknown or malformed values degrade to the free plan rather
+ * than throwing — a corrupted document must never grant paid access, and must
+ * never crash a learner's request either.
+ */
+function resolveAccount(raw, now = Date.now()) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const plan = getPlan(source.plan) || PLANS.free;
+
+  const startedAt = toMillis(source.validFrom);
+  const validUntil = toMillis(source.validUntil);
+  const hasPaidWindow = isPaidPlan(plan.id) && startedAt !== null && validUntil !== null;
+  const withinWindow = hasPaidWindow && now >= startedAt && now < validUntil;
+  // An expired plan still records WHICH plan lapsed — useful on the paywall and
+  // for win-back messaging — but grants nothing.
+  const effectivePlan = withinWindow ? plan : PLANS.free;
+
+  const period = periodKey(now);
+  const samePeriod = source.periodKey === period;
+  const usedThisMonth = samePeriod ? Math.max(0, Number(source.usedThisMonth) || 0) : 0;
+  const unlocked = Array.isArray(source.unlockedLessonIds)
+    ? source.unlockedLessonIds.filter((id) => typeof id === 'string').slice(0, MAX_UNLOCKED)
+    : [];
+
+  return {
+    planId: effectivePlan.id,
+    planName: effectivePlan.name,
+    scope: effectivePlan.scope,
+    monthlyLessonLimit: effectivePlan.monthlyLessonLimit,
+    // True when a paid window exists but has lapsed — drives the "renew" copy.
+    expiredPlanId: hasPaidWindow && !withinWindow ? plan.id : null,
+    active: effectivePlan.id !== 'free' || false,
+    validFrom: startedAt,
+    validUntil: withinWindow ? validUntil : null,
+    daysRemaining: withinWindow ? Math.max(0, Math.ceil((validUntil - now) / 86_400_000)) : 0,
+    periodKey: period,
+    usedThisMonth,
+    unlockedLessonIds: unlocked,
+    usedThisMonthRatio: effectivePlan.monthlyLessonLimit
+      ? Math.min(1, usedThisMonth / effectivePlan.monthlyLessonLimit)
+      : 0,
+    // Scope targets are copied only for paid plans so a stale subject from a
+    // lapsed plan cannot be reused to justify access.
+    scopeSubject: withinWindow ? text(source.scopeSubject, 180) : '',
+    scopeProgramme: withinWindow ? text(source.scopeProgramme, 120) : '',
+    scopeSemester: withinWindow ? text(source.scopeSemester, 40) : '',
+    updatedAt: toMillis(source.updatedAt),
+  };
+}
+
+function text(value, max) {
+  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+}
+
+// ── access decisions ─────────────────────────────────────────────────────────
+
+const LESSON_SCOPE_FIELDS = ['subject', 'program', 'module'];
+
+/** Normalise a catalogue entry to the fields an access decision needs. */
+function lessonScope(lesson) {
+  const source = lesson && typeof lesson === 'object' ? lesson : {};
+  return {
+    id: text(source.id, 128),
+    slug: text(source.slug, 160),
+    subject: text(source.subject, 180).toLowerCase(),
+    programme: (text(source.program, 120) || text(source.programme, 120)).toLowerCase(),
+    // Derive the semester from the module name when it is not stored
+    // explicitly, using the same parser as toCatalogEntry, so the access
+    // decision and the published entry can never disagree about it.
+    semester: (text(source.semester, 40) || semesterFrom(source.module, source.moduleName)).toLowerCase(),
+    module: text(source.module, 180).toLowerCase(),
+    published: source.status === 'published',
+    freePreview: Boolean(source.freePreview),
+    title: text(source.topic, 180) || text(source.title, 180),
+  };
+}
+
+/**
+ * Does this account cover this lesson's scope?
+ * Returns the matching plan id, or null when the scope does not cover it.
+ */
+/**
+ * Does this account cover this lesson's scope?
+ * Returns the matching plan id, or null when the scope does not cover it.
+ *
+ * The decision switches on the plan's `scope`, not on its id: ids
+ * (`subject_pass`, `semester`, `annual`) and scopes (`subject`, `programme`,
+ * `all`) are deliberately different vocabularies — one is a product name, the
+ * other is an access rule — and mixing them up is exactly how a ₹99 pass
+ * silently becomes an all-access subscription.
+ */
+function planCoversLesson(account, lesson) {
+  const plan = getPlan(account.planId);
+  if (!plan || !isPaidPlan(plan.id)) return null;
+
+  if (plan.scope === 'all') return plan.id;
+
+  if (plan.scope === 'subject') {
+    const target = text(account.scopeSubject, 180).toLowerCase();
+    if (!target) return null;
+    return target === lesson.subject ? plan.id : null;
+  }
+
+  if (plan.scope === 'programme') {
+    const programme = text(account.scopeProgramme, 120).toLowerCase();
+    if (!programme) return null;
+    if (programme !== lesson.programme) return null;
+    // A semester pass is scoped to one semester when the purchase recorded one.
+    const semester = text(account.scopeSemester, 40).toLowerCase();
+    // Only enforce when the lesson actually declares a semester. A catalogue
+    // entry with no semester metadata must not become silently unopenable for
+    // someone who paid for its programme.
+    if (semester && lesson.semester && semester !== lesson.semester) return null;
+    return plan.id;
+  }
+
+  return null;
+}
+
+/**
+ * The single access decision. Callers must use this rather than re-implementing
+ * the rules, so the preview, the paywall copy and the enforcement never drift.
+ *
+ * @returns {{allowed:boolean, reason:string, viaPlan:string|null, willConsume:boolean}}
+ */
+function decideLessonAccess(account, rawLesson, now = Date.now()) {
+  const lesson = lessonScope(rawLesson);
+  const resolved = account && typeof account === 'object' && 'planId' in account
+    ? account
+    : resolveAccount(account, now);
+
+  if (!lesson.published) {
+    return { allowed: false, reason: 'not_published', viaPlan: null, willConsume: false };
+  }
+
+  // A paid plan in scope always wins.
+  const scopePlan = planCoversLesson(resolved, lesson);
+  if (scopePlan) {
+    return { allowed: true, reason: 'plan_scope', viaPlan: scopePlan, willConsume: false };
+  }
+
+  if (isPaidPlan(resolved.planId)) {
+    return { allowed: false, reason: 'out_of_scope', viaPlan: null, willConsume: false };
+  }
+
+  // Free tier from here down. Re-opening an unlocked lesson is always allowed
+  // and never consumes a second allowance.
+  if (lesson.id && resolved.unlockedLessonIds.includes(lesson.id)) {
+    return { allowed: true, reason: 'already_unlocked', viaPlan: 'free', willConsume: false };
+  }
+
+  const limit = resolved.monthlyLessonLimit ?? PLANS.free.monthlyLessonLimit;
+  if (resolved.usedThisMonth >= limit) {
+    return { allowed: false, reason: 'free_limit_reached', viaPlan: null, willConsume: false };
+  }
+
+  return { allowed: true, reason: 'free_allowance', viaPlan: 'free', willConsume: true };
+}
+
+/**
+ * Apply the consumption decided above. Pure: returns the entitlement fields to
+ * write, or null when nothing should change. Idempotent — calling it twice with
+ * the same decision consumes once.
+ */
+function applyConsumption(account, lesson, decision, now = Date.now()) {
+  if (!decision || !decision.willConsume) return null;
+  const resolved = account && 'planId' in account ? account : resolveAccount(account, now);
+  const lessonId = lessonScope(lesson).id;
+  if (!lessonId) return null;
+  if (resolved.unlockedLessonIds.includes(lessonId)) return null;
+
+  const period = periodKey(now);
+  const samePeriod = resolved.periodKey === period;
+  const usedThisMonth = (samePeriod ? resolved.usedThisMonth : 0) + 1;
+
+  return {
+    periodKey: period,
+    usedThisMonth,
+    unlockedLessonIds: [...resolved.unlockedLessonIds, lessonId].slice(-MAX_UNLOCKED),
+    updatedAt: new Date(now),
+  };
+}
+
+// ── catalogue snapshots ──────────────────────────────────────────────────────
+
+function slugify(value, max = 80) {
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, max)
+    .replace(/-+$/g, '');
+}
+
+/**
+ * URL slug for a lesson. Deterministic so a re-publish updates the same page
+ * instead of creating a duplicate at a new URL and losing the search ranking.
+ */
+function lessonSlug({ program, subject, topic }) {
+  const parts = [program, subject, topic].map((part) => slugify(part, 60)).filter(Boolean);
+  return parts.join('-').slice(0, 160) || 'lesson';
+}
+
+/**
+ * Validate the internal lesson before it may become a public catalogue entry.
+ * Throws with a message a content reviewer can act on.
+ */
+function assertPublishable(lesson) {
+  const source = lesson && typeof lesson === 'object' ? lesson : {};
+  const problems = [];
+  if (!text(source.topic, 180)) problems.push('a topic is required');
+  if (!text(source.subject, 180)) problems.push('a subject is required (it drives search and Subject Pass scope)');
+  if (!text(source.program, 120)) problems.push('a programme is required');
+  if (!Array.isArray(source.slides) || source.slides.length !== 7) {
+    problems.push('exactly seven approved scenes are required');
+  } else {
+    for (const scene of source.slides) {
+      if (!text(scene?.title, 140)) problems.push(`scene "${scene?.kind}" has no title`);
+      if (!text(scene?.narration, 1200) && !text(scene?.body, 850)) {
+        problems.push(`scene "${scene?.kind}" has no narration or body`);
+      }
+    }
+  }
+  if (source.status !== 'approved') {
+    problems.push('the draft must be internally approved by a different reviewer first');
+  }
+  if (problems.length) {
+    throw new Error(`This lesson cannot be published yet: ${problems.join('; ')}.`);
+  }
+  return source;
+}
+
+/**
+ * Build the immutable public snapshot. Only whitelisted fields cross the
+ * boundary: internal review metadata, author email and reviewer identity stay
+ * private. The deck itself is NOT stored here — it is served by the callable
+ * after an access check, so the public collection is safe to read anonymously.
+ */
+function toCatalogEntry(lesson, { now = Date.now(), version = 1 } = {}) {
+  const source = assertPublishable(lesson);
+  const scenes = source.slides.map((scene) => ({
+    kind: text(scene.kind, 24),
+    kicker: text(scene.kicker, 64),
+    title: text(scene.title, 140),
+    body: text(scene.body, 900),
+    narration: text(scene.narration, 1200),
+    steps: Array.isArray(scene.steps) ? scene.steps.map((step) => text(step, 180)).filter(Boolean).slice(0, 5) : [],
+    ...(scene.animation && typeof scene.animation === 'object'
+      ? {
+          animation: {
+            visualType: text(scene.animation.visualType, 32),
+            visualLabels: Array.isArray(scene.animation.visualLabels)
+              ? scene.animation.visualLabels.map((label) => text(label, 54)).filter(Boolean).slice(0, 4)
+              : [],
+            durationSeconds: clampNumber(scene.animation.durationSeconds, 4, 9, 6),
+          },
+        }
+      : {}),
+  }));
+
+  const durationSeconds = scenes.reduce(
+    (total, scene) => total + (scene.animation?.durationSeconds || 6),
+    0,
+  );
+
+  return {
+    id: text(source.id, 128),
+    slug: lessonSlug({ program: source.program, subject: source.subject, topic: source.topic }),
+    program: text(source.program, 120),
+    branch: text(source.branch, 140),
+    subject: text(source.subject, 180),
+    module: text(source.module, 180),
+    semester: semesterFrom(source.module, source.semester),
+    topic: text(source.topic, 180),
+    summary: buildSummary(scenes),
+    sceneCount: scenes.length,
+    durationSeconds,
+    durationLabel: formatDuration(durationSeconds),
+    freePreview: true,
+    // Three scenes are public: the idea, the formula and the memory cue.
+    previewSceneKinds: ['intro', 'concept', 'trick'],
+    scenes,
+    version,
+    status: 'published',
+    publishedAt: new Date(now),
+    updatedAt: new Date(now),
+  };
+}
+
+function clampNumber(value, min, max, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(number)));
+}
+
+/** "Module 3 · Trees and graphs" → "3"; "Sem 4" → "4"; otherwise ''. */
+function semesterFrom(...values) {
+  for (const value of values) {
+    const match = String(value ?? '').match(/(?:sem(?:ester)?|module|unit)\s*[-\u2013:.]?\s*(\d{1,2})/i);
+    if (match) return match[1];
+  }
+  return '';
+}
+
+function buildSummary(scenes) {
+  const concept = scenes.find((scene) => scene.kind === 'concept') || scenes[0];
+  const body = text(concept?.body, 220);
+  if (body) return body;
+  return text(concept?.title, 220);
+}
+
+function formatDuration(totalSeconds) {
+  const seconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  if (minutes < 1) return `${rest}s`;
+  return `${minutes}m ${pad(rest)}s`;
+}
+
+/**
+ * Strip the deck from a catalogue document so it can be served anonymously.
+ * The public page gets teaser scenes and metadata only.
+ */
+function publicCatalogView(entry) {
+  const source = entry && typeof entry === 'object' ? entry : {};
+  const scenes = Array.isArray(source.scenes) ? source.scenes : [];
+  const previewKinds = Array.isArray(source.previewSceneKinds) ? source.previewSceneKinds : ['intro', 'concept', 'trick'];
+  return {
+    id: text(source.id, 128),
+    slug: text(source.slug, 160),
+    program: text(source.program, 120),
+    branch: text(source.branch, 140),
+    subject: text(source.subject, 180),
+    module: text(source.module, 180),
+    semester: text(source.semester, 40),
+    topic: text(source.topic, 180),
+    summary: text(source.summary, 240),
+    durationSeconds: Number(source.durationSeconds) || 0,
+    durationLabel: text(source.durationLabel, 24),
+    freePreview: source.freePreview !== false,
+    sceneCount: scenes.length,
+    // Shown on the catalogue card so a learner can tell two lessons apart before
+    // opening either. Stored on the catalogue entry at publish time; 0 means the
+    // practice set has not been written yet, and the card then says nothing.
+    practiceCount: Math.max(0, Number(source.practiceCount) || 0),
+    version: Number(source.version) || 1,
+    previewScenes: scenes
+      .filter((scene) => previewKinds.includes(scene.kind))
+      .map((scene) => ({
+        kind: text(scene.kind, 24),
+        kicker: text(scene.kicker, 64),
+        title: text(scene.title, 140),
+        body: text(scene.body, 900),
+        steps: Array.isArray(scene.steps) ? scene.steps.slice(0, 5) : [],
+      })),
+  };
+}
+
+// ── payments ─────────────────────────────────────────────────────────────────
+
+/**
+ * Razorpay signs the raw webhook body with HMAC-SHA256 using the webhook secret.
+ * The comparison is timing-safe so a valid signature cannot be discovered byte
+ * by byte from response timing.
+ */
+function verifyRazorpaySignature(rawBody, signature, secret) {
+  if (typeof rawBody !== 'string' || !rawBody) return false;
+  if (typeof signature !== 'string' || !signature) return false;
+  if (typeof secret !== 'string' || !secret) return false;
+
+  const expected = crypto.createHmac('sha256', secret).update(rawBody, 'utf8').digest('hex');
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(signature.trim().toLowerCase(), 'utf8');
+  if (a.length !== b.length) return false;
+  try {
+    return crypto.timingSafeEqual(a, b);
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * The plan a webhook should activate, derived from the order notes we created.
+ * Never from anything the payer can set after the fact.
+ */
+function planFromPayment(payment, { now = Date.now() } = {}) {
+  const source = payment && typeof payment === 'object' ? payment : {};
+  const amount = Number(source.amount);
+  const plan = planForPricePaise(amount);
+  if (!plan) {
+    return { ok: false, error: `No plan matches the paid amount ${amount}.` };
+  }
+  const uid = text(source.uid, 128);
+  if (!uid) return { ok: false, error: 'The payment does not identify a learner.' };
+
+  return {
+    ok: true,
+    planId: plan.id,
+    uid,
+    subject: text(source.subject, 180),
+    programme: text(source.programme, 120),
+    semester: text(source.semester, 40),
+    validFrom: new Date(now),
+    validUntil: new Date(addDays(now, plan.durationDays)),
+    amountPaise: amount,
+    paymentId: text(source.paymentId, 128),
+    orderId: text(source.orderId, 128),
+  };
+}
+
+/**
+ * A paid scope must name its target, otherwise a Subject Pass would silently
+ * behave like an Annual plan.
+ */
+function assertScopeForPlan(planId, { subject, programme, semester } = {}) {
+  if (planId === 'subject' && !text(subject, 180)) {
+    throw new Error('A Subject Pass needs the subject it unlocks.');
+  }
+  if (planId === 'programme' && !text(programme, 120)) {
+    throw new Error('A Semester pass needs the programme it unlocks.');
+  }
+  if (planId === 'programme' && semester !== undefined && text(semester, 40) && !/^\d{1,2}$/.test(text(semester, 40))) {
+    throw new Error('Semester must be a number like 3.');
+  }
+  return true;
+}
+
+// ── access codes (launch-day manual sales, college ambassadors) ──────────────
+
+/**
+ * Codes are stored hashed. The plaintext is shown once to whoever generates it
+ * and is never recoverable from the database.
+ */
+function hashAccessCode(code) {
+  return crypto.createHash('sha256').update(String(code ?? '').trim().toUpperCase(), 'utf8').digest('hex');
+}
+
+function formatAccessCode(prefix = 'VRIDDHI') {
+  // Crockford-ish alphabet: no I, L, O, 0, 1 so a code read off a WhatsApp
+  // message cannot be mistyped.
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(8);
+  const body = Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('');
+  return `${prefix}-${body.slice(0, 4)}-${body.slice(4, 8)}`;
+}
+
+function assertAccessCodeShape(code) {
+  const value = text(code, 40).toUpperCase();
+  if (!/^[A-Z0-9]{2,12}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(value)) {
+    throw new Error('That access code does not look right. Check the format: VRIDDHI-XXXX-XXXX.');
+  }
+  return value;
+}
+
+module.exports = {
+  LESSON_SCOPE_FIELDS,
+  MAX_UNLOCKED,
+  PAID_PLAN_IDS,
+  PLANS,
+  addDays,
+  applyConsumption,
+  assertAccessCodeShape,
+  assertPublishable,
+  assertScopeForPlan,
+  buildSummary,
+  decideLessonAccess,
+  formatAccessCode,
+  formatDuration,
+  getPlan,
+  hashAccessCode,
+  isPaidPlan,
+  lessonScope,
+  lessonSlug,
+  periodKey,
+  planCoversLesson,
+  planForPricePaise,
+  planFromPayment,
+  planPricePaise,
+  publicCatalogView,
+  resolveAccount,
+  semesterFrom,
+  slugify,
+  toCatalogEntry,
+  toMillis,
+  verifyRazorpaySignature,
+};

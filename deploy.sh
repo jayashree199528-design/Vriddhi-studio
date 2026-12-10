@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# deploy.sh — build, verify, then deploy Vriddhi Prep.
+#
+# Usage:
+#   ./deploy.sh                 # verify, then deploy rules + functions + hosting
+#   ./deploy.sh --dry-run       # verify only, deploy nothing
+#   ./deploy.sh --hosting       # hosting only (fast; use for copy changes)
+#   ./deploy.sh --functions     # functions + rules only
+#   ./deploy.sh --skip-legal    # allow deploying with unfilled legal pages
+#
+# Why a script instead of a one-line firebase deploy: the things that break a
+# launch are (a) a test that was failing, (b) a legal page that still says
+# "registered business name", and (c) deploying hosting before the functions it
+# calls. This script refuses all three.
+
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+MODE=all
+SKIP_LEGAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) MODE=dry ;;
+    --hosting) MODE=hosting ;;
+    --functions) MODE=functions ;;
+    --skip-legal) SKIP_LEGAL=1 ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    *) echo "unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+step() { printf '\n\033[1m▸ %s\033[0m\n' "$1"; }
+fail() { printf '\033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
+ok()   { printf '\033[32m✓ %s\033[0m\n' "$1"; }
+
+# ── preflight ───────────────────────────────────────────────────────────────
+
+step "Checking tooling"
+command -v node >/dev/null || fail "node is not installed"
+command -v python3 >/dev/null || fail "python3 is not installed"
+ok "node $(node --version), python $(python3 --version | cut -d' ' -f2)"
+
+if [ "$MODE" != "dry" ]; then
+  command -v firebase >/dev/null || fail "firebase-tools is not installed (npm install -g firebase-tools)"
+  firebase projects:list >/dev/null 2>&1 || fail "not logged in to Firebase (run: firebase login)"
+  ok "firebase CLI ready"
+fi
+
+if [ ! -d functions/node_modules ]; then
+  step "Installing function dependencies"
+  npm ci --prefix functions
+fi
+
+# ── verification ────────────────────────────────────────────────────────────
+
+step "Backend tests (python)"
+python3 -m unittest discover -q || fail "python tests failed"
+ok "python tests"
+
+step "Backend logic and cost tests (node)"
+npm --prefix functions test --silent 2>&1 | tail -5
+# npm test swallows the exit code through the pipe on some npm versions, so
+# re-run the count check explicitly.
+npm --prefix functions test --silent >/tmp/vriddhi-functions.log 2>&1 \
+  || { tail -30 /tmp/vriddhi-functions.log; fail "function tests failed"; }
+grep -qE '^# fail 0$' /tmp/vriddhi-functions.log || { tail -30 /tmp/vriddhi-functions.log; fail "function tests reported failures"; }
+ok "$(grep -E '^# pass' /tmp/vriddhi-functions.log | head -1) in functions"
+
+step "Lesson diagram tests"
+if ! node --test lesson-visuals.test.js >/tmp/vriddhi-visuals.log 2>&1; then
+  grep -E "^not ok|error:" /tmp/vriddhi-visuals.log | head -20
+  fail "lesson diagrams failed their tests"
+fi
+ok "$(grep -E '# pass' /tmp/vriddhi-visuals.log | head -1) for lesson diagrams"
+
+step "Storefront tests"
+node test_prep.js >/tmp/vriddhi-prep.log 2>&1 || { cat /tmp/vriddhi-prep.log; fail "storefront tests failed"; }
+tail -2 /tmp/vriddhi-prep.log | head -1
+ok "storefront tests"
+
+step "Studio playback tests"
+node test_app.js >/tmp/vriddhi-app.log 2>&1 || { cat /tmp/vriddhi-app.log; fail "app tests failed"; }
+ok "studio playback tests"
+
+step "Syntax checks"
+node --check prep.js
+node --check app.js
+node --check functions/b2c.js
+node --check functions/index.js
+npm --prefix functions run check --silent
+ok "all JavaScript parses"
+
+step "Dependency audit"
+npm --prefix functions audit --audit-level=high >/tmp/vriddhi-audit.log 2>&1 \
+  || { tail -20 /tmp/vriddhi-audit.log; fail "high or critical advisory in dependencies"; }
+ok "no high or critical advisories"
+
+step "Demo funnel (end to end, no server needed)"
+python3 test_demo_funnel.py --spawn >/tmp/vriddhi-funnel.log 2>&1 \
+  || { tail -30 /tmp/vriddhi-funnel.log; fail "the funnel no longer works end to end"; }
+tail -2 /tmp/vriddhi-funnel.log | head -1
+ok "funnel behaves as specified"
+
+step "Legal pages"
+if python3 check_legal.py >/tmp/vriddhi-legal.log 2>&1; then
+  ok "privacy and terms are complete"
+else
+  cat /tmp/vriddhi-legal.log
+  if [ "$SKIP_LEGAL" = "1" ]; then
+    printf '\033[33m! continuing because --skip-legal was passed — DO NOT take payments\033[0m\n'
+  else
+    fail "fill privacy.html and terms.html before deploying (or pass --skip-legal to stage only)"
+  fi
+fi
+
+step "Deploy safety"
+# A demo build on the live domain would take no money and look like a broken
+# checkout. Assert demo mode is host-gated, not build-gated.
+grep -q 'function isLocalPreview' prep.js || fail "isLocalPreview is missing from prep.js"
+node -e '
+  const fs = require("fs");
+  const source = fs.readFileSync("prep.js", "utf8");
+  const body = source.match(/function isLocalPreview\(\)[\s\S]*?\n}/);
+  if (!body) throw new Error("isLocalPreview is missing from prep.js");
+  const text = body[0];
+  // The allowlist must actually be present.
+  for (const host of ["localhost", "127.0.0.1", "e2b", ".local"]) {
+    if (!text.includes(host)) throw new Error(`isLocalPreview does not allow ${host}`);
+  }
+  // And it must fail closed: a falsy host returns false before any allowlist test.
+  if (!/if \(!host\) return false;/.test(text)) {
+    throw new Error("isLocalPreview does not fail closed on an empty host");
+  }
+' || fail "demo mode is not safely host-gated"
+ok "demo mode cannot activate on the production domain"
+
+# ── deploy ──────────────────────────────────────────────────────────────────
+
+if [ "$MODE" = "dry" ]; then
+  printf '\n\033[32mDry run complete. Nothing was deployed.\033[0m\n'
+  exit 0
+fi
+
+PROJECT="$(node -e 'console.log(require("./.firebaserc").projects.default)')"
+step "Deploying to project: $PROJECT"
+
+if [ "$MODE" = "all" ] || [ "$MODE" = "functions" ]; then
+  # Rules first: a function that writes a collection needs the rule to permit
+  # the write, and the Admin SDK bypasses rules, so a missing rule shows up as a
+  # client failure that looks unrelated to this deploy.
+  firebase deploy --only firestore:rules,firestore:indexes --project "$PROJECT" --non-interactive
+  ok "rules and indexes"
+
+  firebase deploy --only functions --project "$PROJECT" --non-interactive
+  ok "functions"
+fi
+
+if [ "$MODE" = "all" ] || [ "$MODE" = "hosting" ]; then
+  firebase deploy --only hosting --project "$PROJECT" --non-interactive
+  ok "hosting"
+fi
+
+step "Smoke check"
+BASE="https://${PROJECT}.web.app"
+for page in / /privacy.html /terms.html; do
+  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${BASE}${page}" || echo 000)"
+  if [ "$code" = "200" ]; then ok "${page} → 200"; else fail "${page} → ${code}"; fi
+done
+
+printf '\n\033[32mDeployed. Open %s\033[0m\n' "$BASE"
+printf 'Next: run a Razorpay test-mode payment before launch day. See docs/DEPLOY.md.\n'

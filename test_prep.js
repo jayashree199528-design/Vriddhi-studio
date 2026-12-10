@@ -1,0 +1,725 @@
+// test_prep.js
+// Run: node test_prep.js
+//
+// Exercises prep.js in a minimal DOM/canvas harness. The point is not pixel
+// perfection — it is that the storefront never renders untrusted text as HTML,
+// never shows a plan the server would refuse, and survives a missing backend.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+// ── harness ─────────────────────────────────────────────────────────────────
+
+function createElement(id = '', tag = 'div') {
+  const listeners = {};
+  const classList = new Set();
+  return {
+    id,
+    tagName: tag.toUpperCase(),
+    textContent: '',
+    innerHTML: '',
+    hidden: false,
+    disabled: false,
+    value: '',
+    dataset: {},
+    style: {},
+    children: [],
+    onclick: null,
+    width: 0,
+    height: 0,
+    classList: {
+      add: (name) => classList.add(name),
+      remove: (name) => classList.delete(name),
+      contains: (name) => classList.has(name),
+      toggle: (name, force) => (force ? classList.add(name) : classList.delete(name)),
+    },
+    addEventListener: (type, handler) => { listeners[type] = handler; },
+    removeEventListener: () => {},
+    focus: () => {},
+    scrollIntoView: () => {},
+    appendChild: (child) => { this.children = (this.children || []).concat(child); },
+    getBoundingClientRect: () => ({ width: 640, height: 400, top: 0, left: 0 }),
+    getContext: () => canvasContext(),
+    querySelectorAll: () => [],
+    _listeners: listeners,
+  };
+}
+
+function canvasContext() {
+  const noop = () => {};
+  return {
+    setTransform: noop, clearRect: noop, fillRect: noop, beginPath: noop, moveTo: noop,
+    lineTo: noop, arc: noop, arcTo: noop, closePath: noop, fill: noop, stroke: noop,
+    fillText: noop, setLineDash: noop, save: noop, restore: noop,
+    createLinearGradient: () => ({ addColorStop: noop }),
+    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: '', textBaseline: '',
+    globalAlpha: 1, lineDashOffset: 0,
+  };
+}
+
+function createHarness({
+  user = null,
+  entitlements = null,
+  catalogue = [],
+  lessonResult = null,
+  failCalls = false,
+  practiceResponse = { allowed: true, questions: [], passMark: 60 },
+  gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
+  revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
+  hostname = 'example.test',
+  fetchImpl = null,
+} = {}) {
+  const elements = new Map();
+  const calls = [];
+
+  const document = {
+    readyState: 'complete',
+    body: createElement('body'),
+    head: createElement('head'),
+    documentElement: createElement('html'),
+    getElementById: (id) => {
+      if (!elements.has(id)) elements.set(id, createElement(id));
+      return elements.get(id);
+    },
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: (tag) => createElement('', tag),
+    addEventListener: () => {},
+  };
+
+  const responses = {
+    listCatalog: () => ({ lessons: catalogue, nextCursor: catalogue.length ? 'cursor-2' : null }),
+    getLesson: () => lessonResult || { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'T', previewScenes: [] } },
+    getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
+    redeemAccessCode: () => ({ ok: true, planId: 'subject_pass', planName: 'Subject Pass' }),
+    getLessonPractice: () => practiceResponse,
+    submitPracticeAttempt: (data) => gradeResponse(data),
+    getRevisionQueue: () => revisionResponse,
+    confirmCheckoutPayment: () => ({ ok: true }),
+  };
+
+  const firebase = {
+    apps: [],
+    initializeApp: () => app,
+  };
+  const app = {
+    functions: () => ({
+      httpsCallable: (name) => (data = {}) => {
+        calls.push({ name, data });
+        if (failCalls) return Promise.reject(Object.assign(new Error('boom'), { code: 'functions/unavailable' }));
+        const handler = responses[name];
+        if (!handler) return Promise.reject(new Error(`unexpected call ${name}`));
+        return Promise.resolve({ data: handler(data) });
+      },
+    }),
+  };
+  firebase.auth = () => ({
+    onAuthStateChanged: (callback) => { callback(user); },
+    currentUser: user,
+  });
+
+  const window = {
+    firebase,
+    FIREBASE_CONFIG: { projectId: 'test' },
+    speechSynthesis: { cancel: () => {}, speak: () => {}, getVoices: () => [] },
+    SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    devicePixelRatio: 1,
+    matchMedia: () => ({ matches: false, addEventListener: () => {} }),
+    getComputedStyle: () => ({ fontFamily: 'system-ui' }),
+    addEventListener: () => {},
+    prompt: () => 'Microeconomics',
+    location: { href: `https://${hostname}/prep.html`, hostname },
+  };
+
+  const sandbox = {
+    window,
+    document,
+    console: { log: () => {}, error: (...a) => { if (process.env.DEBUG_PREP) console.error('[sandbox]', ...a); }, warn: () => {} },
+    performance: { now: () => 1000 },
+    getComputedStyle: () => ({ fontFamily: 'system-ui' }),
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+    setTimeout: (fn) => { if (typeof fn === 'function') fn(); return 1; },
+    clearTimeout: () => {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+    fetch: fetchImpl || (() => Promise.reject(new Error('fetch is not available in this harness'))),
+    URLSearchParams,
+    JSON,
+    Math,
+    Date,
+    Promise,
+    Object,
+    Array,
+    String,
+    Number,
+    Boolean,
+    Error,
+    RegExp,
+  };
+  vm.createContext(sandbox);
+
+  // prep.js is a classic script; load it into the sandbox with `window` as global.
+  const source = fs.readFileSync(path.join(__dirname, 'prep.js'), 'utf8');
+  vm.runInContext(source, sandbox, { filename: 'prep.js' });
+
+  return { sandbox, window, document, elements, calls, api: sandbox.window.VriddhiPrep };
+}
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+// ── tests ───────────────────────────────────────────────────────────────────
+
+async function testEscapesUntrustedCatalogueText() {
+  const { api } = createHarness();
+  const hostile = '<img src=x onerror="alert(1)"> & "quoted"';
+  const escaped = api.esc(hostile);
+  assert.ok(!escaped.includes('<img'), 'angle brackets must be escaped');
+  assert.ok(escaped.includes('&lt;img'), 'must produce an entity');
+  assert.ok(escaped.includes('&amp;'), 'ampersand must be escaped');
+  assert.ok(escaped.includes('&quot;'), 'quotes must be escaped');
+}
+
+async function testCatalogueRendersOnBoot() {
+  const catalogue = [
+    { id: 'l1', topic: 'Price elasticity', subject: 'Microeconomics', program: 'B.Com', semester: '3', durationLabel: '4m 12s', summary: 'Elasticity is responsiveness.', freePreview: true },
+    { id: 'l2', topic: 'Ohm’s law', subject: 'Physics', program: 'B.Sc', semester: '2', durationLabel: '3m 40s', summary: 'V equals IR.', freePreview: true },
+  ];
+  const { document, calls, api } = createHarness({ catalogue });
+  await flush();
+
+  assert.ok(calls.some((call) => call.name === 'listCatalog'), 'the storefront must fetch the catalogue');
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Price elasticity'), 'lesson must appear');
+  assert.ok(html.includes('Ohm’s law'), 'second lesson must appear');
+  assert.equal(api.state.lessons.length, 2);
+  assert.equal(api.state.cursor, 'cursor-2', 'a next-page cursor must be kept');
+  assert.equal(document.getElementById('moreButton').hidden, false, 'load more must be offered');
+}
+
+async function testCatalogueCardShowsWhatIsInside() {
+  // A card that shows only subject, title and duration is a bibliography entry.
+  // It must say what the lesson contains, so two lessons are distinguishable
+  // without opening both.
+  const catalogue = [{
+    id: 'l1', topic: 'Price elasticity', subject: 'Microeconomics', program: 'B.Com',
+    semester: '3', durationLabel: '4m 12s', summary: 'Elasticity is responsiveness.',
+    freePreview: true, sceneCount: 7, practiceCount: 5,
+  }];
+  const { document } = createHarness({ catalogue });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('7 scenes'), 'the card must say how many scenes');
+  assert.ok(html.includes('5 questions'), 'the card must say there is practice');
+  assert.ok(/Open →/.test(html), 'the card must offer an action');
+}
+
+async function testCatalogueCardSaysNothingItDoesNotKnow() {
+  // No practiceCount means practice has not been written. The card must stay
+  // silent rather than claim "0 questions" or invent a number.
+  const catalogue = [{
+    id: 'l1', topic: 'Ohm law', subject: 'Physics', program: 'B.Sc',
+    semester: '2', durationLabel: '3m', summary: 'V equals IR.', freePreview: true, sceneCount: 7,
+  }];
+  const { document } = createHarness({ catalogue });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('7 scenes'), 'scene count still shows');
+  assert.ok(!html.includes('question'), 'no practice claim when no practice exists');
+}
+
+async function testAnUnlockedLessonIsMarkedAsOwned() {
+  // Telling a learner "you already own this" is the cheapest way to stop them
+  // paying twice, and it is the one thing the paywall must never get wrong.
+  const catalogue = [
+    { id: 'l1', topic: 'Owned lesson', subject: 'Microeconomics', program: 'B.Com', semester: '3', durationLabel: '4m', summary: 's', freePreview: true },
+    { id: 'l2', topic: 'Not owned', subject: 'Physics', program: 'B.Sc', semester: '2', durationLabel: '3m', summary: 's', freePreview: true },
+  ];
+  const { document } = createHarness({
+    catalogue,
+    user: { uid: 'u1', email: 'a@b.c' },
+    entitlements: {
+      planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 1,
+      unlockedLessonIds: ['l1'], plans: [],
+    },
+  });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Unlocked'), 'an owned lesson must be marked');
+  assert.ok(html.includes('Re-watch'), 'an owned lesson offers re-watching, which is free');
+  assert.equal((html.match(/Unlocked/g) || []).length, 1, 'only the owned lesson is marked');
+}
+
+async function testEmptyCatalogueShowsLaunchCopy() {
+  const { document } = createHarness({ catalogue: [] });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(/No lessons published yet/i.test(html), 'an empty catalogue must explain itself');
+  assert.ok(/1 January/i.test(html), 'launch date should be acknowledged, not hidden');
+}
+
+async function testBackendFailureDoesNotBlankThePage() {
+  const { document } = createHarness({ failCalls: true });
+  await flush();
+  const html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(/could not load/i.test(html), 'a failure must be rendered as a friendly state');
+  assert.ok(/unavailable|retry/i.test(html), 'the message should tell the learner what to do');
+}
+
+async function testPlansRenderWithPricesAndFreeDisabled() {
+  const { document } = createHarness();
+  await flush();
+  const html = document.getElementById('plansBody').innerHTML;
+  assert.ok(html.includes('₹99'), 'Subject Pass price must be visible');
+  assert.ok(html.includes('₹199'), 'Semester price must be visible');
+  assert.ok(html.includes('₹499'), 'Annual price must be visible');
+  assert.ok(html.includes('Most students pick this'), 'the recommended plan must be marked');
+  // Free is not purchasable.
+  const freeDisabled = /Free[\s\S]*?disabled/.test(html);
+  assert.ok(freeDisabled, 'the free plan button must be disabled');
+}
+
+async function testActivePlanIsShownAsCurrentNotOfferedAgain() {
+  const { document } = createHarness({
+    user: { uid: 'u1', email: 'student@example.com' },
+    entitlements: { planId: 'semester', planName: 'Semester', validUntil: Date.now() + 86400000, daysRemaining: 30, monthlyLessonLimit: null, unlockedLessonIds: [], plans: [] },
+  });
+  await flush();
+  const html = document.getElementById('plansBody').innerHTML;
+  assert.ok(html.includes('Your current plan'), 'the active plan must not be sold again');
+}
+
+async function testOpeningALessonWithoutSignInPromptsAuth() {
+  const harness = createHarness({ user: null });
+  await flush();
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('lesson-1');
+  await flush();
+  const authDialog = harness.document.getElementById('authDialog');
+  assert.equal(authDialog.classList.contains('open'), true, 'an anonymous visitor must be asked to sign in');
+  assert.equal(harness.window.VriddhiPrep.state.pendingLessonId, 'lesson-1', 'the tapped lesson must be remembered');
+  assert.equal(harness.calls.some((c) => c.name === 'getLesson'), false, 'no lesson request without a user');
+}
+
+async function testLessonRendersScenesWhenAllowed() {
+  const sceneDeck = [
+    { kind: 'intro', kicker: 'IDEA', title: 'Intro scene', body: 'Body one', steps: [] },
+    { kind: 'steps', kicker: 'STEPS', title: 'Do this', body: '', steps: ['one', 'two'] },
+  ];
+  const lessonResult = {
+    allowed: true,
+    reason: 'free_allowance',
+    consumedFreeCredit: true,
+    lesson: { id: 'l1', topic: 'Elasticity', program: 'B.Com', subject: 'Micro', module: 'M2', scenes: sceneDeck },
+  };
+  const harness = createHarness({
+    user: { uid: 'u1', email: 'student@example.com' },
+    lessonResult,
+  });
+  await flush();
+  // The storefront exposes its internals for exactly this kind of check.
+  const prep = harness.window.VriddhiPrep;
+  prep.state.user = { uid: 'u1' };
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  assert.equal(typeof openLesson, 'function', 'openLesson must be reachable from the page');
+
+  await openLesson('l1');
+  await flush();
+
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the sheet opens');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity');
+  assert.equal(prep.state.scenes.length, 2);
+  assert.equal(harness.document.getElementById('sceneCounter').textContent, 'Scene 1 of 2');
+  assert.match(harness.document.getElementById('sheetNote').textContent, /one of your three free lessons/i);
+}
+
+async function testPaywallShowsForRefusedLesson() {
+  const lessonResult = {
+    allowed: false,
+    reason: 'free_limit_reached',
+    paywall: {
+      headline: 'You have used your 3 free lessons this month.',
+      detail: 'Unlock this subject for 90 days, or take the whole semester.',
+      suggestedPlan: 'subject_pass',
+      scopeHint: 'Microeconomics',
+    },
+    lesson: { id: 'l2', topic: 'Locked lesson', program: 'B.Com', subject: 'Microeconomics', previewScenes: [{ kind: 'intro', title: 'Teaser', body: 'x' }] },
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, lessonResult });
+  await flush();
+  harness.window.VriddhiPrep.state.user = { uid: 'u1' };
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l2');
+  await flush();
+
+  const paywall = harness.document.getElementById('paywall');
+  assert.equal(paywall.hidden, false, 'the paywall must be shown');
+  assert.match(harness.document.getElementById('paywallHeadline').textContent, /3 free lessons/);
+  const cta = harness.document.getElementById('paywallCta');
+  assert.match(cta.textContent, /₹99/, 'the CTA must name the real price');
+  assert.match(cta.textContent, /Microeconomics/, 'the CTA must name the subject being unlocked');
+}
+
+async function testFriendlyErrorsAreActionableNotRaw() {
+  const { api } = createHarness();
+  assert.match(api.friendlyError({ code: 'functions/unauthenticated' }), /sign in/i);
+  assert.match(api.friendlyError({ code: 'functions/resource-exhausted' }), /try again in a minute/i);
+  assert.match(api.friendlyError({ code: 'functions/not-found' }), /not available/i);
+  assert.match(api.friendlyError({}), /something went wrong/i);
+  const raw = api.friendlyError({ code: 'functions/internal', message: 'FirebaseError: INTERNAL at /srv/index.js:412' });
+  assert.ok(!raw.includes('/srv/index.js'), 'stack paths must never reach the learner');
+}
+
+async function testCanvasRendererToleratesEmptyAndHostileScenes() {
+  const { api, document } = createHarness();
+  const canvas = document.getElementById('canvas');
+  // No scene, no crash.
+  api.drawStage(canvas, null, 0, 0);
+  api.drawStage(canvas, undefined, 3, 100);
+  // A scene with no animation still draws.
+  api.drawStage(canvas, { kind: 'intro', title: 't', body: 'b' }, 0, 0);
+  // Labels that are not strings must not throw.
+  api.drawStage(canvas, { kind: 'concept', animation: { visualType: 'concept-map', visualLabels: [null, 42, 'ok'] } }, 1, 10);
+  api.drawStage(canvas, { kind: 'steps', steps: ['a', null, 'c'], animation: { visualType: 'flow' } }, 2, 20);
+  assert.equal(canvas.width > 0, true, 'the canvas should be sized from its bounding box');
+}
+
+async function testPalettesAreDefinedForEverySceneIndex() {
+  const { api } = createHarness();
+  assert.ok(Array.isArray(api.TEMPLATE_PALETTES) && api.TEMPLATE_PALETTES.length >= 6);
+  for (const palette of api.TEMPLATE_PALETTES) {
+    assert.match(palette.bg, /^#[0-9a-f]{6}$/i, 'background must be a hex colour');
+    assert.match(palette.fg, /^#[0-9a-f]{6}$/i, 'foreground must be a hex colour');
+  }
+}
+
+async function testPlanCopyMatchesServerPrices() {
+  const { api } = createHarness();
+  const { PLANS } = require('./functions/b2c-logic');
+  assert.equal(api.PLAN_COPY.subject_pass.price, `₹${PLANS.subject_pass.pricePaise / 100}`);
+  assert.equal(api.PLAN_COPY.semester.price, `₹${PLANS.semester.pricePaise / 100}`);
+  assert.equal(api.PLAN_COPY.annual.price, `₹${PLANS.annual.pricePaise / 100}`);
+}
+
+
+async function testPracticeStripsAnswersBeforeDisplay() {
+  const practice = {
+    allowed: true,
+    passMark: 60,
+    mastery: { mastery: 0, total: 0, secure: 0 },
+    questions: [
+      { id: 'q1', question: 'What is elasticity?', options: ['A', 'B', 'C', 'D'], skill: 'recall' },
+      { id: 'q2', question: 'Second?', options: ['A', 'B', 'C', 'D'], skill: 'recall' },
+    ],
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, practiceResponse: practice });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('What is elasticity?'), 'questions must render');
+  assert.equal(html.includes('answerIndex'), false, 'the answer index must never be rendered');
+  assert.equal(html.includes('correct'), false, 'nothing may reveal the answer before grading');
+  assert.equal(prep.state.practice.questions.length, 2);
+}
+
+async function testChoosingAnAnswerMarksItWithoutSubmitting() {
+  const practice = {
+    allowed: true,
+    questions: [{ id: 'q1', question: 'Q?', options: ['A', 'B', 'C', 'D'] }],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, practiceResponse: practice });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+
+  prep.chooseAnswer('q1', 2);
+  assert.equal(prep.state.answers.q1, 2);
+  assert.equal(harness.calls.some((c) => c.name === 'submitPracticeAttempt'), false, 'choosing must not submit');
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('aria-pressed="true"'), 'the chosen option must be marked for assistive tech');
+}
+
+async function testSubmittingSendsAnswersAndRendersResults() {
+  const practice = {
+    allowed: true,
+    questions: [
+      { id: 'q1', question: 'First?', options: ['A', 'B', 'C', 'D'] },
+      { id: 'q2', question: 'Second?', options: ['A', 'B', 'C', 'D'] },
+    ],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const grade = {
+    correct: 1, total: 2, percent: 50, passed: false, mistakes: ['q2'],
+    results: [
+      { id: 'q1', chosen: 1, answerIndex: 1, correct: true, explanation: 'Because reasons.' },
+      { id: 'q2', chosen: 0, answerIndex: 2, correct: false, explanation: 'It is option C.' },
+    ],
+  };
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    practiceResponse: practice,
+    gradeResponse: () => grade,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+  prep.chooseAnswer('q1', 1);
+  prep.chooseAnswer('q2', 0);
+  await prep.submitPractice();
+  await flush();
+
+  const submitCall = harness.calls.find((c) => c.name === 'submitPracticeAttempt');
+  assert.ok(submitCall, 'the attempt must be submitted to the server');
+  // The answers object is created inside the vm realm, so compare by value
+  // rather than by prototype identity.
+  assert.equal(JSON.stringify(submitCall.data.answers), JSON.stringify({ q1: 1, q2: 0 }));
+  assert.ok(submitCall.data.attemptId, 'an attempt id is required for idempotency');
+
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(html.includes('1/2'), 'the score must be shown');
+  assert.ok(html.includes('It is option C'), 'the explanation is revealed only after grading');
+  assert.ok(html.includes('· correct'), 'the right option must be marked');
+  assert.ok(html.includes('· your answer'), 'the wrong choice must be marked');
+}
+
+async function testPracticeIsHiddenWhenTheLessonIsPaywalled() {
+  const lessonResult = {
+    allowed: false,
+    reason: 'free_limit_reached',
+    paywall: { headline: 'Limit', detail: 'Buy', suggestedPlan: 'subject_pass', scopeHint: 'Micro' },
+    lesson: { topic: 'Locked', previewScenes: [] },
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, lessonResult });
+  await flush();
+  harness.document.getElementById('practice').hidden = false;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l2');
+  await flush();
+  assert.equal(harness.document.getElementById('practice').hidden, true, 'practice must not be offered on a paywalled lesson');
+}
+
+async function testRevisionQueueRendersAndHandlesEmpty() {
+  const revision = {
+    dueCount: 2,
+    moreDue: 3,
+    items: [
+      { lessonId: 'l1', subject: 'Microeconomics', topic: 'Elasticity', question: { id: 'q1', question: 'Why?', options: ['A', 'B', 'C', 'D'] } },
+      { lessonId: 'l2', subject: 'Physics', topic: 'Ohm', question: { id: 'q2', question: 'How?', options: ['A', 'B', 'C', 'D'] } },
+    ],
+  };
+  const harness = createHarness({ user: { uid: 'u1' }, revisionResponse: revision });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openRevision();
+  await flush();
+
+  const html = harness.document.getElementById('revisionBody').innerHTML;
+  assert.ok(html.includes('Why?'));
+  assert.ok(html.includes('Microeconomics'), 'the subject context must be shown');
+  assert.match(harness.document.getElementById('revisionSub').textContent, /3 more later/);
+}
+
+async function testEmptyRevisionQueueIsEncouragingNotBlank() {
+  const harness = createHarness({ user: { uid: 'u1' }, revisionResponse: { items: [], dueCount: 0, moreDue: 0 } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openRevision();
+  await flush();
+  const html = harness.document.getElementById('revisionBody').innerHTML;
+  assert.ok(/All clear/i.test(html), 'an empty queue must say so plainly');
+  assert.ok(/tomorrow/i.test(html), 'and explain how items get there');
+}
+
+async function testPracticeWithoutABankExplainsRatherThanFailing() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    practiceResponse: { allowed: true, questions: [], unavailable: 'Practice for this lesson is being prepared.' },
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.loadPractice('l1');
+  await flush();
+  const html = harness.document.getElementById('practiceBody').innerHTML;
+  assert.ok(/being prepared/i.test(html), 'a missing bank must be stated honestly');
+}
+
+async function testPlanCardsSayWhoEachPlanIsFor() {
+  // A price list without a "who this is for" line makes the buyer do the
+  // deciding. Every paid plan must answer it.
+  const { document } = createHarness();
+  await flush();
+  const html = document.getElementById('plansBody').innerHTML;
+  for (const word of ['90 days', 'programme and semester', 'for a year']) {
+    assert.ok(html.includes(word), `plan copy must state its duration: "${word}"`);
+  }
+  const notes = (html.match(/plan-note/g) || []).length;
+  assert.ok(notes >= 4, `every plan needs a "who it is for" note, found ${notes}`);
+}
+
+async function testFreePlanNeverThreatensACharge() {
+  // The free card is where trust is won or lost. It must not read like a trial
+  // that quietly becomes a subscription. Checked as a pattern rather than a word
+  // list: "no trial that turns into a charge" is a promise, not a threat, and a
+  // substring check cannot tell the difference.
+  const { api } = createHarness();
+  const text = JSON.stringify(api.PLAN_COPY.free).toLowerCase();
+
+  for (const pattern of [/(?<!no )auto[- ]?renew/, /free trial(?! that)/, /credit card (on file|required)/, /cancel before/]) {
+    assert.ok(!pattern.test(text), `the free plan must not imply a future charge (${pattern})`);
+  }
+  assert.ok(text.includes('no card'), 'the free plan should say plainly that no card is needed');
+  assert.ok(!/\bafter which\b|\bthen ₹/.test(text), 'free must not quietly become paid');
+}
+
+async function testDemoModeIsNeverEnteredOnARealDomain() {
+  // The failure this guards against: a missing or unexpected hostname silently
+  // turning the live shop into a demo that takes no money.
+  for (const host of [
+    'vriddhi-studio.web.app',
+    'vriddhiprep.in',
+    'www.vriddhiprep.in',
+    'prep.vriddhiprep.in',
+    '',
+  ]) {
+    const { api } = createHarness({ hostname: host });
+    assert.equal(
+      api.isLocalPreview(),
+      false,
+      `"${host || '(empty)'}" must NOT be treated as a preview host`
+    );
+  }
+}
+
+async function testDemoModeIsEnteredOnlyOnLocalHosts() {
+  for (const host of ['localhost', '127.0.0.1', 'abc123.e2b.app', 'prep.local']) {
+    const { api } = createHarness({ hostname: host });
+    assert.equal(api.isLocalPreview(), true, `"${host}" should be recognised as a preview host`);
+    assert.equal(api.state.demo, true, 'a preview host must switch the transport to the demo bridge');
+  }
+}
+
+async function testDemoCheckoutDoesNotCallRazorpay() {
+  // The sandbox must never attempt to load the Razorpay SDK: on a preview host
+  // there is no account and no keys, and a failed script load is a dead button.
+  const calls = [];
+  const { api, window, document } = createHarness({
+    hostname: 'localhost',
+    fetchImpl: (url) => {
+      calls.push(String(url));
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, planId: 'semester' }) });
+    },
+  });
+  window.Razorpay = () => {
+    throw new Error('the demo must not open a real Razorpay checkout');
+  };
+
+  const order = {
+    orderId: 'order-demo-1',
+    planId: 'semester',
+    planName: 'Semester',
+    amountPaise: 19900,
+    demoCheckout: true,
+  };
+
+  await api.runDemoCheckout(order);
+
+  assert.ok(document.getElementById('demoPayDialog').classList.contains('open'), 'the sandbox panel must open');
+  assert.ok(
+    document.getElementById('demoPaySummary').innerHTML.includes('₹199'),
+    'the sandbox panel must show the real price'
+  );
+  assert.ok(
+    document.getElementById('demoPaySummary').innerHTML.includes('order-demo-1'),
+    'the sandbox panel must show the order it is confirming'
+  );
+
+  await api.confirmDemoPayment();
+
+  assert.ok(
+    calls.some((url) => url.endsWith('/api/confirmCheckoutPayment')),
+    'confirming must run the same endpoint a real payment would'
+  );
+  assert.equal(
+    document.getElementById('demoPayDialog').classList.contains('open'),
+    false,
+    'the panel must close after confirming'
+  );
+}
+
+async function testDemoCheckoutIsNotReachableInProduction() {
+  const { api, window } = createHarness({ hostname: 'vriddhiprep.in' });
+  assert.equal(api.state.demo, false, 'production must use real callables');
+  assert.equal(typeof window.Razorpay, 'undefined', 'the harness must not have stubbed Razorpay');
+}
+
+async function testPlanCopyClaimsOnlyWhatIsBuilt() {
+  const { api } = createHarness();
+  const all = Object.values(api.PLAN_COPY).flatMap((plan) => plan.features).join(' ').toLowerCase();
+  // Every promise on a price card must correspond to something in the build.
+  for (const promise of ['practice', 'revision']) {
+    assert.ok(all.includes(promise), `plan cards should mention ${promise} because it now exists`);
+  }
+  assert.equal(all.includes('offline audio'), false, 'offline audio is not built, so it must not be sold');
+}
+
+// ── runner ──────────────────────────────────────────────────────────────────
+
+const tests = [
+  testEscapesUntrustedCatalogueText,
+  testCatalogueRendersOnBoot,
+  testCatalogueCardShowsWhatIsInside,
+  testCatalogueCardSaysNothingItDoesNotKnow,
+  testAnUnlockedLessonIsMarkedAsOwned,
+  testEmptyCatalogueShowsLaunchCopy,
+  testBackendFailureDoesNotBlankThePage,
+  testPlansRenderWithPricesAndFreeDisabled,
+  testActivePlanIsShownAsCurrentNotOfferedAgain,
+  testLessonRendersScenesWhenAllowed,
+  testPaywallShowsForRefusedLesson,
+  testFriendlyErrorsAreActionableNotRaw,
+  testCanvasRendererToleratesEmptyAndHostileScenes,
+  testPalettesAreDefinedForEverySceneIndex,
+  testPlanCopyMatchesServerPrices,
+  testPracticeStripsAnswersBeforeDisplay,
+  testChoosingAnAnswerMarksItWithoutSubmitting,
+  testSubmittingSendsAnswersAndRendersResults,
+  testPracticeIsHiddenWhenTheLessonIsPaywalled,
+  testRevisionQueueRendersAndHandlesEmpty,
+  testEmptyRevisionQueueIsEncouragingNotBlank,
+  testPracticeWithoutABankExplainsRatherThanFailing,
+  testPlanCopyClaimsOnlyWhatIsBuilt,
+  testPlanCardsSayWhoEachPlanIsFor,
+  testFreePlanNeverThreatensACharge,
+  testDemoModeIsNeverEnteredOnARealDomain,
+  testDemoModeIsEnteredOnlyOnLocalHosts,
+  testDemoCheckoutDoesNotCallRazorpay,
+  testDemoCheckoutIsNotReachableInProduction,
+];
+
+(async () => {
+  let failed = 0;
+  for (const test of tests) {
+    try {
+      await test();
+      console.log(`ok   ${test.name}`);
+    } catch (error) {
+      failed += 1;
+      console.error(`FAIL ${test.name}`);
+      console.error(`     ${error.message}`);
+    }
+  }
+  if (failed) {
+    console.error(`\n${failed} frontend test(s) failed.`);
+    process.exit(1);
+  }
+  console.log('\nFrontend storefront tests passed.');
+})();

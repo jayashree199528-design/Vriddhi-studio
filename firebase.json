@@ -8,6 +8,12 @@
       "README.md",
       "server.py",
       "test_server.py",
+      "test_app.js",
+      "test_prep.js",
+      "demo_server.py",
+      "test_demo_funnel.py",
+      "check_legal.py",
+      "docs/**",
       "functions/**",
       "data/**",
       "*.sqlite3",
@@ -16,15 +22,49 @@
       "**/.*",
       "**/node_modules/**",
       "**/__pycache__/**",
-      ".github/**"
+      ".github/**",
+      "integrations/**",
+      "*.md"
     ],
     "headers": [
       {
         "source": "**",
         "headers": [
-          { "key": "X-Content-Type-Options", "value": "nosniff" },
-          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://checkout.razorpay.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.run.app https://api.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+          },
+          {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=31536000; includeSubDomains"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin"
+          }
         ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/",
+        "destination": "/prep.html"
       }
     ]
   },

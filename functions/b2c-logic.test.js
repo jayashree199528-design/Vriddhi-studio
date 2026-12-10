@@ -1,0 +1,437 @@
+// functions/b2c-logic.test.js
+// Run: npm --prefix functions test
+//
+// These tests guard the paid-access boundary. Every case here is one a learner
+// or a refund-seeker could hit in production, so they assert rejections as
+// carefully as they assert grants.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+
+const {
+  PLANS,
+  addDays,
+  applyConsumption,
+  assertAccessCodeShape,
+  assertPublishable,
+  assertScopeForPlan,
+  decideLessonAccess,
+  formatAccessCode,
+  formatDuration,
+  hashAccessCode,
+  lessonSlug,
+  periodKey,
+  planForPricePaise,
+  planFromPayment,
+  planPricePaise,
+  publicCatalogView,
+  resolveAccount,
+  semesterFrom,
+  slugify,
+  toCatalogEntry,
+  verifyRazorpaySignature,
+} = require('./b2c-logic');
+
+const DAY = 86_400_000;
+const NOW = Date.UTC(2027, 0, 15); // 2027-01-15, the month after launch
+
+function lesson(overrides = {}) {
+  return {
+    id: 'lesson-1',
+    subject: 'Microeconomics',
+    program: 'B.Com',
+    module: 'Module 2 · Demand',
+    topic: 'Price elasticity of demand',
+    status: 'published',
+    ...overrides,
+  };
+}
+
+function paidAccount(planId, overrides = {}) {
+  return resolveAccount(
+    {
+      plan: planId,
+      validFrom: new Date(NOW - DAY),
+      validUntil: new Date(NOW + 30 * DAY),
+      periodKey: periodKey(NOW),
+      usedThisMonth: 0,
+      unlockedLessonIds: [],
+      ...overrides,
+    },
+    NOW,
+  );
+}
+
+// ── plans ───────────────────────────────────────────────────────────────────
+
+test('plan prices are integers in paise and match the published INR prices', () => {
+  assert.equal(planPricePaise('subject_pass'), 9_900); // ₹99
+  assert.equal(planPricePaise('semester'), 19_900); // ₹199
+  assert.equal(planPricePaise('annual'), 49_900); // ₹499
+  assert.equal(PLANS.free.pricePaise, 0);
+  for (const plan of Object.values(PLANS)) {
+    assert.ok(Number.isInteger(plan.pricePaise), `${plan.id} price must be an integer`);
+  }
+});
+
+test('the free plan cannot be purchased', () => {
+  assert.throws(() => planPricePaise('free'), /cannot be purchased/);
+});
+
+test('unknown plans are rejected rather than defaulting to free or annual', () => {
+  assert.throws(() => planPricePaise('lifetime'), /Unknown plan/);
+  assert.equal(planForPricePaise(12_345), null);
+});
+
+test('reverse lookup maps a webhook amount back to exactly one plan', () => {
+  assert.equal(planForPricePaise(9_900).id, 'subject_pass');
+  assert.equal(planForPricePaise(19_900).id, 'semester');
+  assert.equal(planForPricePaise(49_900).id, 'annual');
+  assert.equal(planForPricePaise(0), null);
+  assert.equal(planForPricePaise('19900'), null, 'strings are not silently coerced');
+});
+
+// ── account resolution ──────────────────────────────────────────────────────
+
+test('a missing or corrupt entitlement degrades to free, never to paid', () => {
+  for (const raw of [null, undefined, {}, 'garbage', [], { plan: 'annual' }]) {
+    const account = resolveAccount(raw, NOW);
+    assert.equal(account.planId, 'free', `raw=${JSON.stringify(raw)} must resolve to free`);
+  }
+});
+
+test('a paid plan only counts inside its validity window', () => {
+  const future = resolveAccount(
+    { plan: 'annual', validFrom: new Date(NOW + 5 * DAY), validUntil: new Date(NOW + 100 * DAY) },
+    NOW,
+  );
+  assert.equal(future.planId, 'free', 'a plan that has not started yet must not grant access');
+
+  const expired = resolveAccount(
+    { plan: 'annual', validFrom: new Date(NOW - 400 * DAY), validUntil: new Date(NOW - DAY) },
+    NOW,
+  );
+  assert.equal(expired.planId, 'free');
+  assert.equal(expired.expiredPlanId, 'annual', 'the lapsed plan is remembered for renew copy');
+  assert.equal(expired.validUntil, null);
+});
+
+test('the window is half-open: valid at validFrom, not valid at validUntil', () => {
+  const start = NOW;
+  const end = NOW + 30 * DAY;
+  const raw = { plan: 'annual', validFrom: new Date(start), validUntil: new Date(end) };
+  assert.equal(resolveAccount(raw, start).planId, 'annual', 'valid exactly at the start');
+  assert.equal(resolveAccount(raw, end).planId, 'free', 'invalid exactly at expiry');
+});
+
+test('days remaining is rounded up so the last day still says 1 day', () => {
+  const account = resolveAccount(
+    { plan: 'annual', validFrom: new Date(NOW - DAY), validUntil: new Date(NOW + 1.2 * DAY) },
+    NOW,
+  );
+  assert.equal(account.daysRemaining, 2);
+});
+
+test('a lapsed plan cannot smuggle its scope into a free session', () => {
+  const expired = resolveAccount(
+    {
+      plan: 'subject_pass',
+      validFrom: new Date(NOW - 200 * DAY),
+      validUntil: new Date(NOW - 100 * DAY),
+      scopeSubject: 'Microeconomics',
+    },
+    NOW,
+  );
+  assert.equal(expired.scopeSubject, '', 'stale scope must be dropped when the plan lapses');
+});
+
+test('the monthly counter resets in a new calendar month', () => {
+  const lastMonth = resolveAccount(
+    { plan: 'free', periodKey: '2026-12', usedThisMonth: 3, unlockedLessonIds: ['a'] },
+    NOW,
+  );
+  assert.equal(lastMonth.usedThisMonth, 0, 'a new month restores the free allowance');
+  assert.deepEqual(lastMonth.unlockedLessonIds, ['a'], 'previously opened lessons stay open');
+});
+
+test('unlocked lesson ids are de-duplicated by shape and capped', () => {
+  const many = Array.from({ length: 900 }, (_, i) => `lesson-${i}`);
+  const account = resolveAccount({ plan: 'free', unlockedLessonIds: [...many, 42, null, {}] }, NOW);
+  assert.equal(account.unlockedLessonIds.length, 500);
+  assert.ok(account.unlockedLessonIds.every((id) => typeof id === 'string'));
+});
+
+// ── the access decision ─────────────────────────────────────────────────────
+
+test('free learner: first three distinct lessons open, the fourth is paywalled', () => {
+  let account = resolveAccount({ plan: 'free' }, NOW);
+
+  for (const id of ['l1', 'l2', 'l3']) {
+    const decision = decideLessonAccess(account, lesson({ id }), NOW);
+    assert.equal(decision.allowed, true, `${id} should open on the free allowance`);
+    assert.equal(decision.reason, 'free_allowance');
+    assert.equal(decision.willConsume, true);
+    const patch = applyConsumption(account, lesson({ id }), decision, NOW);
+    account = resolveAccount({ plan: 'free', ...patch }, NOW);
+  }
+
+  assert.equal(account.usedThisMonth, 3);
+  const fourth = decideLessonAccess(account, lesson({ id: 'l4' }), NOW);
+  assert.equal(fourth.allowed, false);
+  assert.equal(fourth.reason, 'free_limit_reached');
+  assert.equal(fourth.willConsume, false);
+});
+
+test('re-opening an unlocked lesson never consumes a second allowance', () => {
+  const account = resolveAccount(
+    { plan: 'free', periodKey: periodKey(NOW), usedThisMonth: 3, unlockedLessonIds: ['l1'] },
+    NOW,
+  );
+  const decision = decideLessonAccess(account, lesson({ id: 'l1' }), NOW);
+  assert.equal(decision.allowed, true);
+  assert.equal(decision.reason, 'already_unlocked');
+  assert.equal(decision.willConsume, false);
+  assert.equal(applyConsumption(account, lesson({ id: 'l1' }), decision, NOW), null);
+});
+
+test('consumption is idempotent: applying the same decision twice uses one credit', () => {
+  const account = resolveAccount({ plan: 'free' }, NOW);
+  const decision = decideLessonAccess(account, lesson({ id: 'l1' }), NOW);
+  const first = applyConsumption(account, lesson({ id: 'l1' }), decision, NOW);
+  const second = applyConsumption(resolveAccount({ plan: 'free', ...first }, NOW), lesson({ id: 'l1' }), decision, NOW);
+  assert.equal(first.usedThisMonth, 1);
+  assert.equal(second, null, 'a retried request must not burn a second credit');
+});
+
+test('a Subject Pass opens only its subject', () => {
+  const account = paidAccount('subject_pass', { scopeSubject: 'Microeconomics' });
+  assert.equal(decideLessonAccess(account, lesson(), NOW).allowed, true);
+  assert.equal(decideLessonAccess(account, lesson({ id: 'l2', subject: 'Macroeconomics' }), NOW).allowed, false);
+  assert.equal(
+    decideLessonAccess(account, lesson({ id: 'l2', subject: 'Macroeconomics' }), NOW).reason,
+    'out_of_scope',
+  );
+});
+
+test('subject matching ignores case and surrounding whitespace but not substance', () => {
+  const account = paidAccount('subject_pass', { scopeSubject: ' microeconomics ' });
+  assert.equal(decideLessonAccess(account, lesson({ subject: 'MicroEconomics' }), NOW).allowed, true);
+  assert.equal(decideLessonAccess(account, lesson({ subject: 'Micro economics' }), NOW).allowed, false);
+});
+
+test('a Subject Pass with no recorded subject grants nothing', () => {
+  const account = paidAccount('subject_pass', { scopeSubject: '' });
+  assert.equal(decideLessonAccess(account, lesson(), NOW).allowed, false);
+});
+
+test('a Semester pass opens its programme and respects its semester', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.Com', scopeSemester: '3' });
+  assert.equal(decideLessonAccess(account, lesson({ module: 'Semester 3 · Cost accounting' }), NOW).allowed, true);
+  assert.equal(
+    decideLessonAccess(account, lesson({ module: 'Semester 4 · Auditing' }), NOW).allowed,
+    false,
+    'a semester-scoped pass must not open another semester',
+  );
+  assert.equal(
+    decideLessonAccess(account, lesson({ module: 'Advanced topics' }), NOW).allowed,
+    true,
+    'a lesson with no semester metadata stays open for the programme buyer',
+  );
+  assert.equal(decideLessonAccess(account, lesson({ program: 'BBA' }), NOW).allowed, false);
+});
+
+test('a Semester pass with no semester recorded covers the whole programme', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.Com', scopeSemester: '' });
+  assert.equal(decideLessonAccess(account, lesson({ module: 'Semester 7 · Anything' }), NOW).allowed, true);
+});
+
+test('Annual opens everything and never consumes the free allowance', () => {
+  const account = paidAccount('annual');
+  for (const subject of ['Microeconomics', 'Physics', 'Anything at all']) {
+    const decision = decideLessonAccess(account, lesson({ id: subject, subject }), NOW);
+    assert.equal(decision.allowed, true);
+    assert.equal(decision.willConsume, false);
+    assert.equal(decision.viaPlan, 'annual');
+  }
+});
+
+test('an unpublished lesson is refused even for an Annual subscriber', () => {
+  const account = paidAccount('annual');
+  const decision = decideLessonAccess(account, lesson({ status: 'draft' }), NOW);
+  assert.equal(decision.allowed, false);
+  assert.equal(decision.reason, 'not_published');
+});
+
+test('a paid learner is never silently downgraded to the free allowance', () => {
+  const account = paidAccount('subject_pass', { scopeSubject: 'Microeconomics' });
+  // Out of scope must be a refusal, not a free-tier fallback that would
+  // otherwise let a paid learner read 3 foreign lessons for free.
+  const outOfScope = decideLessonAccess(account, lesson({ id: 'x', subject: 'Physics' }), NOW);
+  assert.equal(outOfScope.allowed, false);
+  assert.equal(outOfScope.reason, 'out_of_scope');
+});
+
+// ── slugs & publish gate ────────────────────────────────────────────────────
+
+test('slugify is URL-safe and stable', () => {
+  assert.equal(slugify('Price Elasticity of Demand'), 'price-elasticity-of-demand');
+  assert.equal(slugify('  C++ & OOP in Part 2!  '), 'c-oop-in-part-2');
+  assert.equal(slugify('C++'), 'c', 'symbols alone must not produce an empty segment');
+  assert.equal(slugify('₹199 — Costing'), '199-costing');
+  assert.equal(slugify(''), '');
+});
+
+test('lesson slugs are deterministic so re-publishing keeps the same URL', () => {
+  const first = lessonSlug({ program: 'B.Com', subject: 'Microeconomics', topic: 'Price elasticity of demand' });
+  const second = lessonSlug({ program: 'B.Com ', subject: 'microeconomics', topic: 'Price   Elasticity of Demand' });
+  assert.equal(first, second);
+  assert.match(first, /^b-com-microeconomics-price-elasticity-of-demand$/);
+});
+
+test('semester is parsed out of free-text module names', () => {
+  assert.equal(semesterFrom('Module 3 · Trees'), '3');
+  assert.equal(semesterFrom('Semester 4 · Auditing'), '4');
+  assert.equal(semesterFrom('Unit 2'), '2');
+  assert.equal(semesterFrom('Advanced topics'), '');
+  assert.equal(semesterFrom('', 'Sem 5'), '5');
+});
+
+test('duration formatting is human, not raw seconds', () => {
+  assert.equal(formatDuration(45), '45s');
+  assert.equal(formatDuration(252), '4m 12s');
+  assert.equal(formatDuration(0), '0s');
+});
+
+function approvedLesson(overrides = {}) {
+  const scenes = ['intro', 'concept', 'steps', 'formula', 'example', 'trick', 'recap'].map((kind) => ({
+    kind,
+    kicker: kind.toUpperCase(),
+    title: `${kind} title`,
+    body: `${kind} body`,
+    narration: `${kind} narration`,
+    steps: kind === 'steps' ? ['one', 'two'] : [],
+    animation: { visualType: 'flow', visualLabels: ['a', 'b'], durationSeconds: 6 },
+  }));
+  return { id: 'lesson-1', program: 'B.Com', subject: 'Microeconomics', module: 'Module 2', topic: 'Elasticity', status: 'approved', slides: scenes, ...overrides };
+}
+
+test('an unapproved lesson cannot be published', () => {
+  assert.throws(() => assertPublishable(approvedLesson({ status: 'in_review' })), /approved by a different reviewer/);
+});
+
+test('a lesson without a subject is refused because search and scope depend on it', () => {
+  assert.throws(() => assertPublishable(approvedLesson({ subject: '' })), /subject is required/);
+});
+
+test('a lesson without exactly seven scenes is refused', () => {
+  assert.throws(() => assertPublishable(approvedLesson({ slides: [] })), /seven approved scenes/);
+});
+
+test('a scene with no text is refused', () => {
+  const lessonWithBlankScene = approvedLesson();
+  lessonWithBlankScene.slides[2] = { ...lessonWithBlankScene.slides[2], title: '', body: '', narration: '' };
+  assert.throws(() => assertPublishable(lessonWithBlankScene), /has no title/);
+});
+
+// ── catalogue snapshot ──────────────────────────────────────────────────────
+
+test('toCatalogEntry whitelists fields and never leaks reviewer identity', () => {
+  const entry = toCatalogEntry(
+    approvedLesson({ createdByUid: 'author-uid', authorEmail: 'author@college.edu', reviewedByEmail: 'rev@college.edu', reviewSummary: 'internal note' }),
+    { now: NOW },
+  );
+  const serialized = JSON.stringify(entry);
+  assert.ok(!serialized.includes('author@college.edu'), 'author email must not be published');
+  assert.ok(!serialized.includes('rev@college.edu'), 'reviewer email must not be published');
+  assert.ok(!serialized.includes('internal note'), 'internal review notes must not be published');
+  assert.equal(entry.status, 'published');
+  assert.equal(entry.sceneCount, 7);
+  assert.equal(entry.durationSeconds, 42);
+});
+
+test('the public view strips the deck down to teaser scenes', () => {
+  const entry = toCatalogEntry(approvedLesson(), { now: NOW });
+  const view = publicCatalogView(entry);
+  assert.equal(view.previewScenes.length, 3, 'intro, concept and trick are public');
+  assert.deepEqual(view.previewScenes.map((s) => s.kind).sort(), ['concept', 'intro', 'trick']);
+  assert.ok(!('scenes' in view), 'the full deck must not be in the anonymous view');
+  const serialized = JSON.stringify(view);
+  assert.ok(!serialized.includes('steps title'), 'non-preview scenes must not be included');
+  assert.equal(serialized.includes('example body'), false);
+});
+
+// ── payments ────────────────────────────────────────────────────────────────
+
+test('a valid Razorpay signature is accepted and a tampered one is not', () => {
+  const secret = 'whsec_test_secret';
+  const body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { amount: 19_900 } } } });
+  const signature = crypto.createHmac('sha256', secret).update(body).digest('hex');
+
+  assert.equal(verifyRazorpaySignature(body, signature, secret), true);
+  assert.equal(verifyRazorpaySignature(body, signature.toUpperCase(), secret), true, 'case-insensitive hex');
+  assert.equal(verifyRazorpaySignature(`${body} `, signature, secret), false, 'body tampering must fail');
+  assert.equal(verifyRazorpaySignature(body, `${'0'.repeat(63)}1`, secret), false);
+  assert.equal(verifyRazorpaySignature(body, signature, 'wrong-secret'), false);
+});
+
+test('signature verification fails closed on missing inputs', () => {
+  for (const [body, sig, secret] of [['', 'abc', 's'], ['{}', '', 's'], ['{}', 'abc', ''], [null, 'abc', 's']]) {
+    assert.equal(verifyRazorpaySignature(body, sig, secret), false);
+  }
+});
+
+test('a payment activates the plan that matches its amount, for a window', () => {
+  const result = planFromPayment({ amount: 19_900, uid: 'uid-1', paymentId: 'pay_1', orderId: 'order_1' }, { now: NOW });
+  assert.equal(result.ok, true);
+  assert.equal(result.planId, 'semester');
+  assert.equal(result.validFrom.getTime(), NOW);
+  assert.equal(result.validUntil.getTime(), addDays(NOW, 150));
+});
+
+test('a payment with an unrecognised amount activates nothing', () => {
+  const result = planFromPayment({ amount: 1, uid: 'uid-1' }, { now: NOW });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /No plan matches/);
+});
+
+test('a payment with no learner identity activates nothing', () => {
+  const result = planFromPayment({ amount: 19_900 }, { now: NOW });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /does not identify a learner/);
+});
+
+test('a scoped plan refuses to activate without its target scope', () => {
+  assert.throws(() => assertScopeForPlan('subject', {}), /needs the subject/);
+  assert.throws(() => assertScopeForPlan('programme', { subject: 'x' }), /needs the programme/);
+  assert.throws(() => assertScopeForPlan('programme', { programme: 'B.Com', semester: 'third' }), /must be a number/);
+  assert.equal(assertScopeForPlan('annual', {}), true);
+  assert.equal(assertScopeForPlan('programme', { programme: 'B.Com', semester: '3' }), true);
+});
+
+// ── access codes ────────────────────────────────────────────────────────────
+
+test('generated access codes avoid ambiguous characters and are unique', () => {
+  const codes = new Set();
+  for (let i = 0; i < 500; i += 1) {
+    const code = formatAccessCode();
+    assert.match(code, /^VRIDDHI-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/, `unexpected code shape: ${code}`);
+    assert.ok(!/[ILO01]/.test(code.slice(8)), 'I, L, O, 0 and 1 must be excluded');
+    codes.add(code);
+  }
+  assert.equal(codes.size, 500, 'codes must not collide');
+});
+
+test('access code shape validation rejects typos and lowercases are accepted', () => {
+  assert.equal(assertAccessCodeShape('vriddhi-abcd-2345'), 'VRIDDHI-ABCD-2345');
+  assert.throws(() => assertAccessCodeShape('ABCD-2345'), /does not look right/);
+  assert.throws(() => assertAccessCodeShape(''), /does not look right/);
+});
+
+test('codes are stored hashed and the hash is stable across case and spaces', () => {
+  const hash = hashAccessCode('VRIDDHI-ABCD-2345');
+  assert.equal(hash.length, 64);
+  assert.equal(hash, hashAccessCode(' vriddhi-abcd-2345 '));
+  assert.notEqual(hash, hashAccessCode('VRIDDHI-ABCD-2346'));
+  assert.ok(!hash.includes('ABCD'), 'the plaintext must not survive hashing');
+});

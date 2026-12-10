@@ -42,8 +42,58 @@ jobs:
       - name: Test backend function logic
         run: npm --prefix functions test
 
+      - name: Fail on high or critical dependency advisories
+        run: npm --prefix functions audit --audit-level=high
+
       - name: Check frontend JavaScript syntax
         run: node --check app.js
 
       - name: Test frontend playback behavior
         run: node test_app.js
+
+      - name: Check integration adapter syntax
+        run: node --check integrations/course-slides/adapter.mjs && node --check integrations/course-slides/cli.mjs
+
+      - name: Test Vriddhi Engineering content adapters
+        run: node --test integrations/course-slides/adapter.test.mjs
+
+      - name: Check B2C backend syntax
+        run: node --check functions/b2c.js && npm --prefix functions run check
+
+      - name: Test B2C backend logic
+        run: npm --prefix functions test
+
+      # The domain diagrams are the product. These tests pin the things a learner
+      # notices: geometry escaping the stage, unreadable labels, a chart that
+      # ignores its data, and a scene that draws an empty circle instead of
+      # admitting it has nothing to show.
+      - name: Test lesson diagrams
+        run: node --test lesson-visuals.test.js
+
+      - name: Check storefront syntax
+        run: node --check prep.js && node --check lesson-visuals.js
+
+      - name: Test storefront behavior
+        run: node test_prep.js
+
+      # Firestore bills per document read and write. This suite runs the real
+      # callables against a counting fake and fails if any endpoint starts
+      # reading in a loop or writing on a read path.
+      - name: Assert Firestore read and write budgets
+        run: node --test functions/firestore-cost.test.js
+
+      # The demo backend is what makes the product clickable before launch, so
+      # it is tested like production code rather than treated as a scratch file.
+      - name: Test the end-to-end funnel against the demo backend
+        run: python3 test_demo_funnel.py --spawn
+
+      # Privacy and terms are a launch blocker, but the remaining placeholders
+      # are business facts (registered address, grievance officer) rather than
+      # code, so they cannot be fixed in a pull request. This step reports them
+      # as a warning to keep CI honest and green; `deploy.sh` holds the hard
+      # gate, which is the only moment it actually matters.
+      - name: Report legal placeholders (warns, does not fail)
+        run: python3 check_legal.py --soft
+
+      - name: Verify the deploy script
+        run: bash -n deploy.sh
