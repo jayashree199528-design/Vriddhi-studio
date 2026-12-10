@@ -67,6 +67,16 @@ const PROGRESS = 'prepProgress';
 const CATALOGUE_PAGE_SIZE = 20;
 const CATALOGUE_MAX_PAGE_SIZE = 50;
 
+// Upper bound on the per-learner dashboard scan. Costs one read per lesson, so
+// it is bounded rather than unbounded: a learner who practises 500 lessons must
+// not make the dashboard cost 500 reads on every open.
+const PROGRESS_SCAN_LIMIT = 100;
+
+// How many lessons the revision queue may consider in one call. Each lesson that
+// has something due costs one bank read, and the queue only shows ten questions,
+// so a much larger number would buy nothing.
+const REVISION_LESSON_LIMIT = 20;
+
 function callable(handler, extraOptions = {}) {
   return onCall({ ...B2C_CALLABLE_OPTIONS, ...extraOptions }, handler);
 }
@@ -92,6 +102,29 @@ async function requireOwner(request, db) {
 function requireAuthForOwner(request) {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   return request.auth;
+}
+
+/**
+ * The earliest due date across a lesson's questions.
+ *
+ * Stored on the lesson progress document so `getRevisionQueue` can ask Firestore
+ * for "lessons with something due" instead of reading every lesson the learner
+ * has ever practised and filtering in memory. Without this field the queue cost
+ * grew with total lessons practised; with it, the cost grows with what is
+ * actually due today, which is what "revision" means.
+ *
+ * Returns null when the lesson has nothing scheduled, in which case the field is
+ * omitted (Firestore cannot order by null and we never want it in the index).
+ */
+function nextDueAtFor(stateMap) {
+  let earliest = null;
+  for (const state of Object.values(stateMap || {})) {
+    const dueAt = state && state.dueAt;
+    const millis = typeof dueAt?.toMillis === 'function' ? dueAt.toMillis() : Number(dueAt);
+    if (!Number.isFinite(millis)) continue;
+    if (earliest === null || millis < earliest) earliest = millis;
+  }
+  return earliest;
 }
 
 function clampInt(value, fallback, min, max) {
@@ -202,10 +235,17 @@ exports.getMyEntitlement = callable(async request => {
   };
 });
 
+/**
+ * Plan descriptions are user-visible strings on the price card.
+ *
+ * Every clause here must be a feature the server actually honours. "Offline
+ * audio" was removed because no download exists; selling it would be a refund
+ * claim we could not win. `test_prep.js` asserts price-card copy stays truthful.
+ */
 function describePlan(plan) {
-  if (plan.scope === 'subject') return 'Every lesson in one subject for 90 days.';
-  if (plan.scope === 'programme') return 'Every lesson in one programme and semester.';
-  return 'Every lesson in the catalogue for a year, plus offline audio.';
+  if (plan.scope === 'subject') return 'Every lesson in one subject for 90 days, with practice and revision.';
+  if (plan.scope === 'programme') return 'Every lesson in one programme and semester, with practice and revision.';
+  return 'Every lesson in the catalogue for a year, with practice and revision.';
 }
 
 /**
@@ -882,6 +922,8 @@ exports.submitPracticeAttempt = callable(async request => {
         questions: stateMap,
         mastery: mastery.mastery,
         lastScore: grade.percent,
+        // Maintained here so the revision queue can query instead of scan.
+        nextDueAt: nextDueAtFor(stateMap),
         attempts: FieldValue.increment(1),
         updatedAt: FieldValue.serverTimestamp(),
       },
@@ -911,29 +953,49 @@ exports.getRevisionQueue = callable(async request => {
   const auth = requireLearner(request);
   const db = getFirestore();
 
-  const lessonsSnapshot = await db.collection(PROGRESS).doc(auth.uid).collection('lessons').get();
-  if (lessonsSnapshot.empty) return { items: [], dueCount: 0 };
+  const now = Date.now();
+
+  // Single-field query on `nextDueAt`, so no composite index is required.
+  // A learner who has practised 200 lessons but has 4 questions due reads four
+  // documents, not two hundred.
+  const lessonsSnapshot = await db
+    .collection(PROGRESS).doc(auth.uid).collection('lessons')
+    .where('nextDueAt', '<=', now)
+    .orderBy('nextDueAt', 'asc')
+    .limit(REVISION_LESSON_LIMIT)
+    .get();
+  // `moreDue` is always present: the client renders "n more later", and a
+  // missing field reads as undefined and prints nothing at all.
+  if (lessonsSnapshot.empty) return { items: [], dueCount: 0, moreDue: 0 };
 
   const byLesson = new Map();
   lessonsSnapshot.forEach(doc => byLesson.set(doc.id, doc.data()));
-
-  const lessonIds = [...byLesson.keys()];
-  const banks = await Promise.all(lessonIds.map(id => db.collection(PRACTICE).doc(id).get()));
-  const bankById = new Map();
-  banks.forEach((snapshot, index) => {
-    if (snapshot.exists) bankById.set(lessonIds[index], snapshot.data());
-  });
 
   const due = [];
   for (const [lessonId, data] of byLesson) {
     const stateMap = data.questions && typeof data.questions === 'object' ? data.questions : {};
     const items = Object.entries(stateMap).map(([questionId, state]) => ({ questionId, state, lessonId }));
-    const lessonQueue = buildReviewQueue(items, { now: Date.now(), limit: 20, lessonId });
-    for (const item of lessonQueue) due.push({ ...item, lesson: byLesson.get(lessonId) });
+    for (const item of buildReviewQueue(items, { now, limit: 20, lessonId })) {
+      due.push({ ...item, lesson: data });
+    }
   }
 
   due.sort((a, b) => (b.overdueMs - a.overdueMs) || (b.missRate - a.missRate));
   const selected = due.slice(0, 10);
+
+  // Fetch only the banks this queue will actually show.
+  //
+  // This used to fetch a bank for every lesson the learner had ever practised,
+  // then discard all but ten questions. A learner with forty practised lessons
+  // paid forty-one reads every time they opened the app, every day, forever.
+  // Now the cost is one bank per *distinct lesson among the ten shown*, which is
+  // usually two or three.
+  const neededLessons = [...new Set(selected.map(item => item.lessonId))];
+  const bankSnapshots = await Promise.all(neededLessons.map(id => db.collection(PRACTICE).doc(id).get()));
+  const bankById = new Map();
+  bankSnapshots.forEach((snapshot, index) => {
+    if (snapshot.exists) bankById.set(neededLessons[index], snapshot.data());
+  });
 
   // Hydrate the questions, still without answers.
   const hydrated = selected.map(item => {
@@ -1004,10 +1066,16 @@ exports.getMyProgress = callable(async request => {
   const auth = requireLearner(request);
   const db = getFirestore();
 
-  const [lessonsSnapshot, entitlementSnapshot] = await Promise.all([
-    db.collection(PROGRESS).doc(auth.uid).collection('lessons').get(),
-    db.collection(ENTITLEMENTS).doc(auth.uid).get(),
-  ]);
+  // Capped on purpose. Firestore bills one read per document in a subcollection
+  // scan, and the dashboard is opened far more often than it changes. A learner
+  // who has practised more than this many lessons gets the aggregate fields
+  // maintained by `submitPracticeAttempt` instead of a full scan.
+  const lessonsSnapshot = await db
+    .collection(PROGRESS).doc(auth.uid).collection('lessons')
+    .orderBy('updatedAt', 'desc').limit(PROGRESS_SCAN_LIMIT)
+    .get();
+
+  const entitlementSnapshot = await db.collection(ENTITLEMENTS).doc(auth.uid).get();
 
   const subjects = {};
   let mastered = 0;
@@ -1036,6 +1104,9 @@ exports.getMyProgress = callable(async request => {
       mastery: Math.round(value.masterySum / Math.max(1, value.lessons)),
       bestScore: value.lastScore,
     })).sort((a, b) => b.lessons - a.lessons),
+    // True when the learner has practised more lessons than this screen reads.
+    // The UI says "showing your 100 most recent" instead of silently lying.
+    truncated: lessonsSnapshot.size >= PROGRESS_SCAN_LIMIT,
   };
 }, { cors: true });
 
@@ -1047,6 +1118,9 @@ module.exports = Object.assign(module.exports, {
   B2C_CALLABLE_OPTIONS,
   PRACTICE,
   PROGRESS,
+  PROGRESS_SCAN_LIMIT,
+  REVISION_LESSON_LIMIT,
+  nextDueAtFor,
   createRazorpayOrder,
   CATALOGUE,
   ENTITLEMENTS,

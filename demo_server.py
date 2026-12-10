@@ -1,0 +1,919 @@
+#!/usr/bin/env python3
+"""Sandbox demo backend for the Vriddhi Prep storefront.
+
+WHY THIS EXISTS
+    The real storefront talks to Firebase callables that are not deployed in
+    this sandbox. Without this, the page opens on "the catalogue could not
+    load" and the product cannot be tested by a person clicking it.
+
+WHAT IT IS NOT
+    It is not a production server and must never be deployed. It is a faithful
+    *mirror of the contract*, backed by the same b2c-logic.js / practice-logic.js
+    rules the live functions use, with in-memory state and a fake payment.
+
+    The two things it deliberately fakes are the two things that need a real
+    account: Firebase Auth and Razorpay. Everything else — plan scoping, the
+    free allowance, idempotent consumption, grading, the revision ladder —
+    runs through the real rules by shelling out to Node.
+
+Run:
+    python3 demo_server.py            # http://127.0.0.1:8080
+    PORT=9000 python3 demo_server.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import threading
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+SERVE_DIR = ROOT
+HOST = os.environ.get("HOST", "0.0.0.0")
+PORT = int(os.environ.get("PORT", "8080"))
+
+# The demo bridge: a thin Node shim over the real logic modules, so the sandbox
+# cannot drift from what the deployed functions do.
+BRIDGE = r"""
+const path = require('node:path');
+// With `node -e`, process.argv is [node, ...userArgs] — there is no script path.
+const [fn, payload] = [process.argv[1], JSON.parse(process.argv[2] || '{}')];
+const LIB = process.argv[3];
+const b2c = require(path.join(LIB, 'b2c-logic.js'));
+const practice = require(path.join(LIB, 'practice-logic.js'));
+
+function out(value) { process.stdout.write(JSON.stringify(value)); }
+
+try {
+  if (fn === 'resolveAccount') {
+    out(b2c.resolveAccount(payload.raw, payload.now));
+  } else if (fn === 'decide') {
+    const account = b2c.resolveAccount(payload.raw, payload.now);
+    const decision = b2c.decideLessonAccess(account, payload.lesson, payload.now);
+    const patch = decision.allowed && decision.willConsume
+      ? b2c.applyConsumption(account, payload.lesson, decision, payload.now)
+      : null;
+    out({ account, decision, patch });
+  } else if (fn === 'grade') {
+    const grade = practice.gradeAttempt(payload.questions, payload.answers, { passMark: payload.passMark || 60 });
+    const state = practice.mergeAttemptIntoState(payload.state || {}, payload.questions, grade, payload.now, payload.lessonId);
+    out({ grade, state, mastery: practice.lessonMastery(state) });
+  } else if (fn === 'queue') {
+    out(practice.buildReviewQueue(payload.items, { now: payload.now, limit: payload.limit || 10 }));
+  } else {
+    out({ error: 'unknown fn ' + fn });
+  }
+} catch (error) {
+  out({ error: error.message });
+}
+"""
+
+# ── seed catalogue ──────────────────────────────────────────────────────────
+# Real, reviewed-shape lessons across the programmes in the plan cards. Written
+# by hand rather than generated so the demo shows the voice the product is for.
+
+SCENE_KINDS = ["intro", "concept", "steps", "formula", "example", "trick", "recap"]
+
+
+def scene(kind, kicker, title, body, narration="", steps=None, visual=None, labels=None):
+    return {
+        "kind": kind,
+        "kicker": kicker,
+        "title": title,
+        "body": body,
+        "narration": narration or body,
+        "steps": steps or [],
+        "animation": {
+            "visualType": visual or ("flow" if kind == "steps" else "concept-map"),
+            "visualLabels": labels or [],
+            "durationSeconds": 6,
+        },
+    }
+
+
+SEED = [
+    {
+        "id": "les-elasticity",
+        "program": "B.Com",
+        "branch": "Commerce",
+        "subject": "Microeconomics",
+        "module": "Semester 3 · Demand and supply",
+        "topic": "Price elasticity of demand",
+        "summary": "Why a small price change moves some products and not others.",
+        "scenes": [
+            scene("intro", "TODAY’S IDEA", "Price elasticity of demand",
+                  "Why a ₹5 change feels huge on a textbook and invisible on a phone plan.",
+                  "Today we look at why the same price change means different things to different products.",
+                  labels=["Price", "Reaction"]),
+            scene("concept", "THE CORE IDEA", "Responsiveness, not direction",
+                  "Elasticity measures how much quantity reacts to a price change. Because it is a ratio of two percentages, it has no units — which is what lets you compare coffee with cars.",
+                  "Elasticity is about responsiveness, not direction. It is a ratio of percentage changes, so it has no units.",
+                  labels=["Price change", "Quantity", "No units"]),
+            scene("steps", "BREAK IT DOWN", "Four steps, every time",
+                  "Use the percentage method unless the question specifies point elasticity.",
+                  "Here is the method you will use in the exam.",
+                  steps=["Find the change in quantity", "Divide by the original quantity",
+                         "Find the change in price", "Divide, then read the sign"],
+                  labels=["Quantity", "Price"]),
+            scene("formula", "FORMULA & KEY TERMS", "A ratio of percentages",
+                  "Ed = (% change in quantity demanded) ÷ (% change in price). A negative sign is normal for most goods; |Ed| > 1 is elastic.",
+                  labels=["%ΔQ", "%ΔP"], visual="equation"),
+            scene("example", "APPLY THE IDEA", "Worked example: the filter coffee",
+                  "A café raises filter coffee from ₹30 to ₹36 and daily sales fall from 200 to 170 cups. %ΔQ = −15%, %ΔP = +20%, so Ed = −0.75. Demand is inelastic: raising the price still raised revenue."),
+            scene("trick", "REMEMBER IT", "The revenue test",
+                  "If price goes up and revenue goes up, demand is inelastic. If revenue falls, it is elastic. You can answer a 10-mark question from two numbers.",
+                  labels=["Price ↑", "Revenue ↑", "Inelastic"], visual="memory"),
+            scene("recap", "QUICK RECAP", "What to carry into the exam",
+                  "Elasticity is a ratio of percentages, so it has no units. Use the revenue test to sanity-check your answer before you write it down."),
+        ],
+        "practice": [
+            {
+                "question": "A café raises its coffee price by 20% and quantity sold falls by 15%. What is the price elasticity of demand?",
+                "options": ["−0.75", "−1.33", "+0.75", "+5.00"],
+                "answerIndex": 0,
+                "explanation": "Ed = %ΔQ ÷ %ΔP = −15 ÷ 20 = −0.75. The sign is negative for an ordinary good, which is expected.",
+            },
+            {
+                "question": "With |Ed| = 0.4, demand is best described as:",
+                "options": ["Elastic", "Inelastic", "Perfectly elastic", "Unit elastic"],
+                "answerIndex": 1,
+                "explanation": "Any |Ed| below 1 is inelastic: quantity responds proportionally less than price.",
+            },
+            {
+                "question": "A seller raises price and total revenue also rises. This tells you demand is:",
+                "options": ["Elastic", "Inelastic", "Perfectly elastic", "Impossible to tell"],
+                "answerIndex": 1,
+                "explanation": "The revenue test: price up and revenue up means the quantity drop did not offset the price gain, so demand is inelastic.",
+            },
+            {
+                "question": "Why does elasticity have no units?",
+                "options": [
+                    "Because prices are always in rupees",
+                    "Because it is a ratio of two percentage changes",
+                    "Because quantity is measured in kilograms",
+                    "Because economists ignore units",
+                ],
+                "answerIndex": 1,
+                "explanation": "A percentage divided by a percentage cancels the units, which is why you can compare coffee with cars.",
+            },
+            {
+                "question": "Which product is most likely to have the most elastic demand?",
+                "options": ["Insulin for a diabetic patient", "A specific brand of bottled water", "Salt", "Electricity for a factory"],
+                "answerIndex": 1,
+                "explanation": "Elasticity rises with the availability of close substitutes. A specific water brand has many; insulin has none.",
+            },
+        ],
+    },
+    {
+        "id": "les-depreciation",
+        "program": "B.Com",
+        "branch": "Commerce",
+        "subject": "Financial Accounting",
+        "module": "Semester 2 · Final accounts",
+        "topic": "Depreciation: straight line vs written down value",
+        "summary": "Two methods, one exam question, and the trap that costs marks.",
+        "scenes": [
+            scene("intro", "TODAY’S IDEA", "Depreciation is an allocation, not a loss",
+                  "It spreads the cost of an asset across the years that benefit from it."),
+            scene("concept", "THE CORE IDEA", "Matching, not market value",
+                  "Depreciation matches an asset’s cost to the revenue it helps earn. It is not a guess at resale value, so a machine does not ‘lose’ ₹40,000 in year one — the business simply charges that slice of its cost.",
+                  labels=["Cost", "Useful life", "Matching"]),
+            scene("steps", "BREAK IT DOWN", "Straight line, four steps",
+                  "The method an examiner expects unless the question says WDV.",
+                  steps=["Cost less scrap value", "Divide by useful life", "Charge the same amount each year",
+                         "Stop at scrap value"],
+                  labels=["Cost", "Life"]),
+            scene("formula", "FORMULA & KEY TERMS", "The two formulas",
+                  "Straight line = (Cost − Scrap) ÷ Life. Written down value = Opening book value × Rate. WDV charges more in early years.",
+                  labels=["SLM", "WDV"], visual="equation"),
+            scene("example", "APPLY THE IDEA", "Worked example: a ₹2,00,000 machine",
+                  "Cost ₹2,00,000, scrap ₹20,000, life 6 years. Straight line = (2,00,000 − 20,000) ÷ 6 = ₹30,000 every year. At 15% WDV, year one is ₹30,000 and year two is ₹25,500 — the charge falls as the book value falls."),
+            scene("trick", "REMEMBER IT", "The under-charge trap",
+                  "In WDV, forgetting to apply the rate to the *written down* value rather than the original cost is the single most common mark-losing mistake.",
+                  labels=["Book value", "Not cost"], visual="memory"),
+            scene("recap", "QUICK RECAP", "Before you write",
+                  "Straight line is equal every year; WDV is a fixed rate on a falling balance. Always subtract scrap before dividing."),
+        ],
+        "practice": [
+            {
+                "question": "An asset costs ₹1,00,000 with scrap ₹10,000 and a life of 5 years. Annual straight-line depreciation is:",
+                "options": ["₹18,000", "₹20,000", "₹22,000", "₹10,000"],
+                "answerIndex": 0,
+                "explanation": "(1,00,000 − 10,000) ÷ 5 = ₹18,000. Dividing the full cost by five is the classic error.",
+            },
+            {
+                "question": "Under the written down value method, the depreciation charge each year:",
+                "options": ["Stays constant", "Increases each year", "Decreases each year", "Equals scrap value"],
+                "answerIndex": 2,
+                "explanation": "The rate is applied to a falling book value, so the rupee charge falls over time.",
+            },
+            {
+                "question": "Depreciation is best described as:",
+                "options": ["A cash payment", "An allocation of cost over useful life", "The resale value of an asset", "A provision for repairs"],
+                "answerIndex": 1,
+                "explanation": "Depreciation allocates cost; it involves no cash outflow in the year it is charged.",
+            },
+            {
+                "question": "WDV rate 10% on an asset bought for ₹50,000. Year-two depreciation is:",
+                "options": ["₹5,000", "₹4,500", "₹10,000", "₹4,000"],
+                "answerIndex": 1,
+                "explanation": "Year one is ₹5,000, leaving ₹45,000. Year two is 10% of ₹45,000 = ₹4,500.",
+            },
+            {
+                "question": "Why does the straight-line method suit a building better than a delivery van?",
+                "options": [
+                    "Buildings do not depreciate",
+                    "A building’s benefit is spread evenly; a van loses value faster early",
+                    "Vans are cheaper",
+                    "Buildings are always sold at a profit",
+                ],
+                "answerIndex": 1,
+                "explanation": "Method follows the pattern of benefit consumed — even for a building, front-loaded for a vehicle.",
+            },
+        ],
+    },
+    {
+        "id": "les-ohms-law",
+        "program": "B.Sc",
+        "branch": "Physics",
+        "subject": "Electricity and Magnetism",
+        "module": "Semester 2 · Current electricity",
+        "topic": "Ohm’s law and resistivity",
+        "summary": "Why V = IR is a special case, not a law of nature.",
+        "scenes": [
+            scene("intro", "TODAY’S IDEA", "V = IR, and when it stops being true",
+                  "Ohm’s law is a property of certain materials, not a universal rule."),
+            scene("concept", "THE CORE IDEA", "A material property, not a law",
+                  "V = IR defines resistance. Ohm’s law is the extra claim that R stays constant as V changes — true for metals at fixed temperature, false for a filament lamp or a diode.",
+                  labels=["Voltage", "Current", "Resistance"]),
+            scene("steps", "BREAK IT DOWN", "Resistivity in three steps",
+                  "Separate the object from the material.",
+                  steps=["Measure R from V and I", "Multiply by area A", "Divide by length L"],
+                  labels=["R", "A", "L"]),
+            scene("formula", "FORMULA & KEY TERMS", "R and ρ are different things",
+                  "R = V ÷ I. Resistivity ρ = R·A ÷ L. Resistance depends on shape; resistivity is a property of the material alone.",
+                  labels=["R = V/I", "ρ = RA/L"], visual="equation"),
+            scene("example", "APPLY THE IDEA", "Worked example: a copper wire",
+                  "A 2 m wire of cross-section 1 mm² has R = 0.034 Ω. Then ρ = (0.034 × 1×10⁻⁶) ÷ 2 = 1.7×10⁻⁸ Ω·m — the textbook value for copper. Same material, any shape, same ρ."),
+            scene("trick", "REMEMBER IT", "The filament lamp test",
+                  "If a V–I graph curves, Ohm’s law is failing — resistance is rising with temperature. A straight line through the origin is the whole test.",
+                  labels=["Straight line", "Ohmic"], visual="memory"),
+            scene("recap", "QUICK RECAP", "The distinction to write down",
+                  "Resistance is a property of an object; resistivity is a property of a material. Ohm’s law is the claim that R is constant."),
+        ],
+        "practice": [
+            {
+                "question": "A wire has resistance 5 Ω and carries 2 A. The potential difference across it is:",
+                "options": ["2.5 V", "10 V", "7 V", "0.4 V"],
+                "answerIndex": 1,
+                "explanation": "V = IR = 2 × 5 = 10 V.",
+            },
+            {
+                "question": "Resistivity depends on:",
+                "options": ["The length of the wire", "The cross-sectional area", "The material and its temperature", "The applied voltage"],
+                "answerIndex": 2,
+                "explanation": "Resistivity is a material property. Length and area change resistance, not resistivity.",
+            },
+            {
+                "question": "A filament lamp’s V–I graph curves upward in slope. This shows:",
+                "options": ["Ohm’s law holds", "Resistance falls as current rises", "Resistance rises as it heats up", "The lamp is broken"],
+                "answerIndex": 2,
+                "explanation": "A non-linear graph means R is not constant; for a filament, temperature — and therefore resistance — rises with current.",
+            },
+            {
+                "question": "Doubling the length of a wire while keeping area fixed will:",
+                "options": ["Halve its resistance", "Double its resistance", "Leave resistance unchanged", "Double its resistivity"],
+                "answerIndex": 1,
+                "explanation": "R = ρL/A, so R is proportional to length. Resistivity is unchanged.",
+            },
+            {
+                "question": "Ohm’s law is best stated as:",
+                "options": [
+                    "V always equals IR for every device",
+                    "R is constant for a given conductor at constant temperature",
+                    "Current always flows from positive to negative",
+                    "Resistance equals resistivity",
+                ],
+                "answerIndex": 1,
+                "explanation": "V = IR defines resistance; the law is the additional claim that R does not change.",
+            },
+        ],
+    },
+    {
+        "id": "les-cashflow",
+        "program": "BBA",
+        "branch": "Management",
+        "subject": "Financial Management",
+        "module": "Semester 4 · Working capital",
+        "topic": "The cash conversion cycle",
+        "summary": "Profit is an opinion; cash is a fact — and this is the formula that proves it.",
+        "scenes": [
+            scene("intro", "TODAY’S IDEA", "A profitable company can still run out of cash",
+                  "Growth consumes cash, and the gap is measurable."),
+            scene("concept", "THE CORE IDEA", "Three clocks running at once",
+                  "You pay suppliers on one clock, hold inventory on another, and collect from customers on a third. The cash conversion cycle is the net time your money is tied up.",
+                  labels=["Payables", "Inventory", "Receivables"]),
+            scene("steps", "BREAK IT DOWN", "Compute it in three steps",
+                  "Each component comes from the same year’s statements.",
+                  steps=["Days inventory outstanding", "Add days sales outstanding",
+                         "Subtract days payable outstanding"],
+                  labels=["DIO", "DSO", "DPO"]),
+            scene("formula", "FORMULA & KEY TERMS", "CCC = DIO + DSO − DPO",
+                  "Days inventory (Inventory ÷ COGS × 365), days sales (Receivables ÷ Revenue × 365), days payable (Payables ÷ COGS × 365). A lower CCC frees cash.",
+                  labels=["DIO", "DSO", "DPO"], visual="equation"),
+            scene("example", "APPLY THE IDEA", "Worked example: a ₹10 crore retailer",
+                  "DIO 45 days, DSO 30 days, DPO 40 days. CCC = 45 + 30 − 40 = 35 days. At ₹10 crore annual cost, 35 days ties up roughly ₹96 lakh of working capital — the number to argue about in an interview."),
+            scene("trick", "REMEMBER IT", "Sign is the whole trick",
+                  "Payables are the only term you subtract: delaying payment to suppliers is free financing. Adding DPO instead of subtracting it is the standard exam error.",
+                  labels=["Add", "Add", "Subtract"], visual="memory"),
+            scene("recap", "QUICK RECAP", "One sentence to remember",
+                  "CCC = DIO + DSO − DPO. Lower is better, and payables are the term that helps you."),
+        ],
+        "practice": [
+            {
+                "question": "DIO = 50, DSO = 25, DPO = 35. The cash conversion cycle is:",
+                "options": ["110 days", "40 days", "60 days", "10 days"],
+                "answerIndex": 1,
+                "explanation": "50 + 25 − 35 = 40 days.",
+            },
+            {
+                "question": "Which change would shorten the cash conversion cycle?",
+                "options": ["Paying suppliers earlier", "Collecting receivables faster", "Holding more inventory", "Extending credit to more customers"],
+                "answerIndex": 1,
+                "explanation": "Faster collection reduces DSO, which reduces the cycle. The other three lengthen it.",
+            },
+            {
+                "question": "A negative cash conversion cycle means:",
+                "options": ["The firm is insolvent", "Customers pay before suppliers are paid", "Inventory is zero", "The firm has no payables"],
+                "answerIndex": 1,
+                "explanation": "Negative CCC means suppliers effectively finance the business — the model large retailers run on.",
+            },
+            {
+                "question": "Days payable outstanding is subtracted because:",
+                "options": ["Payables are a loss", "Supplier credit is a source of free financing", "Payables are always overdue", "It avoids double counting revenue"],
+                "answerIndex": 1,
+                "explanation": "The longer you legitimately hold payables, the less of your own cash is tied up in the cycle.",
+            },
+            {
+                "question": "A firm’s profit rises while its CCC lengthens sharply. The most likely consequence is:",
+                "options": ["Automatic cash surplus", "Growing working-capital requirement", "Lower inventory", "Faster collections"],
+                "answerIndex": 1,
+                "explanation": "Growth that lengthens the cycle needs more working capital — the classic reason a profitable company fails.",
+            },
+        ],
+    },
+]
+
+
+def seed_catalog():
+    catalog = {}
+    for item in SEED:
+        scenes = item["scenes"]
+        duration = sum(s.get("animation", {}).get("durationSeconds", 6) for s in scenes)
+        catalog[item["id"]] = {
+            "id": item["id"],
+            "slug": slugify(f"{item['program']}-{item['subject']}-{item['topic']}"),
+            "program": item["program"],
+            "branch": item["branch"],
+            "subject": item["subject"],
+            "module": item["module"],
+            "semester": semester_from(item["module"]),
+            "topic": item["topic"],
+            "summary": item["summary"],
+            "sceneCount": len(scenes),
+            "durationSeconds": duration,
+            "durationLabel": format_duration(duration),
+            "freePreview": True,
+            "previewSceneKinds": ["intro", "concept", "trick"],
+            "scenes": scenes,
+            "status": "published",
+            "version": 1,
+        }
+    return catalog
+
+
+def slugify(value):
+    value = re.sub(r"[^a-z0-9]+", "-", str(value).lower())
+    return value.strip("-")[:160]
+
+
+def semester_from(module):
+    match = re.search(r"(?:sem(?:ester)?|module|unit)\s*[.\-:]?\s*(\d{1,2})", str(module), re.I)
+    return match.group(1) if match else ""
+
+
+def format_duration(seconds):
+    seconds = int(seconds or 0)
+    return f"{seconds // 60}m {seconds % 60:02d}s"
+
+
+def public_view(entry):
+    kinds = entry.get("previewSceneKinds") or ["intro", "concept", "trick"]
+    return {
+        "id": entry["id"],
+        "slug": entry.get("slug", ""),
+        "program": entry.get("program", ""),
+        "branch": entry.get("branch", ""),
+        "subject": entry.get("subject", ""),
+        "module": entry.get("module", ""),
+        "semester": entry.get("semester", ""),
+        "topic": entry.get("topic", ""),
+        "summary": entry.get("summary", ""),
+        "durationSeconds": entry.get("durationSeconds", 0),
+        "durationLabel": entry.get("durationLabel", ""),
+        "freePreview": True,
+        "sceneCount": entry.get("sceneCount", 0),
+        "version": entry.get("version", 1),
+        "previewScenes": [
+            {"kind": s["kind"], "kicker": s["kicker"], "title": s["title"],
+             "body": s["body"], "steps": s.get("steps", [])}
+            for s in entry.get("scenes", []) if s["kind"] in kinds
+        ],
+    }
+
+
+# ── state ───────────────────────────────────────────────────────────────────
+
+LOCK = threading.Lock()
+
+STATE = {
+    "catalog": seed_catalog(),
+    "practice": {item["id"]: item["practice"] for item in SEED},
+    "accounts": {},     # token -> {email, uid}
+    "entitlements": {}, # uid -> raw entitlement doc
+    "progress": {},     # uid -> {lessonId: {questions: {...}, mastery, lastScore}}
+    "orders": {},
+}
+
+
+def bridge(fn, payload):
+    """Run a pure decision through the real logic modules."""
+    result = subprocess.run(
+        ["node", "-e", BRIDGE, fn, json.dumps(payload), str(ROOT / "functions")],
+        capture_output=True, text=True, timeout=20,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip()[:400] or "bridge failed")
+    return json.loads(result.stdout)
+
+
+def now_ms():
+    import time
+    return int(time.time() * 1000)
+
+
+def uid_for(email):
+    return "demo-" + re.sub(r"[^a-z0-9]", "", email.lower())[:24]
+
+
+# ── request handling ────────────────────────────────────────────────────────
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "VriddhiDemo/1.0"
+
+    def log_message(self, fmt, *args):
+        pass  # keep the preview console readable
+
+    # helpers -------------------------------------------------------------
+    def send_json(self, status, value):
+        body = json.dumps(value).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path: Path):
+        if not path.exists() or not path.is_file():
+            self.send_json(404, {"error": "not found"})
+            return
+        content_type = {
+            ".html": "text/html; charset=utf-8",
+            ".js": "text/javascript; charset=utf-8",
+            ".css": "text/css; charset=utf-8",
+            ".json": "application/json; charset=utf-8",
+            ".svg": "image/svg+xml",
+            ".png": "image/png",
+        }.get(path.suffix.lower(), "application/octet-stream")
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        if not length:
+            return {}
+        try:
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return {}
+
+    def bearer_uid(self):
+        header = self.headers.get("Authorization") or ""
+        token = header.replace("Bearer ", "").strip()
+        with LOCK:
+            account = STATE["accounts"].get(token)
+        return account["uid"] if account else None
+
+    # routing -------------------------------------------------------------
+    def do_GET(self):
+        path = urlparse(self.path).path
+        if path in ("/", "/prep.html"):
+            self.send_file(SERVE_DIR / "prep.html")
+            return
+        if path.startswith("/api/"):
+            self.send_json(404, {"error": "unknown route"})
+            return
+        self.send_file(SERVE_DIR / path.lstrip("/"))
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        handlers = {
+            "/api/demo/signin": self.signin,
+            "/api/demo/signup": self.signup,
+            "/api/demo/reset": self.reset,
+            "/api/listCatalog": self.list_catalog,
+            "/api/getMyEntitlement": self.get_entitlement,
+            "/api/getLesson": self.get_lesson,
+            "/api/getLessonPractice": self.get_practice,
+            "/api/submitPracticeAttempt": self.submit_attempt,
+            "/api/getRevisionQueue": self.revision_queue,
+            "/api/getMyProgress": self.get_progress,
+            "/api/createPlanOrder": self.create_order,
+            "/api/confirmCheckoutPayment": self.confirm_payment,
+            "/api/redeemAccessCode": self.redeem_code,
+        }
+        handler = handlers.get(path)
+        if not handler:
+            self.send_json(404, {"error": "unknown route"})
+            return
+        try:
+            handler(self.read_json())
+        except RuntimeError as error:
+            self.send_json(500, {"error": str(error)})
+        except Exception as error:  # noqa: BLE001 - demo server must not die
+            self.send_json(500, {"error": f"{type(error).__name__}: {error}"})
+
+    # auth ----------------------------------------------------------------
+    def signup(self, data):
+        email = str(data.get("email", "")).strip().lower()
+        password = str(data.get("password", ""))
+        if not email or "@" not in email:
+            self.send_json(400, {"error": "Enter a valid email address."})
+            return
+        if len(password) < 6:
+            self.send_json(400, {"error": "Use at least 6 characters for the password."})
+            return
+        with LOCK:
+            for account in STATE["accounts"].values():
+                if account["email"] == email:
+                    self.send_json(409, {"error": "That email already has an account. Sign in instead."})
+                    return
+            token = uuid.uuid4().hex
+            uid = uid_for(email)
+            STATE["accounts"][token] = {"email": email, "uid": uid}
+        self.send_json(200, {"token": token, "uid": uid, "email": email})
+
+    def signin(self, data):
+        email = str(data.get("email", "")).strip().lower()
+        password = str(data.get("password", ""))
+        with LOCK:
+            for token, account in STATE["accounts"].items():
+                if account["email"] == email:
+                    if len(password) < 6:
+                        self.send_json(401, {"error": "That email and password do not match."})
+                        return
+                    self.send_json(200, {"token": token, "uid": account["uid"], "email": email})
+                    return
+        self.send_json(404, {"error": "No account with that email. Create one instead."})
+
+    def reset(self, _data):
+        self.send_json(200, {"ok": True, "note": "Demo mode: no email is sent. Create a new account if you forget the password."})
+
+    # catalogue -----------------------------------------------------------
+    def list_catalog(self, data):
+        program = str(data.get("program") or "").strip()
+        with LOCK:
+            entries = [e for e in STATE["catalog"].values() if e["status"] == "published"]
+        if program:
+            entries = [e for e in entries if e.get("program") == program]
+        entries.sort(key=lambda e: (e.get("program", ""), e.get("subject", "")))
+        limit = max(1, min(50, int(data.get("limit") or 20)))
+        page = entries[:limit]
+        self.send_json(200, {
+            "lessons": [public_view(e) for e in page],
+            "nextCursor": None if len(entries) <= limit else str(limit),
+        })
+
+    def get_entitlement(self, _data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        with LOCK:
+            raw = STATE["entitlements"].get(uid)
+        account = bridge("resolveAccount", {"raw": raw, "now": now_ms()})
+        self.send_json(200, account)
+
+    # lessons -------------------------------------------------------------
+    def get_lesson(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        lesson_id = str(data.get("lessonId", ""))
+        with LOCK:
+            entry = STATE["catalog"].get(lesson_id)
+            raw = STATE["entitlements"].get(uid)
+        if not entry:
+            self.send_json(404, {"error": "That lesson is not published."})
+            return
+
+        result = bridge("decide", {"raw": raw, "lesson": entry, "now": now_ms()})
+        decision = result["decision"]
+
+        if decision["allowed"] and decision["willConsume"] and result.get("patch"):
+            with LOCK:
+                current = STATE["entitlements"].get(uid) or {}
+                current.update(result["patch"])
+                current["updatedAt"] = now_ms()
+                STATE["entitlements"][uid] = current
+
+        if not decision["allowed"]:
+            reason = decision["reason"]
+            if reason == "free_limit_reached":
+                paywall = {
+                    "headline": "You have used your 3 free lessons this month.",
+                    "detail": "Unlock this subject for 90 days, or take the whole semester.",
+                    "suggestedPlan": "subject_pass",
+                    "scopeHint": entry.get("subject", ""),
+                }
+            elif reason == "out_of_scope":
+                paywall = {
+                    "headline": "This lesson is outside your current pass.",
+                    "detail": f"Your pass covers {entry.get('program') or entry.get('subject')}. Extend it to include this subject.",
+                    "suggestedPlan": "subject_pass",
+                    "scopeHint": entry.get("subject", ""),
+                }
+            else:
+                paywall = {"headline": "This lesson is not available yet.",
+                           "detail": "It may still be in review.", "suggestedPlan": None, "scopeHint": ""}
+            self.send_json(200, {"allowed": False, "reason": reason, "paywall": paywall,
+                                 "lesson": public_view(entry)})
+            return
+
+        view = public_view(entry)
+        view["scenes"] = entry["scenes"]
+        # Mirrors the real callable: the browser uses this to decide whether to
+        # offer narration, so the demo must report it too.
+        view["narrationAvailable"] = any(str(s.get("narration") or "").strip() for s in entry["scenes"])
+        self.send_json(200, {
+            "allowed": True,
+            "reason": decision["reason"],
+            "viaPlan": decision["viaPlan"],
+            "consumedFreeCredit": bool(decision["willConsume"]),
+            "lesson": view,
+        })
+
+    # practice ------------------------------------------------------------
+    def _access(self, uid, lesson_id):
+        with LOCK:
+            entry = STATE["catalog"].get(lesson_id)
+            raw = STATE["entitlements"].get(uid)
+        if not entry:
+            return None, None
+        return entry, bridge("decide", {"raw": raw, "lesson": entry, "now": now_ms()})["decision"]
+
+    def get_practice(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        lesson_id = str(data.get("lessonId", ""))
+        entry, decision = self._access(uid, lesson_id)
+        if not entry:
+            self.send_json(404, {"error": "That lesson is not published."})
+            return
+        if not decision["allowed"]:
+            self.send_json(200, {"allowed": False, "reason": decision["reason"],
+                                 "paywall": {"headline": "Practice is included with the paid plans."}})
+            return
+        with LOCK:
+            questions = STATE["practice"].get(lesson_id) or []
+            progress = (STATE["progress"].get(uid) or {}).get(lesson_id) or {}
+        qs = [{"id": f"{lesson_id}-p{i + 1}", "question": q["question"],
+               "options": q["options"], "skill": "recall"} for i, q in enumerate(questions)]
+        mastery = bridge("grade", {"questions": [], "answers": {}, "state": progress.get("questions", {}),
+                                  "now": now_ms(), "lessonId": lesson_id}) if progress else None
+        self.send_json(200, {
+            "allowed": True,
+            "questions": qs,
+            "passMark": 60,
+            "mastery": (mastery or {}).get("mastery", {"mastery": 0, "total": 0, "secure": 0}),
+        })
+
+    def submit_attempt(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        lesson_id = str(data.get("lessonId", ""))
+        entry, decision = self._access(uid, lesson_id)
+        if not entry:
+            self.send_json(404, {"error": "That lesson is not published."})
+            return
+        if not decision["allowed"]:
+            self.send_json(403, {"error": "Open this lesson before answering its practice questions."})
+            return
+
+        with LOCK:
+            questions = STATE["practice"].get(lesson_id) or []
+            progress = (STATE["progress"].get(uid) or {}).get(lesson_id) or {}
+        bank = [{"id": f"{lesson_id}-p{i + 1}", "question": q["question"], "options": q["options"],
+                 "answerIndex": q["answerIndex"], "explanation": q.get("explanation", ""), "skill": "recall"}
+                for i, q in enumerate(questions)]
+
+        result = bridge("grade", {
+            "questions": bank,
+            "answers": data.get("answers") or {},
+            "state": progress.get("questions", {}),
+            "now": now_ms(),
+            "lessonId": lesson_id,
+        })
+        grade = result["grade"]
+
+        with LOCK:
+            bucket = STATE["progress"].setdefault(uid, {})
+            bucket[lesson_id] = {
+                "questions": result["state"],
+                "mastery": result["mastery"]["mastery"],
+                "lastScore": grade["percent"],
+            }
+        self.send_json(200, {
+            "score": grade["score"], "total": grade["total"], "percent": grade["percent"],
+            "passed": grade["passed"], "results": grade["results"], "mistakes": grade["mistakes"],
+        })
+
+    def revision_queue(self, _data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        with LOCK:
+            lessons = dict(STATE["progress"].get(uid) or {})
+
+        items = []
+        for lesson_id, progress in lessons.items():
+            for question_id, state in (progress.get("questions") or {}).items():
+                items.append({"questionId": question_id, "state": state, "lessonId": lesson_id})
+
+        due = bridge("queue", {"items": items, "now": now_ms(), "limit": 10})
+
+        hydrated = []
+        with LOCK:
+            for item in due:
+                entry = STATE["catalog"].get(item["lessonId"]) or {}
+                questions = STATE["practice"].get(item["lessonId"]) or []
+                index = None
+                match = re.search(r"-p(\d+)$", item["questionId"])
+                if match:
+                    index = int(match.group(1)) - 1
+                if index is None or index >= len(questions):
+                    continue
+                q = questions[index]
+                hydrated.append({
+                    "lessonId": item["lessonId"],
+                    "subject": entry.get("subject", ""),
+                    "topic": entry.get("topic", ""),
+                    "question": {"id": item["questionId"], "question": q["question"],
+                                 "options": q["options"], "skill": "recall"},
+                })
+        self.send_json(200, {"items": hydrated, "dueCount": len(hydrated), "moreDue": 0})
+
+    def get_progress(self, _data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        with LOCK:
+            lessons = dict(STATE["progress"].get(uid) or {})
+            raw = STATE["entitlements"].get(uid)
+        subjects = {}
+        for lesson_id, progress in lessons.items():
+            with LOCK:
+                entry = STATE["catalog"].get(lesson_id) or {}
+            subject = entry.get("subject", "Unfiled")
+            row = subjects.setdefault(subject, {"lessons": 0, "sum": 0, "best": 0})
+            row["lessons"] += 1
+            row["sum"] += progress.get("mastery", 0)
+            row["best"] = max(row["best"], progress.get("lastScore", 0))
+        account = bridge("resolveAccount", {"raw": raw, "now": now_ms()})
+        self.send_json(200, {
+            "plan": {"planId": account["planId"], "planName": account["planName"],
+                     "daysRemaining": account["daysRemaining"]},
+            "lessonsPractised": len(lessons),
+            "lessonsMastered": sum(1 for p in lessons.values() if p.get("mastery", 0) >= 70),
+            "subjects": [{"subject": k, "lessons": v["lessons"],
+                          "mastery": round(v["sum"] / max(1, v["lessons"])),
+                          "bestScore": v["best"]} for k, v in subjects.items()],
+        })
+
+    # money ---------------------------------------------------------------
+    PLANS = {"subject_pass": (9900, 90, "subject"), "semester": (19900, 150, "programme"),
+             "annual": (49900, 365, "all")}
+
+    def create_order(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        plan_id = str(data.get("planId", ""))
+        plan = self.PLANS.get(plan_id)
+        if not plan:
+            self.send_json(400, {"error": "Choose a paid plan."})
+            return
+        amount, days, scope = plan
+        if scope == "subject" and not data.get("subject"):
+            self.send_json(400, {"error": "A Subject Pass needs the subject it unlocks."})
+            return
+        if scope == "programme" and not data.get("programme"):
+            self.send_json(400, {"error": "A Semester pass needs the programme it unlocks."})
+            return
+        order_id = uuid.uuid4().hex[:16]
+        with LOCK:
+            STATE["orders"][order_id] = {
+                "uid": uid, "planId": plan_id, "amountPaise": amount,
+                "subject": data.get("subject", ""), "programme": data.get("programme", ""),
+                "semester": data.get("semester", ""), "status": "awaiting_payment",
+            }
+        # The real callable returns a Razorpay order; demo mode returns the
+        # flag the storefront uses to swap in the sandbox checkout.
+        self.send_json(200, {
+            "orderId": order_id, "planId": plan_id, "amountPaise": amount, "currency": "INR",
+            "demoCheckout": True,
+            "planName": {"subject_pass": "Subject Pass", "semester": "Semester", "annual": "Annual"}[plan_id],
+        })
+
+    def confirm_payment(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        order_id = str(data.get("orderId", ""))
+        with LOCK:
+            order = STATE["orders"].get(order_id)
+            if not order:
+                self.send_json(404, {"error": "That order no longer exists."})
+                return
+            if order["uid"] != uid:
+                self.send_json(403, {"error": "That order belongs to another account."})
+                return
+            if order["status"] == "paid":
+                self.send_json(200, {"ok": True, "planId": order["planId"], "alreadyPaid": True})
+                return
+            plan = self.PLANS[order["planId"]]
+            now = now_ms()
+            STATE["entitlements"][uid] = {
+                "plan": order["planId"],
+                "validFrom": now,
+                "validUntil": now + plan[1] * 86_400_000,
+                "scopeSubject": order["subject"],
+                "scopeProgramme": order["programme"],
+                "scopeSemester": order["semester"],
+                "usedThisMonth": 0,
+                "lastPlanId": order["planId"],
+                "updatedAt": now,
+            }
+            order["status"] = "paid"
+        self.send_json(200, {"ok": True, "planId": order["planId"]})
+
+    def redeem_code(self, _data):
+        self.send_json(400, {
+            "error": "Access codes are disabled in demo mode. Use the sandbox payment instead — it activates the same plan."
+        })
+
+
+def main():
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"Vriddhi Prep demo running at http://{HOST}:{PORT}")
+    print("Demo mode: Firebase Auth and Razorpay are simulated. Every access rule is real.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

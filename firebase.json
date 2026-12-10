@@ -9,6 +9,10 @@
       "server.py",
       "test_server.py",
       "test_app.js",
+      "test_prep.js",
+      "demo_server.py",
+      "test_demo_funnel.py",
+      "check_legal.py",
       "docs/**",
       "functions/**",
       "data/**",
@@ -19,7 +23,6 @@
       "**/node_modules/**",
       "**/__pycache__/**",
       ".github/**",
-      "test_prep.js",
       "integrations/**",
       "*.md"
     ],

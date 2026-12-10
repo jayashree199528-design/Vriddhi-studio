@@ -68,6 +68,8 @@ function createHarness({
   practiceResponse = { allowed: true, questions: [], passMark: 60 },
   gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
   revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
+  hostname = 'example.test',
+  fetchImpl = null,
 } = {}) {
   const elements = new Map();
   const calls = [];
@@ -129,7 +131,7 @@ function createHarness({
     getComputedStyle: () => ({ fontFamily: 'system-ui' }),
     addEventListener: () => {},
     prompt: () => 'Microeconomics',
-    location: { href: 'https://example.test/prep.html' },
+    location: { href: `https://${hostname}/prep.html`, hostname },
   };
 
   const sandbox = {
@@ -144,6 +146,7 @@ function createHarness({
     clearTimeout: () => {},
     setInterval: () => 1,
     clearInterval: () => {},
+    fetch: fetchImpl || (() => Promise.reject(new Error('fetch is not available in this harness'))),
     URLSearchParams,
     JSON,
     Math,
@@ -496,6 +499,87 @@ async function testPracticeWithoutABankExplainsRatherThanFailing() {
   assert.ok(/being prepared/i.test(html), 'a missing bank must be stated honestly');
 }
 
+async function testDemoModeIsNeverEnteredOnARealDomain() {
+  // The failure this guards against: a missing or unexpected hostname silently
+  // turning the live shop into a demo that takes no money.
+  for (const host of [
+    'vriddhi-studio.web.app',
+    'vriddhiprep.in',
+    'www.vriddhiprep.in',
+    'prep.vriddhiprep.in',
+    '',
+  ]) {
+    const { api } = createHarness({ hostname: host });
+    assert.equal(
+      api.isLocalPreview(),
+      false,
+      `"${host || '(empty)'}" must NOT be treated as a preview host`
+    );
+  }
+}
+
+async function testDemoModeIsEnteredOnlyOnLocalHosts() {
+  for (const host of ['localhost', '127.0.0.1', 'abc123.e2b.app', 'prep.local']) {
+    const { api } = createHarness({ hostname: host });
+    assert.equal(api.isLocalPreview(), true, `"${host}" should be recognised as a preview host`);
+    assert.equal(api.state.demo, true, 'a preview host must switch the transport to the demo bridge');
+  }
+}
+
+async function testDemoCheckoutDoesNotCallRazorpay() {
+  // The sandbox must never attempt to load the Razorpay SDK: on a preview host
+  // there is no account and no keys, and a failed script load is a dead button.
+  const calls = [];
+  const { api, window, document } = createHarness({
+    hostname: 'localhost',
+    fetchImpl: (url) => {
+      calls.push(String(url));
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, planId: 'semester' }) });
+    },
+  });
+  window.Razorpay = () => {
+    throw new Error('the demo must not open a real Razorpay checkout');
+  };
+
+  const order = {
+    orderId: 'order-demo-1',
+    planId: 'semester',
+    planName: 'Semester',
+    amountPaise: 19900,
+    demoCheckout: true,
+  };
+
+  await api.runDemoCheckout(order);
+
+  assert.ok(document.getElementById('demoPayDialog').classList.contains('open'), 'the sandbox panel must open');
+  assert.ok(
+    document.getElementById('demoPaySummary').innerHTML.includes('₹199'),
+    'the sandbox panel must show the real price'
+  );
+  assert.ok(
+    document.getElementById('demoPaySummary').innerHTML.includes('order-demo-1'),
+    'the sandbox panel must show the order it is confirming'
+  );
+
+  await api.confirmDemoPayment();
+
+  assert.ok(
+    calls.some((url) => url.endsWith('/api/confirmCheckoutPayment')),
+    'confirming must run the same endpoint a real payment would'
+  );
+  assert.equal(
+    document.getElementById('demoPayDialog').classList.contains('open'),
+    false,
+    'the panel must close after confirming'
+  );
+}
+
+async function testDemoCheckoutIsNotReachableInProduction() {
+  const { api, window } = createHarness({ hostname: 'vriddhiprep.in' });
+  assert.equal(api.state.demo, false, 'production must use real callables');
+  assert.equal(typeof window.Razorpay, 'undefined', 'the harness must not have stubbed Razorpay');
+}
+
 async function testPlanCopyClaimsOnlyWhatIsBuilt() {
   const { api } = createHarness();
   const all = Object.values(api.PLAN_COPY).flatMap((plan) => plan.features).join(' ').toLowerCase();
@@ -529,6 +613,10 @@ const tests = [
   testEmptyRevisionQueueIsEncouragingNotBlank,
   testPracticeWithoutABankExplainsRatherThanFailing,
   testPlanCopyClaimsOnlyWhatIsBuilt,
+  testDemoModeIsNeverEnteredOnARealDomain,
+  testDemoModeIsEnteredOnlyOnLocalHosts,
+  testDemoCheckoutDoesNotCallRazorpay,
+  testDemoCheckoutIsNotReachableInProduction,
 ];
 
 (async () => {

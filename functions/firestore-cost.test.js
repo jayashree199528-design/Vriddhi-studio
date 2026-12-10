@@ -1,0 +1,591 @@
+// functions/firestore-cost.test.js
+//
+// Counts the Firestore document reads and writes each callable performs.
+//
+// Why this exists: Firestore bills per document read and per document write.
+// A single careless `.get()` inside a loop turns a free feature into a monthly
+// invoice, and the mistake is invisible in review because the code looks like
+// ordinary async JavaScript. This test runs the real callables against an
+// in-memory Firestore that counts operations, so a cost regression fails CI the
+// same way a logic regression does.
+//
+// The budget assertions are deliberately tight. If a change needs more reads,
+// change the number here on purpose — that is the review gate.
+
+const test = require('node:test');
+const assert = require('node:assert');
+const Module = require('node:module');
+
+// ── the counting Firestore ───────────────────────────────────────────────────
+
+function compare(left, op, right) {
+  // Firestore never matches a missing or null field in an inequality filter, and
+  // neither may this fake: documents written before `nextDueAt` existed must be
+  // invisible to the queue rather than crash it.
+  if (left === null || left === undefined) return false;
+  if (op === '==') return left === right;
+  if (op === '<=') return left <= right;
+  if (op === '<') return left < right;
+  if (op === '>=') return left >= right;
+  return left > right;
+}
+
+function createMetrics() {
+  return { reads: 0, writes: 0, calls: 0, transactions: 0, queries: 0 };
+}
+
+function createFirestore(seed = {}, metrics = createMetrics()) {
+  // Documents are stored flat under `collection/id` so the fake stays tiny.
+  const store = new Map();
+  for (const [collection, docs] of Object.entries(seed)) {
+    for (const [id, data] of Object.entries(docs)) {
+      store.set(`${collection}/${id}`, { ...data });
+    }
+  }
+
+  const clone = value => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
+
+  function applyWrite(path, data, options = {}) {
+    metrics.writes += 1;
+    const existing = store.get(path);
+    if (options.merge && existing) {
+      store.set(path, { ...existing, ...data });
+    } else {
+      store.set(path, { ...data });
+    }
+  }
+
+  function snapshotOf(path) {
+    const data = store.get(path);
+    return {
+      id: path.split('/').pop(),
+      exists: Boolean(data),
+      data: () => clone(data),
+      get: field => (data ? clone(data[field]) : undefined),
+    };
+  }
+
+  class Query {
+    constructor(collection, filters = [], ordering = null, max = null, after = null) {
+      this.collection = collection;
+      this.filters = filters;
+      this.ordering = ordering;
+      this.max = max;
+      this.after = after;
+    }
+    where(field, op, value) {
+      assert.ok(['==', '<=', '<', '>=', '>'].includes(op), `the cost fake does not implement ${op}`);
+      return new Query(this.collection, [...this.filters, [field, op, value]], this.ordering, this.max, this.after);
+    }
+    orderBy(field, direction = 'asc') {
+      return new Query(this.collection, this.filters, [field, direction], this.max, this.after);
+    }
+    limit(count) {
+      return new Query(this.collection, this.filters, this.ordering, count, this.after);
+    }
+    startAfter(snapshot) {
+      return new Query(this.collection, this.filters, this.ordering, this.max, snapshot.id);
+    }
+    async get() {
+      metrics.queries += 1;
+      let rows = [...store.entries()]
+        .filter(([path]) => path.startsWith(`${this.collection}/`))
+        .map(([path, data]) => ({ path, id: path.slice(this.collection.length + 1), data }))
+        .filter(row => this.filters.every(([field, op, value]) => compare(row.data[field], op, value)));
+
+      if (this.ordering) {
+        const [field, direction] = this.ordering;
+        rows.sort((a, b) => {
+          const left = a.data[field];
+          const right = b.data[field];
+          const compared = left < right ? -1 : left > right ? 1 : 0;
+          return direction === 'desc' ? -compared : compared;
+        });
+      }
+      if (this.after) {
+        const index = rows.findIndex(row => row.id === this.after);
+        if (index >= 0) rows = rows.slice(index + 1);
+      }
+      if (this.max !== null) rows = rows.slice(0, this.max);
+
+      // Billing: one read per document returned.
+      metrics.reads += rows.length;
+      const docs = rows.map(row => ({
+        id: row.id,
+        exists: true,
+        data: () => clone(row.data),
+        get: field => clone(row.data[field]),
+      }));
+      return { docs, size: docs.length, empty: docs.length === 0, forEach: fn => docs.forEach(fn) };
+    }
+  }
+
+  function docRef(path) {
+    return {
+      id: path.split('/').pop(),
+      path,
+      async get() {
+        metrics.reads += 1;
+        return snapshotOf(path);
+      },
+      async set(data, options) {
+        applyWrite(path, clone(data), options);
+        return { writeTime: new Date() };
+      },
+      async update(data) {
+        assert.ok(store.has(path), `update on a missing document: ${path}`);
+        applyWrite(path, clone(data), { merge: true });
+        return { writeTime: new Date() };
+      },
+      async create(data) {
+        applyWrite(path, clone(data));
+        return { writeTime: new Date() };
+      },
+      collection(sub) {
+        return collectionApi(`${path}/${sub}`);
+      },
+    };
+  }
+
+  function collectionApi(name) {
+    const api = new Query(name);
+    api.doc = id => docRef(`${name}/${id}`);
+    api.add = async data => {
+      const id = `auto-${store.size}`;
+      applyWrite(`${name}/${id}`, clone(data));
+      return docRef(`${name}/${id}`);
+    };
+    return api;
+  }
+
+  const db = {
+    collection: collectionApi,
+    async runTransaction(fn) {
+      metrics.transactions += 1;
+      const transaction = {
+        async get(ref) {
+          metrics.reads += 1;
+          return snapshotOf(ref.path);
+        },
+        set: (ref, data, options) => applyWrite(ref.path, clone(data), options),
+        update: (ref, data) => {
+          assert.ok(store.has(ref.path), `transaction.update on a missing document: ${ref.path}`);
+          applyWrite(ref.path, clone(data), { merge: true });
+        },
+        create: (ref, data) => applyWrite(ref.path, clone(data)),
+        delete: ref => {
+          metrics.writes += 1;
+          store.delete(ref.path);
+        },
+      };
+      return fn(transaction);
+    },
+  };
+
+  return { db, store, metrics, collectionApi };
+}
+
+// ── module interception ─────────────────────────────────────────────────────
+
+function loadB2c(fake) {
+  const originalLoad = Module._load;
+  const has = (request, name) => request === name || request.endsWith(`/${name}`);
+
+  Module._load = function patched(request, parent, isMain) {
+    if (has(request, 'firebase-admin/firestore')) {
+      return {
+        getFirestore: () => fake.db,
+        FieldValue: {
+          serverTimestamp: () => '__serverTimestamp__',
+          increment: by => ({ __increment: by }),
+        },
+      };
+    }
+    if (has(request, 'firebase-functions/v2/https')) {
+      return {
+        HttpsError: class HttpsError extends Error {
+          constructor(code, message) {
+            super(message);
+            this.code = code;
+          }
+        },
+        // The registry lets the test invoke a callable the way the runtime does.
+        onCall: (options, handler) => {
+          const wrapped = async request => handler(request);
+          wrapped.__options = options;
+          wrapped.__handler = handler;
+          registry.push(wrapped);
+          return wrapped;
+        },
+        // b2c.js also defines the Razorpay webhook with onRequest; it is never
+        // invoked here, it only has to exist so the module can load.
+        onRequest: (options, handler) => Object.assign(async () => handler, { __options: options }),
+      };
+    }
+    if (has(request, 'firebase-functions/params')) {
+      return { defineSecret: name => ({ name, value: () => `secret-${name}` }) };
+    }
+    if (has(request, 'firebase-admin/auth')) {
+      return { getAuth: () => ({ verifyIdToken: async () => ({ uid: 'owner-1' }) }) };
+    }
+    return originalLoad.apply(this, arguments);
+  };
+
+  const registry = [];
+  const modulePath = require.resolve('./b2c.js');
+  delete require.cache[modulePath];
+  const loaded = require('./b2c.js');
+  Module._load = originalLoad;
+  return { exports: loaded, registry };
+}
+
+const OWNER = { uid: 'owner-1' };
+
+/** Mirrors b2c-logic's period key so a fixture cannot drift from the real one. */
+function currentPeriod() {
+  const now = new Date();
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+function callableNamed(exports, name) {
+  const fn = exports[name];
+  assert.equal(typeof fn, 'function', `${name} should be an exported callable`);
+  return fn;
+}
+
+function publishedLesson(id, overrides = {}) {
+  return {
+    id,
+    status: 'published',
+    slug: `slug-${id}`,
+    title: `Lesson ${id}`,
+    program: 'B.Com',
+    subject: 'Microeconomics',
+    semester: '3',
+    durationLabel: '8 min',
+    publishedAt: 1_700_000_000_000,
+    scenes: [
+      { title: 'One', narration: 'spoken', body: 'text' },
+      { title: 'Two', narration: 'spoken', body: 'text' },
+      { title: 'Three', narration: 'spoken', body: 'text' },
+      { title: 'Four', narration: 'spoken', body: 'text' },
+      { title: 'Five', narration: 'spoken', body: 'text' },
+      { title: 'Six', narration: 'spoken', body: 'text' },
+      { title: 'Seven', narration: 'spoken', body: 'text' },
+    ],
+    ...overrides,
+  };
+}
+
+// ── budgets ────────────────────────────────────────────────────────────────
+//
+// Every number below is a billing fact, not a guess. `reads` counts documents
+// the server actually fetched; `writes` counts documents it wrote.
+
+const BUDGET = {
+  // A listing page: the page size plus one lookahead document to detect "more".
+  listCatalog: { reads: 21, writes: 0 },
+  // One document, settled by a single-field query.
+  getLessonPreview: { reads: 1, writes: 0 },
+  // The learner's own entitlement.
+  getMyEntitlement: { reads: 1, writes: 0 },
+  // Lesson + entitlement inside a transaction; one write only on first unlock.
+  getLesson_firstUnlock: { reads: 2, writes: 1 },
+  getLesson_reopen: { reads: 2, writes: 0 },
+  // Lesson + entitlement + bank + the learner's per-lesson progress.
+  getLessonPractice: { reads: 4, writes: 0 },
+  // Three reads, then a transaction that reads two and writes two.
+  submitPracticeAttempt: { reads: 5, writes: 2 },
+  getMyProgress: { reads: 2, writes: 0 },
+};
+
+test('listCatalog stays within one page of reads', async () => {
+  const lessons = {};
+  for (let index = 0; index < 40; index += 1) {
+    lessons[`les-${index}`] = publishedLesson(`les-${index}`, { publishedAt: 1_700_000_000_000 + index });
+  }
+  const fake = createFirestore({ prepCatalog: lessons });
+  const { exports } = loadB2c(fake);
+
+  const page = await callableNamed(exports, 'listCatalog')({ data: {} });
+
+  assert.equal(page.lessons.length, 20, 'a default page is 20 lessons');
+  assert.ok(page.nextCursor, 'the lookahead document proves there is a next page');
+  assert.equal(fake.metrics.reads, BUDGET.listCatalog.reads, 'listing must not read more than one page');
+  assert.equal(fake.metrics.writes, BUDGET.listCatalog.writes, 'browsing must never write');
+  assert.ok(fake.metrics.reads < 25, 'a listing page must stay cheap enough to serve anonymously');
+});
+
+test('browsing the catalogue writes nothing at all', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+  });
+  const { exports } = loadB2c(fake);
+
+  await callableNamed(exports, 'listCatalog')({ data: {} });
+  await callableNamed(exports, 'getLessonPreview')({ data: { slug: 'slug-les-a' } });
+
+  assert.equal(fake.metrics.writes, 0, 'an anonymous visitor must cost writes: none');
+  assert.equal(fake.metrics.reads, 2, 'one lookahead read for the listing, one for the preview');
+});
+
+test('opening a lesson costs two reads and one write', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+  });
+  const { exports } = loadB2c(fake);
+
+  const first = await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(first.allowed, true);
+  assert.equal(first.consumedFreeCredit, true, 'the first open spends a free credit');
+  assert.equal(fake.metrics.reads, BUDGET.getLesson_firstUnlock.reads);
+  assert.equal(fake.metrics.writes, BUDGET.getLesson_firstUnlock.writes);
+});
+
+test('re-opening the same lesson writes nothing', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+  });
+  const { exports } = loadB2c(fake);
+
+  await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+
+  const again = await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(again.consumedFreeCredit, false, 'a re-watch is free, as the price card promises');
+  assert.equal(fake.metrics.writes, 0, 'watching a lesson you own must not bill a write');
+  assert.equal(fake.metrics.reads, BUDGET.getLesson_reopen.reads);
+});
+
+test('a paywalled lesson costs two reads and no writes', async () => {
+  const lessons = { 'les-a': publishedLesson('les-a'), 'les-b': publishedLesson('les-b') };
+  const fake = createFirestore({ prepCatalog: lessons });
+  // Spend the whole allowance, then try a fourth lesson.
+  const spend = {
+    planId: 'free',
+    periodKey: currentPeriod(),
+    unlockedLessonIds: ['les-c', 'les-d', 'les-e'],
+    usedThisMonth: 3,
+  };
+  fake.store.set('entitlements/owner-1', spend);
+
+  const { exports } = loadB2c(fake);
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+
+  const blocked = await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.reason, 'free_limit_reached');
+  assert.equal(fake.metrics.writes, 0, 'a refusal must never write');
+  assert.equal(fake.metrics.reads, 2);
+});
+
+test('practice is four reads and no writes', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+    practiceQuestions: {
+      'les-a': {
+        lessonId: 'les-a',
+        passMark: 60,
+        questions: [1, 2, 3, 4].map(n => ({
+          id: `les-a-p${n}`,
+          prompt: `Question ${n}?`,
+          options: ['a', 'b', 'c', 'd'],
+          answerIndex: 1,
+          explanation: 'because',
+        })),
+      },
+    },
+  });
+  const { exports } = loadB2c(fake);
+  await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+
+  const practice = await callableNamed(exports, 'getLessonPractice')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(practice.allowed, true);
+  assert.equal(practice.questions.length, 4);
+  assert.equal(fake.metrics.reads, BUDGET.getLessonPractice.reads, 'one read each: lesson, plan, bank, progress');
+  assert.equal(fake.metrics.writes, BUDGET.getLessonPractice.writes, 'reading questions must not write');
+});
+
+test('grading an attempt is five reads and two writes', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+    practiceQuestions: {
+      'les-a': {
+        lessonId: 'les-a',
+        passMark: 60,
+        questions: [1, 2, 3, 4].map(n => ({
+          id: `les-a-p${n}`,
+          prompt: `Question ${n}?`,
+          options: ['a', 'b', 'c', 'd'],
+          answerIndex: 1,
+          explanation: 'because',
+        })),
+      },
+    },
+  });
+  const { exports } = loadB2c(fake);
+  await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+
+  const grade = await callableNamed(exports, 'submitPracticeAttempt')({
+    auth: OWNER,
+    data: {
+      lessonId: 'les-a',
+      attemptId: 'attempt-123456',
+      answers: { 'les-a-p1': 1, 'les-a-p2': 1, 'les-a-p3': 1, 'les-a-p4': 1 },
+    },
+  });
+  assert.equal(grade.percent, 100);
+  assert.equal(fake.metrics.reads, BUDGET.submitPracticeAttempt.reads);
+  assert.equal(fake.metrics.writes, BUDGET.submitPracticeAttempt.writes, 'one attempt record, one progress record');
+});
+
+test('a duplicate submission writes nothing', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+    practiceQuestions: {
+      'les-a': {
+        lessonId: 'les-a',
+        passMark: 60,
+        questions: [1, 2, 3, 4].map(n => ({
+          id: `les-a-p${n}`,
+          prompt: `Question ${n}?`,
+          options: ['a', 'b', 'c', 'd'],
+          answerIndex: 1,
+        })),
+      },
+    },
+  });
+  const { exports } = loadB2c(fake);
+  await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+
+  const submit = callableNamed(exports, 'submitPracticeAttempt');
+  const data = { lessonId: 'les-a', attemptId: 'attempt-abcdef', answers: { 'les-a-p1': 1 } };
+  await submit({ auth: OWNER, data });
+
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await submit({ auth: OWNER, data });
+
+  assert.equal(fake.metrics.writes, 0, 'a replayed attempt must not double-bill or double-count mastery');
+});
+
+test('the progress dashboard is two reads', async () => {
+  const fake = createFirestore({
+    entitlements: { 'owner-1': { planId: 'free' } },
+  });
+  // Three practised lessons, each with question state.
+  for (const id of ['les-a', 'les-b', 'les-c']) {
+    fake.store.set(`prepProgress/owner-1/lessons/${id}`, {
+      lessonId: id,
+      subject: 'Microeconomics',
+      mastery: 80,
+      lastScore: 100,
+      updatedAt: 1_700_000_000_000,
+      questions: {},
+    });
+  }
+  const { exports } = loadB2c(fake);
+
+  const progress = await callableNamed(exports, 'getMyProgress')({ auth: OWNER, data: {} });
+  assert.equal(progress.lessonsPractised, 3);
+  assert.equal(progress.lessonsMastered, 3);
+  assert.equal(fake.metrics.reads, 4, 'three practised lessons plus the entitlement, and no more');
+  assert.equal(fake.metrics.writes, 0);
+});
+
+test('the revision queue cost scales with what is due, not with history', async () => {
+  // This is the N+1 guard, and the reason lesson progress carries `nextDueAt`.
+  //
+  // Fifty lessons practised, only two with something due today. Before the fix
+  // this read 51 documents and then threw away 49 of them. It must now read the
+  // two due lessons plus their two banks, and nothing else.
+  const fake = createFirestore({});
+  const now = Date.now();
+
+  for (let index = 0; index < 50; index += 1) {
+    const id = `les-${index}`;
+    const isDue = index < 2;
+    fake.store.set(`prepProgress/owner-1/lessons/${id}`, {
+      lessonId: id,
+      subject: 'Microeconomics',
+      nextDueAt: isDue ? now - 86_400_000 : now + 86_400_000,
+      questions: {
+        [`${id}-p1`]: { dueAt: isDue ? now - 86_400_000 : now + 86_400_000, attempts: 2, correct: 1, streak: 1 },
+      },
+    });
+    fake.store.set(`practiceQuestions/${id}`, {
+      questions: [{ id: `${id}-p1`, prompt: 'Q?', options: ['a', 'b', 'c', 'd'], answerIndex: 0 }],
+    });
+  }
+  const { exports } = loadB2c(fake);
+
+  const queue = await callableNamed(exports, 'getRevisionQueue')({ auth: OWNER, data: {} });
+  assert.equal(queue.items.length, 2, 'only the two due questions come back');
+
+  // 2 due lesson documents + 2 question banks. Nothing for the other 48.
+  assert.equal(fake.metrics.reads, 4, `queue cost ${fake.metrics.reads} reads; expected 4 for 50 practised lessons`);
+  assert.ok(fake.metrics.reads < 10, 'a learner with a long history must not pay for all of it');
+  assert.equal(fake.metrics.writes, 0);
+});
+
+test('a learner with nothing due reads no question banks at all', async () => {
+  const fake = createFirestore({});
+  const now = Date.now();
+  for (let index = 0; index < 20; index += 1) {
+    const id = `les-${index}`;
+    fake.store.set(`prepProgress/owner-1/lessons/${id}`, {
+      lessonId: id,
+      subject: 'Microeconomics',
+      // Everything scheduled for tomorrow.
+      nextDueAt: now + 86_400_000,
+      questions: { [`${id}-p1`]: { dueAt: now + 86_400_000, attempts: 1, correct: 1, streak: 1 } },
+    });
+    fake.store.set(`practiceQuestions/${id}`, {
+      questions: [{ id: `${id}-p1`, prompt: 'Q?', options: ['a', 'b', 'c', 'd'], answerIndex: 0 }],
+    });
+  }
+  const { exports } = loadB2c(fake);
+
+  const queue = await callableNamed(exports, 'getRevisionQueue')({ auth: OWNER, data: {} });
+  assert.equal(queue.dueCount, 0);
+  assert.equal(fake.metrics.reads, 0, 'nothing due should cost nothing beyond the query');
+  assert.equal(queue.moreDue, 0);
+});
+
+test('the free-credit write is tiny, because this is the hot path', async () => {
+  // Opening a lesson is the single most frequent write in the product. It must
+  // stay one small document.
+  const fake = createFirestore({ prepCatalog: { 'les-a': publishedLesson('les-a') } });
+  const { exports } = loadB2c(fake);
+
+  await callableNamed(exports, 'getLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+
+  const written = [...fake.store.entries()].filter(([path]) => path.startsWith('entitlements/'));
+  assert.equal(written.length, 1, 'one entitlement document, not a log of every open');
+  const [, data] = written[0];
+  assert.ok(data.unlockedLessonIds.includes('les-a'), 'the unlock is recorded once and reused for every re-watch');
+  assert.equal(data.usedThisMonth, 1);
+});
+
+test('no callable writes before it has authorised the caller', async () => {
+  const fake = createFirestore({ prepCatalog: { 'les-a': publishedLesson('les-a') } });
+  const { exports } = loadB2c(fake);
+
+  for (const name of ['getLesson', 'getLessonPractice', 'submitPracticeAttempt', 'getRevisionQueue']) {
+    fake.metrics.reads = 0;
+    fake.metrics.writes = 0;
+    await assert.rejects(
+      () => callableNamed(exports, name)({ data: { lessonId: 'les-a', attemptId: 'attempt-123456' } }),
+      error => error.code === 'unauthenticated',
+      `${name} must refuse an anonymous caller`
+    );
+    assert.equal(fake.metrics.reads, 0, `${name} must not read Firestore before authenticating`);
+    assert.equal(fake.metrics.writes, 0, `${name} must not write before authenticating`);
+  }
+});

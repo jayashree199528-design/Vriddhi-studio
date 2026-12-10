@@ -68,3 +68,23 @@ jobs:
 
       - name: Test storefront behavior
         run: node test_prep.js
+
+      # Firestore bills per document read and write. This suite runs the real
+      # callables against a counting fake and fails if any endpoint starts
+      # reading in a loop or writing on a read path.
+      - name: Assert Firestore read and write budgets
+        run: node --test functions/firestore-cost.test.js
+
+      # The demo backend is what makes the product clickable before launch, so
+      # it is tested like production code rather than treated as a scratch file.
+      - name: Test the end-to-end funnel against the demo backend
+        run: python3 test_demo_funnel.py --spawn
+
+      # Privacy and terms are a launch blocker. This fails while a placeholder
+      # such as "registered business name" is still unfilled, so the pages
+      # cannot be deployed half-done by accident.
+      - name: Check legal pages for placeholders
+        run: python3 check_legal.py
+
+      - name: Verify the deploy script
+        run: bash -n deploy.sh

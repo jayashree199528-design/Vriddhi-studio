@@ -6,6 +6,23 @@ This is the operational checklist, not the strategy. If a step is not done, the 
 
 ---
 
+## How to deploy
+
+```bash
+./deploy.sh --dry-run    # verify everything, deploy nothing
+./deploy.sh              # rules → functions → hosting, then smoke check
+```
+
+`deploy.sh` refuses to publish if any test fails, if a dependency has a high
+advisory, if the demo funnel breaks, or if the legal pages still contain
+placeholders. It deploys functions **before** hosting, because a new button
+calling an un-deployed function is a visible error while the reverse is harmless.
+
+Full details, secrets, rollback and smoke checks: `docs/DEPLOY.md`.
+Clicking through the product without deploying: `docs/DEMO.md`.
+
+---
+
 ## What has been built (this branch)
 
 | Piece | Where | State |
@@ -74,12 +91,62 @@ Two bugs were caught by the new module-load test that `node --check` cannot see,
 
 ## Legal minimum to sell on 1 Jan
 
-These are launch blockers, not follow-ups:
+The pages are **written and linked**. What remains is filling in your real
+registered details — the text is done, the business facts are yours.
 
-- [ ] **Privacy policy + terms** pages, linked in the footer. The storefront footer currently links a support address; add `/privacy.html` and `/terms.html` before taking money.
-- [ ] **DPDP Act 2023 notice**: purpose, data collected (email, plan, lesson opens), retention, deletion route, grievance officer name and contact. Under-18 users need verifiable parental consent, or an explicit 18+ declaration at signup — pick one and write it down.
-- [ ] **Refund policy.** One sentence, clearly stated: e.g. "full refund within 7 days if you have opened fewer than 5 lessons". Indian consumers expect this and it prevents chargebacks.
-- [ ] **GST**: if turnover crosses the threshold, prices must carry tax. The storefront says "prices include taxes" — make that true, or remove the line.
+- [x] **Privacy policy + terms** at `/privacy.html` and `/terms.html`, linked from
+      both footers and the paywall. `firebase.json` publishes them.
+- [x] **DPDP Act 2023 notice**: purpose, what is collected, retention per category,
+      deletion route, grievance officer, under-18 parental consent, breach duty,
+      and a plain statement that answers are never used to train anything.
+- [x] **Refund policy**: full refund within 7 days if fewer than 5 lessons opened,
+      plus automatic refunds for double charges and dead plans, plus the
+      Consumer Protection Act 2019 carve-out.
+- [ ] **Fill the placeholders.** `python3 check_legal.py` lists all 18: business
+      name, legal entity type, postal address, privacy/support/grievance emails,
+      grievance officer name and phone, and the court city. **`deploy.sh` refuses
+      to deploy while any remain** — this is the last hard blocker.
+- [ ] **GST**: if turnover crosses the threshold, prices must carry tax. The terms
+      now say "prices include GST" — make that true, or remove the line before
+      publishing.
+- [ ] **Razorpay KYC** in the business name that appears on these pages. If the
+      privacy notice names a different entity than the payment account, expect a
+      settlement query later.
+
+---
+
+---
+
+## Firestore cost budget
+
+Firestore bills per document read and write. Every number below is asserted by
+`functions/firestore-cost.test.js`, which runs the real callables against a
+counting fake. A change that doubles a read count fails CI.
+
+| Action | Reads | Writes |
+|---|---|---|
+| Browse the catalogue | 21 (one page + lookahead) | 0 |
+| Open a lesson, first time | 2 | 1 |
+| Re-watch a lesson you own | 2 | **0** |
+| Read a practice set | 4 | 0 |
+| Submit an attempt | 5 | 2 |
+| Duplicate submission | — | **0** |
+| Progress dashboard | ≤101 | 0 |
+| Revision queue | 1 + one per due lesson | 0 |
+
+Two design rules produced these numbers, and both were bugs before they were rules:
+
+1. **Never read inside a loop.** The revision queue used to fetch a question bank
+   for every lesson ever practised and then discard all but ten questions — 51
+   reads per open for a learner with 50 lessons. Lesson progress now carries a
+   `nextDueAt` field, so the queue queries only lessons with something due.
+2. **Never write on a read path.** Re-opening an unlocked lesson writes nothing;
+   the unlock is recorded once and reused for every re-watch. That is also what
+   makes "re-watch is always free" cheap to honour.
+
+**What to watch in production:** the revision queue is the only endpoint whose
+cost scales with usage. If a support ticket says the app feels slow, check its
+read count first.
 
 ---
 

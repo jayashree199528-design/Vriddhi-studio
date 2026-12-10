@@ -61,7 +61,7 @@ Be aggressive on free. The catalogue is your SEO asset and your trust-builder; g
 | **Free** | ₹0 | Full browse; 3 complete lessons/month; 90-sec previews unlimited; progress tracking | Acquisition + SEO + habit |
 | **Semester** | ₹199 / semester (~4 months) | Unlimited lessons in **one programme + semester**; practice + spaced revision | The natural student unit of purchase |
 | **Subject Pass** | ₹99 / 90 days | Unlimited in one subject; practice | Impulse buy before an exam |
-| **Annual** | ₹499 / year | Everything, all programmes; offline audio | Best value anchor, cash upfront |
+| **Annual** | ₹499 / year | Everything, all programmes | Best value anchor, cash upfront |
 | **Creator/Teacher** | ₹999 / year | Publish your own explainers, private class library, share links | Second revenue line, and it feeds the catalogue |
 
 Notes on the structure:
@@ -166,7 +166,7 @@ This is not boilerplate — for a product aimed at undergraduates, much of it mi
 | 5–6 | Content sprint | 50–80 reviewed lessons across 2 programmes (the real bottleneck — staff for it now) |
 | 7–8 | Habit loop | Progress, resume, spaced revision, practice questions |
 | 9–10 | Payments | Razorpay + entitlements + 3 free lessons gate; start charging a beta cohort |
-| 11 | Audio | Server-side TTS, offline audio for paid tiers |
+| 11 | Audio | Server-side TTS; offline audio **only if it ships** — do not put it on the price card before then |
 | 12 | Instrument + measure | GA4 funnel, week-4 retention readout, decide the next bet |
 
 **The one number to watch at day 90:** of students who sign up in week 1, what fraction come back in week 4? Everything else — pricing, packaging, features — is negotiable against that.

@@ -31,6 +31,10 @@ const state = {
   graded: null,
   submitting: false,
   revision: null,
+  // demo mode
+  demo: false,
+  demoToken: null,
+  demoCheckout: null,
 };
 
 const TEMPLATE_PALETTES = [
@@ -335,8 +339,49 @@ function startHeroFrameOnce(canvas) {
 
 // ── backend calls ───────────────────────────────────────────────────────────
 function call(name, data = {}) {
+  if (state.demo) return demoCall(name, data);
   if (!state.functions) return Promise.reject(new Error('The lesson service is not reachable.'));
   return state.functions.httpsCallable(name)(data).then((response) => response.data);
+}
+
+/**
+ * Demo transport.
+ *
+ * The sandbox has no Firebase project, so the storefront would otherwise open
+ * on an error state and be untestable by a person. `demo_server.py` mirrors the
+ * callable contract and runs the same access rules through Node, so this path
+ * exercises real behaviour — not a mock of it.
+ *
+ * It is reachable only when the page is served from localhost or the Functions
+ * client is missing; a production build has neither.
+ */
+async function demoCall(name, data = {}) {
+  const response = await fetch(`/api/${name}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      ...(state.demoToken ? { authorization: `Bearer ${state.demoToken}` } : {}),
+    },
+    body: JSON.stringify(data || {}),
+  });
+
+  let payload = {};
+  try {
+    payload = await response.json();
+  } catch (_) {
+    payload = {};
+  }
+
+  if (!response.ok) {
+    const error = new Error(payload.error || `Request failed (${response.status})`);
+    // Shape the error like a callable rejection so friendlyError() still works.
+    error.code = response.status === 401 ? 'functions/unauthenticated'
+      : response.status === 403 ? 'functions/permission-denied'
+      : response.status === 404 ? 'functions/not-found'
+      : 'functions/internal';
+    throw error;
+  }
+  return payload;
 }
 
 function friendlyError(error) {
@@ -636,6 +681,30 @@ async function submitSignIn(event) {
   button.textContent = state.authMode === 'signup' ? 'Creating…' : 'Signing in…';
 
   try {
+    if (state.demo) {
+      const endpoint = state.authMode === 'signup' ? '/api/demo/signup' : '/api/demo/signin';
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw Object.assign(new Error(payload.error), { code: 'auth/invalid-credential' });
+      state.demoToken = payload.token;
+      const user = { uid: payload.uid, email: payload.email };
+      state.user = user;
+      renderAuthState();
+      await refreshEntitlement();
+      await refreshRevisionButton();
+      closeAuth();
+      if (state.pendingLessonId) {
+        const lessonId = state.pendingLessonId;
+        state.pendingLessonId = null;
+        openLesson(lessonId);
+      }
+      return;
+    }
+
     if (!state.auth) throw new Error('Sign-in is not available right now.');
     if (state.authMode === 'signup') {
       const credential = await state.auth.createUserWithEmailAndPassword(email, password);
@@ -679,6 +748,10 @@ async function sendReset() {
     return;
   }
   try {
+    if (state.demo) {
+      $('authError').textContent = 'Demo mode: no email is sent. Just create an account with any email.';
+      return;
+    }
     await state.auth.sendPasswordResetEmail(email);
     $('authError').textContent = 'Sent. Check your inbox for the reset link.';
   } catch (error) {
@@ -690,6 +763,16 @@ async function signOut() {
   stopSpeaking();
   closeSheet();
   try {
+    if (state.demo) {
+      state.demoToken = null;
+      state.user = null;
+      state.entitlement = null;
+      renderAuthState();
+      renderPlans();
+      heroNote(DEMO_NOTE);
+      toast('Signed out.');
+      return;
+    }
     await state.auth.signOut();
     toast('Signed out.');
   } catch (_) {
@@ -803,6 +886,10 @@ function loadRazorpay() {
 }
 
 async function launchCheckout(order) {
+  if (order.demoCheckout || state.demo) {
+    await runDemoCheckout(order);
+    return;
+  }
   const loaded = await loadRazorpay();
   if (!loaded) {
     toast('Could not reach the payment window. Check your connection and try again.');
@@ -853,6 +940,51 @@ async function launchCheckout(order) {
     },
   });
   checkout.open();
+}
+
+/**
+ * Sandbox checkout.
+ *
+ * Shows the same order summary a learner would see, then calls the same
+ * confirmation endpoint. It is deliberately a separate, obvious panel: nobody
+ * should mistake a demo payment for a real one during launch rehearsal.
+ */
+async function runDemoCheckout(order) {
+  state.demoCheckout = order;
+  const dialog = $('demoPayDialog');
+  const summary = $('demoPaySummary');
+  const amount = `₹${(order.amountPaise / 100).toFixed(0)}`;
+  summary.innerHTML = `
+    <div class="demo-pay-row"><span>${esc(order.planName)}</span><b>${esc(amount)}</b></div>
+    <div class="demo-pay-row"><span>Order</span><code>${esc(order.orderId)}</code></div>
+    <div class="demo-pay-row"><span>Currency</span><span>INR</span></div>`;
+  dialog.classList.add('open');
+  $('demoPayConfirm').focus();
+}
+
+async function confirmDemoPayment() {
+  const order = state.demoCheckout;
+  if (!order) return;
+  const button = $('demoPayConfirm');
+  button.disabled = true;
+  button.textContent = 'Confirming…';
+  try {
+    await call('confirmCheckoutPayment', { orderId: order.orderId });
+    closeDemoPay();
+    toast('Payment simulated. Your plan is active.');
+    await refreshEntitlement();
+    await refreshRevisionButton();
+  } catch (error) {
+    toast(friendlyError(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Simulate successful payment';
+  }
+}
+
+function closeDemoPay() {
+  $('demoPayDialog').classList.remove('open');
+  state.demoCheckout = null;
 }
 
 // ── access codes ────────────────────────────────────────────────────────────
@@ -1179,14 +1311,15 @@ function boot() {
   // Escape closes whichever layer is open, topmost first.
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if ($('revisionDialog').classList.contains('open')) closeRevision();
+    if ($('demoPayDialog').classList.contains('open')) closeDemoPay();
+    else if ($('revisionDialog').classList.contains('open')) closeRevision();
     else if ($('redeemDialog').classList.contains('open')) closeRedeem();
     else if ($('authDialog').classList.contains('open')) closeAuth();
     else if ($('sheet').classList.contains('open')) closeSheet();
   });
 
   // Click the backdrop to dismiss.
-  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet], ['revisionDialog', closeRevision]]) {
+  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet], ['revisionDialog', closeRevision], ['demoPayDialog', closeDemoPay]]) {
     const el = $(id);
     el.addEventListener('click', (event) => {
       if (event.target === el) close();
@@ -1203,7 +1336,36 @@ function boot() {
  * readable (the hero and plans are static) with an honest message instead of a
  * blank page.
  */
+const DEMO_NOTE = 'Demo mode · three free lessons every month. Payments are simulated.';
+
+/**
+ * True on a local or sandbox preview host, and only there.
+ *
+ * Deliberately strict, and it fails closed. An earlier version treated a
+ * missing `location.hostname` as local, which meant any environment without one
+ * — a file:// page, a test harness, a future server-side render — silently
+ * switched the shop into demo mode with simulated payments. Demo mode must be
+ * an explicit allowlist match, never the result of absent information.
+ */
+function isLocalPreview() {
+  const host = String((window.location && window.location.hostname) || '').toLowerCase();
+  if (!host) return false;
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
+  return /(^|\.)e2b\.app$/.test(host) || /\.local$/.test(host);
+}
+
 function initBackend() {
+  // Prefer the demo bridge on a local preview: it makes the whole funnel
+  // clickable without a deployed Firebase project.
+  if (isLocalPreview()) {
+    state.demo = true;
+    const badge = document.getElementById('demoBadge');
+    if (badge) badge.hidden = false;
+    heroNote(DEMO_NOTE);
+    renderPlans();
+    return true;
+  }
+
   if (!window.firebase || !window.FIREBASE_CONFIG) {
     console.error('Firebase config missing');
     $('catalogueBody').innerHTML = `
@@ -1255,6 +1417,9 @@ window.VriddhiPrep = {
   submitPractice,
   openRevision,
   renderRevision,
+  runDemoCheckout,
+  confirmDemoPayment,
+  isLocalPreview,
   esc,
   friendlyError,
   renderPlans,
