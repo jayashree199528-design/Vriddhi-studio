@@ -50,3 +50,9 @@ jobs:
 
       - name: Test frontend playback behavior
         run: node test_app.js
+
+      - name: Check integration adapter syntax
+        run: node --check integrations/course-slides/adapter.mjs && node --check integrations/course-slides/cli.mjs
+
+      - name: Test Vriddhi Engineering content adapters
+        run: node --test integrations/course-slides/adapter.test.mjs
