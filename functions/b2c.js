@@ -161,6 +161,12 @@ exports.listCatalog = callable(async request => {
   if (program) query = query.where('program', '==', program);
   else if (subject) query = query.where('subject', '==', subject);
 
+  // The semester filter used to be read, echoed back in `filters`, and then
+  // never applied — so the page promised "filed by programme, subject and
+  // semester" and silently returned every semester. Each combination has its own
+  // composite index, listed in firestore.indexes.json.
+  if (semester) query = query.where('semester', '==', semester);
+
   query = query.orderBy('publishedAt', 'desc').limit(limit + 1);
 
   if (cursor) {
