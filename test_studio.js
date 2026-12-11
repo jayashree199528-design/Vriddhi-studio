@@ -469,6 +469,30 @@ test('the deploy script reads .firebaserc as data and hard-stops on the wrong pr
   assert.match(script, /\/studio\.html/);
   assert.match(script, /content\/btech-cse-model-2024-sem1\.json/);
   assert.match(script, /getStudioBootstrap/);
+  // The storefront's catalogue fails while its composite indexes are missing,
+  // and every other smoke check still passes. Deploying functions before
+  // indexes produced exactly that silent failure once.
+  assert.match(script, /listCatalog/);
+  assert.match(script, /firestore:indexes/);
+});
+
+test('a hidden panel actually hides on both staff and student pages', async () => {
+  // An author rule like `.banner { display: flex }` outranks the browser's
+  // built-in [hidden] rule, so a "hidden" banner stayed on screen and a live
+  // Studio page announced itself as "Preview mode".
+  for (const page of ['studio.html', 'prep.html']) {
+    const html = fs.readFileSync(path.join(__dirname, page), 'utf8');
+    assert.match(html, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/,
+      `${page} must force [hidden] elements to display: none`);
+  }
+});
+
+test('preview copy does not claim the Studio functions are undeployed', async () => {
+  const script = fs.readFileSync(path.join(__dirname, 'studio.js'), 'utf8');
+  // True when the page was written, false the moment the callables shipped.
+  assert.equal(/have not been deployed/i.test(script), false,
+    'the preview banner must describe the page, not the deploy state of the backend');
+  assert.match(script, /read-only/);
 });
 
 (async () => {

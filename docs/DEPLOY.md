@@ -193,7 +193,20 @@ curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/getStudioB
 
 # the callables are deployed
 firebase functions:list --project vriddhi-studio
+
+# the public catalogue query works (this is what fails when indexes are missing)
+curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/listCatalog \
+  -H 'content-type: application/json' -d '{"data":{}}' | head -c 200
+
+# index build state; CREATING/READY per index
+firebase firestore:indexes --project vriddhi-studio
 ```
+
+### When the catalogue says "could not load"
+
+`listCatalog` filters and orders `prepCatalog`, so it needs the composite indexes in `firestore.indexes.json`. On a fresh project those do not exist until `firebase deploy --only firestore:indexes` runs, and **building takes minutes to tens of minutes**. Until then the callable answers `FAILED_PRECONDITION` and the storefront shows "The catalogue could not load" — with an accurate message, because the index really is the problem. An empty catalogue is not this failure: with the index present it renders the honest empty state instead.
+
+Deploy order therefore matters: indexes before functions before hosting. `deploy.sh` does rules and indexes first and now smoke-checks `listCatalog`, which is the only check that notices this.
 curl -sI https://vriddhi-studio.web.app/terms.html | head -1
 
 # the shop is NOT in demo mode (there must be no demo badge in the HTML)

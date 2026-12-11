@@ -215,5 +215,21 @@ else
   fail "getStudioBootstrap answered ${studio_code} without auth; stop and inspect the function"
 fi
 
+# The public catalogue is the one callable whose failure is invisible here:
+# listCatalog needs composite indexes, and without them it answers
+# FAILED_PRECONDITION while the storefront shows "the catalogue could not load"
+# and every page check above still passes. This caught a real deploy where the
+# functions shipped before the indexes did.
+catalogue_body="/tmp/vriddhi-catalogue.json"
+catalogue_code="$(curl -s -o "$catalogue_body" -w '%{http_code}' --max-time 20 -X POST \
+  "https://asia-south1-${PROJECT}.cloudfunctions.net/listCatalog" \
+  -H 'content-type: application/json' -d '{"data":{}}' || echo 000)"
+if [ "$catalogue_code" = "200" ] && grep -q '"lessons"' "$catalogue_body"; then
+  ok "listCatalog answers (catalogue indexes are built)"
+else
+  fail "listCatalog answered ${catalogue_code}; run 'firebase deploy --only firestore:indexes' and wait for the indexes to finish building"
+fi
+rm -f "$catalogue_body"
+
 printf '\n\033[32mDeployed. Open %s\033[0m\n' "$BASE"
 printf 'Next: run a Razorpay test-mode payment before launch day. See docs/DEPLOY.md.\n'
