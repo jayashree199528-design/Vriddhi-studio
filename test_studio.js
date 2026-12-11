@@ -452,7 +452,10 @@ test('the Studio page is wired to the script and the seed stays out of productio
 
   const hosting = JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase.json'), 'utf8'));
   const ignore = hosting.hosting.ignore;
-  for (const entry of ['content/**', 'tools/**', 'test_studio.js', 'lesson-visuals.test.js', 'firestore.indexes.json']) {
+  // `.git/**` is not covered by `**/.*`: that pattern matches a dot-prefixed
+  // *file name*, so the whole repository history was published with the site
+  // (374 files uploaded where 12 were expected).
+  for (const entry of ['content/**', 'tools/**', 'test_studio.js', 'test_lessons.js', 'lesson-visuals.test.js', 'firestore.indexes.json', '.git/**']) {
     assert.ok(ignore.includes(entry), `${entry} must not be served by Hosting`);
   }
 });
