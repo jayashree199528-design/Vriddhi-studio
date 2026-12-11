@@ -192,7 +192,7 @@ fi
 
 step "Smoke check"
 BASE="https://${PROJECT}.web.app"
-for page in / /privacy.html /terms.html /studio.html; do
+for page in / /privacy.html /terms.html /studio.html /admin.html /account.html; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${BASE}${page}" || echo 000)"
   if [ "$code" = "200" ]; then ok "${page} → 200"; else fail "${page} → ${code}"; fi
 done
@@ -230,6 +230,14 @@ else
   fail "listCatalog answered ${catalogue_code}; run 'firebase deploy --only firestore:indexes' and wait for the indexes to finish building"
 fi
 rm -f "$catalogue_body"
+
+# The owner console's gate is server-side; anonymous callers must be refused.
+admin_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X POST   "https://asia-south1-${PROJECT}.cloudfunctions.net/adminOverview"   -H 'content-type: application/json' -d '{"data":{}}' || echo 000)"
+if [ "$admin_code" = "401" ] || [ "$admin_code" = "403" ]; then
+  ok "adminOverview rejects anonymous callers (HTTP ${admin_code})"
+else
+  fail "adminOverview answered ${admin_code} without auth; the owner console is not protected"
+fi
 
 printf '\n\033[32mDeployed. Open %s\033[0m\n' "$BASE"
 printf 'Next: run a Razorpay test-mode payment before launch day. See docs/DEPLOY.md.\n'

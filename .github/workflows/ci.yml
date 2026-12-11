@@ -93,6 +93,12 @@ jobs:
       - name: Check lesson backlog and storyboards
         run: node tools/lesson-backlog.js && node test_lessons.js
 
+      # The owner console can hand out and revoke staff access, and the account
+      # page shows a learner their own plan. Both are private pages with a
+      # server-side gate, so their wiring is tested like any other surface.
+      - name: Test owner console and account page
+        run: node test_portal.js
+
       # Firestore bills per document read and write. This suite runs the real
       # callables against a counting fake and fails if any endpoint starts
       # reading in a loop or writing on a read path.

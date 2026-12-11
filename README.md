@@ -44,6 +44,26 @@ The shared review queue needs the Firebase callable functions and Firestore rule
 
 Never commit a service-account JSON key or provider API key. The Web SDK config is intended to be in the browser; a private key is not. For GitHub deploys, use a narrowly scoped secret or preferably Workload Identity Federation.
 
+## Owner console and account page
+
+Two pages sit either side of the Studio:
+
+| Page | Who | What it does |
+|---|---|---|
+| `/admin.html` | `owner` only | Staff roles, campus codes, recent orders, prices in force |
+| `/account.html` | any learner | Their plan, practice progress, code redemption |
+
+Both are server-gated, not client-gated. `admin.html` calls `adminOverview`; a non-owner gets `permission-denied` and the page says so. `account.html` calls `getMyEntitlement` and `getMyProgress`, which only ever return the caller's own data.
+
+The owner console is deliberately not a content tool — curation stays in the Studio and the storefront stays the shopping surface. What it adds is the work that previously needed the Firebase console:
+
+- **Staff access**: paste a UID, pick `owner` / `author` / `reviewer` / `none`. Every change is written to `adminAudit`. The last owner cannot be demoted or removed — a workspace with no owner has no way back in.
+- **Campus codes**: issue 1–50 at a time for a programme, subject or semester, then copy them one per line. Codes are stored as hashes, so the list is an audit trail and cannot reprint a batch.
+- **Orders**: the ten most recent, with amounts and status. Revenue is **not** summed; the page says so rather than implying a report it never ran.
+- **Prices in force**: read-only, straight from `b2c-logic.js`, so the page and the charge cannot drift.
+
+Counting uses Firestore aggregation (`count()`), which bills about one read per 1,000 documents, and every list has a limit. A dashboard that "shows everything" is an invoice with a login form.
+
 ## Content Studio and the curriculum model
 
 The catalogue is curriculum-driven, one product rather than one app per degree:
@@ -141,6 +161,9 @@ node test_app.js
 node tools/validate-curriculum.js
 node --check studio.js
 node test_studio.js
+node test_lessons.js
+node --check admin.js && node --check account.js
+node test_portal.js
 npm ci --prefix functions
 npm --prefix functions test
 npm --prefix functions run check

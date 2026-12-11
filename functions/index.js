@@ -238,6 +238,14 @@ exports.getPublishedCurriculum = studio.getPublishedCurriculum;
 exports.saveCurriculum = studio.saveCurriculum;
 exports.publishCurriculum = studio.publishCurriculum;
 
+// Owner console: staff roles, campus codes, orders and the prices in force.
+const admin = require('./admin');
+
+exports.adminOverview = admin.adminOverview;
+exports.adminListStaff = admin.adminListStaff;
+exports.adminSetStaffRole = admin.adminSetStaffRole;
+exports.adminListCodes = admin.adminListCodes;
+
 exports.getLessonPractice = b2c.getLessonPractice;
 exports.submitPracticeAttempt = b2c.submitPracticeAttempt;
 exports.getRevisionQueue = b2c.getRevisionQueue;

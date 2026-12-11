@@ -1,0 +1,474 @@
+// admin.js — owner console.
+//
+// Everything here is a callable. The page can read no Firestore collection
+// directly: staff roles, codes and orders are server-only, because a console
+// that can read them from a browser is a console an attacker can read too.
+//
+// The gate is honest: the page asks `adminOverview`, and if the answer is
+// permission-denied it says so. It does not hide an author's controls and hope
+// they behave — the server refuses the action either way, and that is the only
+// thing that matters when someone edits the DOM.
+
+(function () {
+  'use strict';
+
+  const state = {
+    auth: null,
+    functions: null,
+    user: null,
+    overview: null,
+    busy: false,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function text(value) {
+    return value === null || value === undefined ? '' : String(value);
+  }
+
+  function formatPaise(paise) {
+    const amount = Number(paise);
+    if (!Number.isFinite(amount) || amount <= 0) return 'Free';
+    return `₹${(amount / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  }
+
+  function formatWhen(millis) {
+    if (!millis) return '—';
+    const date = new Date(Number(millis));
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toISOString().slice(0, 10);
+  }
+
+  /** One code per line: the format a person pastes into a message. */
+  function codesToText(codes) {
+    if (!Array.isArray(codes)) return '';
+    return codes.map((code) => text(code).trim()).filter(Boolean).join('\n');
+  }
+
+  function formatMoneyNote(overview) {
+    return overview && overview.revenueNote ? overview.revenueNote : '';
+  }
+
+  // ── chrome ────────────────────────────────────────────────────────────────
+
+  function setBanner(title, detail, tone) {
+    const banner = $('modeBanner');
+    if (!banner) return;
+    $('modeTitle').textContent = title;
+    $('modeDetail').textContent = detail || '';
+    banner.dataset.tone = tone || 'info';
+    banner.hidden = false;
+  }
+
+  function hideBanner() {
+    const banner = $('modeBanner');
+    if (banner) banner.hidden = true;
+  }
+
+  function showGate(message) {
+    const gate = $('authGate');
+    const main = $('main');
+    if (gate) gate.hidden = false;
+    if (main) main.hidden = true;
+    const error = $('authError');
+    if (error) error.textContent = message || '';
+  }
+
+  function showConsole() {
+    const gate = $('authGate');
+    const main = $('main');
+    if (gate) gate.hidden = true;
+    if (main) main.hidden = false;
+  }
+
+  function renderChrome() {
+    const chip = $('roleChip');
+    if (chip) {
+      chip.textContent = state.overview ? 'owner' : 'checking role';
+      chip.hidden = false;
+    }
+    const signOut = $('signOutButton');
+    if (signOut) signOut.hidden = !state.user;
+  }
+
+  function status(element, message, tone) {
+    const target = typeof element === 'string' ? $(element) : element;
+    if (!target) return;
+    target.textContent = message || '';
+    target.dataset.tone = tone || '';
+  }
+
+  function friendlyError(error) {
+    const code = String((error && (error.code || error.message)) || '');
+    if (code.includes('permission-denied')) return 'This account is not an owner.';
+    if (code.includes('unauthenticated')) return 'Sign in again to continue.';
+    if (code.includes('invalid-argument')) return (error && error.message) || 'That value is not valid.';
+    if (code.includes('failed-precondition')) return (error && error.message) || 'That action is not allowed right now.';
+    if (code.includes('resource-exhausted')) return 'Too many requests just now. Try again in a minute.';
+    if (code.includes('unavailable') || code.includes('internal')) return 'The service is briefly unavailable. Try again.';
+    return (error && error.message) || 'Something went wrong.';
+  }
+
+  // ── data ──────────────────────────────────────────────────────────────────
+
+  async function call(name, payload) {
+    if (!state.functions) throw new Error('The console backend is not available.');
+    const response = await state.functions.httpsCallable(name)(payload === undefined ? {} : payload);
+    return response && response.data !== undefined ? response.data : response;
+  }
+
+  function renderTiles(counts) {
+    const map = {
+      statStaff: counts.staff,
+      statCodes: counts.codes,
+      statRedeemed: counts.redeemedCodes,
+      statOrders: counts.orders,
+      statEntitlements: counts.entitlements,
+    };
+    for (const [id, value] of Object.entries(map)) {
+      const node = $(id);
+      if (node) node.textContent = String(Number(value) || 0);
+    }
+  }
+
+  function renderOrders(overview) {
+    const body = $('orderRows');
+    if (!body) return;
+    const orders = Array.isArray(overview.recentOrders) ? overview.recentOrders : [];
+    if (!orders.length) {
+      body.innerHTML = '<tr><td colspan="5" class="muted">No orders yet. The storefront has not taken a payment.</td></tr>';
+    } else {
+      body.innerHTML = orders.map((order) => `
+        <tr>
+          <td>${esc(formatWhen(order.createdAt))}</td>
+          <td class="mono">${esc(order.email || '—')}</td>
+          <td>${esc(order.planId || '—')}</td>
+          <td>${esc(formatPaise(order.amountPaise))}</td>
+          <td>${esc(order.status || '—')}</td>
+        </tr>`).join('');
+    }
+    const note = $('ordersNote');
+    if (note) note.textContent = formatMoneyNote(overview) || 'The ten most recent orders.';
+  }
+
+  function renderPlans(overview) {
+    const body = $('planRows');
+    if (!body) return;
+    const plans = Array.isArray(overview.plans) ? overview.plans : [];
+    body.innerHTML = plans.map((plan) => `
+      <tr>
+        <td>${esc(plan.name)}</td>
+        <td>${esc(plan.priceLabel)}</td>
+        <td>${plan.durationDays ? `${esc(plan.durationDays)} days` : 'Forever'}</td>
+        <td class="muted">${esc(plan.scope === 'none' ? 'monthly free lessons' : plan.scope)}</td>
+      </tr>`).join('');
+  }
+
+  function renderStaff(payload) {
+    const body = $('staffRows');
+    if (!body) return;
+    const staff = Array.isArray(payload.staff) ? payload.staff : [];
+    if (!staff.length) {
+      body.innerHTML = '<tr><td colspan="3" class="muted">No staff accounts yet. Add the owner UID first.</td></tr>';
+    } else {
+      body.innerHTML = staff.map((member) => `
+        <tr>
+          <td class="mono">${esc(member.uid)}</td>
+          <td>${esc(member.role || '—')}</td>
+          <td class="muted">${esc(member.note || '')}</td>
+        </tr>`).join('');
+    }
+    const truncated = $('staffTruncated');
+    if (truncated) truncated.hidden = !payload.truncated;
+  }
+
+  function renderCodes(payload) {
+    const body = $('codeRows');
+    if (!body) return;
+    const codes = Array.isArray(payload.codes) ? payload.codes : [];
+    if (!codes.length) {
+      body.innerHTML = '<tr><td colspan="4" class="muted">No codes issued yet.</td></tr>';
+    } else {
+      body.innerHTML = codes.map((code) => `
+        <tr>
+          <td>${esc(code.batch || '—')}</td>
+          <td>${esc(code.planId || '—')}</td>
+          <td>${esc(code.subject || code.programme || '—')}</td>
+          <td>${code.redeemed ? 'redeemed' : 'unused'}</td>
+        </tr>`).join('');
+    }
+    const note = $('codesNote');
+    if (note) note.textContent = payload.note || '';
+  }
+
+  async function loadOverview() {
+    const overview = await call('adminOverview');
+    state.overview = overview;
+    renderTiles(overview.counts || {});
+    renderOrders(overview);
+    renderPlans(overview);
+    renderChrome();
+  }
+
+  async function loadStaff() {
+    const payload = await call('adminListStaff');
+    renderStaff(payload);
+  }
+
+  async function loadCodes() {
+    const payload = await call('adminListCodes');
+    renderCodes(payload);
+  }
+
+  async function loadConsole() {
+    showConsole();
+    try {
+      await loadOverview();
+      await Promise.all([loadStaff(), loadCodes()]);
+      hideBanner();
+    } catch (error) {
+      if (String(error && error.code).includes('permission-denied')) {
+        setBanner(
+          'Owner access required',
+          'This account signed in successfully but does not have the owner role. Ask an owner to give it one in the workspace allow-list.',
+          'error'
+        );
+        showGate('Signed in, but not as an owner.');
+        return;
+      }
+      setBanner('The console could not load', friendlyError(error), 'error');
+    }
+  }
+
+  // ── actions ───────────────────────────────────────────────────────────────
+
+  async function saveStaffRole(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const button = $('staffSave');
+    const uid = text($('staffUid') && $('staffUid').value).trim();
+    const role = text($('staffRole') && $('staffRole').value).trim();
+    const note = text($('staffNote') && $('staffNote').value).trim();
+
+    if (!uid) {
+      status('staffStatus', 'Paste the account UID first.', 'error');
+      return;
+    }
+    if (role === 'none' && !window.confirm(`Remove staff access for ${uid}? This takes effect immediately.`)) {
+      return;
+    }
+
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('staffStatus', 'Saving…');
+    try {
+      const result = await call('adminSetStaffRole', { uid, role, note });
+      const verb = result.role === 'none' ? 'removed access for' : `set ${result.role} for`;
+      status('staffStatus', `Saved: ${verb} ${result.uid}.`);
+      const uidField = $('staffUid');
+      if (uidField) uidField.value = '';
+      const noteField = $('staffNote');
+      if (noteField) noteField.value = '';
+      await Promise.all([loadStaff(), loadOverview()]);
+    } catch (error) {
+      status('staffStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function issueCodes(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const button = $('codeIssue');
+    const planId = text($('codePlan') && $('codePlan').value);
+    const count = Number(text($('codeCount') && $('codeCount').value) || 0);
+    const payload = {
+      planId,
+      count: Number.isFinite(count) ? count : 0,
+      batch: text($('codeBatch') && $('codeBatch').value).trim(),
+      programme: text($('codeProgramme') && $('codeProgramme').value).trim(),
+      subject: text($('codeSubject') && $('codeSubject').value).trim(),
+      semester: text($('codeSemester') && $('codeSemester').value).trim(),
+    };
+
+    if (!payload.batch) payload.batch = 'launch';
+    if (planId === 'subject_pass' && !payload.subject) {
+      status('codeStatus', 'A Subject Pass batch needs the subject it unlocks.', 'error');
+      return;
+    }
+    if (planId === 'semester' && !payload.programme) {
+      status('codeStatus', 'A Semester batch needs the programme it unlocks.', 'error');
+      return;
+    }
+
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('codeStatus', 'Issuing…');
+    try {
+      const result = await call('createAccessCodes', payload);
+      const codes = Array.isArray(result.codes) ? result.codes : [];
+      const box = $('issuedCodes');
+      if (box) {
+        box.textContent = codesToText(codes);
+        box.hidden = codes.length === 0;
+      }
+      const actions = $('codeActions');
+      if (actions) actions.hidden = codes.length === 0;
+      status('codeStatus', `Issued ${codes.length} ${planId} code(s), batch “${result.batch}”. Copy them now — only a hash is stored.`);
+      await Promise.all([loadCodes(), loadOverview()]);
+    } catch (error) {
+      status('codeStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function copyCodes() {
+    const box = $('issuedCodes');
+    if (!box) return;
+    const value = box.textContent || '';
+    if (!value.trim()) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      status('codeStatus', 'Codes copied to the clipboard.');
+    } catch (_) {
+      status('codeStatus', 'Copy failed. Select the codes and copy them by hand.', 'error');
+    }
+  }
+
+  // ── auth ──────────────────────────────────────────────────────────────────
+
+  async function signIn(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const error = $('authError');
+    const button = $('signInButton');
+    const email = text($('email') && $('email').value).trim();
+    const password = text($('password') && $('password').value);
+
+    if (error) error.textContent = '';
+    if (!email || !password) {
+      if (error) error.textContent = 'Enter your email and password.';
+      return;
+    }
+    if (!state.auth) {
+      if (error) error.textContent = 'Firebase Auth is not available on this page.';
+      return;
+    }
+    if (button) button.disabled = true;
+    try {
+      await state.auth.signInWithEmailAndPassword(email, password);
+    } catch (signInError) {
+      const code = String(signInError.code || '');
+      if (error) {
+        error.textContent = code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')
+          ? 'That email and password do not match an account.'
+          : code.includes('too-many-requests')
+            ? 'Too many attempts. Wait a minute and try again.'
+            : 'Sign-in failed. Check your connection and try again.';
+      }
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function signOut() {
+    if (!state.auth) return;
+    await state.auth.signOut();
+    state.user = null;
+    state.overview = null;
+    showGate('');
+    renderChrome();
+  }
+
+  function initLive() {
+    if (!window.firebase || !window.FIREBASE_CONFIG) {
+      setBanner(
+        'Firebase is not configured',
+        'This page needs the web config and the deployed admin functions. No access data can be read without them.',
+        'error'
+      );
+      showGate('Firebase is not available on this page.');
+      return;
+    }
+    try {
+      const app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(window.FIREBASE_CONFIG);
+      state.auth = app.auth();
+      state.functions = app.functions('asia-south1');
+      state.auth.onAuthStateChanged((user) => {
+        state.user = user;
+        if (!user) {
+          showGate('');
+          renderChrome();
+          return;
+        }
+        loadConsole();
+      });
+    } catch (error) {
+      console.error('Admin Firebase init failed', error);
+      setBanner('Firebase could not start', 'Check the web config and network access, then reload.', 'error');
+      showGate('Firebase could not start.');
+    }
+  }
+
+  function bind() {
+    const form = $('signInForm');
+    if (form) form.addEventListener('submit', signIn);
+    const out = $('signOutButton');
+    if (out) out.addEventListener('click', signOut);
+    const staffForm = $('staffForm');
+    if (staffForm) staffForm.addEventListener('submit', saveStaffRole);
+    const codeForm = $('codeForm');
+    if (codeForm) codeForm.addEventListener('submit', issueCodes);
+    const copy = $('copyCodes');
+    if (copy) copy.addEventListener('click', copyCodes);
+    const refresh = $('refreshStaff');
+    if (refresh) {
+      refresh.addEventListener('click', async () => {
+        try { await loadStaff(); } catch (error) { status('staffStatus', friendlyError(error), 'error'); }
+      });
+    }
+  }
+
+  function boot() {
+    bind();
+    initLive();
+  }
+
+  const api = {
+    state,
+    esc,
+    formatPaise,
+    formatWhen,
+    codesToText,
+    friendlyError,
+    renderTiles,
+    renderStaff,
+    renderCodes,
+    renderOrders,
+    renderPlans,
+    saveStaffRole,
+    issueCodes,
+    boot,
+  };
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  }
+
+  if (typeof window !== 'undefined') window.VriddhiAdmin = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})();
