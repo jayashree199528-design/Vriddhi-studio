@@ -160,13 +160,13 @@ Do this after the deploy, signed in as an owner. The Studio can write nothing wi
 1. Firebase Console → Authentication → add the owner's email/password user. Copy the UID.
 2. Firestore → create `allowedUsers/{uid}` with one field: `role` (string) = `owner`.
 3. Open `https://vriddhi-studio.web.app/studio.html` and sign in.
-4. Copy the seed from the checkout (PowerShell): `Get-Content -Raw content/btech-cse-model-2024-sem1.json | Set-Clipboard`.
+4. Copy the seed from the checkout (PowerShell): `Get-Content -Raw content/btech-cse-model-2024.json | Set-Clipboard`.
    Paste it into **Import or replace a curriculum**, then **Validate & save draft**.
-5. Check the coverage panel: it must say *"modelled but not fully checked: 0 of 5 courses verified"*. Do not change that wording until a reviewer fills **Syllabus check** with a name, a date and a source.
+5. Check the coverage panel: it must say *"modelled but not fully checked: 0 of 40 courses verified"*. Do not change that wording until a reviewer fills **Syllabus check** with a name, a date and a source.
 6. Choose **Visibility once published**. `Internal only` keeps the compiled outline behind the callable; `Public outline` exposes it. **This cannot be changed after publishing** — a published version is immutable, so set it before you publish.
 7. **Publish**. Then verify in Firestore:
    - `curricula/generic-btech-cse-model-2024-v1` → `status: "published"`
-   - `catalogSnapshots/structure__generic-btech-cse-model-2024-v1` → 5 courses
+   - `catalogSnapshots/structure__generic-btech-cse-model-2024-v1` → 40 courses
    - `catalogSnapshots/taxonomy` → 8 programmes, 1 curriculum summary
    - `catalogAudit/{id}` → one `save_curriculum` and one `publish_curriculum` event
 
@@ -185,7 +185,7 @@ curl -sI https://vriddhi-studio.web.app/privacy.html | head -1
 curl -sI https://vriddhi-studio.web.app/studio.html | head -1
 
 # the curriculum seed is NOT public (expect 404)
-curl -s -o /dev/null -w '%{http_code}\n' https://vriddhi-studio.web.app/content/btech-cse-model-2024-sem1.json
+curl -s -o /dev/null -w '%{http_code}\n' https://vriddhi-studio.web.app/content/btech-cse-model-2024.json
 
 # the Studio callable exists and rejects anonymous callers (expect 401)
 curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/getStudioBootstrap \
@@ -193,7 +193,20 @@ curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/getStudioB
 
 # the callables are deployed
 firebase functions:list --project vriddhi-studio
+
+# the public catalogue query works (this is what fails when indexes are missing)
+curl -s -X POST https://asia-south1-vriddhi-studio.cloudfunctions.net/listCatalog \
+  -H 'content-type: application/json' -d '{"data":{}}' | head -c 200
+
+# index build state; CREATING/READY per index
+firebase firestore:indexes --project vriddhi-studio
 ```
+
+### When the catalogue says "could not load"
+
+`listCatalog` filters and orders `prepCatalog`, so it needs the composite indexes in `firestore.indexes.json`. On a fresh project those do not exist until `firebase deploy --only firestore:indexes` runs, and **building takes minutes to tens of minutes**. Until then the callable answers `FAILED_PRECONDITION` and the storefront shows "The catalogue could not load" — with an accurate message, because the index really is the problem. An empty catalogue is not this failure: with the index present it renders the honest empty state instead.
+
+Deploy order therefore matters: indexes before functions before hosting. `deploy.sh` does rules and indexes first and now smoke-checks `listCatalog`, which is the only check that notices this.
 curl -sI https://vriddhi-studio.web.app/terms.html | head -1
 
 # the shop is NOT in demo mode (there must be no demo badge in the HTML)

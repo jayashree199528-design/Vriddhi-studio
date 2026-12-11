@@ -7,7 +7,7 @@
 //
 // Usage:
 //   node tools/validate-curriculum.js
-//   node tools/validate-curriculum.js content/btech-cse-model-2024-sem1.json
+//   node tools/validate-curriculum.js content/btech-cse-model-2024.json
 //
 // Exit code 1 means "do not import this"; warnings alone do not fail.
 

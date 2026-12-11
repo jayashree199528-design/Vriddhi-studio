@@ -15,7 +15,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const STUDIO_SOURCE = fs.readFileSync(path.join(__dirname, 'studio.js'), 'utf8');
-const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'btech-cse-model-2024-sem1.json'), 'utf8'));
+const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, 'content', 'btech-cse-model-2024.json'), 'utf8'));
 
 function createElement(id = '') {
   const listeners = {};
@@ -144,7 +144,7 @@ function liveResponses(payload = SEED) {
         termCount: payload.terms.length,
         courseCount: payload.courses.length,
         status: 'draft',
-        coverage: '0 of 5 courses verified.',
+        coverage: '0 of 40 courses verified.',
       }],
       taxonomy: payload.taxonomy,
       publishedTaxonomy: null,
@@ -166,7 +166,7 @@ function test(name, fn) { tests.push([name, fn]); }
 
 // ── preview mode ────────────────────────────────────────────────────────────
 
-test('preview mode renders the B.E. CSE Semester 1 seed read-only', async () => {
+test('preview mode renders the eight-semester model seed read-only', async () => {
   const { studio, document } = await previewHarness();
   assert.equal(studio.state.mode, 'preview');
   assert.equal(document.getElementById('main').hidden, false);
@@ -184,23 +184,23 @@ test('preview mode renders the B.E. CSE Semester 1 seed read-only', async () => 
   assert.match(structure, /Indeterminate forms and L&#39;Hôpital&#39;s rule/);
   assert.match(structure, /Module 1/);
 
-  assert.equal(document.getElementById('statCourses').textContent, '5');
+  assert.equal(document.getElementById('statCourses').textContent, '40');
   assert.equal(document.getElementById('saveButton').disabled, true, 'preview mode cannot save');
   assert.equal(document.getElementById('publishButton').disabled, true, 'preview mode cannot publish');
   assert.equal(document.getElementById('importButton').disabled, true, 'preview mode cannot import');
 
   const coverage = document.getElementById('coverageBody').innerHTML;
   assert.match(coverage, /not fully checked/i, 'coverage must not be claimed for an unchecked model outline');
-  assert.match(coverage, /0 of 5 courses verified/i);
+  assert.match(coverage, /0 of 40 courses verified/i);
 });
 
-test('the preview seed carries five subjects, 22 modules and 198 subtopics', async () => {
+test('the preview seed carries all eight semesters, 40 courses and 1458 subtopics', async () => {
   const { studio } = await previewHarness();
   const summary = studio.coverageSummary(studio.state.current);
-  assert.equal(summary.courses, 5);
-  assert.equal(summary.totals.modules, 22);
-  assert.equal(summary.totals.topics, 66);
-  assert.equal(summary.totals.subtopics, 198);
+  assert.equal(summary.courses, 40);
+  assert.equal(summary.totals.modules, 162);
+  assert.equal(summary.totals.topics, 486);
+  assert.equal(summary.totals.subtopics, 1458);
   assert.equal(summary.verified, 0);
 });
 
@@ -357,7 +357,7 @@ test('import rejects invalid JSON and sends a valid payload', async () => {
   assert.equal(valid, true);
   assert.equal(saves.length, 1);
   assert.equal(saves[0].data.curriculum.id, SEED.curriculum.id);
-  assert.equal(saves[0].data.courses.length, 5);
+  assert.equal(saves[0].data.courses.length, 40);
   assert.equal(saves[0].data.taxonomy.programs.length, 8, 'an imported seed carries its taxonomy');
   assert.match(document.getElementById('importStatus').textContent, /Saved/);
 });
@@ -467,8 +467,32 @@ test('the deploy script reads .firebaserc as data and hard-stops on the wrong pr
   assert.match(script, /EXPECTED_PROJECT="vriddhi-studio"/);
   assert.match(script, /Refusing/);
   assert.match(script, /\/studio\.html/);
-  assert.match(script, /content\/btech-cse-model-2024-sem1\.json/);
+  assert.match(script, /content\/btech-cse-model-2024\.json/);
   assert.match(script, /getStudioBootstrap/);
+  // The storefront's catalogue fails while its composite indexes are missing,
+  // and every other smoke check still passes. Deploying functions before
+  // indexes produced exactly that silent failure once.
+  assert.match(script, /listCatalog/);
+  assert.match(script, /firestore:indexes/);
+});
+
+test('a hidden panel actually hides on both staff and student pages', async () => {
+  // An author rule like `.banner { display: flex }` outranks the browser's
+  // built-in [hidden] rule, so a "hidden" banner stayed on screen and a live
+  // Studio page announced itself as "Preview mode".
+  for (const page of ['studio.html', 'prep.html']) {
+    const html = fs.readFileSync(path.join(__dirname, page), 'utf8');
+    assert.match(html, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/,
+      `${page} must force [hidden] elements to display: none`);
+  }
+});
+
+test('preview copy does not claim the Studio functions are undeployed', async () => {
+  const script = fs.readFileSync(path.join(__dirname, 'studio.js'), 'utf8');
+  // True when the page was written, false the moment the callables shipped.
+  assert.equal(/have not been deployed/i.test(script), false,
+    'the preview banner must describe the page, not the deploy state of the backend');
+  assert.match(script, /read-only/);
 });
 
 (async () => {

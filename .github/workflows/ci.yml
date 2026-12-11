@@ -88,6 +88,11 @@ jobs:
       - name: Test Content Studio behavior
         run: node test_studio.js
 
+      # A syllabus topic is not a lesson. This checks that the lesson backlog
+      # covers every topic, and that each storyboard points at a real one.
+      - name: Check lesson backlog and storyboards
+        run: node tools/lesson-backlog.js && node test_lessons.js
+
       # Firestore bills per document read and write. This suite runs the real
       # callables against a counting fake and fails if any endpoint starts
       # reading in a loop or writing on a read path.

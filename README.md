@@ -59,11 +59,15 @@ level → programme/degree → specialisation → institution → curriculum ver
 - **Published data:** `catalogSnapshots/structure__{curriculumId}` (one compiled outline) and `catalogSnapshots/taxonomy` (one compiled taxonomy). These are the only public curriculum documents, and only when the curriculum was published with `visibility: "public"`. Internal outlines stay behind a callable.
 - **Audit:** every save and publish appends to `catalogAudit/{eventId}`.
 - **Versioning:** a published curriculum is immutable. A correction is a new version id (`…-v1` → `…-v2`), so a lesson or purchase that points at a version keeps its meaning.
-- **Honesty rule:** a syllabus may only be called verified when a reviewer, a date and a source are recorded. The validator rejects a `verified: true` without them, and the published snapshot carries the real coverage claim ("… not fully checked: 0 of 5 courses verified").
+- **Honesty rule:** a syllabus may only be called verified when a reviewer, a date and a source are recorded. The validator rejects a `verified: true` without them, and the published snapshot carries the real coverage claim ("… not fully checked: 0 of 40 courses verified").
 
-### B.E. / B.Tech CSE Semester 1 seed
+### B.E. / B.Tech CSE seed, semesters 1–8
 
-`content/btech-cse-model-2024-sem1.json` is a repository-authored **model** curriculum, not a reproduction of any university scheme. It contains 5 Semester 1 subjects (Engineering Mathematics I, Engineering Physics, Problem Solving with C, Basic Electrical and Electronics Engineering, Engineering Graphics), 22 modules, 66 topics and 198 subtopics, with course outcomes, and it is explicitly marked unverified.
+`content/btech-cse-model-2024.json` is a repository-authored **model** curriculum, not a reproduction of any university scheme. It covers all eight semesters: 40 courses, 162 modules, 486 topics, 1458 subtopics, course outcomes per course and programme outcomes, and every course is explicitly marked unverified.
+
+The shape follows common Indian B.E./B.Tech CSE schemes — mathematics and sciences in the first year, data structures, digital logic, computer organisation and databases in the middle, and networks, compilers, AI/ML and a project at the end — but the ordering and credits are a model, not a claim about any institution. Seat a real scheme by copying the JSON, adjusting it and importing it under a new curriculum id.
+
+A syllabus is not a lesson. `tools/lesson-backlog.js` lists every topic that has no lesson yet (486 of them), and `content/lessons/` holds the storyboards that exist. One is written end to end as the reference: `content/lessons/cs301-hashing.storyboard.json` (CS301, Hashing, with a worked example and both collision policies). See `docs/LESSONS.md` for the seven-scene format, the review gate, and what "animations and video" honestly means here.
 
 Validate it with the same logic the callables use:
 

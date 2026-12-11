@@ -7,6 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Internal Vriddhi Content Studio for curriculum, lesson and question catalogues.">
 <style>
+  /* Everything below uses element.hidden to show and hide panels. An author
+     rule such as `.banner { display: flex }` outranks the browser's built-in
+     `[hidden] { display: none }`, so without this a hidden banner stays on
+     screen — which is exactly how a live page came to display "Preview mode". */
+  [hidden] { display: none !important; }
+
   :root {
     --forest: #1f4d3d;
     --forest-soft: #2f6a55;

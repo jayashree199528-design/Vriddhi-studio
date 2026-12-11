@@ -14,7 +14,7 @@
 (function () {
   'use strict';
 
-  const SEED_PATH = 'content/btech-cse-model-2024-sem1.json';
+  const SEED_PATH = 'content/btech-cse-model-2024.json';
 
   const state = {
     mode: 'live',
@@ -869,7 +869,7 @@
     state.mode = 'preview';
     setBanner(
       'Preview mode — repository seed, not published, not checked',
-      'Showing content/btech-cse-model-2024-sem1.json. This is a model B.E. CSE Semester 1 outline, not a university scheme. Saving and publishing need the deployed Studio functions, which have not been deployed.',
+      'Showing content/btech-cse-model-2024.json from a local checkout. This is a model eight-semester B.E. CSE outline, not a university scheme. This page is read-only: saving and publishing happen on the deployed site after signing in.',
       'info'
     );
     showStudio();

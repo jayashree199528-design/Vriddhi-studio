@@ -572,7 +572,7 @@ Built in this branch, all tests green:
 | Curriculum logic | `functions/curriculum-logic.js` — ids, hierarchy validation, caps, coverage states, mapping + display derivation, snapshot compilation, stable hashing, alias resolution |
 | Studio backend | `functions/studio.js` — bootstrap, get curriculum, save (optimistic revision), publish (transactional snapshots + audit), public snapshot read |
 | Studio UI | `studio.html` + `studio.js` — sign-in, curriculum list, full term/course/module/topic/subtopic editor, syllabus-check fields, validation and coverage panels, JSON import, save/publish; read-only seed preview on local/sandbox hosts |
-| Content | `content/btech-cse-model-2024-sem1.json` — B.E. CSE Semester 1: 5 subjects, 22 modules, 66 topics, 198 subtopics, course outcomes, explicitly unverified |
+| Content | `content/btech-cse-model-2024.json` — B.E. CSE semesters 1–8: 40 courses, 162 modules, 486 topics, 1458 subtopics, course outcomes, explicitly unverified |
 | Tooling | `tools/validate-curriculum.js` (CI), README corrections, hosting ignore list fixed for tests/schema/seeds |
 | Rules | curriculum/taxonomy server-only, snapshots public only when `visibility == 'public'`, audit owner-readable |
 | Tests | 16 curriculum-logic, 20 Studio backend/cost, 11 Studio frontend, seed validated in CI; existing 100 functions + 21 diagram + 21 adapter + 62 funnel tests still pass |

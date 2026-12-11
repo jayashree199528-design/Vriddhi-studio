@@ -1,0 +1,125 @@
+{
+ "version": 1,
+ "title": "Hashing: finding a key without searching for it",
+ "subtitle": "How a key becomes an address, and what happens when two keys want the same one.",
+ "sourceTopic": {
+  "curriculumId": "generic-btech-cse-model-2024-v1",
+  "courseId": "cs301",
+  "courseCode": "CS301",
+  "moduleId": "m4",
+  "topicId": "m4-t2",
+  "semester": 3
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "The promise: one step to the data",
+   "explanation": "An array is fast only when you already know the index. Hashing computes that index from the key itself, so a lookup does not need to compare keys one by one.",
+   "narration": "Suppose you have a thousand student records and you want one of them. Walking the list could take a thousand comparisons. Hashing replaces that walk with arithmetic: compute a number from the key, go straight to that slot, and check one entry.",
+   "visualLabels": [
+    "key",
+    "hash function",
+    "bucket index"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Opening frame; no formula yet."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "Keys in, buckets out",
+   "explanation": "A hash function maps a key to an integer. Reducing that integer modulo the table size gives a bucket. Two different keys can land in the same bucket — that is a collision, and it is unavoidable once there are more possible keys than buckets.",
+   "narration": "Think of a wall of numbered pigeonholes. The hash function tells you which hole belongs to this key. Because there are far more possible keys than holes, two keys will eventually share one. That is not a bug in your hash function; the pigeonhole principle guarantees it. What matters is how you handle it.",
+   "visualLabels": [
+    "key",
+    "h(k)",
+    "bucket",
+    "collision"
+   ],
+   "durationSeconds": 8,
+   "reviewNote": "Names the pigeonhole reason for collisions, so the learner does not read a collision as a mistake."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Insert, in four steps",
+   "explanation": "Hash the key, reduce it to the table range, look in that bucket, and resolve a collision if one is already there. Lookup runs the same first three steps and then compares the keys it finds.",
+   "narration": "Here is the routine. First, run the key through the hash function. Second, take it modulo the table size so it fits. Third, go to that bucket. Fourth, if the bucket is occupied by a different key, use the collision policy. Lookup is the same path, ending in a key comparison rather than an insert.",
+   "visualLabels": [
+    "hash the key",
+    "mod m",
+    "go to bucket",
+    "resolve"
+   ],
+   "durationSeconds": 8,
+   "reviewNote": "Steps match the exam routine; each is one action.",
+   "steps": [
+    "Compute h(k)",
+    "Reduce it: h(k) mod m",
+    "Go to bucket h(k) mod m",
+    "If occupied, apply the collision policy"
+   ]
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "The two numbers that matter",
+   "explanation": "The bucket is h(k) mod m for a table of size m. The load factor is alpha = n / m, the fraction of buckets occupied. With a good hash function and alpha kept near or below one, expected lookup is constant time; the worst case is linear.",
+   "narration": "Two quantities explain almost every hashing question. The bucket is the hash of the key modulo the table size. The load factor is the number of stored keys divided by the number of buckets. Expected cost stays constant while the load factor stays small, and degrades as it grows. The worst case remains linear, which is why an adversarial set of keys can break a hash table.",
+   "visualLabels": [
+    "h(k) mod m",
+    "alpha = n / m",
+    "average O(1)",
+    "worst O(n)"
+   ],
+   "durationSeconds": 8,
+   "reviewNote": "Alpha is written as a word because the on-screen font may not carry the Greek glyph."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Worked example: table size 10",
+   "explanation": "Keys 25, 43 and 17 give buckets 5, 3 and 7. Inserting 35 also wants bucket 5. With separate chaining, 35 joins the list at bucket 5. With linear probing, 35 takes the next free bucket, 6.",
+   "narration": "Take a table of size ten. Twenty five mod ten is five, forty three mod ten is three, seventeen mod ten is seven, so each key sits in its own bucket. Now insert thirty five: it also hashes to five, which is taken. Separate chaining adds thirty five to the list at bucket five. Linear probing instead walks forward to bucket six. Same keys, same hash function, two different collision policies.",
+   "visualLabels": [
+    "25 mod 10 = 5",
+    "35 mod 10 = 5",
+    "chaining: list at 5",
+    "probing: bucket 6"
+   ],
+   "durationSeconds": 9,
+   "reviewNote": "Both policies worked on identical keys so the learner sees that the policy, not the hash, is what differs."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "Three sentences for the exam",
+   "explanation": "Modulo keeps the index in range. A collision is guaranteed, not accidental. The load factor tells you whether lookups will stay fast.",
+   "narration": "If you remember nothing else, remember these three. The modulo operation is what keeps the index inside the table. A collision is guaranteed by counting, so never write that a good hash function avoids collisions. And the load factor is the number to quote when someone asks why lookups slowed down.",
+   "visualLabels": [
+    "mod m keeps range",
+    "collisions are certain",
+    "alpha predicts speed"
+   ],
+   "durationSeconds": 7,
+   "reviewNote": "Deliberately counters the common exam error that a good hash function prevents collisions."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "Hash to a bucket, resolve collisions with chaining or probing, keep the load factor low, and remember that the worst case is linear even though the average is constant.",
+   "narration": "So: a hash function turns a key into a bucket index, collisions are expected, and the policy you choose decides how they behave. Keep the load factor low and rehash when it climbs. Quote the average as constant time and the worst case as linear — both are true, and an examiner can ask for either.",
+   "visualLabels": [
+    "bucket by hash",
+    "chain or probe",
+    "rehash when crowded"
+   ],
+   "durationSeconds": 7,
+   "reviewNote": "Closing frame repeats the two complexity claims so they are not conflated."
+  }
+ ],
+ "reviewNote": "Written from the repository model outline for CS301 module 4. Not reviewed by a subject teacher; check the worked example against the lecture notes before publishing."
+}
