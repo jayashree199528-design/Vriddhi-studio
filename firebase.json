@@ -29,6 +29,7 @@
       "tools/**",
       "test_studio.js",
       "test_lessons.js",
+      "test_portal.js",
       "lesson-visuals.test.js",
       "firestore.indexes.json",
       ".git/**"

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner console · Vriddhi</title>
+<style>
+  [hidden] { display: none !important; }
+  :root {
+    --forest: #1f4d3d;
+    --forest-dark: #17392e;
+    --paper: #f7f5ef;
+    --card: #ffffff;
+    --ink: #1d2a24;
+    --muted: #5b6a62;
+    --line: #e2ddd0;
+    --amber: #f6ecd2;
+    --amber-ink: #5c4512;
+    --red: #a33227;
+    --red-bg: #f8e6e3;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 14px 24px;
+    background: var(--forest); color: #f3efe3;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: .02em; }
+  .brand small { display: block; font-weight: 400; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .72; }
+  .mark {
+    width: 30px; height: 30px; border-radius: 8px; background: #f3efe3; color: var(--forest);
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .top a, .top button.link {
+    color: #f3efe3; text-decoration: none; font-size: 13.5px; background: none;
+    border: 0; cursor: pointer; padding: 4px 2px;
+  }
+  .top a:hover, .top button.link:hover { text-decoration: underline; }
+  .top-actions { display: flex; align-items: center; gap: 16px; }
+  .chip {
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    border: 1px solid rgba(243,239,227,.4); border-radius: 999px; padding: 3px 9px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  p.lede { color: var(--muted); margin: 0 0 22px; }
+  .banner {
+    border: 1px solid var(--amber); background: var(--amber); color: var(--amber-ink);
+    border-radius: var(--radius); padding: 13px 16px; margin-bottom: 18px;
+  }
+  .banner[data-tone="error"] { background: var(--red-bg); border-color: #e6c3bd; color: var(--red); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .tile strong { display: block; font-size: 26px; line-height: 1.1; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .muted { color: var(--muted); }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  form.inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+  label { display: block; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; color: var(--ink); font: inherit;
+  }
+  input:focus, select:focus { outline: 2px solid var(--forest); outline-offset: 1px; }
+  button.primary {
+    background: var(--forest); color: #f7f5ef; border: 0; border-radius: 8px;
+    padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .55; cursor: not-allowed; }
+  button.ghost {
+    background: #fff; color: var(--forest); border: 1px solid var(--forest);
+    border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer;
+  }
+  .row-actions { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+  .status { font-size: 13.5px; color: var(--muted); margin-top: 10px; min-height: 20px; }
+  .status[data-tone="error"] { color: var(--red); }
+  .codes {
+    margin-top: 12px; background: #f4f2ea; border: 1px dashed var(--line); border-radius: 8px;
+    padding: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap;
+  }
+  .auth-gate { max-width: 420px; margin: 40px auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .auth-gate h1 { font-size: 22px; }
+  .field { margin-bottom: 12px; }
+  .note { font-size: 13px; color: var(--muted); }
+  footer { max-width: 1080px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 620px) {
+    .top { flex-direction: column; align-items: flex-start; }
+    .top-actions { flex-wrap: wrap; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">V</span>
+    <div>Vriddhi Owner Console<small>Access · codes · orders</small></div>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="roleChip" hidden>Checking role</span>
+    <a href="./studio.html">Content Studio</a>
+    <a href="./prep.html">Storefront</a>
+    <a href="./account.html">My account</a>
+    <button class="link" id="signOutButton" type="button" hidden>Sign out</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="banner" id="modeBanner" hidden>
+    <div>
+      <strong id="modeTitle">Owner console</strong>
+      <p id="modeDetail"></p>
+    </div>
+  </div>
+
+  <section class="auth-gate" id="authGate" aria-labelledby="authHeading">
+    <h1 id="authHeading">Owner sign-in</h1>
+    <p class="note">Staff accounts are created in Firebase Authentication and given a role in the workspace allow-list. Only an <strong>owner</strong> role can open this page.</p>
+    <form id="signInForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="row-actions">
+        <button class="primary" id="signInButton" type="submit">Sign in</button>
+        <span class="note" id="authError" role="alert"></span>
+      </div>
+    </form>
+  </section>
+
+  <main id="main" hidden>
+    <h1>What you can run from here</h1>
+    <p class="lede">Staff access, campus codes, recent orders and the prices actually in force. Content is edited in the Studio; learners use their own account page.</p>
+
+    <div class="tiles">
+      <div class="tile"><strong id="statStaff">0</strong><span>staff accounts</span></div>
+      <div class="tile"><strong id="statCodes">0</strong><span>codes issued</span></div>
+      <div class="tile"><strong id="statRedeemed">0</strong><span>codes redeemed</span></div>
+      <div class="tile"><strong id="statOrders">0</strong><span>orders</span></div>
+      <div class="tile"><strong id="statEntitlements">0</strong><span>active plans</span></div>
+    </div>
+
+    <section class="card" aria-labelledby="staffHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="staffHeading">Staff access</h2>
+          <p class="note">Paste a UID from Firebase Authentication. <em>none</em> removes access immediately.</p>
+        </div>
+        <button class="ghost" id="refreshStaff" type="button">Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>UID</th><th>Role</th><th>Note</th></tr></thead>
+        <tbody id="staffRows"></tbody>
+      </table>
+      <p class="note" id="staffTruncated" hidden>Showing the first 50 accounts.</p>
+      <form class="inline" id="staffForm" novalidate>
+        <div>
+          <label for="staffUid">Account UID</label>
+          <input id="staffUid" class="mono" autocomplete="off" placeholder="28-character UID" required>
+        </div>
+        <div>
+          <label for="staffRole">Role</label>
+          <select id="staffRole">
+            <option value="author">author — drafts lessons</option>
+            <option value="reviewer">reviewer — approves lessons</option>
+            <option value="owner">owner — full access</option>
+            <option value="none">none — remove access</option>
+          </select>
+        </div>
+        <div>
+          <label for="staffNote">Note (optional)</label>
+          <input id="staffNote" maxlength="200" placeholder="CSE content, Mysuru">
+        </div>
+        <div>
+          <button class="primary" id="staffSave" type="submit">Save role</button>
+        </div>
+      </form>
+      <p class="status" id="staffStatus" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="codesHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="codesHeading">Campus access codes</h2>
+          <p class="note">Issued in batches of up to 50. The codes are shown once — only a hash is stored, so they cannot be re-printed.</p>
+        </div>
+      </div>
+      <form class="inline" id="codeForm" novalidate>
+        <div>
+          <label for="codePlan">Plan</label>
+          <select id="codePlan">
+            <option value="semester">Semester</option>
+            <option value="subject_pass">Subject Pass</option>
+            <option value="annual">Annual</option>
+          </select>
+        </div>
+        <div>
+          <label for="codeCount">How many</label>
+          <input id="codeCount" type="number" min="1" max="50" value="10">
+        </div>
+        <div>
+          <label for="codeBatch">Batch label</label>
+          <input id="codeBatch" maxlength="60" placeholder="mysuru-dec26">
+        </div>
+        <div>
+          <label for="codeProgramme">Programme</label>
+          <input id="codeProgramme" maxlength="120" placeholder="btech">
+        </div>
+        <div>
+          <label for="codeSubject">Subject (Subject Pass only)</label>
+          <input id="codeSubject" maxlength="180" placeholder="Data Structures">
+        </div>
+        <div>
+          <label for="codeSemester">Semester</label>
+          <input id="codeSemester" maxlength="2" placeholder="3">
+        </div>
+        <div>
+          <button class="primary" id="codeIssue" type="submit">Issue codes</button>
+        </div>
+      </form>
+      <p class="status" id="codeStatus" role="status"></p>
+      <div class="codes" id="issuedCodes" hidden></div>
+      <div class="row-actions" id="codeActions" hidden>
+        <button class="ghost" id="copyCodes" type="button">Copy codes</button>
+        <span class="note">One code per line, ready for WhatsApp or a printed slip.</span>
+      </div>
+      <table style="margin-top:16px">
+        <thead><tr><th>Batch</th><th>Plan</th><th>Scope</th><th>State</th></tr></thead>
+        <tbody id="codeRows"></tbody>
+      </table>
+      <p class="note" id="codesNote"></p>
+    </section>
+
+    <section class="card" aria-labelledby="ordersHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="ordersHeading">Recent orders</h2>
+          <p class="note" id="ordersNote">The ten most recent orders.</p>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>When</th><th>Learner</th><th>Plan</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="pricingHeading">
+      <h2 id="pricingHeading">Prices in force</h2>
+      <p class="note">Read-only. Prices live in <span class="mono">functions/b2c-logic.js</span> and are deployed with the functions, so the page and the charge cannot drift apart.</p>
+      <table>
+        <thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Scope</th></tr></thead>
+        <tbody id="planRows"></tbody>
+      </table>
+    </section>
+
+    <section class="card" aria-labelledby="moreHeading">
+      <h2 id="moreHeading">Where the rest lives</h2>
+      <p class="note">
+        Curriculum and lessons: <a href="./studio.html">Content Studio</a>.
+        Catalogue and purchases: <a href="./prep.html">storefront</a>.
+        Settings you rarely need (authentication users, Firestore indexes, secrets): the Firebase console.
+      </p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  Owner console · every role change is written to <span class="mono">adminAudit</span>.
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="./firebase-config.js"></script>
+<script src="./admin.js" defer></script>
+</body>
+</html>
