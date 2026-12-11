@@ -87,6 +87,8 @@ level → programme/degree → specialisation → institution → curriculum ver
 
 The shape follows common Indian B.E./B.Tech CSE schemes — mathematics and sciences in the first year, data structures, digital logic, computer organisation and databases in the middle, and networks, compilers, AI/ML and a project at the end — but the ordering and credits are a model, not a claim about any institution. Seat a real scheme by copying the JSON, adjusting it and importing it under a new curriculum id.
 
+The Semester 1 topic list is also written out for reading and printing: `docs/SEMESTER-1-TOPICS.md` (courses, outcomes, modules, topics, subtopics) and `content/semester-1-topics.csv` (198 rows, one per subtopic, for a spreadsheet or a college handout). Both are generated from the curriculum JSON, so they cannot drift from what the Studio publishes.
+
 A syllabus is not a lesson. `tools/lesson-backlog.js` lists every topic that has no lesson yet (486 of them), and `content/lessons/` holds the storyboards that exist. One is written end to end as the reference: `content/lessons/cs301-hashing.storyboard.json` (CS301, Hashing, with a worked example and both collision policies). See `docs/LESSONS.md` for the seven-scene format, the review gate, and what "animations and video" honestly means here.
 
 Validate it with the same logic the callables use:

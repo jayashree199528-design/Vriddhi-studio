@@ -1,0 +1,199 @@
+course_code,course_name,module,module_name,topic,subtopic
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Computer organisation basics,"CPU, memory hierarchy and input/output"
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Computer organisation basics,System software and application software
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Computer organisation basics,Number systems and data representation
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,From source to program,"Source, object and executable files"
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,From source to program,"Preprocessor, compiler, assembler and linker"
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,From source to program,Debugging and common build errors
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Algorithms and flowcharts,"Pseudo-code, flowcharts and stepwise refinement"
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Algorithms and flowcharts,Tracing and dry runs
+CSE101,Problem Solving with C,1,Computer Fundamentals and Algorithms,Algorithms and flowcharts,Time and space complexity intuition
+CSE101,Problem Solving with C,2,C Fundamentals,Data types and declarations,"Identifiers, keywords and naming"
+CSE101,Problem Solving with C,2,C Fundamentals,Data types and declarations,"Primary and derived data types, sizes and ranges"
+CSE101,Problem Solving with C,2,C Fundamentals,Data types and declarations,"Constants, type conversion and casting"
+CSE101,Problem Solving with C,2,C Fundamentals,Operators and expressions,"Arithmetic, relational and logical operators"
+CSE101,Problem Solving with C,2,C Fundamentals,Operators and expressions,"Increment, decrement and operator precedence"
+CSE101,Problem Solving with C,2,C Fundamentals,Operators and expressions,Bitwise operators and assignment shortcuts
+CSE101,Problem Solving with C,2,C Fundamentals,Control flow,"if, else-if and switch statements"
+CSE101,Problem Solving with C,2,C Fundamentals,Control flow,"while, do-while and for loops"
+CSE101,Problem Solving with C,2,C Fundamentals,Control flow,"break, continue and avoiding goto"
+CSE101,Problem Solving with C,3,Arrays and Strings,Arrays,One-dimensional arrays and traversal
+CSE101,Problem Solving with C,3,Arrays and Strings,Arrays,Two-dimensional arrays and matrices
+CSE101,Problem Solving with C,3,Arrays and Strings,Arrays,Passing arrays to functions
+CSE101,Problem Solving with C,3,Arrays and Strings,Searching and sorting,Linear and binary search
+CSE101,Problem Solving with C,3,Arrays and Strings,Searching and sorting,Bubble and selection sort
+CSE101,Problem Solving with C,3,Arrays and Strings,Searching and sorting,Insertion sort and a first look at efficiency
+CSE101,Problem Solving with C,3,Arrays and Strings,Strings,Character arrays and the null terminator
+CSE101,Problem Solving with C,3,Arrays and Strings,Strings,"strlen, strcpy, strcat and strcmp"
+CSE101,Problem Solving with C,3,Arrays and Strings,Strings,Reading and parsing text without unsafe functions
+CSE101,Problem Solving with C,4,Functions and Pointers,Functions,"Declarations, definitions and prototypes"
+CSE101,Problem Solving with C,4,Functions and Pointers,Functions,Call by value and call by reference
+CSE101,Problem Solving with C,4,Functions and Pointers,Functions,"Scope, storage classes and header files"
+CSE101,Problem Solving with C,4,Functions and Pointers,Recursion,Base case and recursive case
+CSE101,Problem Solving with C,4,Functions and Pointers,Recursion,Recursion versus iteration
+CSE101,Problem Solving with C,4,Functions and Pointers,Recursion,"Classic problems: factorial, GCD and Towers of Hanoi"
+CSE101,Problem Solving with C,4,Functions and Pointers,Pointers,"Pointer declaration, dereferencing and arithmetic"
+CSE101,Problem Solving with C,4,Functions and Pointers,Pointers,"Pointers and arrays, pointer to pointer"
+CSE101,Problem Solving with C,4,Functions and Pointers,Pointers,Function pointers and common pointer bugs
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Structures and unions,"struct, typedef and nested structures"
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Structures and unions,Arrays of structures and pointers to structures
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Structures and unions,"Unions, enumerations and bit fields"
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",File handling,Opening modes and file pointers
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",File handling,Formatted and character-level input/output
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",File handling,"EOF detection, error handling and closing files"
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Dynamic memory,"malloc, calloc and realloc"
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Dynamic memory,"free, dangling pointers and memory leaks"
+CSE101,Problem Solving with C,5,"Structures, Files and Memory",Dynamic memory,Building a linked list node by node
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Basic laws,"Ohm's law, resistance and resistivity"
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Basic laws,Kirchhoff's voltage and current laws
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Basic laws,"Series, parallel and star-delta combinations"
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Network theorems,Mesh and nodal analysis
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Network theorems,Thevenin and Norton equivalents
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Network theorems,Superposition and maximum power transfer
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Transients,Capacitor charging and discharging
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Transients,RL and RC time constants
+EEE101,Basic Electrical and Electronics Engineering,1,DC Circuits,Transients,Initial and final conditions in switching circuits
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Sinusoids and phasors,"RMS and average values, form and peak factor"
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Sinusoids and phasors,Phasor representation and phase difference
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Sinusoids and phasors,"Impedance and admittance of R, L and C"
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Single-phase circuits,Series and parallel RLC circuits
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Single-phase circuits,"Resonance, bandwidth and quality factor"
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Single-phase circuits,"Active, reactive and apparent power, power factor"
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Three-phase supply,Star and delta connections
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Three-phase supply,Line and phase quantities
+EEE101,Basic Electrical and Electronics Engineering,2,AC Fundamentals,Three-phase supply,Three-phase power and its measurement
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Transformers,Construction and the EMF equation
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Transformers,Ideal transformer and phasor diagram
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Transformers,"Losses, efficiency and voltage regulation"
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,DC machines,DC generator principle and EMF equation
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,DC machines,DC motor characteristics
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,DC machines,Starting and speed control
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Induction motors,Rotating magnetic field
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Induction motors,"Slip, torque and torque-speed curve"
+EEE101,Basic Electrical and Electronics Engineering,3,Transformers and Machines,Induction motors,Starters and industrial applications
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Diodes and rectifiers,PN junction and V-I characteristics
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Diodes and rectifiers,Half-wave and full-wave rectifiers
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Diodes and rectifiers,"Zener regulators, clippers and clampers"
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Transistors and op-amps,"BJT structure, modes and biasing"
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Transistors and op-amps,MOSFET basics and switching
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Transistors and op-amps,"Ideal op-amp, inverting and non-inverting amplifiers"
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Digital fundamentals,Logic gates and truth tables
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Digital fundamentals,Boolean algebra and simplification
+EEE101,Basic Electrical and Electronics Engineering,4,Semiconductor Devices and Logic,Digital fundamentals,"Half adder, full adder and simple combinational circuits"
+MATH101,Engineering Mathematics I,1,Differential Calculus,Limits and continuity,"Limits of algebraic, trigonometric, exponential and logarithmic functions"
+MATH101,Engineering Mathematics I,1,Differential Calculus,Limits and continuity,"Continuity at a point, one-sided limits and types of discontinuity"
+MATH101,Engineering Mathematics I,1,Differential Calculus,Limits and continuity,Indeterminate forms and L'Hôpital's rule
+MATH101,Engineering Mathematics I,1,Differential Calculus,Differentiation techniques,"Product, quotient and chain rules"
+MATH101,Engineering Mathematics I,1,Differential Calculus,Differentiation techniques,Implicit and parametric differentiation
+MATH101,Engineering Mathematics I,1,Differential Calculus,Differentiation techniques,Logarithmic differentiation and higher derivatives
+MATH101,Engineering Mathematics I,1,Differential Calculus,Applications of derivatives,"Tangents, normals and curvature"
+MATH101,Engineering Mathematics I,1,Differential Calculus,Applications of derivatives,Maxima and minima of one variable
+MATH101,Engineering Mathematics I,1,Differential Calculus,Applications of derivatives,Mean value theorems and related rates
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Functions of several variables,Limits and continuity in two variables
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Functions of several variables,Partial derivatives and the total differential
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Functions of several variables,Homogeneous functions and Euler's theorem
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Composite functions and Jacobians,Chain rule for several variables
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Composite functions and Jacobians,"Jacobian, its properties and functional dependence"
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Composite functions and Jacobians,Change of variables in double integrals
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Extrema of several variables,"Stationary points, maxima, minima and saddle points"
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Extrema of several variables,Lagrange multipliers for constrained optimisation
+MATH101,Engineering Mathematics I,2,Partial Differentiation,Extrema of several variables,Applied optimisation problems
+MATH101,Engineering Mathematics I,3,Sequences and Series,Sequences,Convergence of sequences and limit theorems
+MATH101,Engineering Mathematics I,3,Sequences and Series,Sequences,Bounded and monotone sequences
+MATH101,Engineering Mathematics I,3,Sequences and Series,Sequences,Subsequences and the Cauchy criterion
+MATH101,Engineering Mathematics I,3,Sequences and Series,Series and convergence tests,"Comparison, ratio, root and integral tests"
+MATH101,Engineering Mathematics I,3,Sequences and Series,Series and convergence tests,"p-series, harmonic series and the geometric series"
+MATH101,Engineering Mathematics I,3,Sequences and Series,Series and convergence tests,Alternating series and absolute convergence
+MATH101,Engineering Mathematics I,3,Sequences and Series,Power series and expansions,Radius and interval of convergence
+MATH101,Engineering Mathematics I,3,Sequences and Series,Power series and expansions,Taylor and Maclaurin series
+MATH101,Engineering Mathematics I,3,Sequences and Series,Power series and expansions,Approximation and error estimates
+MATH101,Engineering Mathematics I,4,Linear Algebra,Matrices and linear systems,Elementary row operations and echelon form
+MATH101,Engineering Mathematics I,4,Linear Algebra,Matrices and linear systems,"Rank, consistency and solution structure"
+MATH101,Engineering Mathematics I,4,Linear Algebra,Matrices and linear systems,Inverse of a matrix by Gauss-Jordan elimination
+MATH101,Engineering Mathematics I,4,Linear Algebra,Vector spaces,"Subspaces, span and linear independence"
+MATH101,Engineering Mathematics I,4,Linear Algebra,Vector spaces,"Basis, dimension and rank-nullity"
+MATH101,Engineering Mathematics I,4,Linear Algebra,Vector spaces,Linear transformations and their matrices
+MATH101,Engineering Mathematics I,4,Linear Algebra,Eigenvalues and diagonalisation,Characteristic equation and eigenvectors
+MATH101,Engineering Mathematics I,4,Linear Algebra,Eigenvalues and diagonalisation,Diagonalisation and similar matrices
+MATH101,Engineering Mathematics I,4,Linear Algebra,Eigenvalues and diagonalisation,Cayley-Hamilton theorem and applications
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector differentiation,Gradient and directional derivative
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector differentiation,"Divergence, curl and the Laplacian"
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector differentiation,Vector identities and solenoidal fields
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector integration,Line integrals and work done
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector integration,Surface integrals and flux
+MATH101,Engineering Mathematics I,5,Vector Calculus,Vector integration,Green's theorem in the plane
+MATH101,Engineering Mathematics I,5,Vector Calculus,Integral theorems,Stokes' theorem
+MATH101,Engineering Mathematics I,5,Vector Calculus,Integral theorems,Divergence (Gauss) theorem
+MATH101,Engineering Mathematics I,5,Vector Calculus,Integral theorems,Applications to electromagnetism and fluid flow
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Standards and conventions,"BIS line types, thicknesses and conventions"
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Standards and conventions,"Lettering, dimensioning and tolerance notation"
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Standards and conventions,"Sheet sizes, title block and layout"
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Scales,Representative fraction and scale selection
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Scales,Plain and diagonal scales
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Scales,Comparative scales and units
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Geometric constructions and curves,"Ellipse: concentric-circle, arc and trammel methods"
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Geometric constructions and curves,Parabola and hyperbola constructions
+MEC101,Engineering Graphics,1,Drawing Fundamentals,Geometric constructions and curves,Cycloidal and involute curves
+MEC101,Engineering Graphics,2,Orthographic Projection,Principles of projection,First-angle and third-angle projection
+MEC101,Engineering Graphics,2,Orthographic Projection,Principles of projection,"Principal planes, quadrants and symbols"
+MEC101,Engineering Graphics,2,Orthographic Projection,Principles of projection,Projection of points
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of lines,Lines parallel or perpendicular to reference planes
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of lines,True length and inclination
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of lines,Traces of lines and auxiliary plane method
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of planes,Plane surfaces and edge views
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of planes,Inclination to both reference planes
+MEC101,Engineering Graphics,2,Orthographic Projection,Projection of planes,Auxiliary plane construction
+MEC101,Engineering Graphics,3,Solids and Sections,Projection of solids,"Prisms, pyramids, cylinders and cones"
+MEC101,Engineering Graphics,3,Solids and Sections,Projection of solids,Axis inclined to one or both planes
+MEC101,Engineering Graphics,3,Solids and Sections,Projection of solids,Solids resting on edges or corners
+MEC101,Engineering Graphics,3,Solids and Sections,Sections of solids,Section planes and true shape of section
+MEC101,Engineering Graphics,3,Solids and Sections,Sections of solids,Sectional views of common solids
+MEC101,Engineering Graphics,3,Solids and Sections,Sections of solids,Hatching and section conventions
+MEC101,Engineering Graphics,3,Solids and Sections,Intersections,Intersection of two prisms
+MEC101,Engineering Graphics,3,Solids and Sections,Intersections,Intersection of cylinder and cone
+MEC101,Engineering Graphics,3,Solids and Sections,Intersections,Applications in machine components
+MEC101,Engineering Graphics,4,Development and Isometric Views,Development of surfaces,Parallel-line and radial-line methods
+MEC101,Engineering Graphics,4,Development and Isometric Views,Development of surfaces,"Development of prisms, cylinders and cones"
+MEC101,Engineering Graphics,4,Development and Isometric Views,Development of surfaces,Development of transition pieces
+MEC101,Engineering Graphics,4,Development and Isometric Views,Isometric projection,"Isometric axes, scale and isometric lines"
+MEC101,Engineering Graphics,4,Development and Isometric Views,Isometric projection,Isometric views of simple solids
+MEC101,Engineering Graphics,4,Development and Isometric Views,Isometric projection,Converting orthographic views to isometric
+MEC101,Engineering Graphics,4,Development and Isometric Views,Computer-aided drafting,"CAD interface, coordinates and tools"
+MEC101,Engineering Graphics,4,Development and Isometric Views,Computer-aided drafting,Creating and editing 2D drawings
+MEC101,Engineering Graphics,4,Development and Isometric Views,Computer-aided drafting,"Layers, dimensioning and plotting standards"
+PHY101,Engineering Physics,1,Oscillations and Waves,Simple harmonic motion,Differential equation of SHM and its solution
+PHY101,Engineering Physics,1,Oscillations and Waves,Simple harmonic motion,Energy in SHM and phase relationships
+PHY101,Engineering Physics,1,Oscillations and Waves,Simple harmonic motion,Spring-mass and simple pendulum examples
+PHY101,Engineering Physics,1,Oscillations and Waves,Damped and forced oscillations,"Under-damped, critically damped and over-damped motion"
+PHY101,Engineering Physics,1,Oscillations and Waves,Damped and forced oscillations,Forced oscillations and the amplitude response
+PHY101,Engineering Physics,1,Oscillations and Waves,Damped and forced oscillations,"Resonance, bandwidth and quality factor"
+PHY101,Engineering Physics,1,Oscillations and Waves,Wave motion,Wave equation and superposition
+PHY101,Engineering Physics,1,Oscillations and Waves,Wave motion,Standing waves and normal modes
+PHY101,Engineering Physics,1,Oscillations and Waves,Wave motion,"Phase velocity, group velocity and dispersion"
+PHY101,Engineering Physics,2,Optics,Interference,Coherent sources and conditions for sustained interference
+PHY101,Engineering Physics,2,Optics,Interference,Young's double-slit experiment and fringe width
+PHY101,Engineering Physics,2,Optics,Interference,Newton's rings and thin-film interference
+PHY101,Engineering Physics,2,Optics,Diffraction,Fraunhofer diffraction at a single slit
+PHY101,Engineering Physics,2,Optics,Diffraction,"Diffraction grating, resolving power and dispersive power"
+PHY101,Engineering Physics,2,Optics,Diffraction,Fresnel diffraction and zone plates
+PHY101,Engineering Physics,2,Optics,Polarisation,Polarisation by reflection and Brewster's law
+PHY101,Engineering Physics,2,Optics,Polarisation,Malus' law and polarisers
+PHY101,Engineering Physics,2,Optics,Polarisation,"Double refraction, Nicol prism and wave plates"
+PHY101,Engineering Physics,3,Quantum Mechanics,Origins of quantum theory,Black-body radiation and Planck's hypothesis
+PHY101,Engineering Physics,3,Quantum Mechanics,Origins of quantum theory,Photoelectric effect and Einstein's explanation
+PHY101,Engineering Physics,3,Quantum Mechanics,Origins of quantum theory,Compton effect and photon momentum
+PHY101,Engineering Physics,3,Quantum Mechanics,Wave-particle duality,de Broglie wavelength and electron diffraction
+PHY101,Engineering Physics,3,Quantum Mechanics,Wave-particle duality,Heisenberg uncertainty principle
+PHY101,Engineering Physics,3,Quantum Mechanics,Wave-particle duality,Wave function and the Born interpretation
+PHY101,Engineering Physics,3,Quantum Mechanics,Schrödinger equation,Time-independent Schrödinger equation
+PHY101,Engineering Physics,3,Quantum Mechanics,Schrödinger equation,Particle in a one-dimensional infinite well
+PHY101,Engineering Physics,3,Quantum Mechanics,Schrödinger equation,Quantum tunnelling and its applications
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser fundamentals,"Absorption, spontaneous emission and stimulated emission"
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser fundamentals,Population inversion and metastable states
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser fundamentals,Optical resonator and coherence properties
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser systems and applications,Ruby and He-Ne lasers
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser systems and applications,Semiconductor lasers
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Laser systems and applications,"Holography, machining and medical applications"
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Optical fibres,"Total internal reflection, acceptance angle and numerical aperture"
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Optical fibres,"Step-index and graded-index fibres, modes"
+PHY101,Engineering Physics,4,Lasers and Fibre Optics,Optical fibres,"Attenuation, dispersion and fibre communication"
