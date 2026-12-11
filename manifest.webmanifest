@@ -1,0 +1,18 @@
+{
+  "name": "Vriddhi Prep — four-minute concept explainers",
+  "short_name": "Vriddhi Prep",
+  "description": "Every concept you are stuck on, explained in about four minutes by an animated, human-reviewed lesson.",
+  "start_url": "/prep.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -671,6 +671,82 @@ async function testPlanCopyClaimsOnlyWhatIsBuilt() {
   assert.equal(all.includes('offline audio'), false, 'offline audio is not built, so it must not be sold');
 }
 
+async function testOfflineFallbackOpensSavedDeck() {
+  // Every network call fails: the learner is on a bus with no signal, and the
+  // lesson must still open from the pack — with the offline note, not an error.
+  const savedPayload = {
+    allowed: true,
+    reason: 'plan_scope',
+    lesson: {
+      id: 'l1',
+      topic: 'Hashing',
+      program: 'B.E. / B.Tech',
+      subject: 'Computer Science',
+      module: 'M4',
+      scenes: [{ kind: 'intro', kicker: 'IDEA', title: 'Hashing', body: 'From the pack', steps: [] }],
+    },
+  };
+  const harness = createHarness({
+    user: { uid: 'u1', email: 'student@example.com' },
+    failCalls: true,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.state.user = { uid: 'u1' };
+  prep.state.entitlement = { active: true, validUntil: Date.now() + 86_400_000 };
+  harness.window.VriddhiPack = {
+    getCachedDeck: async (uid, lessonId) => (uid === 'u1' && lessonId === 'l1' ? savedPayload : null),
+    readStoredGrant: async () => null,
+    getPackStatus: async () => ({ count: 1, expiresAt: Date.now() + 86_400_000 }),
+    syncAccount: async () => ({ granted: true }),
+    clearPack: async () => true,
+    registerSW: async () => false,
+  };
+
+  await harness.sandbox.openLesson('l1');
+  await flush();
+
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Hashing',
+    'the saved deck must open, not an error state');
+  assert.match(harness.document.getElementById('sheetNote').textContent, /offline · playing from your saved pack/i,
+    'the note must say the deck came from the pack');
+  assert.equal(prep.state.deckFromPack, true, 'the deck must be marked as pack-sourced');
+  assert.equal(harness.document.getElementById('offlineChip').hidden, false,
+    'the offline chip must be visible for a pack-sourced lesson');
+}
+
+async function testLessonStageDrawsTheWatermark() {
+  // A paid lesson that reaches a WhatsApp group should say whose it was.
+  // The mark is a hash — this asserts it is drawn, offline-logic.test pins
+  // that it carries no PII.
+  const harness = createHarness({ user: { uid: 'u1', email: 'student@example.com' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.state.user = { uid: 'u1' };
+  harness.window.VriddhiOffline = require('./offline-logic.js');
+
+  const calls = [];
+  const canvas = harness.document.getElementById('sheetCanvas');
+  canvas.getContext = () => {
+    const ctx = canvasContext();
+    ctx.fillText = (...args) => { calls.push(args); };
+    return ctx;
+  };
+
+  prep.drawStage(canvas, { kind: 'intro', title: 'T', body: 'B' }, 0, 0);
+
+  const mark = calls.find((args) => typeof args[0] === 'string' && args[0].startsWith('vriddhi·'));
+  assert.ok(mark, 'the stage must draw a watermark for a signed-in learner');
+  assert.match(mark[0], /^vriddhi·[0-9a-f]{8}$/, 'the mark must be the deterministic hash form');
+
+  // Anonymous viewers get the teaser with no account to trace to.
+  prep.state.user = null;
+  calls.length = 0;
+  prep.drawStage(canvas, { kind: 'intro', title: 'T', body: 'B' }, 0, 0);
+  assert.equal(calls.some((args) => String(args[0]).startsWith('vriddhi·')), false,
+    'no account, no watermark');
+}
+
 // ── runner ──────────────────────────────────────────────────────────────────
 
 const tests = [
@@ -703,6 +779,8 @@ const tests = [
   testDemoModeIsEnteredOnlyOnLocalHosts,
   testDemoCheckoutDoesNotCallRazorpay,
   testDemoCheckoutIsNotReachableInProduction,
+  testOfflineFallbackOpensSavedDeck,
+  testLessonStageDrawsTheWatermark,
 ];
 
 (async () => {

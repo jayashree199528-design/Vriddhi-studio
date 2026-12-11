@@ -151,6 +151,33 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 - Campus, Notebook, and Midnight slide themes; Gentle rise, Fade, Slide in, and None transitions; reduced-motion preferences are respected.
 - Internal-only Firebase email/password authentication and role-gated shared drafts; legacy private drafts remain user-scoped. There is no student/B2C route in this prototype.
 
+## Offline packs (PWA)
+
+Paid learners can save every lesson their pass covers to the device and replay it with no network — for the bus, the hostel, anywhere the signal drops. The pack is a **cache, not a download**: there is no file to forward to a study group, and the design says so out loud on the page.
+
+Three rules, all pinned by `test_offline.js`:
+
+1. **A grant is a lease.** `offline-logic.js#computeGrant` issues at most 7 days of offline access, never past the plan's `validUntil`. When the plan lapses, `syncAccount` deletes the pack — nothing replayable survives a subscription that ended.
+2. **Every replay re-checks uid and expiry.** A cached deck carries `x-pack-uid` and `x-pack-expires` headers; the service worker (`sw.js`) serves it offline only when both match the live grant. Wrong account, expired grant, tampered header: 503, fail closed. The page's direct Cache Storage path applies the same predicate, so a browser without a worker is not a softer way around the rule.
+3. **The stage is watermarked.** Every lesson canvas draws `vriddhi·<hash of uid>` at low opacity — deterministic, so a leaked screen recording traces to one account, and PII-free, so the mark itself reveals nothing.
+
+How the pieces fit:
+
+| File | Role |
+|---|---|
+| `offline-logic.js` | Pure rules: grants, cache names, content hashes, `shouldServePack`, watermark. Shared by page and worker. |
+| `prep-offline.js` | Pack manager: enumerates `listCatalog`, saves allowed `getLesson` responses, keeps the manifest and grant in sync, deletes on sign-out. |
+| `sw.js` | Intercepts `getLesson` / `listCatalog`: caches answers while a grant is live, replays them offline, serves the shell stale-while-revalidate. |
+| `prep.html` / `prep.js` | "Study offline" card, download/progress/remove actions, the `Offline · saved` chip, offline fallback in `openLesson`, sign-out revocation. |
+| `manifest.webmanifest`, `icon.svg` | Installable app metadata. |
+
+Downloads go one lesson at a time through `getLesson`, the server's own gate — an out-of-scope lesson comes back `allowed: false` and is skipped, never fetched around. Free-tier opens are not cached at all. Practice, grading and payments always require the network; the offline sheet note says so instead of pretending.
+
+```powershell
+node --check offline-logic.js && node --check prep-offline.js && node --check sw.js
+node test_offline.js
+```
+
 ## Tests
 
 ```powershell
@@ -164,6 +191,8 @@ node test_studio.js
 node test_lessons.js
 node --check admin.js && node --check account.js
 node test_portal.js
+node --check offline-logic.js && node --check prep-offline.js && node --check sw.js
+node test_offline.js
 npm ci --prefix functions
 npm --prefix functions test
 npm --prefix functions run check

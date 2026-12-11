@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Vriddhi Prep">
+  <rect width="512" height="512" rx="96" fill="#315b49"/>
+  <!-- seven scene dots: the lesson rhythm, as the mark -->
+  <circle cx="144" cy="200" r="18" fill="#f7f5ef"/>
+  <circle cx="208" cy="200" r="18" fill="#f7f5ef" opacity=".85"/>
+  <circle cx="272" cy="200" r="18" fill="#f7f5ef" opacity=".7"/>
+  <circle cx="336" cy="200" r="18" fill="#f7f5ef" opacity=".55"/>
+  <circle cx="144" cy="264" r="18" fill="#f7f5ef" opacity=".4"/>
+  <circle cx="208" cy="264" r="18" fill="#b8934d"/>
+  <circle cx="272" cy="264" r="18" fill="#f7f5ef" opacity=".55"/>
+  <path d="M132 344h248" stroke="#f7f5ef" stroke-width="22" stroke-linecap="round" opacity=".9"/>
+  <path d="M132 396h164" stroke="#f7f5ef" stroke-width="22" stroke-linecap="round" opacity=".55"/>
+</svg>

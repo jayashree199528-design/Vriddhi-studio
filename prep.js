@@ -25,6 +25,11 @@ const state = {
   sceneIndex: 0,
   speaking: false,
   pendingLessonId: null,
+  // True when the open deck came from the offline pack rather than the network.
+  deckFromPack: false,
+  // Offline pack download state, rendered by renderOfflineCard().
+  offlineBusy: false,
+  offlineProgress: null,
   // practice
   practice: null,
   answers: {},
@@ -105,8 +110,30 @@ function drawStage(canvas, scene, index, time) {
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
+  drawWatermark(ctx, palette, w, h);
   ctx.restore();
   return drawn;
+}
+
+// The watermark is a deterministic hash of the account id — never the email,
+// never the raw uid — so a screen recording of a paid lesson can be traced
+// back to one account if it surfaces in a study group.
+let watermarkMemo = { uid: '', text: '' };
+
+function drawWatermark(ctx, palette, w, h) {
+  if (!state.user || !window.VriddhiOffline) return;
+  const uid = String(state.user.uid || '');
+  if (watermarkMemo.uid !== uid) {
+    watermarkMemo = { uid, text: window.VriddhiOffline.watermarkText(uid) };
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = palette.fg;
+  ctx.font = '10px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(watermarkMemo.text, w - 10, h - 8);
+  ctx.restore();
 }
 
 function hexAlpha(hex, alpha) {
@@ -457,31 +484,64 @@ async function openLesson(lessonId) {
   }
 
   showSheet('Loading…', '');
+  let data;
+  let fromPack = false;
   try {
-    const data = await call('getLesson', { lessonId });
-    if (!data.allowed) {
-      renderPaywall(data);
+    data = await call('getLesson', { lessonId });
+  } catch (error) {
+    // Network down. The pack may still have this lesson — and it may only
+    // answer if its grant is live, which getCachedDeck re-checks here.
+    data = await lessonFromPack(lessonId);
+    if (!data) {
+      showSheet('Could not open the lesson', friendlyError(error));
       return;
     }
-    state.scenes = data.lesson.scenes || [];
-    state.sceneIndex = 0;
-    state.activeLessonId = lessonId;
-    $('paywall').hidden = true;
-    $('sheetTitle').textContent = data.lesson.topic;
-    $('sheetSub').textContent = [data.lesson.program, data.lesson.subject, data.lesson.module]
-      .filter(Boolean).join(' · ');
-    $('sheetNote').textContent = data.consumedFreeCredit
+    fromPack = true;
+  }
+  if (!data.allowed) {
+    renderPaywall(data);
+    return;
+  }
+  state.scenes = data.lesson.scenes || [];
+  state.sceneIndex = 0;
+  state.activeLessonId = lessonId;
+  state.deckFromPack = fromPack;
+  $('paywall').hidden = true;
+  $('sheetTitle').textContent = data.lesson.topic;
+  $('sheetSub').textContent = [data.lesson.program, data.lesson.subject, data.lesson.module]
+    .filter(Boolean).join(' · ');
+  $('sheetNote').textContent = fromPack
+    ? 'Offline · playing from your saved pack. Practice and progress need a connection.'
+    : data.consumedFreeCredit
       ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
       : 'Included in your plan. Re-open this lesson any time.';
-    renderScene();
-    loadPractice(lessonId);
-    if (data.consumedFreeCredit) {
-      refreshEntitlement();
-      refreshRevisionButton();
-    }
-  } catch (error) {
-    showSheet('Could not open the lesson', friendlyError(error));
+  updateOfflineChip();
+  renderScene();
+  loadPractice(lessonId);
+  if (data.consumedFreeCredit) {
+    refreshEntitlement();
+    refreshRevisionButton();
   }
+}
+
+/** The saved copy of a deck, or null. */
+async function lessonFromPack(lessonId) {
+  const pack = window.VriddhiPack;
+  if (!pack || !state.user) return null;
+  try {
+    const payload = await pack.getCachedDeck(state.user.uid, lessonId, { entitlement: state.entitlement });
+    if (payload && payload.allowed && payload.lesson) return payload;
+  } catch (_) {
+    // A missing or expired pack is simply "no cache" — same user-visible path.
+  }
+  return null;
+}
+
+function updateOfflineChip() {
+  const chip = $('offlineChip');
+  if (!chip) return;
+  const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+  chip.hidden = !(offlineNow || state.deckFromPack);
 }
 
 function showSheet(title, sub) {
@@ -502,6 +562,8 @@ function closeSheet() {
   state.practice = null;
   state.graded = null;
   state.answers = {};
+  state.deckFromPack = false;
+  updateOfflineChip();
   $('practice').hidden = true;
 }
 
@@ -729,13 +791,18 @@ async function sendReset() {
 async function signOut() {
   stopSpeaking();
   closeSheet();
+  const signedOutUid = state.user && state.user.uid;
   try {
     if (state.demo) {
       state.demoToken = null;
       state.user = null;
       state.entitlement = null;
+      if (signedOutUid && window.VriddhiPack) {
+        window.VriddhiPack.clearPack(signedOutUid).catch(() => {});
+      }
       renderAuthState();
       renderPlans();
+      renderOfflineCard();
       heroNote(DEMO_NOTE);
       toast('Signed out.');
       return;
@@ -770,6 +837,7 @@ const PLAN_COPY = {
       'Every lesson in one subject, for 90 days',
       'Practice questions, graded with explanations',
       'Revision queue built from what you got wrong',
+      'Save every lesson for offline study on this device',
       'Works out at about ₹1 a day',
     ],
     note: 'One subject standing between you and the exam.',
@@ -783,6 +851,7 @@ const PLAN_COPY = {
       'Every lesson in one programme and semester',
       'Practice, grading and revision included',
       'New lessons in that semester are added free',
+      'Save every lesson for offline study on this device',
       'Priced for one exam, not a whole year',
     ],
     note: 'Most students buy this in exam month.',
@@ -796,6 +865,7 @@ const PLAN_COPY = {
       'Every lesson in the catalogue for a year',
       'All programmes, subjects and semesters',
       'Practice and revision included throughout',
+      'Save every lesson for offline study on this device',
       'Worth it if you have more than one semester left',
     ],
     note: 'Cheapest per month if you will sit two exams.',
@@ -1013,6 +1083,7 @@ async function refreshEntitlement() {
   if (!state.user) {
     state.entitlement = null;
     renderPlans();
+    renderOfflineCard();
     return;
   }
   try {
@@ -1027,8 +1098,12 @@ async function refreshEntitlement() {
         : 'You have used your free lessons this month. A Subject Pass is ₹99.');
     }
     renderPlans();
+    // The server's answer about the plan is what the offline pack leases
+    // itself against — a lapsed plan must immediately stop serving caches.
+    await syncOfflinePack();
   } catch (error) {
     console.error('Entitlement lookup failed:', error.code || 'unknown');
+    renderOfflineCard();
   }
 }
 
@@ -1267,6 +1342,179 @@ async function refreshRevisionButton() {
   }
 }
 
+// ── offline packs ────────────────────────────────────────────────────────────
+/* A pack is a lease, not a download: it lives in this browser's Cache
+ * Storage, is stamped with the account and an expiry that never outlives the
+ * plan, and is deleted on sign-out. There is no export button because a file
+ * is a gift to a WhatsApp group; a cache dies with the subscription that
+ * paid for it. Every rule lives in offline-logic.js and is re-checked by the
+ * service worker at replay time — this section only renders and reports. */
+
+function revokeOfflinePack() {
+  const pack = window.VriddhiPack;
+  if (!pack) return Promise.resolve();
+  return pack.readStoredGrant()
+    .then((stored) => (stored && stored.uid ? pack.clearPack(stored.uid) : null))
+    .catch(() => null);
+}
+
+async function syncOfflinePack() {
+  const pack = window.VriddhiPack;
+  if (!pack || !state.user || !window.VriddhiOffline) return;
+  try {
+    await pack.syncAccount(state.user.uid, state.entitlement);
+  } catch (error) {
+    console.warn('Offline grant sync failed:', error && error.message);
+  }
+  renderOfflineCard();
+}
+
+function offlineDaysLeft(expiresAt) {
+  return Math.max(0, Math.ceil((Number(expiresAt) - Date.now()) / 86_400_000));
+}
+
+async function renderOfflineCard() {
+  const status = $('offlineStatus');
+  const actions = $('offlineActions');
+  const progress = $('offlineProgress');
+  if (!status || !actions || !progress) return;
+
+  const pack = window.VriddhiPack;
+  const offlineNow = typeof navigator !== 'undefined' && navigator.onLine === false;
+
+  if (!pack || !window.VriddhiOffline) {
+    status.innerHTML = '<strong>This browser cannot save lessons for offline study.</strong> '
+      + 'Open Vriddhi Prep in Chrome or Edge to keep lessons without a network.';
+    actions.hidden = true;
+    progress.hidden = true;
+    return;
+  }
+
+  if (state.offlineBusy && state.offlineProgress) {
+    const done = state.offlineProgress.done || 0;
+    const total = state.offlineProgress.total || 0;
+    const percent = total ? Math.round((done / total) * 100) : 0;
+    status.innerHTML = `<strong>Saving lessons to this device… ${done} of ${total}</strong> `
+      + 'Keep this tab open until it finishes.';
+    actions.hidden = true;
+    progress.hidden = false;
+    progress.innerHTML = `${state.offlineProgress.saved || 0} saved · ${(state.offlineProgress.skipped || 0)} skipped`
+      + `<div class="bar"><i style="width:${percent}%"></i></div>`;
+    return;
+  }
+
+  if (!state.user) {
+    status.innerHTML = '<strong>Sign in with a pass to save lessons here.</strong> '
+      + 'Saved lessons replay without a network — and stop when your pass does.';
+    actions.hidden = true;
+    progress.hidden = true;
+    return;
+  }
+
+  const grant = window.VriddhiOffline.computeGrant(state.entitlement, Date.now());
+  if (!grant.granted) {
+    status.innerHTML = '<strong>Offline packs are part of a paid pass.</strong> '
+      + 'A Subject Pass and above saves every lesson it covers to this device, '
+      + 'so bad signal never costs you a study session.';
+    actions.hidden = true;
+    progress.hidden = true;
+    return;
+  }
+
+  const packStatus = await pack.getPackStatus(state.user.uid);
+  const prefix = offlineNow ? '<strong>You are offline.</strong> ' : '';
+
+  if (!packStatus.count) {
+    status.innerHTML = prefix + '<strong>Your pass is ready for offline study.</strong> '
+      + 'Save every lesson your pass covers to this device — they are small vector lessons, not video files.';
+    actions.hidden = false;
+    actions.innerHTML = '<button class="btn btn-primary" type="button" onclick="downloadOfflinePack()">'
+      + 'Save lessons for offline study</button>';
+    progress.hidden = true;
+    return;
+  }
+
+  const days = offlineDaysLeft(packStatus.expiresAt);
+  status.innerHTML = prefix + `<strong>${packStatus.count} lesson${packStatus.count === 1 ? '' : 's'} saved on this device.</strong> `
+    + (days > 0
+      ? `They replay without a network for another ${days} day${days === 1 ? '' : 's'}, then check your pass again.`
+      : 'Your offline access has expired — reconnect once to refresh it.');
+  actions.hidden = false;
+  actions.innerHTML = `
+    <button class="btn btn-primary" type="button" onclick="downloadOfflinePack()">Update saved lessons</button>
+    <button class="btn btn-ghost" type="button" onclick="clearOfflinePack()">Remove from this device</button>`;
+  progress.hidden = true;
+}
+
+async function downloadOfflinePack() {
+  const pack = window.VriddhiPack;
+  if (state.offlineBusy || !pack || !state.user || !state.entitlement) return;
+  state.offlineBusy = true;
+  state.offlineProgress = { done: 0, total: 0, saved: 0, skipped: 0 };
+  renderOfflineCard();
+  try {
+    const result = await pack.downloadPack({
+      uid: state.user.uid,
+      entitlement: state.entitlement,
+      call,
+      onProgress: (step) => {
+        state.offlineProgress = step;
+        renderOfflineCard();
+      },
+    });
+    if (!result.ok) {
+      toast(result.reason === 'no_plan'
+        ? 'An active pass is required to save lessons.'
+        : 'Could not save lessons on this device. Please try again.');
+    } else if (result.failed) {
+      toast(`${result.saved} saved · ${result.failed} could not be fetched. Tap update to retry.`);
+    } else {
+      toast(`${result.saved} lesson${result.saved === 1 ? '' : 's'} saved for offline study.`);
+    }
+  } catch (error) {
+    toast(friendlyError(error));
+  } finally {
+    state.offlineBusy = false;
+    state.offlineProgress = null;
+    renderOfflineCard();
+  }
+}
+
+async function clearOfflinePack() {
+  const pack = window.VriddhiPack;
+  if (!pack || !state.user) return;
+  try {
+    await pack.clearPack(state.user.uid);
+    toast('Saved lessons removed from this device.');
+  } catch (_) {
+    toast('Could not clear saved lessons. Please try again.');
+  }
+  renderOfflineCard();
+}
+
+/**
+ * Back online with a pack-sourced lesson open: revalidate silently so the
+ * chip and note stop claiming "offline" without resetting the scene position
+ * the learner is watching.
+ */
+async function revalidateOpenLesson() {
+  updateOfflineChip();
+  if (!state.deckFromPack || !state.activeLessonId || !state.user) return;
+  try {
+    const data = await call('getLesson', { lessonId: state.activeLessonId });
+    if (data && data.allowed) {
+      state.deckFromPack = false;
+      $('sheetNote').textContent = data.consumedFreeCredit
+        ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
+        : 'Included in your plan. Re-open this lesson any time.';
+      refreshEntitlement();
+    }
+  } catch (_) {
+    // Still offline — keep playing from the pack.
+  }
+  updateOfflineChip();
+}
+
 // ── boot ────────────────────────────────────────────────────────────────────
 function renderAuthState() {
   const button = $('authButton');
@@ -1289,6 +1537,7 @@ function renderAuthState() {
 function boot() {
   renderFilters();
   renderPlans();
+  renderOfflineCard();
   startHero();
 
   // The backend client must exist before the first fetch, otherwise the
@@ -1297,6 +1546,16 @@ function boot() {
   initBackend();
 
   loadCatalogue(true);
+
+  // Register the worker for offline replay. Failure is non-fatal: the shop
+  // keeps working online, it just cannot answer without a network.
+  if (window.VriddhiPack) window.VriddhiPack.registerSW();
+
+  window.addEventListener('online', () => {
+    if (state.user) refreshEntitlement();
+    revalidateOpenLesson();
+  });
+  window.addEventListener('offline', updateOfflineChip);
 
   $('sheetPlay').addEventListener('click', speakScene);
 
@@ -1381,7 +1640,11 @@ function initBackend() {
       }
       else {
         state.entitlement = null;
+        // Sign-out (here or anywhere the session dies) deletes the pack:
+        // a saved lesson must not outlive the account that saved it.
+        revokeOfflinePack();
         renderPlans();
+        renderOfflineCard();
         heroNote('Three free lessons every month. No card needed.');
       }
     });
@@ -1418,4 +1681,14 @@ window.VriddhiPrep = {
   renderPlans,
   PLAN_COPY,
   TEMPLATE_PALETTES,
+  openLesson,
+  lessonFromPack,
+  updateOfflineChip,
+  renderOfflineCard,
+  downloadOfflinePack,
+  clearOfflinePack,
+  syncOfflinePack,
+  revokeOfflinePack,
+  revalidateOpenLesson,
+  drawWatermark,
 };
