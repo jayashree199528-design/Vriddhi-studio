@@ -30,11 +30,30 @@
       "test_studio.js",
       "test_lessons.js",
       "test_portal.js",
+      "test_offline.js",
       "lesson-visuals.test.js",
       "firestore.indexes.json",
       ".git/**"
     ],
     "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/offline-logic.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
       {
         "source": "**",
         "headers": [

@@ -15,6 +15,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://vriddhi-studio.web.app/prep.html">
   <link rel="icon" href="data:,">
+  <link rel="manifest" href="/manifest.webmanifest">
   <style>
     /* JS toggles element.hidden throughout this page; author display rules
        would otherwise keep hidden elements on screen. */
@@ -180,6 +181,26 @@
       padding: 3px 8px; border-radius: 999px; background: var(--forest-soft); color: var(--forest-dark);
     }
     .tag.free { background: #fbf1de; color: #7d5a17; }
+    .tag.offline-chip { background: #eef3fb; color: #2d4f7c; }
+
+    /* offline packs */
+    .offline-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 22px;
+      display: flex; flex-direction: column; gap: 14px; max-width: 640px;
+    }
+    .offline-status { font-size: 14px; color: var(--ink-soft); }
+    .offline-status strong { color: var(--ink); }
+    .offline-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .offline-progress { font-size: 12.5px; color: var(--muted); }
+    .offline-progress .bar {
+      height: 6px; border-radius: 999px; background: var(--surface-muted);
+      border: 1px solid var(--line); overflow: hidden; margin-top: 6px;
+    }
+    .offline-progress .bar i {
+      display: block; height: 100%; background: var(--forest);
+      transition: width .2s ease;
+    }
     .card h3 { font-size: 18px; letter-spacing: -.2px; }
     .card p { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .card-meta { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
@@ -490,6 +511,22 @@
       <button class="btn btn-ghost btn-sm" type="button" onclick="openRedeem()" style="padding:0 6px;min-height:0;text-decoration:underline">Redeem it here</button>.
     </p>
   </section>
+
+  <section class="block wrap" id="offline" aria-labelledby="offlineHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="offlineHeading">Study offline</h2>
+        <p>Save every lesson your pass covers to this device — for the bus, the hostel, anywhere the
+          signal drops. Saved lessons replay without a network, carry a per-account watermark, and
+          stop when your pass does. Nothing is exported as a file, so there is nothing to forward.</p>
+      </div>
+    </div>
+    <div class="offline-card" id="offlineCard">
+      <div class="offline-status" id="offlineStatus">Checking this device…</div>
+      <div class="offline-actions" id="offlineActions" hidden></div>
+      <div class="offline-progress" id="offlineProgress" hidden></div>
+    </div>
+  </section>
 </main>
 
 <!-- lesson viewer -->
@@ -499,6 +536,7 @@
       <div>
         <h2 id="sheetTitle">Lesson</h2>
         <p id="sheetSub"></p>
+        <span class="tag offline-chip" id="offlineChip" hidden>Offline · saved</span>
       </div>
       <button class="sheet-close" type="button" aria-label="Close lesson" onclick="closeSheet()">✕</button>
     </div>
@@ -633,6 +671,8 @@
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions-compat.js" defer></script>
 <script src="/lesson-visuals.js" defer></script>
 <script src="/firebase-config.js" defer></script>
+<script src="/offline-logic.js" defer></script>
+<script src="/prep-offline.js" defer></script>
 <script src="/prep.js" defer></script>
 </body>
 </html>

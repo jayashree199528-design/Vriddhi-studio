@@ -76,6 +76,15 @@ jobs:
       - name: Test storefront behavior
         run: node test_prep.js
 
+      # Offline packs are a lease, not a download: grants must not outlive the
+      # plan, a cached deck must serve only to its own account, and the service
+      # worker must fail closed when any of that is missing.
+      - name: Check offline pack syntax
+        run: node --check offline-logic.js && node --check prep-offline.js && node --check sw.js
+
+      - name: Test offline pack rules
+        run: node test_offline.js
+
       # The Content Studio edits the catalogue every lesson depends on. Its
       # seed files are validated with the same logic the callables use, so a
       # typo cannot reach a publish button unnoticed.

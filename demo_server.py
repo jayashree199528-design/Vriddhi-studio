@@ -555,6 +555,7 @@ class Handler(BaseHTTPRequestHandler):
             ".js": "text/javascript; charset=utf-8",
             ".css": "text/css; charset=utf-8",
             ".json": "application/json; charset=utf-8",
+            ".webmanifest": "application/manifest+json; charset=utf-8",
             ".svg": "image/svg+xml",
             ".png": "image/png",
         }.get(path.suffix.lower(), "application/octet-stream")
@@ -682,10 +683,18 @@ class Handler(BaseHTTPRequestHandler):
 
         entries.sort(key=lambda e: (e.get("program", ""), e.get("subject", "")))
         limit = max(1, min(50, int(data.get("limit") or 20)))
-        page = entries[:limit]
+        # The cursor is an offset, mirroring the real callable's startAfter.
+        # It used to be echoed back and never read, which silently capped every
+        # paginated client (like the offline pack downloader) at the first page.
+        try:
+            offset = max(0, int(str(data.get("cursor") or "0")))
+        except (TypeError, ValueError):
+            offset = 0
+        page = entries[offset:offset + limit]
+        next_offset = offset + limit
         self.send_json(200, {
             "lessons": [public_view(e) for e in page],
-            "nextCursor": None if len(entries) <= limit else str(limit),
+            "nextCursor": None if len(entries) <= next_offset else str(next_offset),
             "filters": {
                 "program": program,
                 "subject": subject,
