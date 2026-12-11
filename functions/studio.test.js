@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
 
-const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'btech-cse-model-2024-sem1.json'), 'utf8'));
+const SEED = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'btech-cse-model-2024.json'), 'utf8'));
 
 // ── counting Firestore (the subset the Studio uses) ─────────────────────────
 
@@ -259,7 +259,7 @@ test('signed-out requests are rejected before any Firestore read', async () => {
 
 // ── save ────────────────────────────────────────────────────────────────────
 
-test('saving the Semester 1 seed writes the curriculum, 8 terms, 5 courses, taxonomy and an audit event', async () => {
+test('saving the full seed writes the curriculum, 8 terms, 40 courses, taxonomy and an audit event', async () => {
   const fake = createFirestore(seedDb());
   const studio = loadStudio(fake);
   const result = await studio.saveCurriculum(request({
@@ -272,7 +272,7 @@ test('saving the Semester 1 seed writes the curriculum, 8 terms, 5 courses, taxo
   assert.equal(result.curriculumId, 'generic-btech-cse-model-2024-v1');
   assert.equal(result.revision, 1);
   assert.equal(result.terms, 8);
-  assert.equal(result.courses, 5);
+  assert.equal(result.courses, 40);
   assert.equal(result.coverage.verified, 0);
   assert.match(result.coverage.claim, /not fully checked/i);
 
@@ -281,12 +281,12 @@ test('saving the Semester 1 seed writes the curriculum, 8 terms, 5 courses, taxo
   assert.ok(fake.store.has('curricula/generic-btech-cse-model-2024-v1/courses/cse101'));
   assert.ok(fake.store.has('catalogTaxonomy/current'));
   assert.equal(fake.store.get('curricula/generic-btech-cse-model-2024-v1').status, 'draft');
-  assert.equal(fake.store.get('curricula/generic-btech-cse-model-2024-v1').courseCount, 5);
+  assert.equal(fake.store.get('curricula/generic-btech-cse-model-2024-v1').courseCount, 40);
 
   const audit = [...fake.store.entries()].filter(([key]) => key.startsWith('catalogAudit/'));
   assert.equal(audit.length, 1);
   assert.equal(audit[0][1].action, 'save_curriculum');
-  assert.equal(audit[0][1].courses, 5);
+  assert.equal(audit[0][1].courses, 40);
 });
 
 test('an invalid curriculum is rejected with the validator’s reason and writes nothing', async () => {
@@ -360,12 +360,12 @@ test('a course with no code yet is not silently excluded from reads or publishes
   await studio.saveCurriculum(request({ curriculum: draft.curriculum, terms: draft.terms, courses: draft.courses }));
 
   const detail = await studio.getCurriculum(request({ curriculumId: draft.curriculum.id }));
-  assert.equal(detail.courses.length, 5);
+  assert.equal(detail.courses.length, 40);
   assert.ok(detail.courses.some((course) => course.name === 'Untitled Semester 1 course'));
 
   await studio.publishCurriculum(request({ curriculumId: draft.curriculum.id }));
   const structure = fake.store.get(`catalogSnapshots/structure__${draft.curriculum.id}`);
-  assert.equal(structure.courses.length, 5, 'a course without a code must still be published');
+  assert.equal(structure.courses.length, 40, 'a course without a code must still be published');
 });
 
 test('a published curriculum cannot be edited, only versioned', async () => {
@@ -390,7 +390,7 @@ test('publishing compiles the structure and taxonomy snapshots and records the a
   const structure = fake.store.get(`catalogSnapshots/structure__${SEED.curriculum.id}`);
   assert.equal(structure.status, 'published');
   assert.equal(structure.visibility, 'internal', 'an internal outline is not public by accident');
-  assert.equal(structure.courses.length, 5);
+  assert.equal(structure.courses.length, 40);
   assert.equal(structure.coverage.verified, 0);
   assert.equal(structure.contentHash.length, 64);
 
@@ -398,7 +398,7 @@ test('publishing compiles the structure and taxonomy snapshots and records the a
   assert.equal(taxonomy.status, 'published');
   assert.equal(taxonomy.visibility, 'internal');
   assert.equal(taxonomy.curricula.length, 1);
-  assert.equal(taxonomy.curricula[0].courseCount, 5);
+  assert.equal(taxonomy.curricula[0].courseCount, 40);
   assert.match(taxonomy.curricula[0].coverage, /not fully checked/i);
 
   const audit = [...fake.store.entries()].filter(([key]) => key.startsWith('catalogAudit/'));
@@ -465,18 +465,21 @@ test('bootstrap and getCurriculum return the saved structure without unbounded s
   const bootstrap = await studio.getStudioBootstrap(request());
   assert.equal(bootstrap.role, 'owner');
   assert.equal(bootstrap.curricula.length, 1);
-  assert.equal(bootstrap.curricula[0].courseCount, 5);
+  assert.equal(bootstrap.curricula[0].courseCount, 40);
   assert.equal(bootstrap.taxonomy.programs.length, 8);
 
   const detail = await studio.getCurriculum(request({ curriculumId: SEED.curriculum.id }));
-  assert.equal(detail.courses.length, 5);
+  assert.equal(detail.courses.length, 40);
   assert.equal(detail.terms.length, 8);
   assert.equal(detail.courses.find((course) => course.id === 'cse101').modules.length, 5);
-  assert.equal(detail.coverage.totals.subtopics, 198);
+  assert.equal(detail.coverage.totals.subtopics, 1458);
   assert.deepEqual(detail.validation.errors, []);
 
-  const reads = fake.metrics.reads;
-  assert.ok(reads <= 30, `bootstrap plus detail must stay bounded, saw ${reads} reads`);
+  // bootstrap (role, one page, taxonomy, snapshot) plus detail (role, the
+  // curriculum document, one read per term, one per course). The bound scales
+  // with the outline: 8 terms and 40 courses is 54 reads, not a scan.
+  const expected = 4 + 2 + SEED.terms.length + SEED.courses.length;
+  assert.equal(fake.metrics.reads, expected, `bootstrap plus detail reads ${fake.metrics.reads}, expected ${expected}`);
 });
 
 test('staff reads return millisecond timestamps, not SDK objects', async () => {
@@ -537,12 +540,14 @@ test('getCurriculum rejects a malformed id before touching Firestore', async () 
 const BUDGET = {
   // role + the 20-document page + taxonomy draft + taxonomy snapshot
   bootstrap: { reads: 23, writes: 0 },
-  // role + curriculum + 8 terms + 5 courses
-  getCurriculum: { reads: 15, writes: 0 },
+  // role + curriculum + 8 terms + 40 courses
+  getCurriculum: { reads: 50, writes: 0 },
   // role + existing curriculum + terms/courses lookups + transaction reads
-  saveSeed: { reads: 4, writes: 16 },
-  // payload (1 + 8 + 5) + taxonomy + published query (0 docs) + 2 snapshots + transaction
-  publishSeed: { reads: 19, writes: 4 },
+  // Writes: 1 curriculum + 8 term documents + 40 course documents + taxonomy + audit.
+  saveSeed: { reads: 4, writes: 51 },
+  // payload (1 curriculum + 8 terms + 40 courses) + taxonomy + published query
+  // (0 documents on a fresh project) + 2 snapshots + transaction reads.
+  publishSeed: { reads: 54, writes: 4 },
 };
 
 test('bootstrap caps its curriculum page instead of scanning the collection', async () => {
@@ -576,12 +581,13 @@ test('the taxonomy rebuild caps how many published curricula it reads', async ()
         termType: 'semester',
         termCount: 8,
         courseCount: 5,
-        coverage: '0 of 5 courses verified.',
+        coverage: '0 of 40 courses verified.',
       },
     };
   }
   const fake = createFirestore(seedDb({ extra: { curricula: published } }));
   const studio = loadStudio(fake);
+  const { PUBLISHED_LIMIT } = studio;
   await studio.saveCurriculum(request({
     curriculum: SEED.curriculum,
     terms: SEED.terms,
@@ -591,7 +597,13 @@ test('the taxonomy rebuild caps how many published curricula it reads', async ()
   fake.reset();
   await studio.publishCurriculum(request({ curriculumId: SEED.curriculum.id }));
 
-  assert.ok(fake.metrics.reads <= 19 + 40, `published summaries are capped at 40 (saw ${fake.metrics.reads})`);
+  // The taxonomy rebuild reads the published page (capped at 40) on top of the
+  // outline payload (curriculum + terms + courses) and the two snapshots it
+  // writes. Expressed as a delta so a larger outline does not fail the cap.
+  const payload = 1 + SEED.terms.length + SEED.courses.length;
+  const budget = payload + 1 + PUBLISHED_LIMIT + 4;
+  assert.ok(fake.metrics.reads <= budget,
+    `published summaries are capped at ${PUBLISHED_LIMIT} (saw ${fake.metrics.reads}, budget ${budget})`);
   const taxonomy = fake.store.get('catalogSnapshots/taxonomy');
   assert.ok(taxonomy.curricula.length <= 41, 'the taxonomy lists at most this curriculum plus the 40 read summaries');
 });
@@ -608,7 +620,7 @@ test('the Studio stays inside its Firestore read and write budgets', async () =>
     taxonomy: SEED.taxonomy,
   }));
   assert.equal(fake.metrics.reads, BUDGET.saveSeed.reads, 'save reads: role, curriculum, transaction reads');
-  assert.equal(fake.metrics.writes, BUDGET.saveSeed.writes, 'save writes: curriculum, 8 terms, 5 courses, taxonomy, audit');
+  assert.equal(fake.metrics.writes, BUDGET.saveSeed.writes, 'save writes: curriculum, 8 terms, 40 courses, taxonomy, audit');
 
   fake.reset();
   await studio.getCurriculum(request({ curriculumId: SEED.curriculum.id }));

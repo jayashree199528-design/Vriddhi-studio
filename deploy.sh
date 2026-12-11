@@ -199,7 +199,7 @@ done
 
 # The curriculum seed is a source file, not a public asset. It is in the
 # hosting ignore list; this asserts the ignore list actually took effect.
-seed_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15   "${BASE}/content/btech-cse-model-2024-sem1.json" || echo 000)"
+seed_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15   "${BASE}/content/btech-cse-model-2024.json" || echo 000)"
 if [ "$seed_code" = "404" ]; then
   ok "curriculum seed is not served"
 else

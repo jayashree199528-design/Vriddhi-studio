@@ -25,7 +25,7 @@ const {
   resolveProgram,
 } = require('./curriculum-logic');
 
-const SEED_PATH = path.join(__dirname, '..', 'content', 'btech-cse-model-2024-sem1.json');
+const SEED_PATH = path.join(__dirname, '..', 'content', 'btech-cse-model-2024.json');
 
 function seed() {
   return JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
@@ -73,11 +73,11 @@ function minimal(overrides = {}) {
 test('the repository seed is valid and its size matches the outline it claims', () => {
   const result = normalizeCurriculum(seed());
   assert.equal(result.ok, true, result.errors.join('; '));
-  assert.equal(result.value.courses.length, 5);
+  assert.equal(result.value.courses.length, 40);
   assert.equal(result.value.terms.length, 8);
   assert.equal(result.value.courses[0].termId, 'sem-1');
   const coverage = coverageReport(result.value);
-  assert.equal(coverage.courses, 5);
+  assert.equal(coverage.courses, 40);
   assert.equal(coverage.verified, 0, 'nothing in the seed has been checked against a syllabus source');
   assert.match(coverage.claim, /not fully checked/i, 'the claim must not imply coverage');
   assert.ok(coverage.totals.subtopics >= 150, 'the seed should carry real topic depth');
@@ -206,7 +206,7 @@ test('a published structure snapshot carries names, terms, modules and the hones
   assert.equal(snapshot.program.name, 'B.E. / B.Tech');
   assert.equal(snapshot.program.levelId, 'ug');
   assert.equal(snapshot.specialization.name, 'Computer Science and Engineering');
-  assert.equal(snapshot.courses.length, 5);
+  assert.equal(snapshot.courses.length, 40);
   assert.equal(snapshot.terms[0].courseIds.length, 5);
   assert.equal(snapshot.courses[0].modules[0].topics[0].subtopics.length >= 3, true);
   assert.equal(snapshot.syllabus.verified, false);
@@ -277,7 +277,7 @@ test('the taxonomy snapshot only lists the curricula it was given, with coverage
   assert.equal(snapshot.curricula.length, 1);
   assert.equal(snapshot.curricula[0].id, 'generic-btech-cse-model-2024-v1');
   assert.equal(snapshot.curricula[0].levelId, 'ug');
-  assert.equal(snapshot.curricula[0].courseCount, 5);
+  assert.equal(snapshot.curricula[0].courseCount, 40);
   assert.equal(snapshot.curricula[0].syllabusVerified, false);
   assert.match(snapshot.curricula[0].coverage, /not fully checked/i);
 });

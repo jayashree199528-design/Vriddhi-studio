@@ -1,0 +1,7961 @@
+{
+ "note": "Model B.E./B.Tech CSE curriculum, semesters 1 to 8. Authored in this repository as a structural model, not copied from a university scheme. Every course is marked unverified.",
+ "taxonomy": {
+  "levels": [
+   {
+    "id": "ug",
+    "name": "Undergraduate",
+    "order": 1,
+    "description": "Bachelor's degrees and integrated programmes."
+   },
+   {
+    "id": "pg",
+    "name": "Postgraduate",
+    "order": 2,
+    "description": "Master's degrees and postgraduate diplomas."
+   }
+  ],
+  "programs": [
+   {
+    "id": "btech",
+    "levelId": "ug",
+    "name": "B.E. / B.Tech",
+    "degreeType": "bachelor",
+    "durationTerms": 8,
+    "order": 1,
+    "aliases": [
+     "B.E. / B.Tech",
+     "B.Tech",
+     "BE",
+     "BTech",
+     "Bachelor of Engineering",
+     "Bachelor of Technology"
+    ]
+   },
+   {
+    "id": "bca",
+    "levelId": "ug",
+    "name": "BCA",
+    "degreeType": "bachelor",
+    "durationTerms": 6,
+    "order": 2,
+    "aliases": [
+     "Bachelor of Computer Applications"
+    ]
+   },
+   {
+    "id": "bcom",
+    "levelId": "ug",
+    "name": "B.Com",
+    "degreeType": "bachelor",
+    "durationTerms": 6,
+    "order": 3,
+    "aliases": [
+     "Bachelor of Commerce"
+    ]
+   },
+   {
+    "id": "bsc",
+    "levelId": "ug",
+    "name": "B.Sc",
+    "degreeType": "bachelor",
+    "durationTerms": 6,
+    "order": 4,
+    "aliases": [
+     "Bachelor of Science"
+    ]
+   },
+   {
+    "id": "bba",
+    "levelId": "ug",
+    "name": "BBA",
+    "degreeType": "bachelor",
+    "durationTerms": 6,
+    "order": 5,
+    "aliases": [
+     "Bachelor of Business Administration"
+    ]
+   },
+   {
+    "id": "ba",
+    "levelId": "ug",
+    "name": "BA",
+    "degreeType": "bachelor",
+    "durationTerms": 6,
+    "order": 6,
+    "aliases": [
+     "Bachelor of Arts"
+    ]
+   },
+   {
+    "id": "mba",
+    "levelId": "pg",
+    "name": "MBA",
+    "degreeType": "master",
+    "durationTerms": 4,
+    "order": 7,
+    "aliases": [
+     "Master of Business Administration"
+    ]
+   },
+   {
+    "id": "mca",
+    "levelId": "pg",
+    "name": "MCA",
+    "degreeType": "master",
+    "durationTerms": 4,
+    "order": 8,
+    "aliases": [
+     "Master of Computer Applications"
+    ]
+   }
+  ],
+  "specializations": [
+   {
+    "id": "btech-cse",
+    "programId": "btech",
+    "name": "Computer Science and Engineering",
+    "order": 1,
+    "aliases": [
+     "CSE",
+     "Computer Science",
+     "Computer Science & Engineering"
+    ]
+   },
+   {
+    "id": "bca-general",
+    "programId": "bca",
+    "name": "General",
+    "order": 1,
+    "aliases": [
+     "BCA General"
+    ]
+   }
+  ],
+  "institutions": [
+   {
+    "id": "generic",
+    "name": "Generic model curriculum",
+    "type": "generic",
+    "aliases": [
+     "Model",
+     "Generic"
+    ]
+   }
+  ]
+ },
+ "curriculum": {
+  "id": "generic-btech-cse-model-2024-v1",
+  "institutionId": "generic",
+  "programId": "btech",
+  "specializationId": "btech-cse",
+  "versionLabel": "MODEL-2024",
+  "schemeYear": 2024,
+  "termType": "semester",
+  "termCount": 8,
+  "effectiveFrom": "2024-08-01",
+  "visibility": "internal",
+  "syllabus": {
+   "verified": false,
+   "verifiedBy": "",
+   "verifiedAt": "",
+   "sourceRef": "",
+   "notes": "Model outline across eight semesters. Not checked against any university scheme. Do not claim coverage until an academic reviewer records the source and date."
+  },
+  "programOutcomes": [
+   {
+    "id": "po1",
+    "code": "PO1",
+    "type": "po",
+    "statement": "Apply mathematics, science and engineering fundamentals to solve computing problems."
+   },
+   {
+    "id": "po2",
+    "code": "PO2",
+    "type": "po",
+    "statement": "Analyse a problem and identify the computing requirements appropriate to its solution."
+   },
+   {
+    "id": "po3",
+    "code": "PO3",
+    "type": "po",
+    "statement": "Design and evaluate a computer-based system, component or process to meet a stated need."
+   },
+   {
+    "id": "po4",
+    "code": "PO4",
+    "type": "po",
+    "statement": "Communicate technical ideas clearly in writing, speech and diagrams."
+   },
+   {
+    "id": "po5",
+    "code": "PO5",
+    "type": "po",
+    "statement": "Work effectively in teams and recognise professional and ethical responsibility."
+   }
+  ],
+  "notes": "Repository-authored model outline for all eight semesters, not a university scheme. Course names and topic coverage follow common Indian B.E./B.Tech CSE curricula; verify against the institution's scheme before claiming syllabus coverage."
+ },
+ "terms": [
+  {
+   "id": "sem-1",
+   "ordinal": 1,
+   "label": "Semester 1"
+  },
+  {
+   "id": "sem-2",
+   "ordinal": 2,
+   "label": "Semester 2"
+  },
+  {
+   "id": "sem-3",
+   "ordinal": 3,
+   "label": "Semester 3"
+  },
+  {
+   "id": "sem-4",
+   "ordinal": 4,
+   "label": "Semester 4"
+  },
+  {
+   "id": "sem-5",
+   "ordinal": 5,
+   "label": "Semester 5"
+  },
+  {
+   "id": "sem-6",
+   "ordinal": 6,
+   "label": "Semester 6"
+  },
+  {
+   "id": "sem-7",
+   "ordinal": 7,
+   "label": "Semester 7"
+  },
+  {
+   "id": "sem-8",
+   "ordinal": 8,
+   "label": "Semester 8"
+  }
+ ],
+ "courses": [
+  {
+   "id": "math101",
+   "code": "MATH101",
+   "name": "Engineering Mathematics I",
+   "termId": "sem-1",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Mathematics",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Compute limits, derivatives and applications of a single-variable function.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Use partial derivatives and constrained optimisation for functions of several variables.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Test sequences and series for convergence and build power-series expansions.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co4",
+     "code": "CO4",
+     "statement": "Solve linear systems and use eigenvalues and diagonalisation.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co5",
+     "code": "CO5",
+     "statement": "Apply vector differential and integral operators, including the integral theorems.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Differential Calculus",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Limits and continuity",
+       "subtopics": [
+        "Limits of algebraic, trigonometric, exponential and logarithmic functions",
+        "Continuity at a point, one-sided limits and types of discontinuity",
+        "Indeterminate forms and L'Hôpital's rule"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Differentiation techniques",
+       "subtopics": [
+        "Product, quotient and chain rules",
+        "Implicit and parametric differentiation",
+        "Logarithmic differentiation and higher derivatives"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Applications of derivatives",
+       "subtopics": [
+        "Tangents, normals and curvature",
+        "Maxima and minima of one variable",
+        "Mean value theorems and related rates"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Partial Differentiation",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Functions of several variables",
+       "subtopics": [
+        "Limits and continuity in two variables",
+        "Partial derivatives and the total differential",
+        "Homogeneous functions and Euler's theorem"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Composite functions and Jacobians",
+       "subtopics": [
+        "Chain rule for several variables",
+        "Jacobian, its properties and functional dependence",
+        "Change of variables in double integrals"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Extrema of several variables",
+       "subtopics": [
+        "Stationary points, maxima, minima and saddle points",
+        "Lagrange multipliers for constrained optimisation",
+        "Applied optimisation problems"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Sequences and Series",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Sequences",
+       "subtopics": [
+        "Convergence of sequences and limit theorems",
+        "Bounded and monotone sequences",
+        "Subsequences and the Cauchy criterion"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Series and convergence tests",
+       "subtopics": [
+        "Comparison, ratio, root and integral tests",
+        "p-series, harmonic series and the geometric series",
+        "Alternating series and absolute convergence"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Power series and expansions",
+       "subtopics": [
+        "Radius and interval of convergence",
+        "Taylor and Maclaurin series",
+        "Approximation and error estimates"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Linear Algebra",
+     "hours": 10,
+     "outcomeIds": [
+      "co4"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Matrices and linear systems",
+       "subtopics": [
+        "Elementary row operations and echelon form",
+        "Rank, consistency and solution structure",
+        "Inverse of a matrix by Gauss-Jordan elimination"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Vector spaces",
+       "subtopics": [
+        "Subspaces, span and linear independence",
+        "Basis, dimension and rank-nullity",
+        "Linear transformations and their matrices"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Eigenvalues and diagonalisation",
+       "subtopics": [
+        "Characteristic equation and eigenvectors",
+        "Diagonalisation and similar matrices",
+        "Cayley-Hamilton theorem and applications"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m5",
+     "ordinal": 5,
+     "name": "Vector Calculus",
+     "hours": 8,
+     "outcomeIds": [
+      "co5"
+     ],
+     "topics": [
+      {
+       "id": "m5-t1",
+       "name": "Vector differentiation",
+       "subtopics": [
+        "Gradient and directional derivative",
+        "Divergence, curl and the Laplacian",
+        "Vector identities and solenoidal fields"
+       ]
+      },
+      {
+       "id": "m5-t2",
+       "name": "Vector integration",
+       "subtopics": [
+        "Line integrals and work done",
+        "Surface integrals and flux",
+        "Green's theorem in the plane"
+       ]
+      },
+      {
+       "id": "m5-t3",
+       "name": "Integral theorems",
+       "subtopics": [
+        "Stokes' theorem",
+        "Divergence (Gauss) theorem",
+        "Applications to electromagnetism and fluid flow"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phy101",
+   "code": "PHY101",
+   "name": "Engineering Physics",
+   "termId": "sem-1",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Physics",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Analyse oscillations and waves using the equation of motion and superposition.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Explain interference, diffraction and polarisation with experimental conditions.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Apply the basic postulates of quantum mechanics to simple systems.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co4",
+     "code": "CO4",
+     "statement": "Describe laser action and optical fibre propagation with their engineering uses.",
+     "bloom": "understand"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Oscillations and Waves",
+     "hours": 9,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Simple harmonic motion",
+       "subtopics": [
+        "Differential equation of SHM and its solution",
+        "Energy in SHM and phase relationships",
+        "Spring-mass and simple pendulum examples"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Damped and forced oscillations",
+       "subtopics": [
+        "Under-damped, critically damped and over-damped motion",
+        "Forced oscillations and the amplitude response",
+        "Resonance, bandwidth and quality factor"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Wave motion",
+       "subtopics": [
+        "Wave equation and superposition",
+        "Standing waves and normal modes",
+        "Phase velocity, group velocity and dispersion"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Optics",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Interference",
+       "subtopics": [
+        "Coherent sources and conditions for sustained interference",
+        "Young's double-slit experiment and fringe width",
+        "Newton's rings and thin-film interference"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Diffraction",
+       "subtopics": [
+        "Fraunhofer diffraction at a single slit",
+        "Diffraction grating, resolving power and dispersive power",
+        "Fresnel diffraction and zone plates"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Polarisation",
+       "subtopics": [
+        "Polarisation by reflection and Brewster's law",
+        "Malus' law and polarisers",
+        "Double refraction, Nicol prism and wave plates"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Quantum Mechanics",
+     "hours": 9,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Origins of quantum theory",
+       "subtopics": [
+        "Black-body radiation and Planck's hypothesis",
+        "Photoelectric effect and Einstein's explanation",
+        "Compton effect and photon momentum"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Wave-particle duality",
+       "subtopics": [
+        "de Broglie wavelength and electron diffraction",
+        "Heisenberg uncertainty principle",
+        "Wave function and the Born interpretation"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Schrödinger equation",
+       "subtopics": [
+        "Time-independent Schrödinger equation",
+        "Particle in a one-dimensional infinite well",
+        "Quantum tunnelling and its applications"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Lasers and Fibre Optics",
+     "hours": 8,
+     "outcomeIds": [
+      "co4"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Laser fundamentals",
+       "subtopics": [
+        "Absorption, spontaneous emission and stimulated emission",
+        "Population inversion and metastable states",
+        "Optical resonator and coherence properties"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Laser systems and applications",
+       "subtopics": [
+        "Ruby and He-Ne lasers",
+        "Semiconductor lasers",
+        "Holography, machining and medical applications"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Optical fibres",
+       "subtopics": [
+        "Total internal reflection, acceptance angle and numerical aperture",
+        "Step-index and graded-index fibres, modes",
+        "Attenuation, dispersion and fibre communication"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cse101",
+   "code": "CSE101",
+   "name": "Problem Solving with C",
+   "termId": "sem-1",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Programming",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Convert a problem statement into an algorithm, flowchart and working C program.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Use C data types, operators and control structures correctly.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Process collections with arrays and strings, including basic searching and sorting.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co4",
+     "code": "CO4",
+     "statement": "Structure a program with functions, recursion and pointers.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co5",
+     "code": "CO5",
+     "statement": "Model data with structures and persist it with files and dynamic memory.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Computer Fundamentals and Algorithms",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Computer organisation basics",
+       "subtopics": [
+        "CPU, memory hierarchy and input/output",
+        "System software and application software",
+        "Number systems and data representation"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "From source to program",
+       "subtopics": [
+        "Source, object and executable files",
+        "Preprocessor, compiler, assembler and linker",
+        "Debugging and common build errors"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Algorithms and flowcharts",
+       "subtopics": [
+        "Pseudo-code, flowcharts and stepwise refinement",
+        "Tracing and dry runs",
+        "Time and space complexity intuition"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "C Fundamentals",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Data types and declarations",
+       "subtopics": [
+        "Identifiers, keywords and naming",
+        "Primary and derived data types, sizes and ranges",
+        "Constants, type conversion and casting"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Operators and expressions",
+       "subtopics": [
+        "Arithmetic, relational and logical operators",
+        "Increment, decrement and operator precedence",
+        "Bitwise operators and assignment shortcuts"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Control flow",
+       "subtopics": [
+        "if, else-if and switch statements",
+        "while, do-while and for loops",
+        "break, continue and avoiding goto"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Arrays and Strings",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Arrays",
+       "subtopics": [
+        "One-dimensional arrays and traversal",
+        "Two-dimensional arrays and matrices",
+        "Passing arrays to functions"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Searching and sorting",
+       "subtopics": [
+        "Linear and binary search",
+        "Bubble and selection sort",
+        "Insertion sort and a first look at efficiency"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Strings",
+       "subtopics": [
+        "Character arrays and the null terminator",
+        "strlen, strcpy, strcat and strcmp",
+        "Reading and parsing text without unsafe functions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Functions and Pointers",
+     "hours": 10,
+     "outcomeIds": [
+      "co4"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Functions",
+       "subtopics": [
+        "Declarations, definitions and prototypes",
+        "Call by value and call by reference",
+        "Scope, storage classes and header files"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Recursion",
+       "subtopics": [
+        "Base case and recursive case",
+        "Recursion versus iteration",
+        "Classic problems: factorial, GCD and Towers of Hanoi"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Pointers",
+       "subtopics": [
+        "Pointer declaration, dereferencing and arithmetic",
+        "Pointers and arrays, pointer to pointer",
+        "Function pointers and common pointer bugs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m5",
+     "ordinal": 5,
+     "name": "Structures, Files and Memory",
+     "hours": 10,
+     "outcomeIds": [
+      "co5"
+     ],
+     "topics": [
+      {
+       "id": "m5-t1",
+       "name": "Structures and unions",
+       "subtopics": [
+        "struct, typedef and nested structures",
+        "Arrays of structures and pointers to structures",
+        "Unions, enumerations and bit fields"
+       ]
+      },
+      {
+       "id": "m5-t2",
+       "name": "File handling",
+       "subtopics": [
+        "Opening modes and file pointers",
+        "Formatted and character-level input/output",
+        "EOF detection, error handling and closing files"
+       ]
+      },
+      {
+       "id": "m5-t3",
+       "name": "Dynamic memory",
+       "subtopics": [
+        "malloc, calloc and realloc",
+        "free, dangling pointers and memory leaks",
+        "Building a linked list node by node"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eee101",
+   "code": "EEE101",
+   "name": "Basic Electrical and Electronics Engineering",
+   "termId": "sem-1",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Electrical Engineering",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Analyse DC circuits using Kirchhoff's laws and network theorems.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Compute impedance, power and power factor in single-phase AC circuits.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain the operation of transformers and common electrical machines.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co4",
+     "code": "CO4",
+     "statement": "Describe diodes, transistors, op-amps and basic digital gates.",
+     "bloom": "understand"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "DC Circuits",
+     "hours": 9,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Basic laws",
+       "subtopics": [
+        "Ohm's law, resistance and resistivity",
+        "Kirchhoff's voltage and current laws",
+        "Series, parallel and star-delta combinations"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Network theorems",
+       "subtopics": [
+        "Mesh and nodal analysis",
+        "Thevenin and Norton equivalents",
+        "Superposition and maximum power transfer"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Transients",
+       "subtopics": [
+        "Capacitor charging and discharging",
+        "RL and RC time constants",
+        "Initial and final conditions in switching circuits"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "AC Fundamentals",
+     "hours": 9,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Sinusoids and phasors",
+       "subtopics": [
+        "RMS and average values, form and peak factor",
+        "Phasor representation and phase difference",
+        "Impedance and admittance of R, L and C"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Single-phase circuits",
+       "subtopics": [
+        "Series and parallel RLC circuits",
+        "Resonance, bandwidth and quality factor",
+        "Active, reactive and apparent power, power factor"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Three-phase supply",
+       "subtopics": [
+        "Star and delta connections",
+        "Line and phase quantities",
+        "Three-phase power and its measurement"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Transformers and Machines",
+     "hours": 9,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Transformers",
+       "subtopics": [
+        "Construction and the EMF equation",
+        "Ideal transformer and phasor diagram",
+        "Losses, efficiency and voltage regulation"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "DC machines",
+       "subtopics": [
+        "DC generator principle and EMF equation",
+        "DC motor characteristics",
+        "Starting and speed control"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Induction motors",
+       "subtopics": [
+        "Rotating magnetic field",
+        "Slip, torque and torque-speed curve",
+        "Starters and industrial applications"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Semiconductor Devices and Logic",
+     "hours": 9,
+     "outcomeIds": [
+      "co4"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Diodes and rectifiers",
+       "subtopics": [
+        "PN junction and V-I characteristics",
+        "Half-wave and full-wave rectifiers",
+        "Zener regulators, clippers and clampers"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Transistors and op-amps",
+       "subtopics": [
+        "BJT structure, modes and biasing",
+        "MOSFET basics and switching",
+        "Ideal op-amp, inverting and non-inverting amplifiers"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Digital fundamentals",
+       "subtopics": [
+        "Logic gates and truth tables",
+        "Boolean algebra and simplification",
+        "Half adder, full adder and simple combinational circuits"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mec101",
+   "code": "MEC101",
+   "name": "Engineering Graphics",
+   "termId": "sem-1",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Mechanical Engineering",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Apply drawing standards, scales, lettering and standard geometric constructions.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Draw orthographic projections of points, lines and planes.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Project solids and draw sectional views with true shapes.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co4",
+     "code": "CO4",
+     "statement": "Develop surfaces and construct isometric views of engineering objects.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Drawing Fundamentals",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Standards and conventions",
+       "subtopics": [
+        "BIS line types, thicknesses and conventions",
+        "Lettering, dimensioning and tolerance notation",
+        "Sheet sizes, title block and layout"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Scales",
+       "subtopics": [
+        "Representative fraction and scale selection",
+        "Plain and diagonal scales",
+        "Comparative scales and units"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Geometric constructions and curves",
+       "subtopics": [
+        "Ellipse: concentric-circle, arc and trammel methods",
+        "Parabola and hyperbola constructions",
+        "Cycloidal and involute curves"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Orthographic Projection",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Principles of projection",
+       "subtopics": [
+        "First-angle and third-angle projection",
+        "Principal planes, quadrants and symbols",
+        "Projection of points"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Projection of lines",
+       "subtopics": [
+        "Lines parallel or perpendicular to reference planes",
+        "True length and inclination",
+        "Traces of lines and auxiliary plane method"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Projection of planes",
+       "subtopics": [
+        "Plane surfaces and edge views",
+        "Inclination to both reference planes",
+        "Auxiliary plane construction"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Solids and Sections",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Projection of solids",
+       "subtopics": [
+        "Prisms, pyramids, cylinders and cones",
+        "Axis inclined to one or both planes",
+        "Solids resting on edges or corners"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Sections of solids",
+       "subtopics": [
+        "Section planes and true shape of section",
+        "Sectional views of common solids",
+        "Hatching and section conventions"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Intersections",
+       "subtopics": [
+        "Intersection of two prisms",
+        "Intersection of cylinder and cone",
+        "Applications in machine components"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Development and Isometric Views",
+     "hours": 8,
+     "outcomeIds": [
+      "co4"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Development of surfaces",
+       "subtopics": [
+        "Parallel-line and radial-line methods",
+        "Development of prisms, cylinders and cones",
+        "Development of transition pieces"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Isometric projection",
+       "subtopics": [
+        "Isometric axes, scale and isometric lines",
+        "Isometric views of simple solids",
+        "Converting orthographic views to isometric"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Computer-aided drafting",
+       "subtopics": [
+        "CAD interface, coordinates and tools",
+        "Creating and editing 2D drawings",
+        "Layers, dimensioning and plotting standards"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chem201",
+   "code": "CHEM201",
+   "name": "Engineering Chemistry",
+   "termId": "sem-2",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Basic Sciences",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Relate atomic and molecular structure to material properties.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Explain water treatment, corrosion control and polymer applications.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Analyse electrochemical cells, fuels and energy storage.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Atomic and Molecular Structure",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Quantum picture of the atom",
+       "subtopics": [
+        "Schrodinger equation for hydrogen",
+        "Orbitals, quantum numbers and shapes",
+        "Aufbau and Hund rules"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Chemical bonding",
+       "subtopics": [
+        "Valence bond and molecular orbital theory",
+        "Bond order and magnetic behaviour",
+        "Hybridisation and geometry"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Materials from structure",
+       "subtopics": [
+        "Conductors, semiconductors and insulators",
+        "Band gap and doping",
+        "Liquid crystals and display materials"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Water Technology and Corrosion",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Water quality",
+       "subtopics": [
+        "Hardness, alkalinity and units",
+        "Impurities and their effects",
+        "Standards for boiler and drinking water"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Treatment methods",
+       "subtopics": [
+        "Lime soda and zeolite softening",
+        "Demineralisation and reverse osmosis",
+        "Disinfection and sludge handling"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Corrosion",
+       "subtopics": [
+        "Electrochemical theory of corrosion",
+        "Galvanic and differential aeration cells",
+        "Inhibitors, coatings and cathodic protection"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Polymers and Fuels",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Polymers",
+       "subtopics": [
+        "Addition and condensation polymerisation",
+        "Thermoplastics and thermosets",
+        "Conducting and biodegradable polymers"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Fuels",
+       "subtopics": [
+        "Calorific value and Dulong formula",
+        "Coal analysis and refining of petroleum",
+        "Combustion stoichiometry and flue gas"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Lubricants and adhesives",
+       "subtopics": [
+        "Mechanism of lubrication",
+        "Viscosity index and additives",
+        "Selection for bearings and gears"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Electrochemistry and Energy Storage",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Cells and potentials",
+       "subtopics": [
+        "Electrode potentials and Nernst equation",
+        "Galvanic cells and EMF measurement",
+        "Polarisation and overpotential"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Batteries",
+       "subtopics": [
+        "Primary and secondary cells",
+        "Lead acid, lithium ion and flow batteries",
+        "Fuel cells and hydrogen economy"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Applied electrochemistry",
+       "subtopics": [
+        "Electroplating and electroless plating",
+        "Electrorefining of metals",
+        "Sensors and potentiometry"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs202",
+   "code": "CS202",
+   "name": "Object-Oriented Programming with Java",
+   "termId": "sem-2",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Write Java programs using control flow, methods and arrays.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Model problems with classes, inheritance and interfaces.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Handle errors, collections and file input/output.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Java Fundamentals",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Language basics",
+       "subtopics": [
+        "JVM, bytecode and the JDK toolchain",
+        "Primitive types, operators and casting",
+        "Control flow and scope"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Methods and arrays",
+       "subtopics": [
+        "Parameter passing and overloading",
+        "One and two dimensional arrays",
+        "Command line arguments and varargs"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Strings and text",
+       "subtopics": [
+        "String immutability and the pool",
+        "StringBuilder and formatting",
+        "Regular expressions and parsing"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Classes and Inheritance",
+     "hours": 12,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Objects and state",
+       "subtopics": [
+        "Constructors and initialisation order",
+        "Encapsulation and access modifiers",
+        "Static members and constants"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Inheritance",
+       "subtopics": [
+        "Extending classes and super",
+        "Method overriding and dynamic dispatch",
+        "Abstract classes and templates"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Polymorphism in practice",
+       "subtopics": [
+        "Interfaces and default methods",
+        "Composition over inheritance",
+        "Equals, hashCode and toString contracts"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Exceptions and Collections",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Error handling",
+       "subtopics": [
+        "Checked and unchecked exceptions",
+        "try, catch, finally and try-with-resources",
+        "Custom exceptions and failure messages"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Collections framework",
+       "subtopics": [
+        "List, Set, Map and their implementations",
+        "Iteration and comparators",
+        "Generics and type safety"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Functional style",
+       "subtopics": [
+        "Lambdas and method references",
+        "Streams and collectors",
+        "Optional and null discipline"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Files and Concurrency",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Input and output",
+       "subtopics": [
+        "Byte and character streams",
+        "Buffered readers and serialisation",
+        "Paths, files and directories"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Threads",
+       "subtopics": [
+        "Thread lifecycle and Runnable",
+        "Synchronisation and volatile",
+        "Executors and thread pools"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Practical concerns",
+       "subtopics": [
+        "Resource leaks and closing",
+        "Immutability and thread safety",
+        "Debugging concurrent code"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs204",
+   "code": "CS204",
+   "name": "Java Programming Laboratory",
+   "termId": "sem-2",
+   "credits": 2,
+   "kind": "core",
+   "subjectGroup": "Laboratory",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Set up and run a Java project with a build tool.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Implement classes, interfaces and collections to a specification.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Test and debug programs systematically.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Toolchain and Syntax Practice",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Environment",
+       "subtopics": [
+        "Installing the JDK and an editor",
+        "Compiling and running from the command line",
+        "Packages and directory layout"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Warm up programs",
+       "subtopics": [
+        "Loops and conditionals",
+        "Arrays and strings",
+        "Console input and output"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Style",
+       "subtopics": [
+        "Naming and formatting conventions",
+        "Javadoc comments",
+        "Reading compiler errors"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Object Modelling Exercises",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Classes",
+       "subtopics": [
+        "Designing a class from a problem statement",
+        "Getters, setters and invariants",
+        "Static counters"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Inheritance",
+       "subtopics": [
+        "Base and derived classes",
+        "Overriding methods",
+        "Abstract classes and interfaces"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Contracts",
+       "subtopics": [
+        "Implementing equals and hashCode",
+        "Comparable and Comparator",
+        "Immutability"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Collections and Files",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Collections",
+       "subtopics": [
+        "List and Map exercises",
+        "Iterators and sorting",
+        "Generics in practice"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Exceptions",
+       "subtopics": [
+        "Validating input",
+        "Custom exception types",
+        "Resource handling"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Persistence",
+       "subtopics": [
+        "Reading a CSV file",
+        "Writing a report",
+        "Serialising objects"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Mini Project",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Design",
+       "subtopics": [
+        "Problem statement and scope",
+        "Class and package diagram",
+        "Test plan"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Build",
+       "subtopics": [
+        "Implementing incrementally",
+        "Version control hygiene",
+        "Code review checklist"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Demonstrate",
+       "subtopics": [
+        "Running a scripted demo",
+        "Explaining design decisions",
+        "Reflection on what broke"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "math201",
+   "code": "MATH201",
+   "name": "Engineering Mathematics II",
+   "termId": "sem-2",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Mathematics",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Solve first and higher order ordinary differential equations.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Use Laplace transforms and Fourier series in engineering problems.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Apply numerical methods to solve equations and integrate data.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Ordinary Differential Equations",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "First order equations",
+       "subtopics": [
+        "Variable separable and homogeneous forms",
+        "Linear equations and integrating factors",
+        "Exact equations and applications to circuits"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Higher order linear equations",
+       "subtopics": [
+        "Complementary function and particular integral",
+        "Method of undetermined coefficients",
+        "Variation of parameters"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Engineering applications",
+       "subtopics": [
+        "Simple harmonic motion and damped oscillations",
+        "Beam deflection and LCR circuits",
+        "Modelling growth and decay"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Laplace Transforms",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Transform and inverse",
+       "subtopics": [
+        "Definition and standard transforms",
+        "First shifting theorem and scaling",
+        "Inverse transforms by partial fractions"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Operational properties",
+       "subtopics": [
+        "Transforms of derivatives and integrals",
+        "Convolution theorem",
+        "Unit step and Dirac delta functions"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Solving equations",
+       "subtopics": [
+        "Initial value problems via Laplace",
+        "Simultaneous differential equations",
+        "Transfer functions in control"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Fourier Series and Partial Differential Equations",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Fourier series",
+       "subtopics": [
+        "Periodic functions and Euler formulae",
+        "Even and odd symmetry, half range series",
+        "Harmonic analysis and spectra"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Partial differential equations",
+       "subtopics": [
+        "Formation and classification",
+        "Separation of variables",
+        "One dimensional wave and heat equations"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Boundary value problems",
+       "subtopics": [
+        "Dirichlet and Neumann conditions",
+        "Steady state heat conduction",
+        "Vibrating string modes"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Numerical Methods",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Root finding",
+       "subtopics": [
+        "Bisection and false position",
+        "Newton-Raphson and convergence",
+        "Fixed point iteration"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Interpolation and curve fitting",
+       "subtopics": [
+        "Newton forward and backward differences",
+        "Lagrange interpolation",
+        "Least squares fitting"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Numerical calculus",
+       "subtopics": [
+        "Trapezoidal and Simpson rules",
+        "Runge-Kutta methods",
+        "Error and stability considerations"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "me203",
+   "code": "ME203",
+   "name": "Engineering Mechanics",
+   "termId": "sem-2",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Engineering Sciences",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Resolve forces and analyse equilibrium of particles and rigid bodies.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Analyse friction, trusses and frames.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Compute centroids, moments of inertia and rigid body motion.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Statics of Particles",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Force systems",
+       "subtopics": [
+        "Scalars, vectors and resultants",
+        "Resolution into components",
+        "Equilibrium of concurrent forces"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Moments and couples",
+       "subtopics": [
+        "Moment of a force about a point",
+        "Couple and equivalent systems",
+        "Free body diagrams"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Equilibrium of rigid bodies",
+       "subtopics": [
+        "Support reactions",
+        "Two and three force members",
+        "Distributed loads and centroids of load"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Friction and Trusses",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Friction",
+       "subtopics": [
+        "Laws of dry friction",
+        "Wedges, screws and belts",
+        "Rolling resistance"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Trusses",
+       "subtopics": [
+        "Method of joints",
+        "Method of sections",
+        "Zero force members and determinacy"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Frames and machines",
+       "subtopics": [
+        "Multi force members",
+        "Internal forces at connections",
+        "Practical machine analysis"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Centroid and Moment of Inertia",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Centroids",
+       "subtopics": [
+        "Centroid of lines, areas and volumes",
+        "Composite sections",
+        "Pappus theorems"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Second moments",
+       "subtopics": [
+        "Parallel and perpendicular axis theorems",
+        "Radius of gyration",
+        "Principal moments and products of inertia"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Applications",
+       "subtopics": [
+        "Bending stress and section modulus",
+        "Beam selection",
+        "Mass moments of rotating parts"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Dynamics",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Kinematics",
+       "subtopics": [
+        "Rectilinear and curvilinear motion",
+        "Projectiles and relative motion",
+        "Normal and tangential components"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Kinetics",
+       "subtopics": [
+        "Newton second law and D Alembert principle",
+        "Work energy theorem",
+        "Impulse momentum and collisions"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Rigid body motion",
+       "subtopics": [
+        "Rotation about a fixed axis",
+        "Plane motion of rigid bodies",
+        "Balancing and vibration basics"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs301",
+   "code": "CS301",
+   "name": "Data Structures",
+   "termId": "sem-3",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Choose data structures by asymptotic cost, not by habit.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Implement lists, stacks, queues, trees and hash tables.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Traverse and query graphs, and select appropriate sorts.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Linear Structures and Complexity",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Arrays and linked lists",
+       "subtopics": [
+        "Single, double and circular lists",
+        "Insertion, deletion and traversal cost",
+        "Sentinel nodes and boundary cases"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Asymptotic analysis",
+       "subtopics": [
+        "Big-O, Big-Omega and Big-Theta",
+        "Best, average and worst case",
+        "Amortised analysis of array growth"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Abstract data types",
+       "subtopics": [
+        "Interface versus implementation",
+        "Choosing a representation",
+        "Cost of abstraction in practice"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Stacks, Queues and Recursion",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Stacks",
+       "subtopics": [
+        "Array and linked implementations",
+        "Balanced brackets and evaluation of expressions",
+        "Backtracking with an explicit stack"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Queues",
+       "subtopics": [
+        "Circular queues and overflow conditions",
+        "Deques and priority queues",
+        "Breadth-first traversal via a queue"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Recursion",
+       "subtopics": [
+        "Base case and recursive case",
+        "Recursion versus iteration and stack cost",
+        "Tail recursion and memoisation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Trees and Heaps",
+     "hours": 12,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Binary trees",
+       "subtopics": [
+        "Traversals: inorder, preorder, postorder",
+        "Height, depth and balance",
+        "Iterative and level order traversal"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Binary search trees",
+       "subtopics": [
+        "Search, insert and delete cases",
+        "Degenerate trees and their cost",
+        "Self balancing idea: AVL rotations"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Heaps and priority",
+       "subtopics": [
+        "Heap property and array layout",
+        "Heapify and build-heap cost",
+        "Heap sort and k-way merging"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Graphs, Hashing and Sorting",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Graphs",
+       "subtopics": [
+        "Adjacency matrix and adjacency list",
+        "BFS and DFS applications",
+        "Topological order and connectivity"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Hashing",
+       "subtopics": [
+        "Hash functions and load factor",
+        "Collision resolution: chaining and open addressing",
+        "Rehashing and worst case behaviour"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Sorting",
+       "subtopics": [
+        "Comparison sorts and their lower bound",
+        "Quick sort partitioning and pivots",
+        "Merge sort, counting sort and stability"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs302",
+   "code": "CS302",
+   "name": "Digital Logic Design",
+   "termId": "sem-3",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Minimise Boolean functions with Karnaugh maps and algebra.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Design combinational and sequential circuits from a specification.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain memory organisation and programmable logic.",
+     "bloom": "understand"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Boolean Algebra and Minimisation",
+     "hours": 9,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Number systems",
+       "subtopics": [
+        "Binary, octal, hexadecimal and conversion",
+        "Signed representations and range",
+        "BCD and Gray code"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Boolean algebra",
+       "subtopics": [
+        "Postulates, duality and De Morgan laws",
+        "Canonical and standard forms",
+        "SOP and POS simplification"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Karnaugh maps",
+       "subtopics": [
+        "Two to five variable maps",
+        "Don't care conditions",
+        "Quine-McCluskey idea and limits"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Combinational Circuits",
+     "hours": 9,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Building blocks",
+       "subtopics": [
+        "Decoders and encoders",
+        "Multiplexers and demultiplexers",
+        "Comparators and parity generators"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Arithmetic circuits",
+       "subtopics": [
+        "Half and full adders",
+        "Ripple carry and carry lookahead adders",
+        "Subtractors and BCD adders"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Hazards and timing",
+       "subtopics": [
+        "Static and dynamic hazards",
+        "Propagation delay and critical path",
+        "Practical fan-out limits"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Sequential Circuits",
+     "hours": 9,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Latches and flip-flops",
+       "subtopics": [
+        "SR, D, JK and T flip-flops",
+        "Level versus edge triggering",
+        "Race around condition"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Counters and registers",
+       "subtopics": [
+        "Asynchronous and synchronous counters",
+        "Modulo-N design",
+        "Shift registers and ring counters"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Finite state machines",
+       "subtopics": [
+        "Mealy and Moore models",
+        "State diagrams, tables and reduction",
+        "Designing a sequence detector"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Memory and Programmable Logic",
+     "hours": 9,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Semiconductor memory",
+       "subtopics": [
+        "ROM, PROM, EPROM and EEPROM",
+        "SRAM and DRAM cells",
+        "Memory expansion and addressing"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Programmable devices",
+       "subtopics": [
+        "PLA, PAL and GAL",
+        "CPLD and FPGA overview",
+        "When programmable logic beats fixed gates"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Design practice",
+       "subtopics": [
+        "Datasheet reading",
+        "Timing diagrams and setup/hold",
+        "Simulation before breadboarding"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs304",
+   "code": "CS304",
+   "name": "Computer Organization and Architecture",
+   "termId": "sem-3",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain the instruction set and addressing modes of a simple machine.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Trace arithmetic, control and pipelining through the datapath.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Reason about memory hierarchy and I/O performance.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Instruction Sets and Addressing",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Machine model",
+       "subtopics": [
+        "Von Neumann and Harvard views",
+        "Registers, ALU and buses",
+        "Instruction formats"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Addressing modes",
+       "subtopics": [
+        "Immediate, direct and indirect",
+        "Indexed, base relative and stack",
+        "Effective address calculation"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Instruction execution",
+       "subtopics": [
+        "Fetch decode execute cycle",
+        "Micro-operations and control signals",
+        "RISC versus CISC trade offs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Arithmetic and the ALU",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Integer arithmetic",
+       "subtopics": [
+        "Addition, subtraction and overflow",
+        "Booth multiplication",
+        "Restoring and non-restoring division"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Floating point",
+       "subtopics": [
+        "IEEE 754 representation",
+        "Rounding and special values",
+        "Floating point add and multiply steps"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "ALU design",
+       "subtopics": [
+        "Functional units and multiplexing",
+        "Status flags and condition codes",
+        "Cost of width and speed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Control and Pipelining",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Control unit",
+       "subtopics": [
+        "Hardwired and microprogrammed control",
+        "Microinstruction sequencing",
+        "Control store trade offs"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Pipelining",
+       "subtopics": [
+        "Five stage pipeline and ideal throughput",
+        "Structural, data and control hazards",
+        "Forwarding, stalls and branch prediction"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Parallelism",
+       "subtopics": [
+        "Instruction level parallelism",
+        "Superscalar and out of order idea",
+        "Multicore and cache coherence basics"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Memory Hierarchy and I/O",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Cache",
+       "subtopics": [
+        "Locality and hit rate",
+        "Direct mapped, set associative and fully associative",
+        "Replacement and write policies"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Virtual memory",
+       "subtopics": [
+        "Paging and page tables",
+        "TLB and address translation",
+        "Thrashing and working set"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "I/O and storage",
+       "subtopics": [
+        "Programmed, interrupt driven and DMA",
+        "Disk geometry and access time",
+        "SSD characteristics and endurance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs305",
+   "code": "CS305",
+   "name": "Data Structures Laboratory",
+   "termId": "sem-3",
+   "credits": 2,
+   "kind": "core",
+   "subjectGroup": "Laboratory",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Implement and test core data structures from scratch.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Measure and explain the cost of an implementation.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Choose a structure for a stated workload.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Arrays and Lists",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Dynamic array",
+       "subtopics": [
+        "Grow and shrink policy",
+        "Amortised cost measurement",
+        "Boundary tests"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Linked list",
+       "subtopics": [
+        "Insert and delete at head, tail and middle",
+        "Reversal and cycle detection",
+        "Memory hygiene"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Testing",
+       "subtopics": [
+        "Unit tests for edge cases",
+        "Invariant checks",
+        "Benchmark harness"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Stacks, Queues and Recursion",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Stack applications",
+       "subtopics": [
+        "Infix to postfix",
+        "Balanced delimiters",
+        "Depth first search"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Queue applications",
+       "subtopics": [
+        "Circular buffer",
+        "Level order traversal",
+        "Task scheduling simulation"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Recursion",
+       "subtopics": [
+        "Recursive versus iterative timing",
+        "Memoised fibonacci",
+        "Tower of Hanoi trace"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Trees",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Binary search tree",
+       "subtopics": [
+        "Insert, search and delete",
+        "Traversal output verification",
+        "Degenerate input handling"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Balanced tree",
+       "subtopics": [
+        "AVL rotation cases",
+        "Height verification",
+        "Comparison against BST"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Heap",
+       "subtopics": [
+        "Build heap and extract",
+        "Heap sort",
+        "Priority queue use case"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Graphs and Hashing",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Graph representation",
+       "subtopics": [
+        "Build adjacency list from input",
+        "BFS and DFS order",
+        "Connected components"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Hashing",
+       "subtopics": [
+        "Chaining and open addressing",
+        "Load factor experiment",
+        "Worst case demonstration"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Report",
+       "subtopics": [
+        "Cost table for each structure",
+        "When each structure wins",
+        "Lessons from failures"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "math303",
+   "code": "MATH303",
+   "name": "Discrete Mathematics",
+   "termId": "sem-3",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Mathematics",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Construct and critique elementary proofs.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Count, and solve recurrence relations.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Reason about graphs and algebraic structures.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Logic and Proof",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Propositional logic",
+       "subtopics": [
+        "Connectives and truth tables",
+        "Tautology, contradiction and equivalence",
+        "Normal forms and satisfiability"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Predicates and quantifiers",
+       "subtopics": [
+        "Universal and existential statements",
+        "Nested quantifiers and negations",
+        "Translating English to logic"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Proof techniques",
+       "subtopics": [
+        "Direct proof and contraposition",
+        "Contradiction and pigeonhole principle",
+        "Mathematical induction and strong induction"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Sets, Relations and Functions",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Sets and counting",
+       "subtopics": [
+        "Set operations and identities",
+        "Cartesian products and power sets",
+        "Inclusion-exclusion"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Relations",
+       "subtopics": [
+        "Reflexive, symmetric and transitive properties",
+        "Equivalence relations and partitions",
+        "Partial orders and Hasse diagrams"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Functions",
+       "subtopics": [
+        "Injection, surjection and bijection",
+        "Pigeonhole consequences",
+        "Composition and inverse functions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Counting and Recurrences",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Counting",
+       "subtopics": [
+        "Permutations and combinations with repetition",
+        "Binomial and multinomial theorems",
+        "Derangements and inclusion-exclusion"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Recurrence relations",
+       "subtopics": [
+        "Modelling with recurrences",
+        "Iteration and the master theorem",
+        "Linear homogeneous recurrences"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Generating functions",
+       "subtopics": [
+        "Formal power series",
+        "Solving recurrences with generating functions",
+        "Applications to counting problems"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Graphs and Algebraic Structures",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Graph theory",
+       "subtopics": [
+        "Degree, paths, cycles and connectivity",
+        "Euler and Hamiltonian graphs",
+        "Trees, spanning trees and colouring"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Groups and rings",
+       "subtopics": [
+        "Group axioms and examples",
+        "Subgroups, cosets and Lagrange theorem",
+        "Rings and fields overview"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Applications",
+       "subtopics": [
+        "Hashing and modular arithmetic",
+        "Error detecting codes",
+        "Scheduling and matching intuition"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs401",
+   "code": "CS401",
+   "name": "Design and Analysis of Algorithms",
+   "termId": "sem-4",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Analyse recursive algorithms with recurrences.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Apply greedy, divide and conquer and dynamic programming strategies.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Classify problems by complexity and recognise intractability.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Analysis Foundations",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Cost models",
+       "subtopics": [
+        "RAM model and primitive operations",
+        "Recurrences via substitution",
+        "Master theorem cases with examples"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Divide and conquer",
+       "subtopics": [
+        "Merge sort and quick sort analysis",
+        "Binary search and lower bounds",
+        "Closest pair of points"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Correctness",
+       "subtopics": [
+        "Loop invariants",
+        "Proof by induction on recursion",
+        "Adversarial lower bound arguments"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Greedy Algorithms",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Greedy choice property",
+       "subtopics": [
+        "When local choice is safe",
+        "Exchange argument",
+        "Failure cases of naive greedy"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Classic problems",
+       "subtopics": [
+        "Interval scheduling",
+        "Huffman coding",
+        "Fractional knapsack"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Graph greedy",
+       "subtopics": [
+        "Minimum spanning tree: Prim and Kruskal",
+        "Union find and cycle detection",
+        "Dijkstra and why negative edges break it"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Dynamic Programming",
+     "hours": 12,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Formulation",
+       "subtopics": [
+        "Optimal substructure and overlapping subproblems",
+        "Top down memoisation",
+        "Bottom up tabulation and space reduction"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Sequence problems",
+       "subtopics": [
+        "Longest common subsequence",
+        "Edit distance",
+        "Longest increasing subsequence"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Optimisation problems",
+       "subtopics": [
+        "0/1 knapsack",
+        "Matrix chain multiplication",
+        "Floyd-Warshall and all pairs shortest paths"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Complexity Classes",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Tractability",
+       "subtopics": [
+        "Polynomial versus exponential",
+        "Decision, search and optimisation views",
+        "Reductions between problems"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "NP and beyond",
+       "subtopics": [
+        "P, NP, co-NP and NP-complete",
+        "Cook-Levin theorem idea",
+        "NP-hard in practice"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Coping strategies",
+       "subtopics": [
+        "Approximation guarantees",
+        "Branch and bound",
+        "Heuristics, and stating what is not guaranteed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs402",
+   "code": "CS402",
+   "name": "Operating Systems",
+   "termId": "sem-4",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain processes, threads and scheduling decisions.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Reason about synchronisation, deadlock and memory management.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Compare file system and I/O policies.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Processes and Scheduling",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Process model",
+       "subtopics": [
+        "Process states and PCB",
+        "Context switch cost",
+        "Process creation and termination"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Threads",
+       "subtopics": [
+        "User versus kernel threads",
+        "Shared address space and race risk",
+        "Thread pools"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Scheduling",
+       "subtopics": [
+        "FCFS, SJF, round robin and priority",
+        "Response time versus throughput",
+        "Starvation and ageing, multilevel queues"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Synchronisation and Deadlock",
+     "hours": 12,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Critical sections",
+       "subtopics": [
+        "Race conditions",
+        "Mutual exclusion with test and set",
+        "Peterson algorithm and hardware support"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Classical problems",
+       "subtopics": [
+        "Producer consumer with semaphores",
+        "Readers writers",
+        "Dining philosophers"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Deadlock",
+       "subtopics": [
+        "Four necessary conditions",
+        "Resource allocation graphs",
+        "Prevention, avoidance and Banker algorithm"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Memory Management",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Allocation",
+       "subtopics": [
+        "Contiguous allocation and fragmentation",
+        "Paging and page tables",
+        "Segmentation and combined schemes"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Virtual memory",
+       "subtopics": [
+        "Demand paging and page faults",
+        "Page replacement: FIFO, LRU, optimal",
+        "Belady anomaly and working set"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Thrashing",
+       "subtopics": [
+        "Cause and symptoms",
+        "Working set and page fault frequency",
+        "Allocation policy trade offs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "File Systems and I/O",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Files",
+       "subtopics": [
+        "Attributes, operations and access methods",
+        "Directory structures",
+        "Allocation: contiguous, linked and indexed"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Disk scheduling",
+       "subtopics": [
+        "FCFS, SSTF, SCAN and C-SCAN",
+        "Seek versus rotational latency",
+        "SSD and scheduling irrelevance"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Protection and security",
+       "subtopics": [
+        "Access control lists",
+        "Permissions and privilege",
+        "Common OS level attacks"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs403",
+   "code": "CS403",
+   "name": "Database Management Systems",
+   "termId": "sem-4",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Design relational schemas from requirements using normalisation.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Write relational algebra and SQL queries, including joins and aggregates.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain transactions, concurrency control and recovery.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Relational Model and Design",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Modeling",
+       "subtopics": [
+        "Entities, attributes and relationships",
+        "ER to relational mapping",
+        "Cardinality and participation constraints"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Relational model",
+       "subtopics": [
+        "Relations, keys and integrity constraints",
+        "Relational algebra operators",
+        "Mapping queries to algebra"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Normalisation",
+       "subtopics": [
+        "Functional dependencies and closure",
+        "1NF to BCNF decomposition",
+        "Lossless join and dependency preservation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "SQL and Query Processing",
+     "hours": 12,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "SQL basics",
+       "subtopics": [
+        "DDL, DML and constraints",
+        "Joins, subqueries and set operations",
+        "Aggregates, group by and having"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Advanced SQL",
+       "subtopics": [
+        "Views and materialisation",
+        "Triggers and stored procedures",
+        "Window functions and CTEs"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Query processing",
+       "subtopics": [
+        "Parsing and algebra trees",
+        "Cost based join ordering",
+        "Index use: B+ tree scan versus full scan"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Transactions and Concurrency",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Transactions",
+       "subtopics": [
+        "ACID properties",
+        "Schedules and serialisability",
+        "Conflict and view serialisability"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Concurrency control",
+       "subtopics": [
+        "Two phase locking and lock modes",
+        "Deadlock detection and prevention",
+        "Timestamp ordering and optimistic control"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Recovery",
+       "subtopics": [
+        "Write ahead logging",
+        "Checkpoints and undo redo",
+        "Media failure and backups"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Storage and Modern Data",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Storage engine",
+       "subtopics": [
+        "Pages, records and slotted layout",
+        "B+ tree and hash indexes",
+        "Index selection trade offs"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Distributed data",
+       "subtopics": [
+        "Replication and sharding basics",
+        "CAP trade offs",
+        "Consistency models in practice"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Beyond relational",
+       "subtopics": [
+        "Document and key value stores",
+        "When denormalising is correct",
+        "Choosing a store for a workload"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs404",
+   "code": "CS404",
+   "name": "Microprocessors and Microcontrollers",
+   "termId": "sem-4",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Describe the architecture of a 32 bit processor and a microcontroller.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Write and debug assembly level programs.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Interface peripherals to a microcontroller.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Processor Architecture",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Core",
+       "subtopics": [
+        "Register file and ALU organisation",
+        "Instruction formats and encoding",
+        "Exception and interrupt vectoring"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Pipelining in real cores",
+       "subtopics": [
+        "Stage behaviour and hazards",
+        "Cache interaction",
+        "Measuring cycles per instruction"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Memory and buses",
+       "subtopics": [
+        "Address decoding",
+        "Bus protocols and wait states",
+        "Memory mapped I/O"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Assembly Programming",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Instruction set",
+       "subtopics": [
+        "Data movement and arithmetic",
+        "Branching and loops",
+        "Stack and subroutine calls"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Bit manipulation",
+       "subtopics": [
+        "Masks, shifts and toggles",
+        "Packed data handling",
+        "Fixed point arithmetic"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Debugging",
+       "subtopics": [
+        "Single stepping and breakpoints",
+        "Reading a disassembly",
+        "Timing measurement"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Microcontroller Peripherals",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "GPIO and timers",
+       "subtopics": [
+        "Pin configuration",
+        "Polling versus interrupts",
+        "PWM generation"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Serial interfaces",
+       "subtopics": [
+        "UART framing and baud rate",
+        "SPI and I2C differences",
+        "Sensor integration"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Converters",
+       "subtopics": [
+        "ADC resolution and sampling",
+        "Noise and filtering",
+        "DAC output basics"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Embedded Systems Practice",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Firmware structure",
+       "subtopics": [
+        "Superloop versus RTOS",
+        "Interrupt service routines",
+        "Watchdog and brownout"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Power",
+       "subtopics": [
+        "Sleep modes",
+        "Duty cycling",
+        "Battery budget calculation"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Deployment",
+       "subtopics": [
+        "Flashing and bootloaders",
+        "Field update risks",
+        "Logging with limited memory"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs405",
+   "code": "CS405",
+   "name": "Database Laboratory",
+   "termId": "sem-4",
+   "credits": 2,
+   "kind": "core",
+   "subjectGroup": "Laboratory",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Create schemas and constraints that match a specification.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Write correct and readable SQL for real questions.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Demonstrate transactions and measure query plans.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Schema Design",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Modelling",
+       "subtopics": [
+        "Draw an ER diagram",
+        "Map to tables with keys",
+        "Constraint checklist"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "DDL",
+       "subtopics": [
+        "Create, alter and drop",
+        "Foreign keys and cascading rules",
+        "Seed data"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Normalisation",
+       "subtopics": [
+        "Find functional dependencies",
+        "Decompose to 3NF and BCNF",
+        "Verify lossless join"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Query Practice",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Selects and joins",
+       "subtopics": [
+        "Inner, outer and self joins",
+        "Subqueries and exists",
+        "Set operations"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Aggregation",
+       "subtopics": [
+        "Group by and having",
+        "Window functions",
+        "Ranking and running totals"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Views and procedures",
+       "subtopics": [
+        "Create a view",
+        "Parameterised procedure",
+        "Trigger with a stated purpose"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Transactions and Performance",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Transactions",
+       "subtopics": [
+        "Commit and rollback",
+        "Isolation level experiments",
+        "Deadlock reproduction"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Indexes",
+       "subtopics": [
+        "Create and measure",
+        "Composite index column order",
+        "Index that hurts writes"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Plans",
+       "subtopics": [
+        "Read a query plan",
+        "Full scan versus index scan",
+        "Rewrite a slow query"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Project",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Design review",
+       "subtopics": [
+        "Schema justification",
+        "Sample queries",
+        "Test data design"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Build",
+       "subtopics": [
+        "Incremental implementation",
+        "Error handling",
+        "Data integrity"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Report",
+       "subtopics": [
+        "Query timings",
+        "Known limitations",
+        "What a production system would need"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs501",
+   "code": "CS501",
+   "name": "Computer Networks",
+   "termId": "sem-5",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain layered network architecture and protocol duties.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Analyse addressing, routing and transport behaviour.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Reason about congestion, reliability and network security basics.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Foundations and Link Layer",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Layers and models",
+       "subtopics": [
+        "OSI and TCP/IP comparison",
+        "Encapsulation and PDUs",
+        "Where each function belongs"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Link layer",
+       "subtopics": [
+        "Framing and error detection",
+        "MAC addressing and ARP",
+        "Ethernet switching and VLANs"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Physical realities",
+       "subtopics": [
+        "Bandwidth, delay and jitter",
+        "Shannon capacity",
+        "Media and duplex mismatch symptoms"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Network and Transport",
+     "hours": 12,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "IP",
+       "subtopics": [
+        "IPv4 header and fragmentation",
+        "Subnetting and CIDR",
+        "IPv6 addressing and transition"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Routing",
+       "subtopics": [
+        "Distance vector and link state",
+        "OSPF and BGP roles",
+        "Longest prefix match and forwarding"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Transport",
+       "subtopics": [
+        "UDP characteristics",
+        "TCP handshake, sequence numbers and retransmission",
+        "Flow control, congestion control and fairness"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Applications and Performance",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Application protocols",
+       "subtopics": [
+        "HTTP versions and caching",
+        "DNS resolution path",
+        "TLS handshake overview"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Performance",
+       "subtopics": [
+        "Bandwidth-delay product",
+        "Queueing and buffer bloat",
+        "Measuring throughput and latency"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Troubleshooting",
+       "subtopics": [
+        "Reading a packet capture",
+        "Interpreting traceroute",
+        "Common misconfigurations"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Security Fundamentals",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Threats",
+       "subtopics": [
+        "Eavesdropping and spoofing",
+        "Denial of service shapes",
+        "Social engineering entry points"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Defences",
+       "subtopics": [
+        "Firewalls and ACLs",
+        "TLS and certificate validation",
+        "VPN and tunnelling"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Practice",
+       "subtopics": [
+        "Least privilege for services",
+        "Patching and exposure",
+        "Logging what matters"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs502",
+   "code": "CS502",
+   "name": "Software Engineering",
+   "termId": "sem-5",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Elicit and specify requirements that can be tested.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Choose a process model and plan work accordingly.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Design, review and test software with justified trade offs.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Process and Requirements",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Process models",
+       "subtopics": [
+        "Waterfall, iterative and agile",
+        "When each model fails",
+        "Estimation and buffers"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Requirements",
+       "subtopics": [
+        "Functional and non functional",
+        "Use cases and user stories",
+        "Acceptance criteria that are testable"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Change",
+       "subtopics": [
+        "Traceability",
+        "Prioritisation and scope control",
+        "Requirements smells"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Design",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Architecture",
+       "subtopics": [
+        "Layered, modular and event driven styles",
+        "Coupling and cohesion",
+        "Documenting an architecture decision"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Detailed design",
+       "subtopics": [
+        "SOLID principles in context",
+        "Design patterns with justification",
+        "Avoiding speculative generality"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Data design",
+       "subtopics": [
+        "Schema evolution",
+        "Validation boundaries",
+        "Consistency requirements"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Quality and Testing",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Test levels",
+       "subtopics": [
+        "Unit, integration and system",
+        "Boundary and equivalence testing",
+        "Regression suites"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Review",
+       "subtopics": [
+        "Code review checklists",
+        "Static analysis and linting",
+        "Defect taxonomy"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Quality attributes",
+       "subtopics": [
+        "Performance and load testing",
+        "Reliability and failure injection",
+        "Maintainability measures"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Delivery and Maintenance",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Configuration",
+       "subtopics": [
+        "Version control policy",
+        "Branching and release tags",
+        "Dependency pinning"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Deployment",
+       "subtopics": [
+        "Environments and promotion",
+        "Feature flags",
+        "Rollback plans"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Operations",
+       "subtopics": [
+        "Monitoring and alerting",
+        "Incident post mortems",
+        "Technical debt management"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs503",
+   "code": "CS503",
+   "name": "Theory of Computation",
+   "termId": "sem-5",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Construct automata and regular expressions for languages.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Prove languages non regular and identify grammar classes.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain decidability and the limits of computation.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Finite Automata",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "DFA and NFA",
+       "subtopics": [
+        "Deterministic design from a description",
+        "Nondeterminism and subset construction",
+        "Minimisation"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Regular expressions",
+       "subtopics": [
+        "Syntax and semantics",
+        "Thompson construction",
+        "Arden theorem and equations"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Pumping lemma",
+       "subtopics": [
+        "Statement and use",
+        "Non regular examples",
+        "Closure properties"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Grammars and Pushdown Automata",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Context free grammars",
+       "subtopics": [
+        "Derivations and parse trees",
+        "Ambiguity",
+        "Simplification and normal forms"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Pushdown automata",
+       "subtopics": [
+        "Acceptance by final state and empty stack",
+        "Deterministic versus nondeterministic PDA",
+        "CFG to PDA construction"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Properties",
+       "subtopics": [
+        "Pumping lemma for CFLs",
+        "Closure and decision properties",
+        "Non context free examples"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Turing Machines",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Model",
+       "subtopics": [
+        "Tape, transitions and configurations",
+        "Variants and equivalence",
+        "Encoding problems as languages"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Computability",
+       "subtopics": [
+        "Recursive and recursively enumerable languages",
+        "Universal machine",
+        "Halting problem proof"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Reductions",
+       "subtopics": [
+        "Mapping reductions",
+        "Undecidable consequences",
+        "Rice theorem idea"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Complexity",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Time and space classes",
+       "subtopics": [
+        "P, NP and PSPACE",
+        "Certificates and verification",
+        "Space versus time"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Completeness",
+       "subtopics": [
+        "Polynomial time reductions",
+        "SAT and 3-SAT",
+        "Proving a new problem NP-complete"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Frontiers",
+       "subtopics": [
+        "Approximation and parameterised complexity",
+        "Randomised classes",
+        "Open questions honestly stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs504",
+   "code": "CS504",
+   "name": "Web Technologies",
+   "termId": "sem-5",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Build accessible, semantic pages with modern CSS and JavaScript.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Implement a REST API with validation and error handling.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain sessions, authentication and browser security boundaries.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Browser Platform",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "HTML and semantics",
+       "subtopics": [
+        "Document structure and landmarks",
+        "Forms and validation attributes",
+        "Accessibility basics: labels, focus and contrast"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "CSS layout",
+       "subtopics": [
+        "Box model and flow",
+        "Flexbox and grid",
+        "Responsive design and breakpoints"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "JavaScript in the browser",
+       "subtopics": [
+        "DOM APIs and events",
+        "Fetch and async",
+        "Modules and bundling"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Server Side",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "HTTP contract",
+       "subtopics": [
+        "Methods, status codes and headers",
+        "Content negotiation",
+        "Caching headers"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "API design",
+       "subtopics": [
+        "Resource naming and idempotency",
+        "Validation and error shapes",
+        "Pagination and filtering"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Data access",
+       "subtopics": [
+        "Connection handling",
+        "Transactions around requests",
+        "Migrations"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Identity and Security",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Sessions",
+       "subtopics": [
+        "Cookies and flags",
+        "Server sessions versus tokens",
+        "Session fixation and rotation"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Authentication",
+       "subtopics": [
+        "Password storage and hashing",
+        "OAuth flows at a glance",
+        "Role checks on the server, never the client"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Web threats",
+       "subtopics": [
+        "XSS and output encoding",
+        "CSRF and same site cookies",
+        "Injection and parameterised queries"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Delivery",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Build and deploy",
+       "subtopics": [
+        "Static versus server rendering",
+        "Environment configuration",
+        "CI pipeline stages"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Performance",
+       "subtopics": [
+        "Critical path and payload size",
+        "Caching layers",
+        "Measuring with real user data"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Operations",
+       "subtopics": [
+        "Structured logging",
+        "Health checks",
+        "Feature flags and rollback"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs505",
+   "code": "CS505",
+   "name": "Networks Laboratory",
+   "termId": "sem-5",
+   "credits": 2,
+   "kind": "core",
+   "subjectGroup": "Laboratory",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Capture and interpret real traffic.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Configure addressing, switching and routing.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Build and test a small client server application.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Traffic Analysis",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Capture",
+       "subtopics": [
+        "Installing a sniffer",
+        "Filters for a specific host",
+        "Reading TCP streams"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Protocol walkthrough",
+       "subtopics": [
+        "DNS query and response",
+        "TCP handshake and teardown",
+        "HTTP request and response"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Findings",
+       "subtopics": [
+        "Latency sources",
+        "Retransmission diagnosis",
+        "Reporting evidence, not guesses"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Configuration",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Addressing",
+       "subtopics": [
+        "Subnet planning",
+        "Static and DHCP configuration",
+        "Verifying with ping and arp"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Switching",
+       "subtopics": [
+        "MAC table observation",
+        "VLAN separation",
+        "Loop and broadcast behaviour"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Routing",
+       "subtopics": [
+        "Static routes",
+        "Traceroute interpretation",
+        "Default gateway failure modes"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Sockets",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "TCP",
+       "subtopics": [
+        "Echo server and client",
+        "Handling partial reads",
+        "Graceful shutdown"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "UDP",
+       "subtopics": [
+        "Datagram server",
+        "Retransmission by hand",
+        "When UDP is the right choice"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Concurrency",
+       "subtopics": [
+        "One thread per connection",
+        "Event loop alternative",
+        "Load measurement"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Security Lab",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "TLS",
+       "subtopics": [
+        "Certificate inspection",
+        "Handshake failure causes",
+        "Pinning risks"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Exposure",
+       "subtopics": [
+        "Port scanning your own host",
+        "Firewall rules",
+        "Service banner leakage"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Report",
+       "subtopics": [
+        "Evidence and method",
+        "Remediation steps",
+        "Residual risk"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs601",
+   "code": "CS601",
+   "name": "Compiler Design",
+   "termId": "sem-6",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain each phase of compilation and the data it produces.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Build lexical and syntax analysers for a small language.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Apply intermediate representation, optimisation and code generation.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Lexical and Syntax Analysis",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Phases",
+       "subtopics": [
+        "Analysis versus synthesis phases",
+        "Symbol table duties",
+        "Error reporting strategy"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Lexing",
+       "subtopics": [
+        "Regular expressions to DFA",
+        "Hand written scanners",
+        "Token buffering and lookahead"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Parsing",
+       "subtopics": [
+        "Top down recursive descent",
+        "LL(1) tables and FIRST/FOLLOW",
+        "Bottom up LR and shift reduce conflicts"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Semantic Analysis",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Attributes",
+       "subtopics": [
+        "Syntax directed definitions",
+        "S attributed and L attributed grammars",
+        "Annotated parse trees"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Type checking",
+       "subtopics": [
+        "Type expressions and inference",
+        "Coercion rules",
+        "Scope and symbol table organisation"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Intermediate code",
+       "subtopics": [
+        "Three address code",
+        "Quadruples and triples",
+        "Control flow translation of loops and conditionals"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Optimisation",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Local optimisation",
+       "subtopics": [
+        "Constant folding and propagation",
+        "Common subexpression elimination",
+        "Dead code elimination"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Control flow",
+       "subtopics": [
+        "Basic blocks and flow graphs",
+        "Data flow equations: reaching definitions",
+        "Live variable analysis"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Loops",
+       "subtopics": [
+        "Dominators and natural loops",
+        "Loop invariant code motion",
+        "Strength reduction"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Code Generation",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Targets",
+       "subtopics": [
+        "Register allocation by graph colouring",
+        "Instruction selection",
+        "Calling conventions"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Runtime",
+       "subtopics": [
+        "Activation records",
+        "Stack frames and parameter passing",
+        "Garbage collection interaction"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Practical compilers",
+       "subtopics": [
+        "JIT versus AOT",
+        "Optimisation levels and correctness",
+        "Debugging generated code"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs602",
+   "code": "CS602",
+   "name": "Computer Graphics and Visualization",
+   "termId": "sem-6",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Apply graphics primitives, transformations and clipping.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Explain the rendering pipeline and shading models.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Model curves, surfaces and visible surface determination.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Primitives and Transformations",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Rasterisation",
+       "subtopics": [
+        "Line drawing: DDA and Bresenham",
+        "Circle and ellipse algorithms",
+        "Aliasing and antialiasing"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Transformations",
+       "subtopics": [
+        "Translation, rotation and scaling in homogeneous form",
+        "Composite matrices and order",
+        "Shear and reflection"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Viewing",
+       "subtopics": [
+        "World to screen coordinates",
+        "Window to viewport mapping",
+        "Clipping: Cohen-Sutherland and Liang-Barsky"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Rendering Pipeline",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "3D pipeline",
+       "subtopics": [
+        "Model, view and projection",
+        "Perspective versus orthographic",
+        "Near and far clipping"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Shading",
+       "subtopics": [
+        "Flat, Gouraud and Phong shading",
+        "Diffuse and specular models",
+        "Light types and attenuation"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Texturing",
+       "subtopics": [
+        "UV mapping",
+        "Filtering and mipmaps",
+        "Transparency and blending"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Curves and Surfaces",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Representation",
+       "subtopics": [
+        "Parametric versus implicit",
+        "Continuity conditions",
+        "Polygon meshes and normals"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Splines",
+       "subtopics": [
+        "Bezier curves and de Casteljau",
+        "B-spline basis and control points",
+        "NURBS overview"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Surfaces",
+       "subtopics": [
+        "Bezier patches",
+        "Subdivision surfaces",
+        "Choosing a representation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Visibility and Interaction",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Hidden surfaces",
+       "subtopics": [
+        "Painter algorithm",
+        "Z-buffer and depth precision",
+        "Back face culling"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Realistic effects",
+       "subtopics": [
+        "Ray tracing intuition",
+        "Shadows and ambient occlusion",
+        "Cost of realism"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Interaction",
+       "subtopics": [
+        "Picking and hit testing",
+        "Camera controls",
+        "Frame rate and responsiveness"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs603",
+   "code": "CS603",
+   "name": "Artificial Intelligence",
+   "termId": "sem-6",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Formulate problems for search and choose an appropriate strategy.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Represent knowledge and reason under uncertainty.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Explain learning and evaluation limits of AI systems.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Search",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Uninformed search",
+       "subtopics": [
+        "State space formulation",
+        "BFS, DFS and iterative deepening",
+        "Completeness and optimality claims"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Informed search",
+       "subtopics": [
+        "Heuristics and admissibility",
+        "A* and consistency",
+        "Greedy best first failure modes"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Adversarial search",
+       "subtopics": [
+        "Minimax with alpha beta pruning",
+        "Evaluation functions",
+        "Games with chance"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Knowledge and Reasoning",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Logic",
+       "subtopics": [
+        "Propositional and first order representation",
+        "Inference and resolution",
+        "Limits of hand written rules"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Planning",
+       "subtopics": [
+        "STRIPS style operators",
+        "Partial order planning",
+        "Scheduling as constraint satisfaction"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Uncertainty",
+       "subtopics": [
+        "Probability basics and Bayes rule",
+        "Bayesian networks and independence",
+        "Decision theory and utility"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Learning",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Supervised learning",
+       "subtopics": [
+        "Features, labels and loss",
+        "Overfitting and validation",
+        "Bias variance trade off"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Unsupervised learning",
+       "subtopics": [
+        "Clustering with k-means",
+        "Dimensionality reduction idea",
+        "Anomaly detection"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Evaluating",
+       "subtopics": [
+        "Confusion matrix and derived metrics",
+        "Class imbalance",
+        "Leakage and dishonest accuracy"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "AI in Practice",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Knowledge representation at scale",
+       "subtopics": [
+        "Ontologies and graphs",
+        "Retrieval augmented generation idea",
+        "Prompt as an interface, not a database"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Ethics and limits",
+       "subtopics": [
+        "Bias sources and audits",
+        "Explainability expectations",
+        "Failure modes in deployment"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Systems",
+       "subtopics": [
+        "Latency and cost budgets",
+        "Human in the loop design",
+        "Logging and evaluation harness"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs604",
+   "code": "CS604",
+   "name": "Data Mining and Warehousing",
+   "termId": "sem-6",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Design a warehouse schema and ETL flow.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Apply association, classification and clustering to data.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Evaluate mined patterns for validity and usefulness.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Warehousing",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Modelling",
+       "subtopics": [
+        "Star and snowflake schemas",
+        "Fact and dimension tables",
+        "Slowly changing dimensions"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "ETL",
+       "subtopics": [
+        "Extraction patterns",
+        "Cleansing and deduplication",
+        "Incremental loads and late data"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "OLAP",
+       "subtopics": [
+        "Cubes, roll up and drill down",
+        "Slice and dice",
+        "Materialised aggregate trade offs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Preprocessing",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Quality",
+       "subtopics": [
+        "Missing values and imputation",
+        "Outliers: detect and decide",
+        "Normalisation and scaling"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Reduction",
+       "subtopics": [
+        "Feature selection versus extraction",
+        "Sampling strategies",
+        "Binning and discretisation"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Exploration",
+       "subtopics": [
+        "Summary statistics",
+        "Correlation is not causation",
+        "Visualisation pitfalls"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Patterns",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Association",
+       "subtopics": [
+        "Support, confidence and lift",
+        "Apriori and FP-growth",
+        "Rules that are true but useless"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Classification",
+       "subtopics": [
+        "Decision trees and pruning",
+        "Naive Bayes and assumptions",
+        "k-NN and distance choice"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Clustering",
+       "subtopics": [
+        "k-means and initialisation",
+        "Hierarchical clustering",
+        "Density based methods"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Evaluation and Society",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Validation",
+       "subtopics": [
+        "Holdout and cross validation",
+        "Metrics for imbalanced data",
+        "Statistical significance of a lift"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Deployment",
+       "subtopics": [
+        "Batch versus streaming scoring",
+        "Monitoring drift",
+        "Retraining policy"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Responsibility",
+       "subtopics": [
+        "Privacy and consent",
+        "Re-identification risk",
+        "Documenting data provenance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs605",
+   "code": "CS605",
+   "name": "AI and Data Laboratory",
+   "termId": "sem-6",
+   "credits": 2,
+   "kind": "core",
+   "subjectGroup": "Laboratory",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Prepare a dataset and justify every transformation.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Train, evaluate and compare models honestly.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Communicate results with appropriate caveats.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Data Preparation",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Profiling",
+       "subtopics": [
+        "Load and inspect",
+        "Missing and duplicate analysis",
+        "Distribution plots"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Cleaning",
+       "subtopics": [
+        "Imputation choices",
+        "Outlier policy",
+        "Leakage checks"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Splitting",
+       "subtopics": [
+        "Train, validation and test",
+        "Stratification",
+        "Group splits for related records"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Classical Models",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Regression and classification",
+       "subtopics": [
+        "Linear and logistic baselines",
+        "Feature scaling effects",
+        "Coefficient interpretation"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Trees and ensembles",
+       "subtopics": [
+        "Decision tree depth control",
+        "Random forest and boosting",
+        "Feature importance caveats"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Comparison",
+       "subtopics": [
+        "Same splits for every model",
+        "Confidence intervals",
+        "Reporting the baseline honestly"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Search and Learning",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Search lab",
+       "subtopics": [
+        "Implement A* on a grid",
+        "Heuristic comparison",
+        "Path quality and node count"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Clustering lab",
+       "subtopics": [
+        "Choose and justify k",
+        "Stability across seeds",
+        "Label the clusters meaningfully"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Error analysis",
+       "subtopics": [
+        "Inspect worst errors",
+        "Hypothesis for each failure",
+        "Next experiment"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Reporting",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Evidence",
+       "subtopics": [
+        "Metric tables",
+        "Plots that are readable",
+        "Reproducible seeds"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Claims",
+       "subtopics": [
+        "What the data supports",
+        "What it does not",
+        "Limitations section"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Delivery",
+       "subtopics": [
+        "Notebook hygiene",
+        "README for reruns",
+        "Demo without exaggeration"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs701",
+   "code": "CS701",
+   "name": "Machine Learning",
+   "termId": "sem-7",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Derive and implement core learning algorithms.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Diagnose underfitting, overfitting and leakage.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Design an evaluation that supports a deployment decision.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Foundations",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Learning problem",
+       "subtopics": [
+        "Hypothesis spaces",
+        "Empirical risk and generalisation",
+        "No free lunch argument"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Linear models",
+       "subtopics": [
+        "Least squares and normal equations",
+        "Regularisation: ridge and lasso",
+        "Gradient descent and learning rate"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Bias and variance",
+       "subtopics": [
+        "Decomposition",
+        "Learning curves",
+        "Regularisation versus more data"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Classification",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Logistic regression",
+       "subtopics": [
+        "Sigmoid and log loss",
+        "Decision boundary and threshold choice",
+        "Multiclass extensions"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Support vector machines",
+       "subtopics": [
+        "Margins and support vectors",
+        "Kernel trick",
+        "Soft margin parameter"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Trees and ensembles",
+       "subtopics": [
+        "Impurity measures and pruning",
+        "Bagging and random forests",
+        "Boosting and margin theory"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Unsupervised and Representation",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Clustering",
+       "subtopics": [
+        "k-means objective and local minima",
+        "Gaussian mixture and EM idea",
+        "Density based clustering"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Dimensionality",
+       "subtopics": [
+        "PCA derivation and variance",
+        "t-SNE caveats",
+        "Autoencoder idea"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Feature engineering",
+       "subtopics": [
+        "Encoding categorical data",
+        "Scaling and pipelines",
+        "Temporal features"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Evaluation and Deployment",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Evaluation",
+       "subtopics": [
+        "Cross validation schemes",
+        "Precision, recall and calibration",
+        "Statistical tests for model comparison"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Production",
+       "subtopics": [
+        "Serving latency",
+        "Drift detection",
+        "Shadow deployment"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Responsibility",
+       "subtopics": [
+        "Fairness metrics and conflicts",
+        "Explainability methods",
+        "Documentation for audit"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs702",
+   "code": "CS702",
+   "name": "Cryptography and Network Security",
+   "termId": "sem-7",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Apply classical and modern ciphers with correct key handling.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Explain public key infrastructure and protocol handshakes.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Identify and fix common application security failures.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Symmetric Cryptography",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Classical",
+       "subtopics": [
+        "Substitution and transposition",
+        "Frequency analysis",
+        "Why classical ciphers fail"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Block ciphers",
+       "subtopics": [
+        "Feistel structure and DES",
+        "AES rounds and key schedule",
+        "Modes: ECB, CBC, CTR, GCM"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Key management",
+       "subtopics": [
+        "Key distribution problem",
+        "Nonces and reuse disasters",
+        "Rotation policy"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Public Key and Hashing",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Asymmetric",
+       "subtopics": [
+        "Modular arithmetic and RSA",
+        "Diffie-Hellman exchange",
+        "Elliptic curves overview"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Hashing",
+       "subtopics": [
+        "Properties and collisions",
+        "SHA-2 and SHA-3",
+        "Password hashing: bcrypt, scrypt, argon2"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Signatures",
+       "subtopics": [
+        "Sign and verify",
+        "Certificates and chains",
+        "Revocation and expiry"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Protocols",
+     "hours": 10,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "TLS",
+       "subtopics": [
+        "Handshake and key derivation",
+        "Cipher suite selection",
+        "Certificate validation failures"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Network defences",
+       "subtopics": [
+        "IPsec and VPN",
+        "Firewalls and segmentation",
+        "Intrusion detection"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Attacks",
+       "subtopics": [
+        "Man in the middle",
+        "Downgrade and replay",
+        "Denial of service"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Application Security",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Web",
+       "subtopics": [
+        "Injection and parameterisation",
+        "XSS and CSP",
+        "Broken access control"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Identity",
+       "subtopics": [
+        "Session management",
+        "MFA and recovery paths",
+        "Least privilege"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Practice",
+       "subtopics": [
+        "Threat modelling a feature",
+        "Secrets management",
+        "Incident response basics"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs703",
+   "code": "CS703",
+   "name": "Big Data Analytics",
+   "termId": "sem-7",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain distributed storage and computation models.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Write batch and stream transformations for real datasets.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Reason about partitioning, skew and cost.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Distributed Foundations",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Storage",
+       "subtopics": [
+        "Block storage and replication",
+        "File layouts and compression",
+        "Small file problem"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Computation",
+       "subtopics": [
+        "MapReduce model",
+        "Shuffle and sort",
+        "Fault tolerance by recomputation"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Cluster resources",
+       "subtopics": [
+        "YARN and containers",
+        "Data locality",
+        "Capacity planning"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Batch Processing",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "DataFrames",
+       "subtopics": [
+        "Schema and lazy evaluation",
+        "Transformations versus actions",
+        "Joins and broadcast"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Partitioning",
+       "subtopics": [
+        "Hash and range partitioning",
+        "Skew and salting",
+        "Repartition cost"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Files and formats",
+       "subtopics": [
+        "Parquet and columnar pruning",
+        "Partitioned tables",
+        "Compaction"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Streaming",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Models",
+       "subtopics": [
+        "At least once, at most once, exactly once",
+        "Event time versus processing time",
+        "Watermarks and late data"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Processing",
+       "subtopics": [
+        "Windows and aggregations",
+        "State stores",
+        "Backpressure"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Delivery",
+       "subtopics": [
+        "Sinks and idempotency",
+        "Checkpointing",
+        "Replay strategy"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Analytics in Practice",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Warehouse on the lake",
+       "subtopics": [
+        "Table formats and ACID",
+        "Schema evolution",
+        "Catalog and governance"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Performance",
+       "subtopics": [
+        "Predicate pushdown",
+        "Join strategy selection",
+        "Skew diagnosis"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Quality",
+       "subtopics": [
+        "Data contracts",
+        "Freshness monitoring",
+        "Cost control"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs704",
+   "code": "CS704",
+   "name": "Mobile Application Development",
+   "termId": "sem-7",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Build a mobile app with a clear screen and state architecture.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Use platform storage, permissions and background work correctly.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Ship, monitor and update an app responsibly.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Platform Fundamentals",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "App model",
+       "subtopics": [
+        "Activities, fragments and lifecycle",
+        "Navigation and back stack",
+        "Configuration changes"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "UI",
+       "subtopics": [
+        "Layouts and responsive units",
+        "Lists and recycling",
+        "Theming and accessibility"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "State",
+       "subtopics": [
+        "State hoisting",
+        "ViewModel and lifecycle",
+        "Persisting small preferences"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Data and Network",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Local storage",
+       "subtopics": [
+        "Relational store and migrations",
+        "Files and cache",
+        "Encryption at rest"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Networking",
+       "subtopics": [
+        "HTTP clients and timeouts",
+        "Retry with backoff",
+        "Offline first sync"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Background work",
+       "subtopics": [
+        "WorkManager style scheduling",
+        "Doze and battery limits",
+        "Notification hygiene"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Platform Integration",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Permissions",
+       "subtopics": [
+        "Requesting at the right moment",
+        "Denied and permanently denied paths",
+        "Least privilege"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Hardware",
+       "subtopics": [
+        "Camera and location",
+        "Sensors and throttling",
+        "Testing on real devices"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Identity",
+       "subtopics": [
+        "Sign in flows",
+        "Token storage",
+        "Sign out and account switching"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Release",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Quality",
+       "subtopics": [
+        "Unit and UI tests",
+        "Crash reporting",
+        "Performance profiling"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Distribution",
+       "subtopics": [
+        "Signing and versioning",
+        "Store listing requirements",
+        "Staged rollout"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Operations",
+       "subtopics": [
+        "Remote configuration",
+        "Update policy",
+        "Measuring retention honestly"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs705",
+   "code": "CS705",
+   "name": "Minor Project (Phase I)",
+   "termId": "sem-7",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Project",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Turn an open problem into a scoped, testable proposal.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Survey prior work and justify the gap.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Plan milestones, risks and evaluation.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Problem Definition",
+     "hours": 6,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Scoping",
+       "subtopics": [
+        "Problem statement in one paragraph",
+        "Users and their constraint",
+        "What is explicitly out of scope"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Feasibility",
+       "subtopics": [
+        "Data availability",
+        "Technical risk",
+        "Time and cost budget"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Success criteria",
+       "subtopics": [
+        "Measurable outcomes",
+        "Baseline to beat",
+        "Failure criteria stated up front"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Literature and Prior Art",
+     "hours": 6,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Survey",
+       "subtopics": [
+        "Search strategy and sources",
+        "Reading for method, not just results",
+        "Recording citations"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Gap",
+       "subtopics": [
+        "Limitations of existing work",
+        "What this project changes",
+        "Honest novelty claim"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Review",
+       "subtopics": [
+        "Critique a paper's evaluation",
+        "Reproducibility concerns",
+        "Ethics approval if needed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Design",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Architecture",
+       "subtopics": [
+        "Component diagram",
+        "Interfaces and data flow",
+        "Technology justification"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Data",
+       "subtopics": [
+        "Schema and volume estimates",
+        "Privacy and consent",
+        "Synthetic data plan"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Test plan",
+       "subtopics": [
+        "Unit and integration scope",
+        "Evaluation protocol",
+        "Instrumentation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Plan and Review",
+     "hours": 6,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Schedule",
+       "subtopics": [
+        "Milestones with dates",
+        "Dependencies",
+        "Buffer for the unknown"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Risk",
+       "subtopics": [
+        "Top risks and mitigations",
+        "Fallback scope",
+        "Decision log"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Defence",
+       "subtopics": [
+        "Present the proposal",
+        "Answer scope questions",
+        "Incorporate reviewer feedback"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs801",
+   "code": "CS801",
+   "name": "Cloud and Distributed Systems",
+   "termId": "sem-8",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Explain distributed system models and failure modes.",
+     "bloom": "understand"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Design for replication, partitioning and consistency trade offs.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Deploy and operate a service with clear reliability targets.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Distributed Foundations",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Models",
+       "subtopics": [
+        "Synchronous versus asynchronous",
+        "Partial failure and timeouts",
+        "Failure detection limits"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Time and order",
+       "subtopics": [
+        "Logical clocks",
+        "Causality and vector clocks",
+        "Leader election basics"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Replication",
+       "subtopics": [
+        "Single leader and multi leader",
+        "Quorums",
+        "Replication lag consequences"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Consistency and Consensus",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Guarantees",
+       "subtopics": [
+        "Linearisability, sequential and causal",
+        "Read your writes",
+        "CAP and PACELC framing"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Consensus",
+       "subtopics": [
+        "Raft roles and terms",
+        "Log replication and commit",
+        "What consensus does not give you"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Transactions",
+       "subtopics": [
+        "Two phase commit",
+        "Sagas and compensation",
+        "Idempotency keys"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Cloud Platform",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Compute",
+       "subtopics": [
+        "Virtual machines, containers and serverless",
+        "Autoscaling signals",
+        "Cold start and cost"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Storage and data",
+       "subtopics": [
+        "Object, block and file storage",
+        "Managed databases and limits",
+        "Backup and restore drills"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Network",
+       "subtopics": [
+        "VPC and subnets",
+        "Load balancing",
+        "DNS and certificates"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Operations",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Reliability",
+       "subtopics": [
+        "SLI, SLO and error budgets",
+        "Redundancy and blast radius",
+        "Graceful degradation"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Observability",
+       "subtopics": [
+        "Metrics, logs and traces",
+        "Alerting that does not cry wolf",
+        "Post mortem culture"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Delivery",
+       "subtopics": [
+        "Infrastructure as code",
+        "Blue green and canary",
+        "Cost visibility"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs802",
+   "code": "CS802",
+   "name": "Internet of Things",
+   "termId": "sem-8",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Computing",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Design a sensing and actuation node within power and bandwidth limits.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Choose a connectivity technology for a stated deployment.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Secure device identity, updates and data.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Devices and Sensing",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Nodes",
+       "subtopics": [
+        "Microcontroller versus SoC",
+        "Sensor characteristics and calibration",
+        "Actuator drive circuits"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Power",
+       "subtopics": [
+        "Battery chemistry and budget",
+        "Sleep and duty cycling",
+        "Energy harvesting reality"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Firmware",
+       "subtopics": [
+        "Bare metal versus RTOS",
+        "Interrupt latency",
+        "Watchdog and recovery"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Connectivity",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Short range",
+       "subtopics": [
+        "BLE roles and profiles",
+        "Zigbee and mesh basics",
+        "Range and interference"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Long range",
+       "subtopics": [
+        "LoRa and LPWAN trade offs",
+        "Cellular LTE-M and NB-IoT",
+        "Choosing by data rate and power"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Protocols",
+       "subtopics": [
+        "MQTT topics and QoS",
+        "CoAP and HTTP comparison",
+        "Payload design and versioning"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Edge and Cloud",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Edge processing",
+       "subtopics": [
+        "Filtering at the edge",
+        "Local decision loops",
+        "Bandwidth savings"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Ingestion",
+       "subtopics": [
+        "Broker sizing",
+        "Time series storage",
+        "Retention policy"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Analytics",
+       "subtopics": [
+        "Dashboards that inform action",
+        "Anomaly alerts",
+        "Fleet level insights"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Security and Deployment",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Identity",
+       "subtopics": [
+        "Per device keys and provisioning",
+        "Certificate rotation",
+        "Revocation"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Updates",
+       "subtopics": [
+        "Signed firmware",
+        "A/B partitions",
+        "Rollback on failure"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Field operations",
+       "subtopics": [
+        "Commissioning checklist",
+        "Physical tamper risks",
+        "Fleet monitoring"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs803",
+   "code": "CS803",
+   "name": "Professional Elective: Full-Stack Engineering",
+   "termId": "sem-8",
+   "credits": 3,
+   "kind": "core",
+   "subjectGroup": "Elective",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Build an end to end feature with a tested API and UI.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Apply authorisation and validation at the correct layer.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Operate the system with migrations, monitoring and rollback.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Backend",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Service design",
+       "subtopics": [
+        "Resource modelling",
+        "Layering and boundaries",
+        "Error taxonomy"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Data",
+       "subtopics": [
+        "Schema migrations",
+        "Transactions and isolation",
+        "Query performance"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Security",
+       "subtopics": [
+        "Authentication versus authorisation",
+        "Input validation at the boundary",
+        "Rate limiting"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Frontend",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Rendering",
+       "subtopics": [
+        "Server versus client rendering",
+        "State management choices",
+        "Loading and error states"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Accessibility",
+       "subtopics": [
+        "Semantic markup",
+        "Keyboard navigation",
+        "Screen reader testing"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Performance",
+       "subtopics": [
+        "Bundle size budget",
+        "Image and font strategy",
+        "Measuring real users"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Integration",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Contracts",
+       "subtopics": [
+        "API versioning",
+        "Typed clients",
+        "Backward compatibility"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Testing",
+       "subtopics": [
+        "Unit, integration and end to end",
+        "Fixtures and isolation",
+        "Flaky test policy"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Environments",
+       "subtopics": [
+        "Configuration and secrets",
+        "Staging parity",
+        "Feature flags"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Operations",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Deploy",
+       "subtopics": [
+        "Build pipeline stages",
+        "Zero downtime release",
+        "Rollback rehearsal"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Monitor",
+       "subtopics": [
+        "Health endpoints",
+        "Tracing a request",
+        "Alert thresholds"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Iterate",
+       "subtopics": [
+        "Backlog from user evidence",
+        "Debt repayment",
+        "Documentation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs804",
+   "code": "CS804",
+   "name": "Major Project",
+   "termId": "sem-8",
+   "credits": 8,
+   "kind": "core",
+   "subjectGroup": "Project",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Deliver working software that meets stated acceptance criteria.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Evaluate the result against a baseline with honest limits.",
+     "bloom": "analyse"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Defend design decisions and communicate limitations.",
+     "bloom": "apply"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Build",
+     "hours": 10,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Iteration",
+       "subtopics": [
+        "Milestone plan",
+        "Weekly demo",
+        "Scope discipline"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Quality",
+       "subtopics": [
+        "Automated tests",
+        "Code review",
+        "Static analysis"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Data",
+       "subtopics": [
+        "Privacy and consent",
+        "Handling sensitive fields",
+        "Retention"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Evaluation",
+     "hours": 10,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Protocol",
+       "subtopics": [
+        "Baseline definition",
+        "Metrics and measurement method",
+        "Sample size and variance"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Results",
+       "subtopics": [
+        "Tables with confidence",
+        "Ablations",
+        "Failures reported, not hidden"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Comparison",
+       "subtopics": [
+        "Against prior work fairly",
+        "Threats to validity",
+        "Cost of the result"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Documentation",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Report",
+       "subtopics": [
+        "Structure and argument",
+        "Figures that carry meaning",
+        "Citation discipline"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Code",
+       "subtopics": [
+        "README and setup",
+        "Architecture notes",
+        "Licence and credits"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Reproducibility",
+       "subtopics": [
+        "Pinned dependencies",
+        "Seed data",
+        "One command to run"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Defence",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Presentation",
+       "subtopics": [
+        "Problem, method, result, limits",
+        "Demo script with a fallback",
+        "Timing"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Questions",
+       "subtopics": [
+        "Answering what you know",
+        "Admitting what you do not",
+        "Justifying trade offs"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Handover",
+       "subtopics": [
+        "Repository state",
+        "Known issues",
+        "Next steps"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cs805",
+   "code": "CS805",
+   "name": "Internship and Seminar",
+   "termId": "sem-8",
+   "credits": 4,
+   "kind": "core",
+   "subjectGroup": "Project",
+   "syllabus": {
+    "verified": false,
+    "verifiedBy": "",
+    "verifiedAt": "",
+    "sourceRef": "",
+    "notes": "Model outline."
+   },
+   "courseOutcomes": [
+    {
+     "id": "co1",
+     "code": "CO1",
+     "statement": "Work productively inside a real engineering team.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co2",
+     "code": "CO2",
+     "statement": "Report technical work accurately to a non specialist audience.",
+     "bloom": "apply"
+    },
+    {
+     "id": "co3",
+     "code": "CO3",
+     "statement": "Reflect on process, ethics and gaps in your own skill.",
+     "bloom": "analyse"
+    }
+   ],
+   "modules": [
+    {
+     "id": "m1",
+     "ordinal": 1,
+     "name": "Placement",
+     "hours": 8,
+     "outcomeIds": [
+      "co1"
+     ],
+     "topics": [
+      {
+       "id": "m1-t1",
+       "name": "Onboarding",
+       "subtopics": [
+        "Understanding the product",
+        "Access and least privilege",
+        "Asking good questions"
+       ]
+      },
+      {
+       "id": "m1-t2",
+       "name": "Work",
+       "subtopics": [
+        "Small verifiable tasks",
+        "Code review feedback",
+        "Documenting decisions"
+       ]
+      },
+      {
+       "id": "m1-t3",
+       "name": "Ethics",
+       "subtopics": [
+        "Confidentiality",
+        "Data handling",
+        "Reporting problems"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m2",
+     "ordinal": 2,
+     "name": "Seminar",
+     "hours": 8,
+     "outcomeIds": [
+      "co2"
+     ],
+     "topics": [
+      {
+       "id": "m2-t1",
+       "name": "Topic",
+       "subtopics": [
+        "Selecting a defensible topic",
+        "Sources and citations",
+        "Avoiding marketing claims"
+       ]
+      },
+      {
+       "id": "m2-t2",
+       "name": "Preparation",
+       "subtopics": [
+        "Slides with one idea each",
+        "Rehearsal",
+        "Handling questions"
+       ]
+      },
+      {
+       "id": "m2-t3",
+       "name": "Delivery",
+       "subtopics": [
+        "Timing",
+        "Clarity for mixed audience",
+        "Q and A honesty"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m3",
+     "ordinal": 3,
+     "name": "Report and Reflection",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m3-t1",
+       "name": "Report",
+       "subtopics": [
+        "Context and objective",
+        "What you built",
+        "Results and evidence"
+       ]
+      },
+      {
+       "id": "m3-t2",
+       "name": "Reflection",
+       "subtopics": [
+        "Skills gained",
+        "Mistakes and lessons",
+        "Where the theory helped"
+       ]
+      },
+      {
+       "id": "m3-t3",
+       "name": "Portfolio",
+       "subtopics": [
+        "Artifacts to keep",
+        "What to leave out",
+        "References for employment"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "m4",
+     "ordinal": 4,
+     "name": "Assessment",
+     "hours": 8,
+     "outcomeIds": [
+      "co3"
+     ],
+     "topics": [
+      {
+       "id": "m4-t1",
+       "name": "Review",
+       "subtopics": [
+        "Supervisor feedback",
+        "Rubric self check",
+        "Gaps identified"
+       ]
+      },
+      {
+       "id": "m4-t2",
+       "name": "Revision",
+       "subtopics": [
+        "Addressing comments",
+        "Verifying numbers",
+        "Final proofread"
+       ]
+      },
+      {
+       "id": "m4-t3",
+       "name": "Next",
+       "subtopics": [
+        "Specialisation choice",
+        "Preparation plan",
+        "Long term goals"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
