@@ -35,7 +35,13 @@ and cannot refund it is worse than a shop that is still closed.
 | Firestore indexes | `firestore.indexes.json` (6 composite indexes; the Studio needs none) | project `vriddhi-studio` |
 
 Excluded from Hosting on purpose: `demo_server.py`, the test files, `docs/`,
-`functions/`, `server.py`. They live in the repo, not on the public site.
+`functions/`, `server.py`, `tools/`, `content/` and `.git/`. They live in the
+repo, not on the public site.
+
+`.git/**` needs its own entry: the `**/.*` pattern matches a dot-prefixed *file
+name*, not a path through a dotted directory, so without it the whole repository
+history is uploaded. A deploy that uploads hundreds of files instead of about a
+dozen is telling you this entry is missing.
 
 ---
 

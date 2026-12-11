@@ -28,8 +28,10 @@
       "content/**",
       "tools/**",
       "test_studio.js",
+      "test_lessons.js",
       "lesson-visuals.test.js",
-      "firestore.indexes.json"
+      "firestore.indexes.json",
+      ".git/**"
     ],
     "headers": [
       {
