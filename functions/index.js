@@ -10,12 +10,21 @@ const {
   validateInput,
   validateInternalLesson,
 } = require('./logic');
-const { createAnimatedStoryboard } = require('./providers/gemini');
+const { createStoryboard } = require('./providers');
+const { DEFAULT_MODELS } = require('./providers/models');
 
 if (!getApps().length) initializeApp();
 const db = getFirestore();
 const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GROQ_API_KEY = defineSecret('GROQ_API_KEY');
+// Pick one provider at deploy time with AI_PROVIDER (gemini | groq). Only the
+// selected provider's secret is attached to the callable, so deploying with
+// Gemini does not require a Groq key and vice versa.
+const AI_PROVIDER = process.env.AI_PROVIDER === 'groq' ? 'groq' : 'gemini';
+const AI_MODEL = process.env.AI_MODEL
+  || (AI_PROVIDER === 'groq'
+    ? process.env.GROQ_MODEL || DEFAULT_MODELS.groq
+    : process.env.GEMINI_MODEL || DEFAULT_MODELS.gemini);
 const INTERNAL_LESSONS = 'internalLessons';
 const CALLABLE_OPTIONS = {
   region: 'asia-south1',
@@ -187,19 +196,21 @@ exports.generateAnimatedLesson = callable(async request => {
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const apiKey = GEMINI_API_KEY.value();
+  const secret = AI_PROVIDER === 'groq' ? GROQ_API_KEY : GEMINI_API_KEY;
+  const secretName = AI_PROVIDER === 'groq' ? 'GROQ_API_KEY' : 'GEMINI_API_KEY';
+  const apiKey = secret.value();
   if (!apiKey) {
     throw new HttpsError(
       'failed-precondition',
-      'The Gemini provider is not configured yet. Set the GEMINI_API_KEY Firebase Functions secret and deploy the function.'
+      `The ${AI_PROVIDER} provider is not configured yet. Set the ${secretName} Firebase Functions secret and deploy the function.`
     );
   }
 
   try {
-    return await createAnimatedStoryboard(input, { apiKey, model: GEMINI_MODEL });
+    return await createStoryboard(input, { provider: AI_PROVIDER, apiKey, model: AI_MODEL });
   } catch (error) {
     if (error.providerCode === 'rate-limit') {
-      throw new HttpsError('resource-exhausted', 'Gemini is busy or the provider quota was reached. Please try again shortly.');
+      throw new HttpsError('resource-exhausted', 'The explanation provider is busy or its quota was reached. Please try again shortly.');
     }
     if (error.providerCode === 'network' || error.status >= 500) {
       throw new HttpsError('unavailable', 'The explanation provider is temporarily unavailable. Please try again shortly.');
@@ -207,7 +218,7 @@ exports.generateAnimatedLesson = callable(async request => {
     console.error('Animated lesson generation failed:', error.name || 'Error', error.status || 'no-status');
     throw new HttpsError('internal', 'Could not create the animated explanation. Check the lesson notes and try again.');
   }
-}, { secrets: [GEMINI_API_KEY] });
+}, { secrets: [AI_PROVIDER === 'groq' ? GROQ_API_KEY : GEMINI_API_KEY] });
 
 // ── Vriddhi Prep — B2C module ────────────────────────────────────────────────
 // The catalogue, entitlement, purchase and access-code callables live in their

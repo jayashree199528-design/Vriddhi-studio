@@ -332,7 +332,9 @@ async function testLessonRendersScenesWhenAllowed() {
   assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the sheet opens');
   assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity');
   assert.equal(prep.state.scenes.length, 2);
-  assert.equal(harness.document.getElementById('sceneCounter').textContent, 'Scene 1 of 2');
+  assert.equal(harness.document.getElementById('sceneCounter').textContent, 'Scene 1 of 2 · IDEA');
+  assert.match(harness.document.getElementById('sceneRoadmap').innerHTML, /IDEA/);
+  assert.match(harness.document.getElementById('sceneRoadmap').innerHTML, /STEPS/);
   assert.match(harness.document.getElementById('sheetNote').textContent, /one of your three free lessons/i);
 }
 
@@ -703,7 +705,102 @@ const tests = [
   testDemoModeIsEnteredOnlyOnLocalHosts,
   testDemoCheckoutDoesNotCallRazorpay,
   testDemoCheckoutIsNotReachableInProduction,
+  testKeywordSearchNarrowsLoadedLessonsAndClears,
+  testSemesterSelectIsSentToTheBackendFilter,
+  testPurchaseDialogReplacesBrowserPrompts,
+  testPurchaseDialogValidatesScopeBeforeOrder,
+  testSemesterPurchaseDialogProducesValidScope,
+  testCreditPillShowsRemainingFreeLessons,
 ];
+
+async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
+  const catalogue = [
+    { id: 'l1', topic: 'Price elasticity of demand', subject: 'Microeconomics', program: 'B.Com', summary: 'Responsiveness' },
+    { id: 'l2', topic: 'Depreciation', subject: 'Financial Accounting', program: 'B.Com', summary: 'Straight line' },
+  ];
+  const harness = createHarness({ catalogue });
+  await flush();
+  harness.document.getElementById('findInput').value = 'elasticity';
+  harness.window.VriddhiPrep.applyFind();
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.match(html, /Price elasticity of demand/);
+  assert.doesNotMatch(html, /Depreciation/);
+  assert.match(harness.document.getElementById('catalogueInfo').innerHTML, /1 matching lesson/);
+  harness.window.VriddhiPrep.clearFind();
+  const all = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.match(all, /Price elasticity of demand/);
+  assert.match(all, /Depreciation/);
+}
+
+async function testSemesterSelectIsSentToTheBackendFilter() {
+  const harness = createHarness();
+  await flush();
+  harness.window.VriddhiPrep.setSemester('3');
+  await flush();
+  const listCalls = harness.calls.filter((call) => call.name === 'listCatalog');
+  const listCall = listCalls[listCalls.length - 1];
+  assert.equal(listCall.data.semester, '3', 'semester must reach listCatalog, not be echoed and ignored');
+}
+
+async function testPurchaseDialogReplacesBrowserPrompts() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass', { subject: 'Microeconomics' });
+  assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), true);
+  assert.equal(harness.document.getElementById('purchaseSubjectField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseSubject').value, 'Microeconomics');
+  assert.match(harness.document.getElementById('purchaseSubjectOptions').innerHTML, /Microeconomics/);
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.planId, 'subject_pass');
+  assert.equal(order.data.subject, 'Microeconomics');
+  assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), false);
+}
+
+async function testPurchaseDialogValidatesScopeBeforeOrder() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass');
+  harness.document.getElementById('purchaseSubject').value = '   ';
+  prep.confirmPurchaseScope();
+  await flush();
+  assert.match(harness.document.getElementById('purchaseError').textContent, /enter the subject/i);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false);
+}
+
+async function testSemesterPurchaseDialogProducesValidScope() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'B.Com', semester: '3' });
+  assert.equal(harness.document.getElementById('purchaseProgrammeField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseSemesterField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseProgramme').value, 'B.Com');
+  assert.equal(harness.document.getElementById('purchaseSemester').value, '3');
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.planId, 'semester');
+  assert.equal(order.data.programme, 'B.Com');
+  assert.equal(order.data.semester, '3');
+}
+
+async function testCreditPillShowsRemainingFreeLessons() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 1, unlockedLessonIds: [] },
+  });
+  await flush();
+  const pill = harness.document.getElementById('creditPill');
+  assert.equal(pill.hidden, false);
+  assert.match(pill.textContent, /2 of 3 free left/);
+}
 
 (async () => {
   let failed = 0;

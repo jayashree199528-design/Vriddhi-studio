@@ -336,10 +336,41 @@
     .dialog-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
     .field { display: grid; gap: 6px; margin-bottom: 13px; }
     .field label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
-    .field input {
+    .field input, .field select {
       min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
       padding: 0 12px; background: var(--surface); font-size: 14px;
     }
+
+    /* find-what-you're-stuck-on toolbar */
+    .find-form {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .find-form label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .find-form input[type="search"], .find-form select {
+      min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
+      padding: 0 12px; background: var(--surface); font-size: 14px;
+    }
+    .find-input { flex: 1 1 240px; min-width: 0; }
+    .catalogue-info { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+    .credit-pill {
+      font-size: 11.5px; font-weight: 700; color: var(--forest-dark);
+      background: var(--forest-soft); border: 1px solid #d7e4d8;
+      padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .scene-roadmap {
+      font-size: 12px; color: var(--muted); margin: 0 22px 10px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .scene-roadmap span { padding: 2px 8px; border-radius: 999px; background: var(--surface-muted); }
+    .scene-roadmap span.on { background: var(--forest-soft); color: var(--forest-dark); font-weight: 700; }
+    .purchase-summary {
+      background: var(--forest-soft); border-radius: 10px; padding: 12px 14px;
+      margin-bottom: 16px; font-size: 13px; color: var(--forest-dark);
+    }
+    .purchase-summary b { display: block; font-size: 16px; }
     .error-text { color: var(--danger); font-size: 12.5px; min-height: 18px; margin: 6px 0 0; }
     .dialog-alt { font-size: 12.5px; color: var(--muted); margin-top: 14px; text-align: center; }
 
@@ -396,6 +427,7 @@
     </a>
     <div class="top-actions">
       <span class="who" id="whoLabel" hidden></span>
+      <span class="credit-pill" id="creditPill" hidden></span>
       <span class="demo-badge" id="demoBadge" hidden title="No real payments are taken in this preview">Demo</span>
       <button class="btn btn-ghost btn-sm" id="reviseButton" type="button" onclick="openRevision()" hidden>Revise</button>
       <button class="btn btn-ghost btn-sm" id="planButton" type="button" onclick="scrollToPlans()">Plans</button>
@@ -448,7 +480,7 @@
       </div>
       <div>
         <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
-        <span><b>Semester-wise</b>Filed by programme, subject and semester — not by a search box.</span>
+        <span><b>Easy to find</b>Search by topic, or browse by programme and semester.</span>
       </div>
       <div>
         <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
@@ -464,11 +496,29 @@
   <section class="block wrap" id="catalogue" aria-labelledby="catalogueHeading">
     <div class="section-head">
       <div>
-        <h2 id="catalogueHeading">Browse the lessons</h2>
-        <p>Every lesson here has passed internal review. Open one free to see the format.</p>
+        <h2 id="catalogueHeading">Find the concept you're stuck on</h2>
+        <p>Every lesson here has passed internal review. Type a topic or pick your semester, then open one free.</p>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filter by programme"></div>
     </div>
+    <form class="find-form" id="findForm" onsubmit="applyFind(event)" role="search" aria-label="Find a lesson">
+      <label class="sr-only" for="findInput">Search topic or subject</label>
+      <input class="find-input" id="findInput" type="search" placeholder="Try: elasticity, depreciation, Ohm's law…" autocomplete="off">
+      <label class="sr-only" for="semesterSelect">Semester</label>
+      <select id="semesterSelect" aria-label="Filter by semester" onchange="setSemester(this.value)">
+        <option value="">All semesters</option>
+        <option value="1">Semester 1</option>
+        <option value="2">Semester 2</option>
+        <option value="3">Semester 3</option>
+        <option value="4">Semester 4</option>
+        <option value="5">Semester 5</option>
+        <option value="6">Semester 6</option>
+        <option value="7">Semester 7</option>
+        <option value="8">Semester 8</option>
+      </select>
+      <button class="btn btn-primary" type="submit">Find lessons</button>
+    </form>
+    <div class="filters" id="filters" role="group" aria-label="Filter by programme"></div>
+    <p class="catalogue-info" id="catalogueInfo" aria-live="polite"></p>
     <div id="catalogueBody" aria-live="polite">
       <div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>
     </div>
@@ -523,6 +573,7 @@
       <span class="spacer"></span>
       <span class="who" id="sceneCounter"></span>
     </div>
+    <p class="scene-roadmap" id="sceneRoadmap" aria-label="Scenes in this lesson"></p>
     <p class="sheet-note" id="sheetNote"></p>
     <section class="practice" id="practice" hidden aria-labelledby="practiceHeading">
       <div class="practice-head">
@@ -592,6 +643,32 @@
     </div>
     <p class="revision-sub" id="revisionSub">Five minutes on what you got wrong.</p>
     <div id="revisionBody"></div>
+  </div>
+</div>
+
+<!-- plan scope picker: replaces browser prompts so a learner picks real values -->
+<div class="dialog" id="purchaseDialog" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle">
+  <div class="dialog-card">
+    <h2 id="purchaseTitle">Choose what to unlock</h2>
+    <div class="purchase-summary" id="purchaseSummary"></div>
+    <form onsubmit="confirmPurchaseScope(event)">
+      <div class="field" id="purchaseSubjectField" hidden>
+        <label for="purchaseSubject">Which subject?</label>
+        <input id="purchaseSubject" list="purchaseSubjectOptions" placeholder="e.g. Microeconomics" required autocomplete="off">
+        <datalist id="purchaseSubjectOptions"></datalist>
+      </div>
+      <div class="field" id="purchaseProgrammeField" hidden>
+        <label for="purchaseProgramme">Which programme?</label>
+        <select id="purchaseProgramme"></select>
+      </div>
+      <div class="field" id="purchaseSemesterField" hidden>
+        <label for="purchaseSemester">Which semester?</label>
+        <select id="purchaseSemester"></select>
+      </div>
+      <p class="error-text" id="purchaseError" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="purchaseConfirm">Continue to payment</button>
+    </form>
+    <p class="dialog-alt"><button class="btn btn-ghost btn-sm" type="button" onclick="closePurchase()" style="min-height:0;padding:0;text-decoration:underline">Cancel</button></p>
   </div>
 </div>
 
