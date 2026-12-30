@@ -64,6 +64,8 @@ const MOOD_ART = {
   recap: 'art/mood-phone.png',
   steps: 'art/mood-explain.png',
 };
+// Scene kinds the illustrated cast carries instead of a diagram.
+const MOOD_KINDS = new Set(['intro', 'trick', 'recap']);
 const MOOD_IMAGES = {};
 function preloadMoodArt() {
   if (typeof Image !== 'function') return;
@@ -153,7 +155,7 @@ function drawMoodArt(ctx, w, h, scene, index, time) {
   const img = MOOD_IMAGES[src];
   if (!img || !img.complete || !img.naturalWidth) return;
   const bob = Math.sin((time || 0) / 900 + index) * h * 0.012;
-  const size = Math.min(w * 0.34, h * 0.62);
+  const size = Math.min(w * 0.36, h * 0.68);
   ctx.save();
   ctx.globalAlpha = 0.98;
   ctx.drawImage(img, w * 0.60, h - size - h * 0.04 + bob, size, size);
@@ -288,10 +290,11 @@ const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'are
 function drawVisual(ctx, w, h, scene, index, time, palette) {
   const visuals = window.VriddhiVisuals;
   if (!visuals) return;
-  // A scene with no diagram spec gets the template's illustrated character
-  // and the full doodle field — never a generic placeholder diagram (owner:
-  // the reference deck is illustrated, so diagramless scenes are too).
-  if (!scene.animation || !scene.animation.visualType) return null;
+  // Illustrated scenes: the template's characters carry intro, trick and
+  // recap (their generic node diagrams read as placeholders — owner report),
+  // while data scenes (concept, steps, formula, example) keep their real
+  // diagrams. Scenes with no spec at all are always illustrated.
+  if (MOOD_KINDS.has(scene.kind) || !scene.animation || !scene.animation.visualType) return null;
   const type = scene.animation.visualType;
   const animation = scene.animation;
 
@@ -894,6 +897,7 @@ function cycleSpeechRate() {
 
 function stopSpeaking() {
   state.speaking = false;
+  state.speechSession = (state.speechSession || 0) + 1;
   const button = $('sheetPlay');
   if (button) button.textContent = '▶';
   try {
@@ -915,21 +919,35 @@ function speakScene() {
     .filter(Boolean).join('. ').trim();
   if (!text) return;
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = SPEECH_RATES[state.speechRateIndex] || 1;
-  utterance.lang = 'en-IN';
-  const voices = window.speechSynthesis.getVoices() || [];
-  const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
-  if (indian) utterance.voice = indian;
-
-  utterance.onend = () => {
-    state.speaking = false;
-    const button = $('sheetPlay');
-    if (button) button.textContent = '▶';
+  // Speak sentence by sentence with a short pause between sentences. One flat
+  // utterance reads like a robot; sentence cadence with room to breathe reads
+  // like a person explaining something (owner: "no expression").
+  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  const session = (state.speechSession || 0) + 1;
+  state.speechSession = session;
+  const speakNext = (i) => {
+    if (session !== state.speechSession) return;
+    if (i >= sentences.length) {
+      state.speaking = false;
+      const button = $('sheetPlay');
+      if (button) button.textContent = '▶';
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(sentences[i].trim());
+    utterance.rate = SPEECH_RATES[Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1] || 1;
+    utterance.lang = 'en-IN';
+    const voices = window.speechSynthesis.getVoices() || [];
+    const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
+    if (indian) utterance.voice = indian;
+    utterance.onend = () => {
+      if (session !== state.speechSession) return;
+      setTimeout(() => speakNext(i + 1), 140);
+    };
+    window.speechSynthesis.speak(utterance);
   };
   state.speaking = true;
   $('sheetPlay').textContent = '❚❚';
-  window.speechSynthesis.speak(utterance);
+  speakNext(0);
 }
 
 // ── auth ────────────────────────────────────────────────────────────────────
@@ -1705,16 +1723,26 @@ async function refreshRevisionButton() {
 function renderAuthState() {
   const button = $('authButton');
   const who = $('whoLabel');
+  const account = $('accountLink');
   if (state.user) {
     button.textContent = 'Sign out';
     button.onclick = signOut;
+    // Signed-in chrome: quiet sign-out, email + credits + Account visible.
+    button.classList.remove('btn-primary');
+    button.classList.add('btn-ghost');
+    if (account) account.hidden = false;
     who.hidden = false;
     who.textContent = state.user.email || 'Signed in';
   } else {
     button.textContent = 'Sign in';
     button.onclick = () => openAuth();
+    // Signed-out chrome: one loud CTA, no Account door (owner report: the two
+    // states used to look identical).
+    button.classList.add('btn-primary');
+    button.classList.remove('btn-ghost');
     const revise = $('reviseButton');
     if (revise) revise.hidden = true;
+    if (account) account.hidden = true;
     who.hidden = true;
     who.textContent = '';
     renderCreditPill();
