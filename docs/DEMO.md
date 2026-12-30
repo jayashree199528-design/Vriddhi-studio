@@ -1,5 +1,39 @@
 # Clicking through Vriddhi Prep
 
+## Seeing the lessons in your own browser
+
+Two ways the storefront runs, and how to tell them apart:
+
+| Mode | When | Tell-tale sign |
+|---|---|---|
+| **Demo** | The sandbox preview, or any URL with **`?preview=1`** | A **"Demo"** badge in the header; fake checkout; sample catalogue |
+| **Live** | Every other host (production) | No badge; real Firebase auth; the real (possibly empty) catalogue |
+
+Auto-detection only trusts local/sandbox hosts, so a real student can never
+land in demo mode by accident. `?preview=1` is an explicit owner override —
+use it to check content from any machine before publishing.
+
+## Putting reviewed lessons on the live site
+
+Once lessons exist in `content/seed/` (currently the two CSE Semester 1
+lessons), publish them to the real Firestore catalogue:
+
+```bash
+# 1. Firebase console → Project settings → Service accounts →
+#    "Generate new private key" → save the JSON anywhere OUTSIDE this repo.
+# 2. Dry run first (writes nothing):
+node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json
+# 3. Publish:
+node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json --write
+```
+
+The tool validates every lesson through the same code as the server publish
+path (`toCatalogEntry` + `normalizeQuestions`), then writes `prepCatalog/{id}`
+and `practiceQuestions/{id}`. It is idempotent — each run bumps the version.
+Never commit the key; if one leaks, delete it in the console.
+
+## The local demo server
+
 The shop is fully testable before anything is deployed and before Razorpay
 approves the account. No Firebase project, no keys, no money.
 

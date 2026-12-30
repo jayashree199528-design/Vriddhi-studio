@@ -400,6 +400,27 @@ function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview =
               ? scene.animation.visualLabels.map((label) => text(label, 54)).filter(Boolean).slice(0, 4)
               : [],
             durationSeconds: clampNumber(scene.animation.durationSeconds, 4, 9, 6),
+            // Chart data: without these the published diagram draws a generic
+            // picture instead of this lesson's numbers.
+            ...(Array.isArray(scene.animation.visualValues)
+              ? { visualValues: scene.animation.visualValues.slice(0, 8).map((value) => clampDecimal(value)) }
+              : {}),
+            ...(Array.isArray(scene.animation.series)
+              ? {
+                  series: scene.animation.series.slice(0, 3).map((line) => ({
+                    label: text(line?.label, 40),
+                    points: Array.isArray(line?.points)
+                      ? line.points.slice(0, 24).map((point) => [clampDecimal(point?.[0]), clampDecimal(point?.[1])])
+                      : [],
+                  })),
+                }
+              : {}),
+            ...(scene.animation.marker && typeof scene.animation.marker === 'object'
+              ? { marker: { x: clampDecimal(scene.animation.marker.x), label: text(scene.animation.marker.label, 40) } }
+              : {}),
+            ...(scene.animation.shift === true ? { shift: true } : {}),
+            ...(typeof scene.animation.xLabel === 'string' && scene.animation.xLabel.trim() ? { xLabel: text(scene.animation.xLabel, 40) } : {}),
+            ...(typeof scene.animation.yLabel === 'string' && scene.animation.yLabel.trim() ? { yLabel: text(scene.animation.yLabel, 40) } : {}),
           },
         }
       : {}),
@@ -438,6 +459,13 @@ function clampNumber(value, min, max, fallback) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.max(min, Math.min(max, Math.round(number)));
+}
+
+/** Chart values keep decimals (elasticity 0.75, ₹ lakhs) but stay finite and bounded. */
+function clampDecimal(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.max(-1e9, Math.min(1e9, Math.round(number * 10_000) / 10_000));
 }
 
 /** "Module 3 · Trees and graphs" → "3"; "Sem 4" → "4"; otherwise ''. */

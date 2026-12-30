@@ -365,6 +365,34 @@ test('toCatalogEntry whitelists fields and never leaks reviewer identity', () =>
   assert.equal(entry.durationSeconds, 42);
 });
 
+test('toCatalogEntry keeps chart data so published diagrams draw the lesson numbers', () => {
+  const lesson = approvedLesson();
+  lesson.slides[0].animation = {
+    visualType: 'bars',
+    visualLabels: ['Salt', 'Coffee'],
+    durationSeconds: 6,
+    visualValues: [0.25, 0.75, 1.0, 2.4],
+    xLabel: 'Good',
+    yLabel: 'Elasticity',
+  };
+  lesson.slides[1].animation = {
+    visualType: 'curve',
+    durationSeconds: 6,
+    series: [{ label: 'Demand', points: [[0, 80], [50, 50], [100, 20]] }],
+    marker: { x: 40, label: '₹30' },
+    shift: true,
+  };
+  const entry = toCatalogEntry(lesson, { now: NOW });
+  const intro = entry.scenes[0].animation;
+  assert.deepEqual(intro.visualValues, [0.25, 0.75, 1.0, 2.4], 'bar values must survive publishing');
+  assert.equal(intro.xLabel, 'Good');
+  const concept = entry.scenes[1].animation;
+  assert.equal(concept.series.length, 1);
+  assert.deepEqual(concept.series[0].points[1], [50, 50]);
+  assert.equal(concept.marker.label, '₹30');
+  assert.equal(concept.shift, true);
+});
+
 test('the public view strips the deck down to teaser scenes', () => {
   const entry = toCatalogEntry(approvedLesson(), { now: NOW });
   const view = publicCatalogView(entry);

@@ -1598,10 +1598,25 @@ function isLocalPreview() {
   return /(^|\.)e2b\.app$/.test(host) || /\.local$/.test(host);
 }
 
+/**
+ * Explicit preview switch: ?preview=1 forces the demo storefront on any host.
+ * Auto-detection stays strict (local hosts only) so a real student can never
+ * land in demo mode by accident; this only runs when a human typed the
+ * parameter on purpose — the owner checking content before publishing.
+ */
+function previewOverride() {
+  try {
+    const params = new URLSearchParams(window.location ? window.location.search : '');
+    return params.get('preview') === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
 function initBackend() {
   // Prefer the demo bridge on a local preview: it makes the whole funnel
   // clickable without a deployed Firebase project.
-  if (isLocalPreview()) {
+  if (isLocalPreview() || previewOverride()) {
     state.demo = true;
     const badge = document.getElementById('demoBadge');
     if (badge) badge.hidden = false;
@@ -1665,6 +1680,7 @@ window.VriddhiPrep = {
   runDemoCheckout,
   confirmDemoPayment,
   isLocalPreview,
+  previewOverride,
   esc,
   friendlyError,
   renderPlans,

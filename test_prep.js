@@ -69,6 +69,7 @@ function createHarness({
   gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
   revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
   hostname = 'example.test',
+  search = '',
   fetchImpl = null,
 } = {}) {
   const elements = new Map();
@@ -131,7 +132,7 @@ function createHarness({
     getComputedStyle: () => ({ fontFamily: 'system-ui' }),
     addEventListener: () => {},
     prompt: () => 'Microeconomics',
-    location: { href: `https://${hostname}/prep.html`, hostname },
+    location: { href: `https://${hostname}/prep.html${search}`, hostname, search },
   };
 
   const sandbox = {
@@ -715,6 +716,9 @@ const tests = [
   testTeaserFallsBackToSignInWithoutPreviewScenes,
   testHeroWatchButtonOpensFirstFreeLesson,
   testGoogleSignInExplainsItselfWhenUnavailable,
+  testPreviewParamForcesDemoOnAProductionHost,
+  testProductionHostStaysLiveWithoutTheParam,
+  testPreviewParamMustBeExactlyOne,
 ];
 
 async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
@@ -871,6 +875,29 @@ async function testGoogleSignInExplainsItselfWhenUnavailable() {
   const message = harness.document.getElementById('authError').textContent;
   assert.match(message, /not available|demo/i, 'a friendly explanation, never a raw Firebase error');
   assert.doesNotMatch(message, /firebase|internal|undefined/i);
+}
+
+async function testPreviewParamForcesDemoOnAProductionHost() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app', search: '?preview=1' });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  assert.equal(api.previewOverride(), true);
+  assert.equal(api.state.demo, true, 'an explicit ?preview=1 enters demo even on the production host');
+  assert.equal(harness.document.getElementById('demoBadge').hidden, false, 'the page says it is a demo');
+}
+
+async function testProductionHostStaysLiveWithoutTheParam() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app' });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  assert.equal(api.previewOverride(), false);
+  assert.equal(api.state.demo, false, 'without the parameter the production host stays live');
+}
+
+async function testPreviewParamMustBeExactlyOne() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app', search: '?preview=0' });
+  await flush();
+  assert.equal(harness.window.VriddhiPrep.previewOverride(), false, 'preview=0 is not a demo request');
 }
 
 (async () => {
