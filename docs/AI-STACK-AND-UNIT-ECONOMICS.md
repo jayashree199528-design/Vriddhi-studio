@@ -21,7 +21,8 @@ Ground rules the code already enforces (do not break them):
 |---|---|---|---|---|
 | Storyboard drafts (7 scenes) | **Gemini 2.5 Flash** | $0.30 / 1M in · $2.50 / 1M out | **≈ ₹0.86** | ✅ **Now** — already wired (`GEMINI_API_KEY`) |
 | Storyboard drafts (budget) | Gemini 2.5 Flash-Lite | $0.10 / 1M in · $0.40 / 1M out | **≈ ₹0.17** | ✅ **Now** — set `AI_MODEL=gemini-2.5-flash-lite` |
-| Storyboard drafts (cheapest) | **Groq `openai/gpt-oss-20b`** | $0.075 / 1M in · $0.30 / 1M out | **≈ ₹0.13** | ✅ Wired (`GROQ_API_KEY`, `AI_PROVIDER=groq`) — verify live price first² |
+| Storyboard drafts (cheapest) | **Groq `openai/gpt-oss-20b`** | $0.075 / 1M in · $0.30 / 1M out | **≈ ₹0.13** | ✅ Wired (`GROQ_API_KEY`) — verify live price first² |
+| Storyboard drafts (fallback #3) | DeepSeek `deepseek-chat` | verify at api-docs.deepseek.com | ceiling ₹1.00–₹2.00 | ✅ Wired (`DEEPSEEK_API_KEY`) — third in the chain, preset is a conservative ceiling |
 | Stronger Groq draft | Groq `openai/gpt-oss-120b` | $0.15 / 1M in · $0.60 / 1M out | **≈ ₹0.26** | ⏸ Later — auto prompt caching helps at scale |
 | MCQ generation / tagging | Gemini 2.5 Flash-Lite | (as above) | **≈ ₹0.03** | ✅ **Now** — trivial cost |
 | Lesson narration TTS | **Google Cloud TTS Standard** | $4 / 1M chars · 4M chars/mo free | **≈ ₹0 (free tier) / ₹0.62 after** | ✅ **Now** — first ~2,280 lessons/month are free |
@@ -99,8 +100,9 @@ firebase functions:secrets:set RAZORPAY_KEY_ID           # live keys from dashbo
 firebase functions:secrets:set RAZORPAY_KEY_SECRET
 firebase functions:secrets:set RAZORPAY_WEBHOOK_SECRET
 
-# Optional storyboard provider (cheapest path)
+# Storyboard fallbacks (owner keys ready)
 firebase functions:secrets:set GROQ_API_KEY              # console.groq.com
+firebase functions:secrets:set DEEPSEEK_API_KEY          # platform.deepseek.com
 
 # Optional, when narration moves server-side
 #   Google Cloud TTS service-account JSON or API key  (console.cloud.google.com)
