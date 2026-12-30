@@ -52,6 +52,29 @@ const TEMPLATE_PALETTES = [
   { bg: '#fffef9', fg: '#1f242c', accent: '#4e8fe0' },
 ];
 
+// One playful character per scene kind — the template's illustration set
+// (art/ ships with the site). Every lesson, seeded or AI-drafted, gets the
+// same cast; the diagram, when a scene has one, stays the hero.
+const MOOD_ART = {
+  intro: 'art/mood-think.png',
+  concept: 'art/mood-idea.png',
+  formula: 'art/mood-explain.png',
+  example: 'art/mood-laptop.png',
+  trick: 'art/mood-celebrate.png',
+  recap: 'art/mood-phone.png',
+  steps: 'art/mood-explain.png',
+};
+const MOOD_IMAGES = {};
+function preloadMoodArt() {
+  if (typeof Image !== 'function') return;
+  for (const src of new Set(Object.values(MOOD_ART))) {
+    if (MOOD_IMAGES[src]) continue;
+    const img = new Image();
+    img.src = src;
+    MOOD_IMAGES[src] = img;
+  }
+}
+
 // ── helpers ─────────────────────────────────────────────────────────────────
 function $(id) {
   return document.getElementById(id);
@@ -114,9 +137,27 @@ function drawStage(canvas, scene, index, time) {
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
-  drawSceneDecor(ctx, w, h, palette, index, drawn ? 'edge' : 'full');
+  drawSceneDecor(ctx, w, h, palette, index, drawn ? 'edge' : 'full', time);
+  if (!drawn) drawMoodArt(ctx, w, h, scene, index, time);
   ctx.restore();
-  return drawn || 'decor';
+  return drawn || 'mood';
+}
+
+/**
+ * Draw the scene's illustrated character (template art, right side) with a
+ * gentle idle bob — the reference deck's pages are illustrated; the canvas
+ * version breathes instead of sitting still.
+ */
+function drawMoodArt(ctx, w, h, scene, index, time) {
+  const src = MOOD_ART[scene && scene.kind] || MOOD_ART.concept;
+  const img = MOOD_IMAGES[src];
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const bob = Math.sin((time || 0) / 900 + index) * h * 0.012;
+  const size = Math.min(w * 0.34, h * 0.62);
+  ctx.save();
+  ctx.globalAlpha = 0.98;
+  ctx.drawImage(img, w * 0.60, h - size - h * 0.04 + bob, size, size);
+  ctx.restore();
 }
 
 /**
@@ -128,7 +169,7 @@ function drawStage(canvas, scene, index, time) {
  * every author wears the same playful look.
  */
 const CANDY_COLORS = ['#ffc83d', '#8b5cf0', '#f4568f', '#ff8a3d', '#17b877'];
-function drawSceneDecor(ctx, w, h, palette, index, mode) {
+function drawSceneDecor(ctx, w, h, palette, index, mode, time) {
   const candy = (offset) => CANDY_COLORS[(index + offset) % CANDY_COLORS.length];
   ctx.save();
   if (mode === 'full') {
@@ -179,9 +220,11 @@ function drawSceneDecor(ctx, w, h, palette, index, mode) {
     }
     ctx.stroke();
   }
-  // Confetti both modes share: sparkles, a dot, a small ring.
-  drawSparkle(ctx, w * 0.93, h * 0.13, h * 0.035, candy(1), mode === 'full' ? 0.9 : 0.6);
-  drawSparkle(ctx, w * 0.5, h * 0.1, h * 0.022, candy(2), 0.55);
+  // Confetti both modes share: sparkles, a dot, a small ring. Sparkles
+  // twinkle on a slow sine so the slide feels alive without looping motion.
+  const twinkle = (phase) => 0.55 + 0.45 * Math.sin((time || 0) / 480 + phase);
+  drawSparkle(ctx, w * 0.93, h * 0.13, h * 0.035, candy(1), (mode === 'full' ? 0.9 : 0.6) * twinkle(1.3));
+  drawSparkle(ctx, w * 0.5, h * 0.1, h * 0.022, candy(2), 0.55 * twinkle(2.1));
   ctx.globalAlpha = mode === 'full' ? 0.9 : 0.6;
   ctx.fillStyle = candy(0);
   ctx.beginPath();
@@ -243,10 +286,14 @@ const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'are
  * it uses, and how large it renders on the current stage.
  */
 function drawVisual(ctx, w, h, scene, index, time, palette) {
-  const animation = scene.animation || {};
-  const type = animation.visualType || (scene.kind === 'steps' ? 'flow' : 'concept-map');
   const visuals = window.VriddhiVisuals;
   if (!visuals) return;
+  // A scene with no diagram spec gets the template's illustrated character
+  // and the full doodle field — never a generic placeholder diagram (owner:
+  // the reference deck is illustrated, so diagramless scenes are too).
+  if (!scene.animation || !scene.animation.visualType) return null;
+  const type = scene.animation.visualType;
+  const animation = scene.animation;
 
   const theme = {
     fg: palette.fg,
@@ -267,9 +314,12 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
   const progress = Math.min(1, time / 1600);
 
   const full = FULL_WIDTH_VISUALS.has(type);
+  // The diagram lives strictly to the right of the copy column — the labels
+  // overlapped the paragraph text when the box reached under it (owner bug
+  // report), so the box starts past the copy's worst-case width.
   const box = full
     ? { x: w * 0.04, y: h * 0.16, w: w * 0.92, h: h * 0.76 }
-    : { x: w * 0.42, y: h * 0.12, w: w * 0.56, h: h * 0.78 };
+    : { x: w * 0.56, y: h * 0.14, w: w * 0.40, h: h * 0.72 };
 
   if (full) {
     // Copy overlays a chart, so it needs a scrim to stay readable. On the
@@ -285,9 +335,9 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
   }
 
   // Diagram stroke and label sizes were tuned for the small hero canvas;
-  // scale the whole drawing up on bigger stages so diagrams read chunky
-  // (Canva-poster energy) instead of faint miniatures.
-  const diagramScale = Math.max(1, Math.min(2.2, w / 380));
+  // scale the whole drawing up on bigger stages, but cap it — past ~1.6x the
+  // labels drift outside their box and collide with the copy (owner report).
+  const diagramScale = Math.max(1, Math.min(1.6, w / 420));
   ctx.save();
   if (!full) ctx.globalAlpha = 0.94;
   ctx.scale(diagramScale, diagramScale);
@@ -794,9 +844,11 @@ function renderScene() {
     steps.innerHTML = '';
   }
 
-  // The canvas always paints: the scene's diagram when it has one, the
-  // template ornament when it hasn't. A scene is never a flat, empty field.
-  drawStage($('sheetCanvas'), scene, state.sceneIndex, 0);
+  // The canvas always paints: the scene's diagram when it has one, the mood
+  // art + doodle field when it hasn't. A scene is never a flat, empty field.
+  const drawn = drawStage($('sheetCanvas'), scene, state.sceneIndex, 0);
+  stage.classList.toggle('stage-with-diagram', drawn === true);
+  stage.classList.toggle('stage-with-mood', drawn !== true);
 
   $('sheetDots').innerHTML = state.scenes
     .map((_, i) => `<span class="dot${i === state.sceneIndex ? ' on' : ''}"></span>`).join('');
@@ -824,6 +876,22 @@ function stepScene(delta) {
 }
 
 // ── narration (browser speech, preview quality) ─────────────────────────────
+// Playback speed the learner controls: the pill in the stage footer cycles
+// slow → normal → brisk → fast, and a running narration restarts at the new
+// speed immediately.
+const SPEECH_RATES = [0.85, 1, 1.15, 1.3];
+function cycleSpeechRate() {
+  const current = Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1;
+  state.speechRateIndex = (current + 1) % SPEECH_RATES.length;
+  const label = `${SPEECH_RATES[state.speechRateIndex]}×`;
+  const button = $('sheetRate');
+  if (button) button.textContent = label;
+  if (state.speaking) {
+    stopSpeaking();
+    speakScene();
+  }
+}
+
 function stopSpeaking() {
   state.speaking = false;
   const button = $('sheetPlay');
@@ -848,7 +916,7 @@ function speakScene() {
   if (!text) return;
 
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.94;
+  utterance.rate = SPEECH_RATES[state.speechRateIndex] || 1;
   utterance.lang = 'en-IN';
   const voices = window.speechSynthesis.getVoices() || [];
   const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
@@ -1654,6 +1722,7 @@ function renderAuthState() {
 }
 
 function boot() {
+  preloadMoodArt();
   renderFilters();
   renderPlans();
   startHero();

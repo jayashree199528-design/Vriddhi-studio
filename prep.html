@@ -135,6 +135,10 @@
       position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center;
       gap: 10px; gap: clamp(8px, 1.6cqi, 18px); height: 100%; max-width: 62%;
     }
+    /* When the scene draws a diagram, the copy column narrows so the labelled
+       visual never overlaps the paragraph text (owner bug report). */
+    .stage-with-diagram .stage-body { max-width: 50%; }
+    .stage-with-mood .stage-body { max-width: 56%; }
     .stage-kicker {
       width: fit-content; align-self: flex-start;
       padding: .35em 1em; border-radius: 999px;
@@ -163,6 +167,15 @@
       border-radius: 2px; background: rgba(35,40,43,.18);
     }
     .stage-foot .dot.on { background: rgba(35,40,43,.85); }
+    .stage-rate {
+      min-height: 26px; min-height: clamp(24px, 3.6cqi, 40px);
+      padding: 0 clamp(8px, 1.4cqi, 16px); border-radius: 999px;
+      border: 2px solid rgba(35,40,43,.75); background: rgba(255,255,255,.85);
+      color: #20242a; font-weight: 800;
+      font-size: 12px; font-size: clamp(11px, 1.5cqi, 17px);
+      cursor: pointer;
+    }
+    .stage-rate:hover { background: #20242a; color: #fff; }
     .stage-play {
       width: 34px; height: 34px; width: clamp(34px, 5.2cqi, 58px); height: clamp(34px, 5.2cqi, 58px);
       border-radius: 50%; border: 0;
@@ -591,6 +604,7 @@
         </div>
         <div class="stage-foot">
           <div class="dots" id="sheetDots"></div>
+          <button class="stage-rate" type="button" id="sheetRate" onclick="cycleSpeechRate()" aria-label="Narration speed">1×</button>
           <button class="stage-play" type="button" id="sheetPlay" aria-label="Play narration">▶</button>
         </div>
       </div>

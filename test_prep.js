@@ -137,6 +137,9 @@ function createHarness({
   };
 
   const sandbox = {
+    // prep.js preloads the template's mood art at boot; the sandbox has no
+    // image decoder, and the renderer must simply skip unloaded art.
+    Image: class { constructor() { this.complete = false; this.naturalWidth = 0; } set src(value) {} },
     window,
     document,
     console: { log: () => {}, error: (...a) => { if (process.env.DEBUG_PREP) console.error('[sandbox]', ...a); }, warn: () => {} },
