@@ -225,6 +225,7 @@ exports.generateAnimatedLesson = callable(async request => {
 // own file so the internal authoring workflow stays readable. Re-exporting them
 // here keeps a single deployable entry point (`functions/index.js`).
 const b2c = require('./b2c');
+const explain = require('./explain');
 
 exports.listCatalog = b2c.listCatalog;
 exports.getLessonPreview = b2c.getLessonPreview;
@@ -233,6 +234,8 @@ exports.getMyEntitlement = b2c.getMyEntitlement;
 exports.createPlanOrder = b2c.createPlanOrder;
 exports.razorpayWebhook = b2c.razorpayWebhook;
 exports.createAccessCodes = b2c.createAccessCodes;
+exports.reexplainScene = explain.reexplainScene;
+exports.solveDoubt = explain.solveDoubt;
 exports.redeemAccessCode = b2c.redeemAccessCode;
 exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
 exports.getPublishReviewGate = b2c.getPublishReviewGate;

@@ -176,6 +176,19 @@
       cursor: pointer;
     }
     .stage-rate:hover { background: #20242a; color: #fff; }
+
+    /* re-explain row + doubt solver */
+    .reexplain-row { display: flex; align-items: center; gap: 8px; padding: 0 22px 14px; flex-wrap: wrap; }
+    .reexplain-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .chip.rx { cursor: pointer; }
+    .chip.rx:disabled { opacity: .55; cursor: wait; }
+    .chip.rx-on { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .doubt-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .doubt-input {
+      flex: 1 1 260px; min-height: 46px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface); padding: 0 14px; font-size: 14px; color: var(--ink);
+    }
+    .doubt-input:focus { outline: none; box-shadow: var(--focus); border-color: var(--forest); }
     .stage-play {
       width: 34px; height: 34px; width: clamp(34px, 5.2cqi, 58px); height: clamp(34px, 5.2cqi, 58px);
       border-radius: 50%; border: 0;
@@ -568,6 +581,20 @@
     </div>
   </section>
 
+  <section class="block wrap" id="doubt" aria-labelledby="doubtHeading">
+    <div class="section-head">
+      <div>
+        <h2 id="doubtHeading">Stuck on something the shelf doesn't cover?</h2>
+        <p>Type the doubt in your own words. The AI explains it in the same three-scene format — and every answer is cached, so the next student asking the same thing gets it instantly.</p>
+      </div>
+    </div>
+    <form class="doubt-form" id="doubtForm" onsubmit="event.preventDefault(); solveDoubt();">
+      <input class="doubt-input" id="doubtQuestion" type="text" maxlength="400" placeholder='e.g. why is binary search faster than linear search?' aria-label="Your doubt">
+      <button class="btn btn-primary" type="submit" id="doubtButton">Explain my doubt</button>
+    </form>
+    <p class="hero-note" id="doubtStatus"></p>
+  </section>
+
   <section class="block wrap" id="plans" aria-labelledby="plansHeading">
     <div class="section-head">
       <div>
@@ -614,6 +641,13 @@
       <button class="btn btn-sm" type="button" onclick="stepScene(1)">Next →</button>
       <span class="spacer"></span>
       <span class="who" id="sceneCounter"></span>
+    </div>
+    <div class="reexplain-row" id="reexplainRow" hidden>
+      <span class="reexplain-label">Explain it differently:</span>
+      <button class="chip rx" type="button" onclick="onReexplain('simpler')">Simpler</button>
+      <button class="chip rx" type="button" onclick="onReexplain('deeper')">More depth</button>
+      <button class="chip rx" type="button" onclick="onReexplain('exam')">Exam view</button>
+      <button class="chip rx rx-on" type="button" id="reexplainReset" onclick="resetReexplain()" hidden>← Original</button>
     </div>
     <p class="scene-roadmap" id="sceneRoadmap" aria-label="Scenes in this lesson"></p>
     <p class="sheet-note" id="sheetNote"></p>

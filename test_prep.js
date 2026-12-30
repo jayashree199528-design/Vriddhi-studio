@@ -69,6 +69,8 @@ function createHarness({
   practiceResponse = { allowed: true, questions: [], passMark: 60 },
   gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
   revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
+  reexplainResponse = null,
+  solveDoubtResponse = null,
   hostname = 'example.test',
   search = '',
   fetchImpl = null,
@@ -101,6 +103,8 @@ function createHarness({
     submitPracticeAttempt: (data) => gradeResponse(data),
     getRevisionQueue: () => revisionResponse,
     confirmCheckoutPayment: () => ({ ok: true }),
+    reexplainScene: (data) => (reexplainResponse || { error: `unexpected reexplainScene ${data.mode}` }),
+    solveDoubt: (data) => (solveDoubtResponse || { error: 'unexpected solveDoubt' }),
   };
 
   const firebase = {
@@ -724,7 +728,105 @@ const tests = [
   testProductionHostStaysLiveWithoutTheParam,
   testPreviewParamMustBeExactlyOne,
   testEveryRenderedInlineHandlerIsParseableLikeABrowserWould,
+  testReexplainRowAppearsOnlyInsideAnEntitledLesson,
+  testReexplainSwapsTheSceneAndOffersTheOriginal,
+  testDoubtSolverRendersTheMiniLessonWithAnHonestLabel,
 ];
+
+async function testReexplainRowAppearsOnlyInsideAnEntitledLesson() {
+  const fullScenes = [
+    { kind: 'intro', kicker: "TODAY'S IDEA", title: 'Pointer idea', body: 'b1' },
+    { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Dereference', body: 'b2' },
+  ];
+  const allowed = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    lessonResult: { allowed: true, lesson: { id: 'l1', topic: 'Pointers Fundamentals', scenes: fullScenes }, consumedFreeCredit: true },
+    catalogue: [{ id: 'l1', topic: 'Pointers Fundamentals', subject: 'C', program: 'B.E. / B.Tech', freePreview: true, previewScenes: fullScenes.slice(0, 1) }],
+  });
+  await flush();
+  const api = allowed.window.VriddhiPrep;
+  const openLesson = allowed.sandbox.openLesson || allowed.window.openLesson;
+  await openLesson('l1');
+  await flush();
+  assert.equal(allowed.document.getElementById('sheet').classList.contains('open'), true);
+  assert.equal(allowed.document.getElementById('reexplainRow').hidden, false, 're-explain actions live inside an entitled lesson');
+
+  const teaser = createHarness({
+    catalogue: [{ id: 'l1', topic: 'Pointers Fundamentals', subject: 'C', program: 'B.E. / B.Tech', freePreview: true, previewScenes: fullScenes.slice(0, 1) }],
+  });
+  await flush();
+  const openTeaser = teaser.sandbox.openTeaser || teaser.window.openTeaser;
+  await openTeaser('l1');
+  await flush();
+  assert.equal(teaser.document.getElementById('sheet').classList.contains('open'), true);
+  assert.equal(teaser.document.getElementById('reexplainRow').hidden, true, 'the teaser never offers AI re-explains');
+}
+
+async function testReexplainSwapsTheSceneAndOffersTheOriginal() {
+  const scenes = [
+    { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Dereferencing', body: 'The original wording.', narration: 'Original narration.', animation: { visualType: 'concept-map', visualLabels: ['a'] } },
+    { kind: 'trick', kicker: 'REMEMBER IT', title: 'Star means value', body: 'b' },
+  ];
+  const harness = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    lessonResult: { allowed: true, lesson: { id: 'l1', topic: 'Pointers Fundamentals', scenes }, consumedFreeCredit: false },
+    catalogue: [{ id: 'l1', topic: 'Pointers Fundamentals', subject: 'C', program: 'B.E. / B.Tech', freePreview: true, previewScenes: scenes.slice(0, 1) }],
+    reexplainResponse: { title: 'Dereferencing, gently', body: 'A gentler wording.', steps: ['one', 'two'], narration: 'Gentle narration.', cached: false },
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l1');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetSceneTitle').textContent, 'Dereferencing');
+
+  const onReexplain = harness.sandbox.onReexplain || harness.window.onReexplain;
+  await onReexplain('simpler');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetSceneTitle').textContent, 'Dereferencing, gently', 'the rewrite takes over the stage');
+  assert.equal(harness.document.getElementById('sheetCopy').textContent, 'A gentler wording.');
+  assert.match(harness.document.getElementById('sheetNote').textContent, /verified facts/i, 'the label promises facts unchanged');
+  assert.equal(harness.document.getElementById('reexplainReset').hidden, false, 'one tap returns to the approved wording');
+  assert.equal(api.state.reexplain.mode, 'simpler', 'the mode travels for the cache key');
+
+  const reset = harness.sandbox.resetReexplain || harness.window.resetReexplain;
+  reset();
+  await flush();
+  assert.equal(harness.document.getElementById('sheetSceneTitle').textContent, 'Dereferencing', 'reset restores the approved scene');
+}
+
+async function testDoubtSolverRendersTheMiniLessonWithAnHonestLabel() {
+  const harness = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    solveDoubtResponse: {
+      title: 'Why binary search beats linear search',
+      scenes: [
+        { kind: 'intro', kicker: "TODAY'S IDEA", title: 'The guessing game', body: 'Open the middle of a sorted book.' },
+        { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Halve, then halve again', body: 'Each check throws away half.' },
+        { kind: 'trick', kicker: 'REMEMBER IT', title: 'Sorted first', body: 'No sorting, no binary search.' },
+      ],
+      cached: true,
+    },
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const solveDoubt = harness.sandbox.solveDoubt || harness.window.solveDoubt;
+  harness.document.getElementById('doubtQuestion').value = 'why is binary search faster?';
+  await solveDoubt();
+  await flush();
+
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the mini lesson plays in the same player');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Why binary search beats linear search');
+  assert.match(harness.document.getElementById('sceneCounter').textContent, /Scene 1 of 3/);
+  assert.match(harness.document.getElementById('sheetNote').textContent, /AI-generated/i, 'the label is honest about provenance');
+  assert.match(harness.document.getElementById('sheetNote').textContent, /Not the human-checked catalogue/i);
+  assert.equal(harness.document.getElementById('paywall').hidden, true);
+  assert.match(harness.document.getElementById('doubtStatus').textContent, /cache/i, 'the learner sees caching working for them');
+  assert.equal(api.state.scenes.length, 3);
+}
+
 
 async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
   const catalogue = [

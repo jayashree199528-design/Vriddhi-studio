@@ -31,6 +31,9 @@ const FAILED = 'failed';
 const PROVIDER_CHAINS = {
   storyboard: ['gemini', 'groq', 'deepseek', 'openai'],
   mcqs: ['gemini', 'groq', 'deepseek', 'openai'],
+  // Student-facing explainers (explain.js) share the same fallback chain.
+  reexplain: ['gemini', 'groq', 'deepseek', 'openai'],
+  doubt: ['gemini', 'groq', 'deepseek', 'openai'],
 };
 
 const MIN_PROVIDER_INTERVAL_MS = {
@@ -218,6 +221,9 @@ function normalizeMcqResult(raw, { lessonId = '', maxQuestions = 8 } = {}) {
 const JOB_TOKEN_SHAPES = {
   storyboard: { inputTokens: 7_500, outputTokens: 3_000 },
   mcqs: { inputTokens: 1_500, outputTokens: 1_200 },
+  // Student explainers (explain.js): small rewrites and 3-scene mini lessons.
+  reexplain: { inputTokens: 900, outputTokens: 700 },
+  doubt: { inputTokens: 1_100, outputTokens: 1_200 },
 };
 
 /** Estimated USD cost of one provider call for a job type and model. */
