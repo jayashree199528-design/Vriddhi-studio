@@ -37,11 +37,22 @@ const TEXT_PRESETS = {
     outputPerMillionUsd: 0.60,
     note: 'Stronger Groq model with automatic prompt caching.',
   },
+  'deepseek-chat': {
+    provider: 'deepseek',
+    id: 'deepseek-chat',
+    // Deliberately a CONSERVATIVE CEILING, not a verified price: this preset
+    // feeds the daily budget cap, and a cap must overestimate. Verify against
+    // api-docs.deepseek.com before drawing any cost conclusions.
+    inputPerMillionUsd: 1.00,
+    outputPerMillionUsd: 2.00,
+    note: 'Ceiling rates for the third fallback; OpenAI-compatible, verify live price.',
+  },
 };
 
 const DEFAULT_MODELS = {
   gemini: 'gemini-2.5-flash',
   groq: 'openai/gpt-oss-20b',
+  deepseek: 'deepseek-chat',
 };
 
 // Measured shape of a 24k-character source brief + 7-scene storyboard.

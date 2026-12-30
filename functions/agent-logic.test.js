@@ -42,8 +42,8 @@ const fullInput = {
 
 test('job types, chains and defaults are wired for the two-agent pipeline', () => {
   assert.deepEqual(JOB_TYPES, ['storyboard', 'mcqs']);
-  assert.deepEqual(PROVIDER_CHAINS.storyboard, ['gemini', 'groq']);
-  assert.deepEqual(PROVIDER_CHAINS.mcqs, ['gemini', 'groq']);
+  assert.deepEqual(PROVIDER_CHAINS.storyboard, ['gemini', 'groq', 'deepseek']);
+  assert.deepEqual(PROVIDER_CHAINS.mcqs, ['gemini', 'groq', 'deepseek']);
   assert.ok(MAX_ATTEMPTS >= 3, 'the agent retries instead of failing on the first 429');
   assert.ok(LEASE_MS >= 2 * 60_000, 'a lease must outlive a slow provider call');
   assert.ok(DAILY_BUDGET_USD > 0 && DAILY_BUDGET_USD <= 10, 'the default cap stays small on purpose');

@@ -6,14 +6,19 @@
 
 const { createAnimatedStoryboard } = require('./gemini');
 const { createGroqStoryboard } = require('./groq');
+const { createDeepseekStoryboard } = require('./deepseek');
 const { DEFAULT_MODELS } = require('./models');
 
+const STORYBOARD_CREATORS = {
+  gemini: createAnimatedStoryboard,
+  groq: createGroqStoryboard,
+  deepseek: createDeepseekStoryboard,
+};
+
 function createStoryboard(input, options = {}) {
-  const provider = options.provider === 'groq' ? 'groq' : 'gemini';
+  const provider = STORYBOARD_CREATORS[options.provider] ? options.provider : 'gemini';
   const model = options.model || DEFAULT_MODELS[provider];
-  return provider === 'groq'
-    ? createGroqStoryboard(input, { ...options, model })
-    : createAnimatedStoryboard(input, { ...options, model });
+  return STORYBOARD_CREATORS[provider](input, { ...options, model });
 }
 
 module.exports = { createStoryboard };

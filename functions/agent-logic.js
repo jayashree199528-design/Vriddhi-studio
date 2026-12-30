@@ -29,13 +29,14 @@ const FAILED = 'failed';
 // One attempt of each provider is allowed inside a single worker run, so an
 // overloaded primary (Gemini) hands off to the fallback (Groq) immediately.
 const PROVIDER_CHAINS = {
-  storyboard: ['gemini', 'groq'],
-  mcqs: ['gemini', 'groq'],
+  storyboard: ['gemini', 'groq', 'deepseek'],
+  mcqs: ['gemini', 'groq', 'deepseek'],
 };
 
 const MIN_PROVIDER_INTERVAL_MS = {
   gemini: 2_000,
   groq: 1_000,
+  deepseek: 2_000,
 };
 
 const LEASE_MS = 4 * 60_000;

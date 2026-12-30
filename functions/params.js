@@ -8,5 +8,6 @@ const { defineSecret } = require('firebase-functions/params');
 
 const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 const GROQ_API_KEY = defineSecret('GROQ_API_KEY');
+const DEEPSEEK_API_KEY = defineSecret('DEEPSEEK_API_KEY');
 
-module.exports = { GEMINI_API_KEY, GROQ_API_KEY };
+module.exports = { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY };

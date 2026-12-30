@@ -11,18 +11,19 @@ const {
 } = require('./logic');
 const { createStoryboard } = require('./providers');
 const { DEFAULT_MODELS } = require('./providers/models');
-const { GEMINI_API_KEY, GROQ_API_KEY } = require('./params');
+const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY } = require('./params');
 
 if (!getApps().length) initializeApp();
 const db = getFirestore();
-// Pick one provider at deploy time with AI_PROVIDER (gemini | groq). Only the
-// selected provider's secret is attached to the callable, so deploying with
-// Gemini does not require a Groq key and vice versa.
-const AI_PROVIDER = process.env.AI_PROVIDER === 'groq' ? 'groq' : 'gemini';
+// Pick one provider at deploy time with AI_PROVIDER (gemini | groq | deepseek).
+// The callable mounts all provider secrets so switching providers needs only a
+// config change, not a code change; only the selected one's value is read.
+const PROVIDER_ALIASES = { gemini: 'gemini', groq: 'groq', deepseek: 'deepseek' };
+const AI_PROVIDER = PROVIDER_ALIASES[process.env.AI_PROVIDER] || 'gemini';
+const MODEL_ENV_NAMES = { gemini: 'GEMINI_MODEL', groq: 'GROQ_MODEL', deepseek: 'DEEPSEEK_MODEL' };
 const AI_MODEL = process.env.AI_MODEL
-  || (AI_PROVIDER === 'groq'
-    ? process.env.GROQ_MODEL || DEFAULT_MODELS.groq
-    : process.env.GEMINI_MODEL || DEFAULT_MODELS.gemini);
+  || process.env[MODEL_ENV_NAMES[AI_PROVIDER]]
+  || DEFAULT_MODELS[AI_PROVIDER];
 const INTERNAL_LESSONS = 'internalLessons';
 const CALLABLE_OPTIONS = {
   region: 'asia-south1',
@@ -194,8 +195,9 @@ exports.generateAnimatedLesson = callable(async request => {
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const secret = AI_PROVIDER === 'groq' ? GROQ_API_KEY : GEMINI_API_KEY;
-  const secretName = AI_PROVIDER === 'groq' ? 'GROQ_API_KEY' : 'GEMINI_API_KEY';
+  const PROVIDER_SECRETS = { gemini: GEMINI_API_KEY, groq: GROQ_API_KEY, deepseek: DEEPSEEK_API_KEY };
+  const secret = PROVIDER_SECRETS[AI_PROVIDER] || GEMINI_API_KEY;
+  const secretName = `${AI_PROVIDER.toUpperCase()}_API_KEY`;
   const apiKey = secret.value();
   if (!apiKey) {
     throw new HttpsError(
@@ -216,7 +218,7 @@ exports.generateAnimatedLesson = callable(async request => {
     console.error('Animated lesson generation failed:', error.name || 'Error', error.status || 'no-status');
     throw new HttpsError('internal', 'Could not create the animated explanation. Check the lesson notes and try again.');
   }
-}, { secrets: [AI_PROVIDER === 'groq' ? GROQ_API_KEY : GEMINI_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY] });
 
 // ── Vriddhi Prep — B2C module ────────────────────────────────────────────────
 // The catalogue, entitlement, purchase and access-code callables live in their

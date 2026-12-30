@@ -68,7 +68,11 @@ test('loads the Firebase callables without needing provider credentials', () => 
     'transitionInternalLesson',
     'generateAnimatedLesson',
   ]) assert.equal(typeof callableExports[name], 'function', `${name} should be exported`);
-  assert.deepEqual(callableExports.generateAnimatedLesson.__endpoint.secretEnvironmentVariables, [{ key: 'GEMINI_API_KEY' }], 'Gemini secret must be explicitly bound to its callable');
+  assert.deepEqual(
+    callableExports.generateAnimatedLesson.__endpoint.secretEnvironmentVariables.map((secret) => secret.key),
+    ['GEMINI_API_KEY', 'GROQ_API_KEY', 'DEEPSEEK_API_KEY'],
+    'all provider secrets must be explicitly bound to the callable (values are read only for the selected provider)',
+  );
 });
 
 test('validates bounded lesson input and rejects oversized source notes', () => {
