@@ -83,7 +83,7 @@ touching its lesson is caught rather than shipped.
    statistics; it cannot stop a plausible-sounding error, so a person must.
 5. Add the file to `content/lessons/`, set `reviewed: true` and name the
    reviewer once someone qualified has checked it.
-6. Publish through the lesson builder (`index.html`) → internal review →
+6. Publish through the lesson builder (`staff-login.html`) → internal review →
    `publishLessonToCatalog`. A lesson reaches students only after that gate.
 7. Practice questions are generated separately (`generatePracticeBank`) and are
    stripped of answers before reaching the browser.

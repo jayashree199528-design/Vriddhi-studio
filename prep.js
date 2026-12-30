@@ -40,14 +40,40 @@ const state = {
   demoCheckout: null,
 };
 
+// The standard template, matched to the owner's reference (playful brainstorm
+// deck): pure white slide, chunky near-black ink type, and ONE vivid candy
+// accent per scene. The rotation gives every deck variety inside one design.
 const TEMPLATE_PALETTES = [
-  { bg: '#145e61', fg: '#f6fcf8', accent: '#8fd6bb' },
-  { bg: '#295a7c', fg: '#f7fbff', accent: '#a8cdea' },
-  { bg: '#6c4f73', fg: '#fffaff', accent: '#d8b3dd' },
-  { bg: '#506944', fg: '#fbfff7', accent: '#c2ddab' },
-  { bg: '#965c38', fg: '#fffaf5', accent: '#eec49e' },
-  { bg: '#405569', fg: '#f8fbff', accent: '#b3c9de' },
+  { bg: '#ffffff', fg: '#20242a', accent: '#ffc83d' },
+  { bg: '#fffef9', fg: '#20242a', accent: '#8b5cf0' },
+  { bg: '#ffffff', fg: '#241f26', accent: '#f4568f' },
+  { bg: '#fffef9', fg: '#1f2a24', accent: '#17b877' },
+  { bg: '#ffffff', fg: '#2a211c', accent: '#ff8a3d' },
+  { bg: '#fffef9', fg: '#1f242c', accent: '#4e8fe0' },
 ];
+
+// One playful character per scene kind — the template's illustration set
+// (art/ ships with the site). Every lesson, seeded or AI-drafted, gets the
+// same cast; the diagram, when a scene has one, stays the hero.
+const MOOD_ART = {
+  intro: 'art/mood-think.png',
+  concept: 'art/mood-idea.png',
+  formula: 'art/mood-explain.png',
+  example: 'art/mood-laptop.png',
+  trick: 'art/mood-celebrate.png',
+  recap: 'art/mood-phone.png',
+  steps: 'art/mood-explain.png',
+};
+const MOOD_IMAGES = {};
+function preloadMoodArt() {
+  if (typeof Image !== 'function') return;
+  for (const src of new Set(Object.values(MOOD_ART))) {
+    if (MOOD_IMAGES[src]) continue;
+    const img = new Image();
+    img.src = src;
+    MOOD_IMAGES[src] = img;
+  }
+}
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 function $(id) {
@@ -100,16 +126,133 @@ function drawStage(canvas, scene, index, time) {
   const h = rect.height;
 
   ctx.save();
-  // Soft field behind the text so copy stays legible over any drawing.
-  const gradient = ctx.createLinearGradient(w, 0, w * 0.35, h);
-  gradient.addColorStop(0, hexAlpha(palette.accent, 0.24));
-  gradient.addColorStop(1, hexAlpha(palette.accent, 0));
-  ctx.fillStyle = gradient;
+  // The light slide field, plus one soft accent wash so even diagram scenes
+  // feel designed rather than blank.
+  ctx.fillStyle = palette.bg;
+  ctx.fillRect(0, 0, w, h);
+  const wash = ctx.createLinearGradient(w, 0, w * 0.55, h);
+  wash.addColorStop(0, hexAlpha(palette.accent, 0.13));
+  wash.addColorStop(1, hexAlpha(palette.accent, 0));
+  ctx.fillStyle = wash;
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
+  drawSceneDecor(ctx, w, h, palette, index, drawn ? 'edge' : 'full', time);
+  if (!drawn) drawMoodArt(ctx, w, h, scene, index, time);
   ctx.restore();
-  return drawn;
+  return drawn || 'mood';
+}
+
+/**
+ * Draw the scene's illustrated character (template art, right side) with a
+ * gentle idle bob — the reference deck's pages are illustrated; the canvas
+ * version breathes instead of sitting still.
+ */
+function drawMoodArt(ctx, w, h, scene, index, time) {
+  const src = MOOD_ART[scene && scene.kind] || MOOD_ART.concept;
+  const img = MOOD_IMAGES[src];
+  if (!img || !img.complete || !img.naturalWidth) return;
+  const bob = Math.sin((time || 0) / 900 + index) * h * 0.012;
+  const size = Math.min(w * 0.34, h * 0.62);
+  ctx.save();
+  ctx.globalAlpha = 0.98;
+  ctx.drawImage(img, w * 0.60, h - size - h * 0.04 + bob, size, size);
+  ctx.restore();
+}
+
+/**
+ * The standard template's doodle field — matched to the owner's reference
+ * deck: sparkles, squiggles, candy blobs and a ghost scene numeral scattered
+ * on the white slide. Full strength when the scene has no diagram of its own;
+ * light corner confetti when a diagram carries the scene. AI-written content
+ * fills the template; the template supplies the design, so every lesson from
+ * every author wears the same playful look.
+ */
+const CANDY_COLORS = ['#ffc83d', '#8b5cf0', '#f4568f', '#ff8a3d', '#17b877'];
+function drawSceneDecor(ctx, w, h, palette, index, mode, time) {
+  const candy = (offset) => CANDY_COLORS[(index + offset) % CANDY_COLORS.length];
+  ctx.save();
+  if (mode === 'full') {
+    // Ghost scene numeral, right side ("01", "02", ...).
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = palette.fg;
+    ctx.font = `800 ${Math.round(h * 0.34)}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.96, h * 0.42);
+    // Big candy blob bleeding off the bottom-left corner.
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = candy(0);
+    ctx.beginPath();
+    ctx.arc(-h * 0.08, h * 1.04, h * 0.30, 0, Math.PI * 2);
+    ctx.fill();
+    // Second blob bleeding off the top-right corner.
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = candy(2);
+    ctx.beginPath();
+    ctx.arc(w * 1.05, h * 0.02, h * 0.20, 0, Math.PI * 2);
+    ctx.fill();
+    // Bold ring.
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = candy(1);
+    ctx.lineWidth = Math.max(3, h * 0.02);
+    ctx.beginPath();
+    ctx.arc(w * 0.82, h * 0.66, h * 0.13, 0, Math.PI * 2);
+    ctx.stroke();
+    // Chunky rounded square, slightly rotated.
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = candy(3);
+    ctx.translate(w * 0.68, h * 0.24);
+    ctx.rotate(Math.PI / 9);
+    roundRect(ctx, -h * 0.05, -h * 0.05, h * 0.1, h * 0.1, h * 0.03);
+    ctx.fill();
+    ctx.restore();
+    // Squiggle along the bottom.
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = candy(4);
+    ctx.lineWidth = Math.max(2, h * 0.014);
+    ctx.beginPath();
+    const squiggleY = h * 0.88;
+    ctx.moveTo(w * 0.42, squiggleY);
+    for (let i = 1; i <= 6; i += 1) {
+      ctx.lineTo(w * (0.42 + i * 0.045), squiggleY + (i % 2 ? -1 : 1) * h * 0.03);
+    }
+    ctx.stroke();
+  }
+  // Confetti both modes share: sparkles, a dot, a small ring. Sparkles
+  // twinkle on a slow sine so the slide feels alive without looping motion.
+  const twinkle = (phase) => 0.55 + 0.45 * Math.sin((time || 0) / 480 + phase);
+  drawSparkle(ctx, w * 0.93, h * 0.13, h * 0.035, candy(1), (mode === 'full' ? 0.9 : 0.6) * twinkle(1.3));
+  drawSparkle(ctx, w * 0.5, h * 0.1, h * 0.022, candy(2), 0.55 * twinkle(2.1));
+  ctx.globalAlpha = mode === 'full' ? 0.9 : 0.6;
+  ctx.fillStyle = candy(0);
+  ctx.beginPath();
+  ctx.arc(w * 0.955, h * 0.86, h * 0.016, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = mode === 'full' ? 0.85 : 0.55;
+  ctx.strokeStyle = candy(2);
+  ctx.lineWidth = Math.max(2, h * 0.008);
+  ctx.beginPath();
+  ctx.arc(w * 0.05, h * 0.12, h * 0.02, 0, Math.PI * 2);
+  ctx.stroke();
+  drawSparkle(ctx, w * 0.035, h * 0.55, h * 0.018, candy(3), 0.5);
+  ctx.restore();
+}
+
+/** Four-point sparkle — the reference deck's signature star. */
+function drawSparkle(ctx, x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.quadraticCurveTo(x, y, x + size, y);
+  ctx.quadraticCurveTo(x, y, x, y + size);
+  ctx.quadraticCurveTo(x, y, x - size, y);
+  ctx.quadraticCurveTo(x, y, x, y - size);
+  ctx.fill();
+  ctx.restore();
 }
 
 function hexAlpha(hex, alpha) {
@@ -132,23 +275,25 @@ function roundRect(ctx, x, y, width, height, radius) {
 }
 
 /**
- * Draw the diagram for a scene.
- *
- * The domain diagrams live in lesson-visuals.js so the studio authoring tool and
- * the storefront draw identically, and so they can be previewed to PNG without a
- * browser (tools/preview-visuals.js). This function only decides where the
- * diagram goes and what colours it uses.
- *
- * The copy sits in the left third of the stage, so diagrams get the right of the
- * stage — except full-width charts, which draw edge to edge behind a scrim.
+ * Scenes draw inside the left copy column on the white slide — except
+ * full-width charts, which draw edge to edge behind a scrim.
  */
 const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'area-growth', 'bars']);
 
+/**
+ * Draw the diagram for a scene. The domain diagrams live in lesson-visuals.js
+ * (shared with the studio); this decides where the diagram goes, what colours
+ * it uses, and how large it renders on the current stage.
+ */
 function drawVisual(ctx, w, h, scene, index, time, palette) {
-  const animation = scene.animation || {};
-  const type = animation.visualType || (scene.kind === 'steps' ? 'flow' : 'concept-map');
   const visuals = window.VriddhiVisuals;
   if (!visuals) return;
+  // A scene with no diagram spec gets the template's illustrated character
+  // and the full doodle field — never a generic placeholder diagram (owner:
+  // the reference deck is illustrated, so diagramless scenes are too).
+  if (!scene.animation || !scene.animation.visualType) return null;
+  const type = scene.animation.visualType;
+  const animation = scene.animation;
 
   const theme = {
     fg: palette.fg,
@@ -169,12 +314,16 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
   const progress = Math.min(1, time / 1600);
 
   const full = FULL_WIDTH_VISUALS.has(type);
+  // The diagram lives strictly to the right of the copy column — the labels
+  // overlapped the paragraph text when the box reached under it (owner bug
+  // report), so the box starts past the copy's worst-case width.
   const box = full
     ? { x: w * 0.04, y: h * 0.16, w: w * 0.92, h: h * 0.76 }
-    : { x: w * 0.42, y: h * 0.12, w: w * 0.56, h: h * 0.78 };
+    : { x: w * 0.56, y: h * 0.14, w: w * 0.40, h: h * 0.72 };
 
   if (full) {
-    // Copy overlays a chart, so it needs a scrim to stay readable.
+    // Copy overlays a chart, so it needs a scrim to stay readable. On the
+    // white slide the scrim is the slide colour at high alpha.
     const scrim = ctx.createLinearGradient(0, 0, w * 0.62, 0);
     scrim.addColorStop(0, hexAlpha(palette.bg, 0.94));
     scrim.addColorStop(0.72, hexAlpha(palette.bg, 0.72));
@@ -185,9 +334,20 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
     ctx.restore();
   }
 
+  // Diagram stroke and label sizes were tuned for the small hero canvas;
+  // scale the whole drawing up on bigger stages, but cap it — past ~1.6x the
+  // labels drift outside their box and collide with the copy (owner report).
+  const diagramScale = Math.max(1, Math.min(1.6, w / 420));
   ctx.save();
   if (!full) ctx.globalAlpha = 0.94;
-  const drawn = visuals.renderSceneDiagram(ctx, box, spec, progress, theme);
+  ctx.scale(diagramScale, diagramScale);
+  const scaledBox = {
+    x: box.x / diagramScale,
+    y: box.y / diagramScale,
+    w: box.w / diagramScale,
+    h: box.h / diagramScale,
+  };
+  const drawn = visuals.renderSceneDiagram(ctx, scaledBox, spec, progress, theme);
   ctx.restore();
   return drawn || null;
 }
@@ -243,6 +403,8 @@ function startHero() {
   const renderText = () => {
     const scene = HERO_SCENES[heroIndex];
     $('heroKicker').textContent = scene.kicker;
+    $('heroKicker').style.color = '#1b1e22';
+    $('heroKicker').style.background = TEMPLATE_PALETTES[heroIndex % TEMPLATE_PALETTES.length].accent;
     $('heroTitle').textContent = scene.title;
     const copy = $('heroCopy');
     const steps = $('heroSteps');
@@ -532,8 +694,9 @@ async function openLesson(lessonId) {
     state.activeLessonId = lessonId;
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
-    $('sheetSub').textContent = [data.lesson.program, data.lesson.subject, data.lesson.module]
-      .filter(Boolean).join(' · ');
+    // The course breadcrumb stays on the card; inside the player the lesson
+    // speaks for itself (owner's call — the line cluttered the header).
+    $('sheetSub').hidden = true;
     $('sheetNote').textContent = data.consumedFreeCredit
       ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
       : 'Included in your plan. Re-open this lesson any time.';
@@ -552,7 +715,8 @@ function showSheet(title, sub) {
   $('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('sheetTitle').textContent = title;
-  $('sheetSub').textContent = sub;
+  $('sheetSub').textContent = sub || '';
+  $('sheetSub').hidden = !sub;
   $('sheetPlay').focus();
 }
 
@@ -573,7 +737,7 @@ function openTeaser(lessonId) {
   state.scenes = previews;
   state.sceneIndex = 0;
   state.activeLessonId = '';
-  showSheet(lesson.topic || 'Lesson preview', [lesson.program, lesson.subject, lesson.module].filter(Boolean).join(' · '));
+  showSheet(lesson.topic || 'Lesson preview');
   $('paywall').hidden = false;
   $('paywallHeadline').textContent = 'You are watching the free preview';
   $('paywallDetail').textContent = 'Sign in free to watch every scene and practise. A free account gets three new lessons every month.';
@@ -613,7 +777,7 @@ function closeSheet() {
 }
 
 function renderPaywall(data) {
-  showSheet(data.lesson?.topic || 'Lesson', [data.lesson?.program, data.lesson?.subject].filter(Boolean).join(' · '));
+  showSheet(data.lesson?.topic || 'Lesson');
   // Show the teaser scenes behind the paywall so the learner sees the quality.
   state.scenes = (data.lesson?.previewScenes || []).slice(0, 1);
   state.sceneIndex = 0;
@@ -658,10 +822,13 @@ function renderScene() {
   const scene = state.scenes[state.sceneIndex];
   if (!scene) return;
   const stage = $('sheetStage');
-  stage.style.background = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length].bg;
-  stage.style.color = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length].fg;
+  const palette = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length];
+  stage.style.background = palette.bg;
+  stage.style.color = palette.fg;
 
   $('sheetKicker').textContent = scene.kicker || '';
+  $('sheetKicker').style.color = '#1b1e22';
+  $('sheetKicker').style.background = palette.accent;
   $('sheetSceneTitle').textContent = scene.title || '';
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
@@ -677,10 +844,11 @@ function renderScene() {
     steps.innerHTML = '';
   }
 
-  // A scene with no diagram should not keep a blank right-hand column. Decide
-  // the layout once per scene, from what the renderer actually drew.
-  const hasDiagram = Boolean(drawStage($('sheetCanvas'), scene, state.sceneIndex, 0));
-  stage.classList.toggle('stage-wide-copy', !hasDiagram);
+  // The canvas always paints: the scene's diagram when it has one, the mood
+  // art + doodle field when it hasn't. A scene is never a flat, empty field.
+  const drawn = drawStage($('sheetCanvas'), scene, state.sceneIndex, 0);
+  stage.classList.toggle('stage-with-diagram', drawn === true);
+  stage.classList.toggle('stage-with-mood', drawn !== true);
 
   $('sheetDots').innerHTML = state.scenes
     .map((_, i) => `<span class="dot${i === state.sceneIndex ? ' on' : ''}"></span>`).join('');
@@ -708,6 +876,22 @@ function stepScene(delta) {
 }
 
 // ── narration (browser speech, preview quality) ─────────────────────────────
+// Playback speed the learner controls: the pill in the stage footer cycles
+// slow → normal → brisk → fast, and a running narration restarts at the new
+// speed immediately.
+const SPEECH_RATES = [0.85, 1, 1.15, 1.3];
+function cycleSpeechRate() {
+  const current = Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1;
+  state.speechRateIndex = (current + 1) % SPEECH_RATES.length;
+  const label = `${SPEECH_RATES[state.speechRateIndex]}×`;
+  const button = $('sheetRate');
+  if (button) button.textContent = label;
+  if (state.speaking) {
+    stopSpeaking();
+    speakScene();
+  }
+}
+
 function stopSpeaking() {
   state.speaking = false;
   const button = $('sheetPlay');
@@ -732,7 +916,7 @@ function speakScene() {
   if (!text) return;
 
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.94;
+  utterance.rate = SPEECH_RATES[state.speechRateIndex] || 1;
   utterance.lang = 'en-IN';
   const voices = window.speechSynthesis.getVoices() || [];
   const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
@@ -1538,6 +1722,7 @@ function renderAuthState() {
 }
 
 function boot() {
+  preloadMoodArt();
   renderFilters();
   renderPlans();
   startHero();

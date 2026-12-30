@@ -53,6 +53,7 @@ function canvasContext() {
     setTransform: noop, clearRect: noop, fillRect: noop, beginPath: noop, moveTo: noop,
     lineTo: noop, arc: noop, arcTo: noop, closePath: noop, fill: noop, stroke: noop,
     fillText: noop, setLineDash: noop, save: noop, restore: noop,
+    translate: noop, rotate: noop, quadraticCurveTo: noop,
     createLinearGradient: () => ({ addColorStop: noop }),
     fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: '', textBaseline: '',
     globalAlpha: 1, lineDashOffset: 0,
@@ -136,6 +137,9 @@ function createHarness({
   };
 
   const sandbox = {
+    // prep.js preloads the template's mood art at boot; the sandbox has no
+    // image decoder, and the renderer must simply skip unloaded art.
+    Image: class { constructor() { this.complete = false; this.naturalWidth = 0; } set src(value) {} },
     window,
     document,
     console: { log: () => {}, error: (...a) => { if (process.env.DEBUG_PREP) console.error('[sandbox]', ...a); }, warn: () => {} },

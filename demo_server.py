@@ -1037,7 +1037,8 @@ def public_view(entry):
         "version": entry.get("version", 1),
         "previewScenes": [
             {"kind": s["kind"], "kicker": s["kicker"], "title": s["title"],
-             "body": s["body"], "steps": s.get("steps", [])}
+             "body": s["body"], "steps": s.get("steps", []),
+             "animation": s.get("animation", {})}
             for s in entry.get("scenes", []) if s["kind"] in kinds
         ],
     }
