@@ -121,7 +121,7 @@
     }
     .stage {
       position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
-      background: #145e61; color: #f6fcf8;
+      background: #fffcf4; color: #23282b; border: 1px solid rgba(35, 40, 43, .08);
       padding: 24px; padding: clamp(18px, 3cqi, 40px);
       padding-bottom: 52px; padding-bottom: clamp(46px, 8.5cqi, 78px);
       display: flex; flex-direction: column;
@@ -138,9 +138,12 @@
     .stage-kicker {
       font-size: 10px; font-size: clamp(10px, 1.4cqi, 15px);
       letter-spacing: 1.5px; letter-spacing: clamp(1.5px, .3cqi, 3px);
-      text-transform: uppercase; opacity: .8; font-weight: 700;
+      text-transform: uppercase; font-weight: 800;
     }
-    .stage h2 { font-size: 19px; font-size: clamp(19px, 4.2cqi, 44px); letter-spacing: -.5px; line-height: 1.08; }
+    .stage h2 {
+      font-size: 19px; font-size: clamp(19px, 4.2cqi, 44px); letter-spacing: -.5px; line-height: 1.08;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 800;
+    }
     .stage p { margin: 0; font-size: 13px; font-size: clamp(13px, 2.25cqi, 22px); line-height: 1.55; opacity: .95; }
     .stage ol { margin: 0; padding-left: clamp(16px, 2cqi, 28px); font-size: 12.5px; font-size: clamp(12.5px, 2.1cqi, 20px); line-height: 1.6; }
     .stage ol li + li { margin-top: clamp(2px, .6cqi, 8px); }
@@ -155,13 +158,13 @@
     .stage-foot .dot {
       width: 18px; width: clamp(18px, 3.4cqi, 36px);
       height: 3px; height: clamp(3px, .5cqi, 6px);
-      border-radius: 2px; background: rgba(255,255,255,.32);
+      border-radius: 2px; background: rgba(35,40,43,.18);
     }
-    .stage-foot .dot.on { background: rgba(255,255,255,.92); }
+    .stage-foot .dot.on { background: rgba(35,40,43,.85); }
     .stage-play {
       width: 34px; height: 34px; width: clamp(34px, 5.2cqi, 58px); height: clamp(34px, 5.2cqi, 58px);
       border-radius: 50%; border: 0;
-      background: rgba(255,255,255,.94); color: #17372f; display: grid; place-items: center;
+      background: #23282b; color: #fffcf4; display: grid; place-items: center;
       font-size: 12px; font-size: clamp(13px, 1.7cqi, 18px);
     }
     .stage-caption { font-size: 12px; color: var(--muted); padding: 10px 4px 2px; display: flex; gap: 6px; align-items: center; }

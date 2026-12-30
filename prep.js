@@ -40,13 +40,17 @@ const state = {
   demoCheckout: null,
 };
 
+// The standard template, per the owner's direction: a warm-white slide with
+// chunky ink type and ONE vivid accent per scene. `deep` is the accent's
+// text-safe shade for small type (kickers); the rotation gives every deck
+// variety inside a single design. Light ground, so diagrams draw in ink.
 const TEMPLATE_PALETTES = [
-  { bg: '#145e61', fg: '#f6fcf8', accent: '#8fd6bb' },
-  { bg: '#295a7c', fg: '#f7fbff', accent: '#a8cdea' },
-  { bg: '#6c4f73', fg: '#fffaff', accent: '#d8b3dd' },
-  { bg: '#506944', fg: '#fbfff7', accent: '#c2ddab' },
-  { bg: '#965c38', fg: '#fffaf5', accent: '#eec49e' },
-  { bg: '#405569', fg: '#f8fbff', accent: '#b3c9de' },
+  { bg: '#fffcf4', fg: '#23282b', accent: '#f2b23e', deep: '#a06d10' },
+  { bg: '#fffdf7', fg: '#24222b', accent: '#8b5cf0', deep: '#5b3fc4' },
+  { bg: '#fffcf4', fg: '#2a2430', accent: '#ef5da8', deep: '#b03472' },
+  { bg: '#fffdf7', fg: '#212a26', accent: '#1fa97c', deep: '#0e7a5c' },
+  { bg: '#fffcf4', fg: '#2b241f', accent: '#f07a3a', deep: '#b6511a' },
+  { bg: '#fffdf7', fg: '#22262e', accent: '#4e8fe0', deep: '#2f6cc0' },
 ];
 
 // ── helpers ─────────────────────────────────────────────────────────────────
@@ -100,11 +104,14 @@ function drawStage(canvas, scene, index, time) {
   const h = rect.height;
 
   ctx.save();
-  // Soft field behind the text so copy stays legible over any drawing.
-  const gradient = ctx.createLinearGradient(w, 0, w * 0.35, h);
-  gradient.addColorStop(0, hexAlpha(palette.accent, 0.24));
-  gradient.addColorStop(1, hexAlpha(palette.accent, 0));
-  ctx.fillStyle = gradient;
+  // The light slide field, plus one soft accent wash so even diagram scenes
+  // feel designed rather than blank.
+  ctx.fillStyle = palette.bg;
+  ctx.fillRect(0, 0, w, h);
+  const wash = ctx.createLinearGradient(w, 0, w * 0.55, h);
+  wash.addColorStop(0, hexAlpha(palette.accent, 0.13));
+  wash.addColorStop(1, hexAlpha(palette.accent, 0));
+  ctx.fillStyle = wash;
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
@@ -115,38 +122,51 @@ function drawStage(canvas, scene, index, time) {
 
 /**
  * The standard template's ornament, drawn when a scene has no diagram of its
- * own: a ghost scene number, a ring, a dot and a rounded square in the scene's
- * accent colour. AI-written content fills the template; the template supplies
- * the design — so no scene is ever a flat, empty field.
+ * own — the playful look the owner asked for: big ghost numeral, a bold ring,
+ * a squiggle and chunky rounded shapes in two brand colours. AI-written
+ * content fills the template; the template supplies the design, so no scene
+ * is ever a flat, empty field.
  */
+const MOTIF_FRIEND_COLORS = ['#f2b23e', '#8b5cf0', '#ef5da8', '#f07a3a'];
 function drawTemplateMotif(ctx, w, h, palette, index) {
-  const accent = palette.accent;
+  const friend = MOTIF_FRIEND_COLORS[(index + 2) % MOTIF_FRIEND_COLORS.length];
   ctx.save();
   // Ghost scene numeral, bottom-right ("01", "02", …).
-  ctx.globalAlpha = 0.15;
-  ctx.fillStyle = accent;
-  ctx.font = `700 ${Math.round(h * 0.44)}px Georgia, serif`;
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = palette.fg;
+  ctx.font = `800 ${Math.round(h * 0.42)}px 'Segoe UI', system-ui, sans-serif`;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.95, h * 0.9);
-  // Large ring, upper right.
-  ctx.globalAlpha = 0.42;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = Math.max(2, h * 0.006);
+  ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.96, h * 0.92);
+  // Bold ring, upper right.
+  ctx.globalAlpha = 0.75;
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = Math.max(3, h * 0.02);
   ctx.beginPath();
-  ctx.arc(w * 0.78, h * 0.4, h * 0.24, 0, Math.PI * 2);
+  ctx.arc(w * 0.76, h * 0.38, h * 0.2, 0, Math.PI * 2);
   ctx.stroke();
-  // Small filled dot.
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = accent;
+  // Squiggle across the lower middle.
+  ctx.globalAlpha = 0.55;
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = Math.max(2, h * 0.012);
   ctx.beginPath();
-  ctx.arc(w * 0.66, h * 0.72, h * 0.05, 0, Math.PI * 2);
+  const squiggleY = h * 0.7;
+  ctx.moveTo(w * 0.55, squiggleY);
+  for (let i = 1; i <= 6; i += 1) {
+    ctx.lineTo(w * (0.55 + i * 0.05), squiggleY + (i % 2 ? -1 : 1) * h * 0.035);
+  }
+  ctx.stroke();
+  // Chunky rounded square in the friend colour, slightly rotated.
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = friend;
+  ctx.translate(w * 0.86, h * 0.62);
+  ctx.rotate(Math.PI / 9);
+  roundRect(ctx, -h * 0.06, -h * 0.06, h * 0.12, h * 0.12, h * 0.03);
   ctx.fill();
-  // Rounded square, slightly rotated.
-  ctx.globalAlpha = 0.34;
-  ctx.translate(w * 0.86, h * 0.64);
-  ctx.rotate(Math.PI / 10);
-  roundRect(ctx, -h * 0.05, -h * 0.05, h * 0.1, h * 0.1, h * 0.022);
+  // Dot in the friend colour.
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.arc(w * 0.62, h * 0.3, h * 0.045, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -282,6 +302,7 @@ function startHero() {
   const renderText = () => {
     const scene = HERO_SCENES[heroIndex];
     $('heroKicker').textContent = scene.kicker;
+    $('heroKicker').style.color = TEMPLATE_PALETTES[heroIndex % TEMPLATE_PALETTES.length].deep;
     $('heroTitle').textContent = scene.title;
     const copy = $('heroCopy');
     const steps = $('heroSteps');
@@ -571,8 +592,9 @@ async function openLesson(lessonId) {
     state.activeLessonId = lessonId;
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
-    $('sheetSub').textContent = [data.lesson.program, data.lesson.subject, data.lesson.module]
-      .filter(Boolean).join(' · ');
+    // The course breadcrumb stays on the card; inside the player the lesson
+    // speaks for itself (owner's call — the line cluttered the header).
+    $('sheetSub').hidden = true;
     $('sheetNote').textContent = data.consumedFreeCredit
       ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
       : 'Included in your plan. Re-open this lesson any time.';
@@ -591,7 +613,8 @@ function showSheet(title, sub) {
   $('sheet').classList.add('open');
   document.body.style.overflow = 'hidden';
   $('sheetTitle').textContent = title;
-  $('sheetSub').textContent = sub;
+  $('sheetSub').textContent = sub || '';
+  $('sheetSub').hidden = !sub;
   $('sheetPlay').focus();
 }
 
@@ -612,7 +635,7 @@ function openTeaser(lessonId) {
   state.scenes = previews;
   state.sceneIndex = 0;
   state.activeLessonId = '';
-  showSheet(lesson.topic || 'Lesson preview', [lesson.program, lesson.subject, lesson.module].filter(Boolean).join(' · '));
+  showSheet(lesson.topic || 'Lesson preview');
   $('paywall').hidden = false;
   $('paywallHeadline').textContent = 'You are watching the free preview';
   $('paywallDetail').textContent = 'Sign in free to watch every scene and practise. A free account gets three new lessons every month.';
@@ -652,7 +675,7 @@ function closeSheet() {
 }
 
 function renderPaywall(data) {
-  showSheet(data.lesson?.topic || 'Lesson', [data.lesson?.program, data.lesson?.subject].filter(Boolean).join(' · '));
+  showSheet(data.lesson?.topic || 'Lesson');
   // Show the teaser scenes behind the paywall so the learner sees the quality.
   state.scenes = (data.lesson?.previewScenes || []).slice(0, 1);
   state.sceneIndex = 0;
@@ -697,10 +720,12 @@ function renderScene() {
   const scene = state.scenes[state.sceneIndex];
   if (!scene) return;
   const stage = $('sheetStage');
-  stage.style.background = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length].bg;
-  stage.style.color = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length].fg;
+  const palette = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length];
+  stage.style.background = palette.bg;
+  stage.style.color = palette.fg;
 
   $('sheetKicker').textContent = scene.kicker || '';
+  $('sheetKicker').style.color = palette.deep;
   $('sheetSceneTitle').textContent = scene.title || '';
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
