@@ -108,8 +108,47 @@ function drawStage(canvas, scene, index, time) {
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
+  if (!drawn) drawTemplateMotif(ctx, w, h, palette, index);
   ctx.restore();
-  return drawn;
+  return drawn || 'motif';
+}
+
+/**
+ * The standard template's ornament, drawn when a scene has no diagram of its
+ * own: a ghost scene number, a ring, a dot and a rounded square in the scene's
+ * accent colour. AI-written content fills the template; the template supplies
+ * the design — so no scene is ever a flat, empty field.
+ */
+function drawTemplateMotif(ctx, w, h, palette, index) {
+  const accent = palette.accent;
+  ctx.save();
+  // Ghost scene numeral, bottom-right ("01", "02", …).
+  ctx.globalAlpha = 0.15;
+  ctx.fillStyle = accent;
+  ctx.font = `700 ${Math.round(h * 0.44)}px Georgia, serif`;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.95, h * 0.9);
+  // Large ring, upper right.
+  ctx.globalAlpha = 0.42;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.max(2, h * 0.006);
+  ctx.beginPath();
+  ctx.arc(w * 0.78, h * 0.4, h * 0.24, 0, Math.PI * 2);
+  ctx.stroke();
+  // Small filled dot.
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = accent;
+  ctx.beginPath();
+  ctx.arc(w * 0.66, h * 0.72, h * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+  // Rounded square, slightly rotated.
+  ctx.globalAlpha = 0.34;
+  ctx.translate(w * 0.86, h * 0.64);
+  ctx.rotate(Math.PI / 10);
+  roundRect(ctx, -h * 0.05, -h * 0.05, h * 0.1, h * 0.1, h * 0.022);
+  ctx.fill();
+  ctx.restore();
 }
 
 function hexAlpha(hex, alpha) {
@@ -677,10 +716,9 @@ function renderScene() {
     steps.innerHTML = '';
   }
 
-  // A scene with no diagram should not keep a blank right-hand column. Decide
-  // the layout once per scene, from what the renderer actually drew.
-  const hasDiagram = Boolean(drawStage($('sheetCanvas'), scene, state.sceneIndex, 0));
-  stage.classList.toggle('stage-wide-copy', !hasDiagram);
+  // The canvas always paints: the scene's diagram when it has one, the
+  // template ornament when it hasn't. A scene is never a flat, empty field.
+  drawStage($('sheetCanvas'), scene, state.sceneIndex, 0);
 
   $('sheetDots').innerHTML = state.scenes
     .map((_, i) => `<span class="dot${i === state.sceneIndex ? ' on' : ''}"></span>`).join('');

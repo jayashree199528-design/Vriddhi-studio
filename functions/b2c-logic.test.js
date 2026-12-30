@@ -394,10 +394,20 @@ test('toCatalogEntry keeps chart data so published diagrams draw the lesson numb
 });
 
 test('the public view strips the deck down to teaser scenes', () => {
-  const entry = toCatalogEntry(approvedLesson(), { now: NOW });
+  const lesson = approvedLesson();
+  lesson.slides[0].animation = {
+    visualType: 'bars',
+    visualLabels: ['Salt', 'Coffee'],
+    durationSeconds: 6,
+    visualValues: [0.25, 0.75],
+  };
+  const entry = toCatalogEntry(lesson, { now: NOW });
   const view = publicCatalogView(entry);
   assert.equal(view.previewScenes.length, 3, 'intro, concept and trick are public');
   assert.deepEqual(view.previewScenes.map((s) => s.kind).sort(), ['concept', 'intro', 'trick']);
+  const teaserIntro = view.previewScenes.find((scene) => scene.kind === 'intro');
+  assert.equal(teaserIntro.animation.visualType, 'bars', 'the teaser keeps the diagram spec so the canvas draws the real visual');
+  assert.deepEqual(teaserIntro.animation.visualValues, [0.25, 0.75]);
   assert.ok(!('scenes' in view), 'the full deck must not be in the anonymous view');
   const serialized = JSON.stringify(view);
   assert.ok(!serialized.includes('steps title'), 'non-preview scenes must not be included');

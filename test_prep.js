@@ -53,6 +53,7 @@ function canvasContext() {
     setTransform: noop, clearRect: noop, fillRect: noop, beginPath: noop, moveTo: noop,
     lineTo: noop, arc: noop, arcTo: noop, closePath: noop, fill: noop, stroke: noop,
     fillText: noop, setLineDash: noop, save: noop, restore: noop,
+    translate: noop, rotate: noop,
     createLinearGradient: () => ({ addColorStop: noop }),
     fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: '', textBaseline: '',
     globalAlpha: 1, lineDashOffset: 0,

@@ -393,36 +393,7 @@ function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview =
     narration: text(scene.narration, 1200),
     steps: Array.isArray(scene.steps) ? scene.steps.map((step) => text(step, 180)).filter(Boolean).slice(0, 5) : [],
     ...(scene.animation && typeof scene.animation === 'object'
-      ? {
-          animation: {
-            visualType: text(scene.animation.visualType, 32),
-            visualLabels: Array.isArray(scene.animation.visualLabels)
-              ? scene.animation.visualLabels.map((label) => text(label, 54)).filter(Boolean).slice(0, 4)
-              : [],
-            durationSeconds: clampNumber(scene.animation.durationSeconds, 4, 9, 6),
-            // Chart data: without these the published diagram draws a generic
-            // picture instead of this lesson's numbers.
-            ...(Array.isArray(scene.animation.visualValues)
-              ? { visualValues: scene.animation.visualValues.slice(0, 8).map((value) => clampDecimal(value)) }
-              : {}),
-            ...(Array.isArray(scene.animation.series)
-              ? {
-                  series: scene.animation.series.slice(0, 3).map((line) => ({
-                    label: text(line?.label, 40),
-                    points: Array.isArray(line?.points)
-                      ? line.points.slice(0, 24).map((point) => [clampDecimal(point?.[0]), clampDecimal(point?.[1])])
-                      : [],
-                  })),
-                }
-              : {}),
-            ...(scene.animation.marker && typeof scene.animation.marker === 'object'
-              ? { marker: { x: clampDecimal(scene.animation.marker.x), label: text(scene.animation.marker.label, 40) } }
-              : {}),
-            ...(scene.animation.shift === true ? { shift: true } : {}),
-            ...(typeof scene.animation.xLabel === 'string' && scene.animation.xLabel.trim() ? { xLabel: text(scene.animation.xLabel, 40) } : {}),
-            ...(typeof scene.animation.yLabel === 'string' && scene.animation.yLabel.trim() ? { yLabel: text(scene.animation.yLabel, 40) } : {}),
-          },
-        }
+      ? { animation: normalizeDiagramSpec(scene.animation) }
       : {}),
   }));
 
@@ -466,6 +437,40 @@ function clampDecimal(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return 0;
   return Math.max(-1e9, Math.min(1e9, Math.round(number * 10_000) / 10_000));
+}
+
+/**
+ * The diagram spec a scene carries: visual type, labels and the lesson's own
+ * chart data. Used both when publishing the full deck and when building the
+ * public teaser, so the free preview draws the same picture as the paid lesson.
+ */
+function normalizeDiagramSpec(animation) {
+  return {
+    visualType: text(animation.visualType, 32),
+    visualLabels: Array.isArray(animation.visualLabels)
+      ? animation.visualLabels.map((label) => text(label, 54)).filter(Boolean).slice(0, 4)
+      : [],
+    durationSeconds: clampNumber(animation.durationSeconds, 4, 9, 6),
+    ...(Array.isArray(animation.visualValues)
+      ? { visualValues: animation.visualValues.slice(0, 8).map((value) => clampDecimal(value)) }
+      : {}),
+    ...(Array.isArray(animation.series)
+      ? {
+          series: animation.series.slice(0, 3).map((line) => ({
+            label: text(line?.label, 40),
+            points: Array.isArray(line?.points)
+              ? line.points.slice(0, 24).map((point) => [clampDecimal(point?.[0]), clampDecimal(point?.[1])])
+              : [],
+          })),
+        }
+      : {}),
+    ...(animation.marker && typeof animation.marker === 'object'
+      ? { marker: { x: clampDecimal(animation.marker.x), label: text(animation.marker.label, 40) } }
+      : {}),
+    ...(animation.shift === true ? { shift: true } : {}),
+    ...(typeof animation.xLabel === 'string' && animation.xLabel.trim() ? { xLabel: text(animation.xLabel, 40) } : {}),
+    ...(typeof animation.yLabel === 'string' && animation.yLabel.trim() ? { yLabel: text(animation.yLabel, 40) } : {}),
+  };
 }
 
 /** "Module 3 · Trees and graphs" → "3"; "Sem 4" → "4"; otherwise ''. */
@@ -527,6 +532,11 @@ function publicCatalogView(entry) {
         title: text(scene.title, 140),
         body: text(scene.body, 900),
         steps: Array.isArray(scene.steps) ? scene.steps.slice(0, 5) : [],
+        // The teaser has to look like the product: carry the diagram spec so
+        // the canvas draws this lesson's real visual instead of an empty field.
+        ...(scene.animation && typeof scene.animation === 'object'
+          ? { animation: normalizeDiagramSpec(scene.animation) }
+          : {}),
       })),
   };
 }

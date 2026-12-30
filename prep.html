@@ -117,30 +117,52 @@
     .stage-card {
       background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
       padding: 14px; box-shadow: var(--shadow-md);
+      container-type: inline-size;
     }
     .stage {
       position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden;
-      background: #145e61; color: #f6fcf8; padding: 26px 26px 54px; display: flex; flex-direction: column;
+      background: #145e61; color: #f6fcf8;
+      padding: 24px; padding: clamp(18px, 3cqi, 40px);
+      padding-bottom: 52px; padding-bottom: clamp(46px, 8.5cqi, 78px);
+      display: flex; flex-direction: column;
     }
     .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .stage-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; height: 100%; max-width: 62%; }
-    /* A scene with no diagram gets the whole stage for its copy. */
-    .stage-wide-copy .stage-body { max-width: 100%; }
-    .stage-wide-copy canvas { opacity: 0; }
-    .stage-kicker { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .8; font-weight: 700; }
-    .stage h2 { font-size: clamp(17px, 2vw, 23px); letter-spacing: -.3px; }
-    .stage p { margin: 0; font-size: 12.5px; line-height: 1.5; opacity: .93; }
-    .stage ol { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.55; }
+    /* The standard lesson template: copy holds the left column, vertically
+       centred and scaled to the stage; the canvas fills the rest with this
+       scene's diagram — or the template ornament when the scene has none.
+       Plain px values above each clamp() keep old browsers readable. */
+    .stage-body {
+      position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center;
+      gap: 10px; gap: clamp(8px, 1.6cqi, 18px); height: 100%; max-width: 62%;
+    }
+    .stage-kicker {
+      font-size: 10px; font-size: clamp(10px, 1.4cqi, 15px);
+      letter-spacing: 1.5px; letter-spacing: clamp(1.5px, .3cqi, 3px);
+      text-transform: uppercase; opacity: .8; font-weight: 700;
+    }
+    .stage h2 { font-size: 19px; font-size: clamp(19px, 4.2cqi, 44px); letter-spacing: -.5px; line-height: 1.08; }
+    .stage p { margin: 0; font-size: 13px; font-size: clamp(13px, 2.25cqi, 22px); line-height: 1.55; opacity: .95; }
+    .stage ol { margin: 0; padding-left: clamp(16px, 2cqi, 28px); font-size: 12.5px; font-size: clamp(12.5px, 2.1cqi, 20px); line-height: 1.6; }
+    .stage ol li + li { margin-top: clamp(2px, .6cqi, 8px); }
     .stage-foot {
-      position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1;
+      position: absolute; z-index: 1;
+      left: 14px; left: clamp(12px, 2.2cqi, 30px);
+      right: 14px; right: clamp(12px, 2.2cqi, 30px);
+      bottom: 12px; bottom: clamp(10px, 1.8cqi, 22px);
       display: flex; align-items: center; gap: 8px;
     }
-    .stage-foot .dots { display: flex; gap: 5px; flex: 1; }
-    .stage-foot .dot { width: 18px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); }
+    .stage-foot .dots { display: flex; gap: 5px; gap: clamp(5px, .8cqi, 10px); flex: 1; }
+    .stage-foot .dot {
+      width: 18px; width: clamp(18px, 3.4cqi, 36px);
+      height: 3px; height: clamp(3px, .5cqi, 6px);
+      border-radius: 2px; background: rgba(255,255,255,.32);
+    }
     .stage-foot .dot.on { background: rgba(255,255,255,.92); }
     .stage-play {
-      width: 34px; height: 34px; border-radius: 50%; border: 0;
-      background: rgba(255,255,255,.94); color: #17372f; display: grid; place-items: center; font-size: 12px;
+      width: 34px; height: 34px; width: clamp(34px, 5.2cqi, 58px); height: clamp(34px, 5.2cqi, 58px);
+      border-radius: 50%; border: 0;
+      background: rgba(255,255,255,.94); color: #17372f; display: grid; place-items: center;
+      font-size: 12px; font-size: clamp(13px, 1.7cqi, 18px);
     }
     .stage-caption { font-size: 12px; color: var(--muted); padding: 10px 4px 2px; display: flex; gap: 6px; align-items: center; }
     .stage-caption b { color: var(--ink); }
@@ -230,7 +252,7 @@
       margin-left: auto; width: 36px; height: 36px; border-radius: 10px;
       border: 1px solid var(--line); background: var(--surface); flex: 0 0 auto;
     }
-    .sheet-stage { margin: 16px 22px 0; }
+    .sheet-stage { margin: 16px 22px 0; container-type: inline-size; }
     .sheet-stage .stage { aspect-ratio: 16 / 9; }
     .sheet-controls { display: flex; align-items: center; gap: 8px; padding: 12px 22px; flex-wrap: wrap; }
     .sheet-controls .spacer { margin-left: auto; }
