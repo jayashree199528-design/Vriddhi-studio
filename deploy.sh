@@ -38,8 +38,16 @@ ok()   { printf '\033[32m✓ %s\033[0m\n' "$1"; }
 
 step "Checking tooling"
 command -v node >/dev/null || fail "node is not installed"
-command -v python3 >/dev/null || fail "python3 is not installed"
-ok "node $(node --version), python $(python3 --version | cut -d' ' -f2)"
+# Windows ships a fake "python3" stub that only prints a Microsoft Store ad;
+# probe each candidate with a real import so the stub is rejected.
+PYTHON_BIN=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import sys" >/dev/null 2>&1; then
+    PYTHON_BIN="$cand"; break
+  fi
+done
+[ -n "$PYTHON_BIN" ] || fail "python is not installed (install from python.org and tick 'Add python.exe to PATH')"
+ok "node $(node --version), python $($PYTHON_BIN --version 2>&1 | cut -d' ' -f2)"
 
 if [ "$MODE" != "dry" ]; then
   command -v firebase >/dev/null || fail "firebase-tools is not installed (npm install -g firebase-tools)"
@@ -55,7 +63,7 @@ fi
 # ── verification ────────────────────────────────────────────────────────────
 
 step "Backend tests (python)"
-python3 -m unittest discover -q || fail "python tests failed"
+"$PYTHON_BIN" -m unittest discover -q || fail "python tests failed"
 ok "python tests"
 
 step "Backend logic and cost tests (node)"
@@ -106,13 +114,13 @@ npm --prefix functions audit --audit-level=high >/tmp/vriddhi-audit.log 2>&1 \
 ok "no high or critical advisories"
 
 step "Demo funnel (end to end, no server needed)"
-python3 test_demo_funnel.py --spawn >/tmp/vriddhi-funnel.log 2>&1 \
+"$PYTHON_BIN" test_demo_funnel.py --spawn >/tmp/vriddhi-funnel.log 2>&1 \
   || { tail -30 /tmp/vriddhi-funnel.log; fail "the funnel no longer works end to end"; }
 tail -2 /tmp/vriddhi-funnel.log | head -1
 ok "funnel behaves as specified"
 
 step "Legal pages"
-if python3 check_legal.py >/tmp/vriddhi-legal.log 2>&1; then
+if "$PYTHON_BIN" check_legal.py >/tmp/vriddhi-legal.log 2>&1; then
   ok "privacy and terms are complete"
 else
   cat /tmp/vriddhi-legal.log
