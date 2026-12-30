@@ -29,7 +29,7 @@ and cannot refund it is worse than a shop that is still closed.
 
 | Target | What | Where |
 |---|---|---|
-| Hosting | `prep.html`, `prep.js`, `index.html`, `app.js`, `studio.html`, `studio.js`, `lesson-visuals.js`, legal pages, `firebase-config.js` | `https://vriddhi-studio.web.app` |
+| Hosting | `prep.html`, `prep.js`, `index.html` (root redirect), `staff-login.html`, `app.js`, `studio.html`, `studio.js`, `lesson-visuals.js`, legal pages, `firebase-config.js` | `https://vriddhi-studio.web.app` |
 | Functions | the B2C callables, `asia-south1` | `https://asia-south1-vriddhi-studio.cloudfunctions.net` |
 | Firestore rules | `firestore.rules` | project `vriddhi-studio` |
 | Firestore indexes | `firestore.indexes.json` (6 composite indexes; the Studio needs none) | project `vriddhi-studio` |

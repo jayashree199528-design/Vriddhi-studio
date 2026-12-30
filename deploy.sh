@@ -205,6 +205,15 @@ for page in / /privacy.html /terms.html /studio.html /admin.html /account.html; 
   if [ "$code" = "200" ]; then ok "${page} → 200"; else fail "${page} → ${code}"; fi
 done
 
+# Firebase serves index.html at "/" instead of honouring the hosting rewrite,
+# so a regression here would silently put every student on the staff login.
+root_body="$(curl -s --max-time 15 "$BASE/" || true)"
+if printf '%s' "$root_body" | grep -q './prep.html' && ! printf '%s' "$root_body" | grep -qi 'internal lesson workspace'; then
+  ok "/ redirects to the student portal"
+else
+  fail "/ is not the student portal; index.html must redirect to prep.html (staff login lives at staff-login.html)"
+fi
+
 # The curriculum seed is a source file, not a public asset. It is in the
 # hosting ignore list; this asserts the ignore list actually took effect.
 seed_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15   "${BASE}/content/btech-cse-model-2024.json" || echo 000)"
