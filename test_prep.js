@@ -105,6 +105,7 @@ function createHarness({
     confirmCheckoutPayment: () => ({ ok: true }),
     reexplainScene: (data) => (reexplainResponse || { error: `unexpected reexplainScene ${data.mode}` }),
     solveDoubt: (data) => (solveDoubtResponse || { error: 'unexpected solveDoubt' }),
+    saveLearnerProfile: () => ({ ok: true }),
   };
 
   const firebase = {
@@ -144,6 +145,9 @@ function createHarness({
     // prep.js preloads the template's mood art at boot; the sandbox has no
     // image decoder, and the renderer must simply skip unloaded art.
     Image: class { constructor() { this.complete = false; this.naturalWidth = 0; } set src(value) {} },
+    // The player constructs utterances as a bare global (browser behaviour),
+    // so the sandbox needs it at the top level, not only on window.
+    SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
     window,
     document,
     console: { log: () => {}, error: (...a) => { if (process.env.DEBUG_PREP) console.error('[sandbox]', ...a); }, warn: () => {} },
@@ -731,7 +735,129 @@ const tests = [
   testReexplainRowAppearsOnlyInsideAnEntitledLesson,
   testReexplainSwapsTheSceneAndOffersTheOriginal,
   testDoubtSolverRendersTheMiniLessonWithAnHonestLabel,
+  testAutoAdvancePlaysTheNextSceneWhenNarrationEnds,
+  testAutoPlayToggleStopsTheMarch,
+  testDoubtHistoryChipsReopenAnswersWithoutCallingTheBackend,
+  testSignupCapturesTheLeadProfileAndValidatesIt,
 ];
+
+const autoScenes = [
+  { kind: 'intro', kicker: "TODAY'S IDEA", title: 'Scene one', body: 'First explanation.' },
+  { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Scene two', body: 'Second explanation.' },
+];
+
+function makeAutoHarness(extra = {}) {
+  return createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    lessonResult: { allowed: true, lesson: { id: 'l1', topic: 'Sorting', scenes: autoScenes }, consumedFreeCredit: false },
+    catalogue: [{ id: 'l1', topic: 'Sorting', subject: 'C', program: 'B.E. / B.Tech', freePreview: true, previewScenes: autoScenes.slice(0, 1) }],
+    ...extra,
+  });
+}
+
+async function testAutoAdvancePlaysTheNextSceneWhenNarrationEnds() {
+  const harness = makeAutoHarness();
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l1');
+  await flush();
+  // Make the browser speech stub finish instantly, like a fast voice.
+  harness.window.speechSynthesis.speak = (utterance) => setTimeout(() => utterance.onend && utterance.onend(), 0);
+  const speakScene = harness.sandbox.speakScene || harness.window.speakScene;
+  speakScene();
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  assert.equal(api.state.sceneIndex, 1, 'narration ending advances to scene two and speaks it');
+  assert.equal(api.state.speaking, false, 'the walk stops after the last scene');
+  const toggleLabel = harness.document.getElementById('autoPlayToggle').textContent;
+  assert.match(toggleLabel, /Auto-play: On/);
+}
+
+async function testAutoPlayToggleStopsTheMarch() {
+  const harness = makeAutoHarness();
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const toggleAutoPlay = harness.sandbox.toggleAutoPlay || harness.window.toggleAutoPlay;
+  toggleAutoPlay();
+  assert.match(harness.document.getElementById('autoPlayToggle').textContent, /Auto-play: Off/);
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l1');
+  await flush();
+  harness.window.speechSynthesis.speak = (utterance) => setTimeout(() => utterance.onend && utterance.onend(), 0);
+  const speakScene = harness.sandbox.speakScene || harness.window.speakScene;
+  speakScene();
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  assert.equal(api.state.sceneIndex, 0, 'with auto-play off the learner stays on the scene');
+  assert.equal(api.state.speaking, false);
+}
+
+async function testDoubtHistoryChipsReopenAnswersWithoutCallingTheBackend() {
+  const harness = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    solveDoubtResponse: {
+      title: 'Why binary search beats linear search',
+      scenes: [
+        { kind: 'intro', kicker: "TODAY'S IDEA", title: 'The guessing game', body: 'Open the middle.' },
+        { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Halve, then halve again', body: 'Each check throws away half.' },
+        { kind: 'trick', kicker: 'REMEMBER IT', title: 'Sorted first', body: 'No sorting, no binary search.' },
+      ],
+      cached: false,
+    },
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const solveDoubt = harness.sandbox.solveDoubt || harness.window.solveDoubt;
+  harness.document.getElementById('doubtQuestion').value = 'why is binary search faster?';
+  await solveDoubt();
+  await flush();
+  const historyHtml = harness.document.getElementById('doubtHistory').innerHTML;
+  assert.match(historyHtml, /Why binary search beats linear search/, 'the answered doubt becomes a chip');
+  const callsBefore = harness.calls.filter((c) => c.name === 'solveDoubt').length;
+  const restoreDoubt = harness.sandbox.restoreDoubt || harness.window.restoreDoubt;
+  restoreDoubt(0);
+  await flush();
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the chip reopens the mini lesson');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Why binary search beats linear search');
+  assert.equal(harness.calls.filter((c) => c.name === 'solveDoubt').length, callsBefore, 're-opening never calls the backend');
+  assert.equal(api.state.doubtHistory.length, 1, 'history dedupes by title');
+}
+
+async function testSignupCapturesTheLeadProfileAndValidatesIt() {
+  const harness = createHarness({ user: null });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  // A production-shaped auth stub: sign-up succeeds without firing the observer.
+  api.state.auth = {
+    createUserWithEmailAndPassword: async () => ({ user: {} }),
+    signInWithEmailAndPassword: async () => {},
+  };
+  const toggleAuthMode = harness.sandbox.toggleAuthMode || harness.window.toggleAuthMode;
+  toggleAuthMode();
+  assert.equal(harness.document.getElementById('profileFields').hidden, false, 'sign-up shows the lead-capture fields');
+
+  // Missing mobile: validation speaks the learner's language, no account, no call.
+  const submitSignIn = harness.sandbox.submitSignIn || harness.window.submitSignIn;
+  await submitSignIn({ preventDefault() {} });
+  assert.match(harness.document.getElementById('authError').textContent, /mobile/i);
+
+  // Complete form: account created, profile captured through the callable.
+  harness.document.getElementById('authEmail').value = 'new.student@example.com';
+  harness.document.getElementById('authPassword').value = 'secret1';
+  harness.document.getElementById('authPhone').value = '98450 12345';
+  harness.document.getElementById('authCollege').value = 'RV College of Engineering';
+  harness.document.getElementById('authBranch').value = 'CSE';
+  harness.document.getElementById('authSemester').value = '3';
+  await submitSignIn({ preventDefault() {} });
+  const profileCall = harness.calls.find((c) => c.name === 'saveLearnerProfile');
+  assert.ok(profileCall, 'the lead reaches the backend through the callable');
+  assert.equal(profileCall.data.phone, '+919845012345');
+  assert.equal(profileCall.data.college, 'RV College of Engineering');
+  assert.equal(profileCall.data.branch, 'CSE');
+  assert.equal(profileCall.data.semester, 3);
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false, 'the dialog closes on success');
+  assert.match(harness.document.getElementById('toast').textContent, /You're in as new\.student@example\.com/, 'sign-in success is impossible to miss');
+}
 
 async function testReexplainRowAppearsOnlyInsideAnEntitledLesson() {
   const fullScenes = [
@@ -760,7 +886,11 @@ async function testReexplainRowAppearsOnlyInsideAnEntitledLesson() {
   await openTeaser('l1');
   await flush();
   assert.equal(teaser.document.getElementById('sheet').classList.contains('open'), true);
-  assert.equal(teaser.document.getElementById('reexplainRow').hidden, true, 'the teaser never offers AI re-explains');
+  assert.equal(teaser.document.getElementById('reexplainRow').hidden, false, 'the teaser shows the chips to invite sign-in');
+  const teaserReexplain = teaser.sandbox.onReexplain || teaser.window.onReexplain;
+  await teaserReexplain('simpler');
+  assert.equal(teaser.document.getElementById('authDialog').classList.contains('open'), true, 'a signed-out tap asks for sign-in');
+  assert.match(teaser.document.getElementById('authError').textContent, /re-explain/i);
 }
 
 async function testReexplainSwapsTheSceneAndOffersTheOriginal() {
