@@ -27,6 +27,14 @@ function curriculum() {
   return backlog.loadCurriculum();
 }
 
+/** Find the curriculum document that owns a storyboard's sourceTopic. */
+function curriculumDocFor(source, docs) {
+  const entry = docs.find((doc) => (doc.doc.curriculum?.id || doc.doc.curriculum?.id === '') === source.curriculumId)
+    || docs.find((doc) => (doc.doc.courses || []).some((course) => course.id === source.courseId));
+  assert.ok(entry, `no curriculum contains sourceTopic ${source.courseId}/${source.moduleId}/${source.topicId}`);
+  return entry.doc;
+}
+
 function storyboards() {
   return fs.readdirSync(LESSON_DIR)
     .filter((name) => name.endsWith('.json'))
@@ -61,10 +69,11 @@ test('every scene is speakable: narration, labels and a believable duration', ()
 
 test('the exemplar points at a topic that exists, in the right course and module', () => {
   const doc = JSON.parse(fs.readFileSync(EXEMPLAR, 'utf8'));
-  const curriculumDoc = curriculum();
+  const { docs } = curriculum();
   const source = doc.sourceTopic;
 
-  assert.equal(source.curriculumId, curriculumDoc.curriculum.id);
+  const curriculumDoc = curriculumDocFor(source, docs);
+  assert.equal(curriculumDoc.curriculum.id, source.curriculumId);
   const course = curriculumDoc.courses.find((entry) => entry.id === source.courseId);
   assert.ok(course, `course ${source.courseId} is not in the curriculum`);
   assert.equal(course.code, source.courseCode);
@@ -76,8 +85,10 @@ test('the exemplar points at a topic that exists, in the right course and module
 });
 
 test('the backlog enumerates every topic once, with a stable lesson id', () => {
-  const rows = backlog.attachStoryboards(backlog.backlogRows(curriculum()), backlog.storyboards());
-  assert.equal(rows.length, 486, 'all eight semesters, all topics');
+  const { docs } = curriculum();
+  const allRows = docs.reduce((acc, entry) => acc.concat(backlog.backlogRows(entry.doc)), []);
+  const rows = backlog.attachStoryboards(allRows, backlog.storyboards());
+  assert.equal(rows.length, 661, 'both curricula: 486 model topics + 175 owner-sheet topics');
   assert.equal(new Set(rows.map((row) => row.lessonId)).size, rows.length, 'lesson ids are unique');
 
   const semesters = new Set(rows.map((row) => row.semester));
@@ -87,10 +98,17 @@ test('the backlog enumerates every topic once, with a stable lesson id', () => {
   assert.ok(hashing, 'the exemplar topic is in the backlog');
   assert.equal(hashing.authored, true, 'an existing storyboard is marked as authored');
   assert.equal(hashing.storyboard, 'cs301-hashing.storyboard.json');
+
+  const pointers = rows.find((row) => row.lessonId === 'cse-bcse104-m4-t1');
+  assert.ok(pointers, 'the owner-sheet Pointers topic is in the backlog');
+  assert.equal(pointers.authored, true, 'the pointers storyboard is marked as authored');
+  assert.equal(pointers.courseCode, 'CSE-BCSE104', 'course codes from the owner sheet survive into the backlog');
 });
 
 test('every storyboard in the repository resolves to a real topic', () => {
-  const rows = backlog.attachStoryboards(backlog.backlogRows(curriculum()), backlog.storyboards());
+  const { docs } = curriculum();
+  const allRows = docs.reduce((acc, entry) => acc.concat(backlog.backlogRows(entry.doc)), []);
+  const rows = backlog.attachStoryboards(allRows, backlog.storyboards());
   const orphans = backlog.findOrphans(rows, backlog.storyboards());
   assert.deepEqual(orphans, [], 'a storyboard that names a missing topic is a broken lesson');
 

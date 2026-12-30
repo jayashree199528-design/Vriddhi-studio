@@ -121,6 +121,23 @@ test('the tiles render the aggregate counts, not placeholders', () => {
   assert.equal(nodes.get('statEntitlements').textContent, '5');
 });
 
+test('agent job rows escape topics and errors, and offer an apply button only for done work', () => {
+  const { sandbox, nodes } = loadPage('admin.js');
+  sandbox.VriddhiAdmin.renderAgentJobs({
+    jobs: [
+      { id: 'job1', type: 'storyboard', status: 'done', topic: '<script>alert(1)</script>Elasticity', lessonId: 'lesson-1', attempts: 1, maxAttempts: 4, queuedAtMs: Date.UTC(2026, 0, 5), provider: 'gemini', questionCount: 0 },
+      { id: 'job2', type: 'mcqs', status: 'failed', topic: 'Depreciation', lessonId: 'lesson-2', attempts: 4, maxAttempts: 4, error: 'gemini: The provider is rate-limiting the agent.', questionCount: 5 },
+    ],
+  });
+  const html = nodes.get('agentRows').innerHTML;
+  assert.ok(html.includes('&lt;script&gt;'), 'a hostile topic must be escaped');
+  assert.equal(html.includes('<script>'), false);
+  assert.match(html, /Apply to draft/, 'done storyboard jobs offer one-click apply');
+  assert.doesNotMatch(html, /Apply to practice bank/, 'a failed MCQ job must not offer apply');
+  assert.match(html, /rate-limiting/, 'the safe provider message explains the failure');
+  assert.match(html, /4\/4/, 'exhausted attempts are visible');
+});
+
 test('an order table with no orders says so instead of rendering an empty box', () => {
   const { sandbox, nodes } = loadPage('admin.js');
   sandbox.VriddhiAdmin.renderOrders({ recentOrders: [], revenueNote: 'Revenue is not summed here.' });

@@ -19,6 +19,9 @@ const state = {
   lessons: [],
   cursor: null,
   filter: '',
+  semester: '',
+  query: '',
+  purchase: null,
   // The lesson currently open in the sheet.
   active: null,
   scenes: [],
@@ -336,12 +339,13 @@ function friendlyError(error) {
 
 // ── catalogue ───────────────────────────────────────────────────────────────
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'B.E. / B.Tech'];
+const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 function renderFilters() {
   const el = $('filters');
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
-    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${JSON.stringify(value)})">${esc(program)}</button>`;
+    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
   }).join('');
 }
 
@@ -353,6 +357,51 @@ function setFilter(value) {
   loadCatalogue(true);
 }
 
+/** Semester is a real Firestore filter; the select writes to it directly. */
+function setSemester(value) {
+  state.semester = /^\d{1,2}$/.test(String(value || '').trim()) ? String(value).trim() : '';
+  state.cursor = null;
+  state.lessons = [];
+  loadCatalogue(true);
+}
+
+/** Keyword search runs on loaded lessons (Firestore has no substring query). */
+function matchesQuery(lesson, query) {
+  const term = String(query || '').trim().toLowerCase();
+  if (!term) return true;
+  return [lesson?.topic, lesson?.subject, lesson?.program, lesson?.module, lesson?.summary]
+    .some((field) => String(field || '').toLowerCase().includes(term));
+}
+
+function applyFind(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  const input = $('findInput');
+  state.query = input ? input.value.trim() : '';
+  renderCatalogue();
+  scrollToCatalogue();
+}
+
+function clearFind() {
+  state.query = '';
+  const input = $('findInput');
+  if (input) input.value = '';
+  renderCatalogue();
+}
+
+function renderCatalogueInfo(count) {
+  const info = $('catalogueInfo');
+  if (!info) return;
+  const parts = [];
+  if (state.filter) parts.push(state.filter);
+  if (state.semester) parts.push(`Semester ${state.semester}`);
+  const scope = parts.length ? ` in ${parts.join(' · ')}` : '';
+  if (state.query) {
+    info.innerHTML = `${count} matching lesson${count === 1 ? '' : 's'} for “${esc(state.query)}” from the lessons loaded${scope}. <button class="btn btn-ghost btn-sm" type="button" onclick="clearFind()" style="min-height:0;padding:0 4px;text-decoration:underline">Clear search</button>`;
+  } else {
+    info.textContent = `${count} lesson${count === 1 ? '' : 's'} loaded${scope}.`;
+  }
+}
+
 async function loadCatalogue(reset = false) {
   const body = $('catalogueBody');
   if (reset) {
@@ -362,6 +411,7 @@ async function loadCatalogue(reset = false) {
     const data = await call('listCatalog', {
       limit: 12,
       program: state.filter || undefined,
+      semester: state.semester || undefined,
       cursor: state.cursor || undefined,
     });
     state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
@@ -383,8 +433,19 @@ function loadMore() {
 function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
+  const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query));
 
-  if (!state.lessons.length) {
+  if (!visible.length) {
+    renderCatalogueInfo(0);
+    if (state.query && state.lessons.length) {
+      body.innerHTML = `
+        <div class="state">
+          <strong>No lesson matches “${esc(state.query)}” yet.</strong>
+          <p>Try a shorter word such as “elasticity” or “depreciation”, change the semester, or <button class="btn btn-ghost btn-sm" type="button" onclick="clearFind()" style="min-height:0;padding:0 4px;text-decoration:underline">show all loaded lessons</button>.</p>
+        </div>`;
+      more.hidden = !state.cursor;
+      return;
+    }
     body.innerHTML = `
       <div class="state">
         <strong>No lessons published yet.</strong>
@@ -393,6 +454,8 @@ function renderCatalogue() {
     more.hidden = true;
     return;
   }
+
+  renderCatalogueInfo(visible.length);
 
   const unlocked = new Set(
     (state.entitlement && state.entitlement.unlockedLessonIds) || []
@@ -407,10 +470,10 @@ function renderCatalogue() {
    * what is inside (scenes, practice) so a learner can tell two lessons apart
    * without opening both.
    */
-  body.innerHTML = `<div class="cards">${state.lessons.map((lesson) => {
+  body.innerHTML = `<div class="cards">${visible.map((lesson) => {
     const owned = unlocked.has(lesson.id);
     return `
-    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${JSON.stringify(lesson.id)})">
+    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
@@ -451,8 +514,9 @@ let sheetStarted = 0;
 
 async function openLesson(lessonId) {
   if (!state.user) {
-    state.pendingLessonId = lessonId;
-    openAuth('Please sign in — the free lessons are tied to your account.');
+    // A curious visitor watches the free teaser immediately. No form, no
+    // account, no waiting — sign-in is asked for only once they are hooked.
+    openTeaser(lessonId);
     return;
   }
 
@@ -492,6 +556,47 @@ function showSheet(title, sub) {
   $('sheetPlay').focus();
 }
 
+/**
+ * Play the anonymous teaser straight from the catalogue payload (listCatalog
+ * already ships previewScenes), with one sign-in CTA below the stage. When the
+ * visitor signs in, the auth-state observer re-opens the full lesson.
+ */
+function openTeaser(lessonId) {
+  const lesson = state.lessons.find((item) => item.id === lessonId);
+  const previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  if (!previews.length) {
+    state.pendingLessonId = lessonId;
+    openAuth('Create a free account to watch this lesson — it takes a moment.');
+    return;
+  }
+  state.pendingLessonId = lessonId;
+  state.scenes = previews;
+  state.sceneIndex = 0;
+  state.activeLessonId = '';
+  showSheet(lesson.topic || 'Lesson preview', [lesson.program, lesson.subject, lesson.module].filter(Boolean).join(' · '));
+  $('paywall').hidden = false;
+  $('paywallHeadline').textContent = 'You are watching the free preview';
+  $('paywallDetail').textContent = 'Sign in free to watch every scene and practise. A free account gets three new lessons every month.';
+  const cta = $('paywallCta');
+  cta.textContent = 'Continue — it\'s free';
+  cta.onclick = () => openAuth('Sign in to watch the whole lesson. Your three free lessons are waiting.');
+  $('sheetNote').textContent = 'Free preview — the opening scenes of the full lesson.';
+  $('practice').hidden = true;
+  renderScene();
+}
+
+/** The shortest path to the product: play a lesson right now, no browsing. */
+function openFirstFreeLesson() {
+  const lesson = state.lessons.find((item) => item.freePreview !== false
+    && Array.isArray(item.previewScenes) && item.previewScenes.length)
+    || state.lessons[0];
+  if (!lesson) {
+    scrollToCatalogue();
+    return;
+  }
+  openLesson(lesson.id);
+}
+
 function closeSheet() {
   $('sheet').classList.remove('open');
   document.body.style.overflow = '';
@@ -503,6 +608,8 @@ function closeSheet() {
   state.graded = null;
   state.answers = {};
   $('practice').hidden = true;
+  const roadmap = $('sceneRoadmap');
+  if (roadmap) roadmap.innerHTML = '';
 }
 
 function renderPaywall(data) {
@@ -522,6 +629,29 @@ function renderPaywall(data) {
   cta.textContent = plan === 'subject_pass' ? `Unlock ${hint || 'this subject'} — ₹99` : 'See plans';
   cta.dataset.plan = plan || '';
   cta.dataset.scope = hint || '';
+  // Go straight to a prefilled scope dialog rather than making the learner
+  // scroll to the plans and re-type the subject they just tried to open.
+  if (plan) {
+    cta.onclick = () => {
+      closeSheet();
+      openPurchase(plan, {
+        subject: hint || '',
+        programme: data.lesson?.program || '',
+        semester: data.lesson?.semester || '',
+      });
+    };
+  } else {
+    cta.onclick = () => scrollToPlans(true);
+  }
+}
+
+/** A visible seven-step path so the learner knows what is coming next. */
+function renderSceneRoadmap() {
+  const el = $('sceneRoadmap');
+  if (!el) return;
+  el.innerHTML = state.scenes
+    .map((scene, i) => `<span class="${i === state.sceneIndex ? 'on' : ''}">${esc(scene.kicker || `Scene ${i + 1}`)}</span>`)
+    .join('');
 }
 
 function renderScene() {
@@ -554,7 +684,9 @@ function renderScene() {
 
   $('sheetDots').innerHTML = state.scenes
     .map((_, i) => `<span class="dot${i === state.sceneIndex ? ' on' : ''}"></span>`).join('');
-  $('sceneCounter').textContent = `Scene ${state.sceneIndex + 1} of ${state.scenes.length}`;
+  const kicker = scene.kicker || `Scene ${state.sceneIndex + 1}`;
+  $('sceneCounter').textContent = `Scene ${state.sceneIndex + 1} of ${state.scenes.length} · ${kicker}`;
+  renderSceneRoadmap();
 
   // Animate the canvas for this scene.
   if (sheetFrame) cancelAnimationFrame(sheetFrame);
@@ -695,6 +827,32 @@ async function submitSignIn(event) {
   }
 }
 
+/**
+ * One-tap Google sign-in: the shortest path from "curious" to "watching".
+ * Email/password stays below it for students without a Google account.
+ */
+async function signInWithGoogle() {
+  $('authError').textContent = '';
+  if (state.demo) {
+    $('authError').textContent = 'Google sign-in is not available in this preview — use the demo email sign-in below.';
+    return;
+  }
+  const providerCtor = window.firebase && window.firebase.auth && window.firebase.auth.GoogleAuthProvider;
+  if (!state.auth || !providerCtor) {
+    $('authError').textContent = 'Sign-in is not available right now.';
+    return;
+  }
+  try {
+    const provider = new providerCtor();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await state.auth.signInWithPopup(provider);
+    closeAuth();
+    // The auth-state observer re-opens the lesson the visitor was reading.
+  } catch (error) {
+    $('authError').textContent = authErrorCopy(error);
+  }
+}
+
 function authErrorCopy(error) {
   const code = (error && error.code) || '';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
@@ -704,6 +862,10 @@ function authErrorCopy(error) {
   if (code === 'auth/weak-password') return 'Use at least 6 characters for the password.';
   if (code === 'auth/invalid-email') return 'That email address does not look right.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a minute and try again.';
+  if (code === 'auth/popup-closed-by-user') return 'The Google window closed before finishing — try again.';
+  if (code === 'auth/popup-blocked') return 'The browser blocked the Google window. Allow popups, or use the email option below.';
+  if (code === 'auth/unauthorized-domain') return 'Google sign-in is not enabled for this address yet — please use email for now.';
+  if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled yet — please use email.';
   return (error && error.message) || 'Could not sign you in.';
 }
 
@@ -834,26 +996,92 @@ function renderPlans() {
  * Until the Razorpay keys are configured, the button explains what is missing
  * instead of failing silently — launch week should not depend on a debugger.
  */
-async function startPurchase(planId) {
+/**
+ * Collect the plan's scope in an accessible dialog before creating the order.
+ * A browser prompt gave learners no list of valid subjects or semesters, so a
+ * typo could produce an order for the wrong scope — or fail server validation.
+ */
+function startPurchase(planId, hints = {}) {
   if (!state.user) {
     openAuth('Sign in first so the plan attaches to your account.');
     return;
   }
+  const plan = PLAN_COPY[planId];
+  if (!plan || planId === 'free') return;
 
-  // Scope is required: a Subject Pass must name a subject.
-  let scope = {};
-  if (planId === 'subject_pass') {
-    const suggestion = state.entitlement && state.entitlement.scopeSubject;
-    const subject = suggestion || window.prompt('Which subject do you want to unlock? (e.g. Microeconomics)');
-    if (!subject) return;
-    scope = { subject: subject.trim() };
-  } else if (planId === 'semester') {
-    const programme = window.prompt('Which programme? (e.g. B.Com)', state.entitlement?.scopeProgramme || 'B.Com');
-    if (!programme) return;
-    const semester = window.prompt('Which semester? (e.g. 3)');
-    scope = { programme: programme.trim(), semester: (semester || '').trim() };
+  state.purchase = { planId, hints };
+  $('purchaseTitle').textContent = `Unlock ${plan.name}`;
+  const summary = $('purchaseSummary');
+  summary.innerHTML = `<b>${esc(plan.name)} · ${esc(plan.price)} ${esc(plan.unit)}</b>${esc(plan.note)}`;
+  $('purchaseError').textContent = '';
+
+  const subjects = [...new Set(state.lessons.map((lesson) => lesson.subject).filter(Boolean))].sort();
+  const programmes = [...new Set(PROGRAMS.slice(1).concat(state.lessons.map((lesson) => lesson.program).filter(Boolean)))];
+  const semesters = [...new Set(SEMESTERS.concat(state.lessons.map((lesson) => String(lesson.semester || '')).filter(Boolean)))];
+
+  const needsSubject = planId === 'subject_pass';
+  const needsSemester = planId === 'semester';
+  $('purchaseSubjectField').hidden = !needsSubject;
+  $('purchaseProgrammeField').hidden = !needsSemester;
+  $('purchaseSemesterField').hidden = !needsSemester;
+
+  if (needsSubject) {
+    $('purchaseSubjectOptions').innerHTML = subjects
+      .map((subject) => `<option value="${esc(subject)}"></option>`).join('');
+    $('purchaseSubject').value = hints.subject || state.entitlement?.scopeSubject || '';
+  }
+  if (needsSemester) {
+    $('purchaseProgramme').innerHTML = programmes
+      .map((programme) => `<option value="${esc(programme)}"></option>`).join('');
+    $('purchaseProgramme').value = hints.programme || state.entitlement?.scopeProgramme || 'B.Com';
+    $('purchaseSemester').innerHTML = '<option value="">Any semester</option>'
+      + semesters.map((semester) => `<option value="${esc(semester)}">Semester ${esc(semester)}</option>`).join('');
+    $('purchaseSemester').value = /^\d{1,2}$/.test(String(hints.semester || '')) ? String(hints.semester) : '';
   }
 
+  $('purchaseDialog').classList.add('open');
+  if (needsSubject) $('purchaseSubject').focus();
+  else if (needsSemester) $('purchaseProgramme').focus();
+  else $('purchaseConfirm').focus();
+}
+
+function closePurchase() {
+  $('purchaseDialog').classList.remove('open');
+  state.purchase = null;
+}
+
+function confirmPurchaseScope(event) {
+  if (event && event.preventDefault) event.preventDefault();
+  const current = state.purchase;
+  if (!current) return;
+  const scope = {};
+
+  if (current.planId === 'subject_pass') {
+    scope.subject = $('purchaseSubject').value.trim();
+    if (!scope.subject) {
+      $('purchaseError').textContent = 'Enter the subject you want to unlock (for example Microeconomics).';
+      $('purchaseSubject').focus();
+      return;
+    }
+  } else if (current.planId === 'semester') {
+    scope.programme = $('purchaseProgramme').value.trim();
+    scope.semester = $('purchaseSemester').value.trim();
+    if (!scope.programme) {
+      $('purchaseError').textContent = 'Choose your programme.';
+      return;
+    }
+    if (scope.semester && !/^\d{1,2}$/.test(scope.semester)) {
+      $('purchaseError').textContent = 'Choose a semester number, or leave it on Any semester.';
+      return;
+    }
+  }
+
+  closePurchase();
+  startPurchaseOrder(current.planId, scope);
+}
+
+/** Server creates the order; the client only renders what it returns. */
+async function startPurchaseOrder(planId, scope) {
   try {
     const order = await call('createPlanOrder', { planId, ...scope });
     await launchCheckout(order);
@@ -1009,10 +1237,30 @@ async function submitRedeem(event) {
 }
 
 // ── entitlement ─────────────────────────────────────────────────────────────
+function renderCreditPill() {
+  const el = $('creditPill');
+  if (!el) return;
+  const account = state.entitlement;
+  if (!state.user || !account) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  if (account.planId !== 'free') {
+    el.textContent = `${account.planName}${account.daysRemaining ? ` · ${account.daysRemaining}d left` : ''}`;
+  } else {
+    const limit = account.monthlyLessonLimit ?? 3;
+    const left = Math.max(0, limit - (account.usedThisMonth || 0));
+    el.textContent = `${left} of ${limit} free left`;
+  }
+}
+
 async function refreshEntitlement() {
   if (!state.user) {
     state.entitlement = null;
+    renderCreditPill();
     renderPlans();
+    renderCatalogue();
     return;
   }
   try {
@@ -1026,7 +1274,9 @@ async function refreshEntitlement() {
         ? `${left} of ${account.monthlyLessonLimit} free lessons left this month. No card needed.`
         : 'You have used your free lessons this month. A Subject Pass is ₹99.');
     }
+    renderCreditPill();
     renderPlans();
+    renderCatalogue();
   } catch (error) {
     console.error('Entitlement lookup failed:', error.code || 'unknown');
   }
@@ -1091,7 +1341,7 @@ function renderPractice() {
         ${question.options.map((option, optionIndex) => `
           <button class="opt" type="button"
             aria-pressed="${state.answers[question.id] === optionIndex}"
-            onclick="chooseAnswer(${JSON.stringify(question.id)}, ${optionIndex})">
+            onclick="chooseAnswer(${esc(JSON.stringify(question.id))}, ${optionIndex})">
             <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
             <span>${esc(option)}</span>
           </button>`).join('')}
@@ -1242,7 +1492,7 @@ function renderRevision() {
         ${item.question.options.map((option, optionIndex) => `
           <button class="opt" type="button"
             aria-pressed="${state.answers[item.question.id] === optionIndex}"
-            onclick="chooseAnswer(${JSON.stringify(item.question.id)}, ${optionIndex})">
+            onclick="chooseAnswer(${esc(JSON.stringify(item.question.id))}, ${optionIndex})">
             <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
             <span>${esc(option)}</span>
           </button>`).join('')}
@@ -1283,6 +1533,7 @@ function renderAuthState() {
     if (revise) revise.hidden = true;
     who.hidden = true;
     who.textContent = '';
+    renderCreditPill();
   }
 }
 
@@ -1303,7 +1554,8 @@ function boot() {
   // Escape closes whichever layer is open, topmost first.
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if ($('demoPayDialog').classList.contains('open')) closeDemoPay();
+    if ($('purchaseDialog').classList.contains('open')) closePurchase();
+    else if ($('demoPayDialog').classList.contains('open')) closeDemoPay();
     else if ($('revisionDialog').classList.contains('open')) closeRevision();
     else if ($('redeemDialog').classList.contains('open')) closeRedeem();
     else if ($('authDialog').classList.contains('open')) closeAuth();
@@ -1311,7 +1563,7 @@ function boot() {
   });
 
   // Click the backdrop to dismiss.
-  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet], ['revisionDialog', closeRevision], ['demoPayDialog', closeDemoPay]]) {
+  for (const [id, close] of [['authDialog', closeAuth], ['redeemDialog', closeRedeem], ['sheet', closeSheet], ['revisionDialog', closeRevision], ['purchaseDialog', closePurchase], ['demoPayDialog', closeDemoPay]]) {
     const el = $(id);
     el.addEventListener('click', (event) => {
       if (event.target === el) close();
@@ -1346,10 +1598,25 @@ function isLocalPreview() {
   return /(^|\.)e2b\.app$/.test(host) || /\.local$/.test(host);
 }
 
+/**
+ * Explicit preview switch: ?preview=1 forces the demo storefront on any host.
+ * Auto-detection stays strict (local hosts only) so a real student can never
+ * land in demo mode by accident; this only runs when a human typed the
+ * parameter on purpose — the owner checking content before publishing.
+ */
+function previewOverride() {
+  try {
+    const params = new URLSearchParams(window.location ? window.location.search : '');
+    return params.get('preview') === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
 function initBackend() {
   // Prefer the demo bridge on a local preview: it makes the whole funnel
   // clickable without a deployed Firebase project.
-  if (isLocalPreview()) {
+  if (isLocalPreview() || previewOverride()) {
     state.demo = true;
     const badge = document.getElementById('demoBadge');
     if (badge) badge.hidden = false;
@@ -1413,9 +1680,24 @@ window.VriddhiPrep = {
   runDemoCheckout,
   confirmDemoPayment,
   isLocalPreview,
+  previewOverride,
   esc,
   friendlyError,
   renderPlans,
+  renderCreditPill,
+  renderCatalogue,
+  renderSceneRoadmap,
+  matchesQuery,
+  applyFind,
+  clearFind,
+  openTeaser,
+  openFirstFreeLesson,
+  signInWithGoogle,
+  setSemester,
+  setFilter,
+  startPurchase,
+  closePurchase,
+  confirmPurchaseScope,
   PLAN_COPY,
   TEMPLATE_PALETTES,
 };

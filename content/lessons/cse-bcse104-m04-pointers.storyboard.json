@@ -1,0 +1,91 @@
+{
+ "version": 1,
+ "title": "Pointers Fundamentals: the variable that points",
+ "subtitle": "What a pointer stores, how & and * flip between address and value, and why *p can change x without naming x.",
+ "sourceTopic": {
+  "curriculumId": "cse-1st-sem-2026-v1",
+  "courseId": "cse-bcse104",
+  "courseCode": "CSE-BCSE104",
+  "courseName": "Problem Solving through C Programming",
+  "moduleId": "m4",
+  "moduleName": "Pointers",
+  "topicId": "m4-t1",
+  "topicName": "Pointers Fundamentals",
+  "semester": 1
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "Pointers: the variable that points",
+   "explanation": "Every variable lives somewhere in memory. A pointer is just a variable whose value is that somewhere — another variable's address.",
+   "narration": "Today we look at the one idea behind pointers: a variable that stores not a value, but a location.",
+   "visualLabels": ["int x = 25", "&x → its address", "p stores the address"],
+   "durationSeconds": 6,
+   "reviewNote": "Opening frame; no syntax yet."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "The box, the location, and the arrow",
+   "explanation": "Think of x as a box holding 25. &x is where that box stands in memory. A pointer p stores that location, and *p means 'whatever is inside the box p points at'.",
+   "narration": "Separate the three ideas: the box and its value, the address of the box, and the pointer that remembers the address.",
+   "visualLabels": ["x: box with 25", "&x: where it lives", "p: holds &x", "*p: what's inside"],
+   "durationSeconds": 8,
+   "reviewNote": "Box/location/arrow metaphor chosen deliberately; keep it consistent across the module."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Declare, point, read, write",
+   "explanation": "Four moves cover almost every pointer question in the exam.",
+   "narration": "Here is the routine: declare the pointer, point it at a variable, read through it, and write through it.",
+   "steps": ["Declare: int *p;", "Point it: p = &x;", "Read: printf(\"%d\", *p);", "Write: *p = 30; changes x"],
+   "visualLabels": ["declare", "point", "read", "write"],
+   "durationSeconds": 8,
+   "reviewNote": "Each step is one C statement the learner will type in the lab."
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "Two operators, one rule",
+   "explanation": "& gives the address of a variable. * gives the value at an address. They are inverses: *&x is just x.",
+   "narration": "The two operators undo each other, which is the fastest way to check any pointer expression.",
+   "visualLabels": ["int *p = &x;", "&x → address of x", "*p → value at address", "*&x is just x"],
+   "durationSeconds": 7,
+   "reviewNote": "Include NULL rule in recap; do not overload the formula frame."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Worked example: change x without touching x",
+   "explanation": "Suppose x sits at address 1000 holding 25. After p = &x, the line *p = *p + 5 reads 25 through the pointer, adds 5, and writes 30 back into x. x is now 30 — even though the code never wrote x.",
+   "narration": "Watch the indirect write: the pointer changes x without naming x.",
+   "visualLabels": ["x at 1000 → 25", "p = &x → 1000", "*p = *p + 5", "x is now 30"],
+   "durationSeconds": 8,
+   "reviewNote": "Address 1000 is illustrative; say so if asked. No UB in the example."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "Read * as 'value at'",
+   "explanation": "Never memorise pointer syntax as stars and ampersands. Read &x as 'address of x' and *p as 'value at p'. Every confusing line becomes a plain sentence.",
+   "narration": "Say the sentence out loud and the syntax stops being scary.",
+   "visualLabels": ["&x → 'address of x'", "*p → 'value at p'", "declaration ≠ dereference"],
+   "durationSeconds": 6,
+   "reviewNote": "Language cue works for both theory and lab."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "A pointer stores an address. & takes an address; * follows one. *p = 30 writes into whatever p points at, and a pointer that points nowhere must stay NULL.",
+   "narration": "Pointer = address holder. & goes from value to address, * goes from address back to value.",
+   "visualLabels": ["pointer = address holder", "& : value → address", "* : address → value", "NULL → points nowhere"],
+   "durationSeconds": 6,
+   "reviewNote": "Recaps the four exam moves and the NULL rule."
+  }
+ ],
+ "reviewNote": "Draft produced from the owner's CSE 1st-sem sheet (CSE-BCSE104 · Module 4 · Pointers Fundamentals). Owner must review every explanation and the C syntax before publishing — the two-person gate is currently OFF by owner decision."
+}

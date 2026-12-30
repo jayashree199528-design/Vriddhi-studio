@@ -69,6 +69,7 @@ function createHarness({
   gradeResponse = () => ({ score: 1, correct: 1, total: 1, percent: 100, passed: true, results: [], mistakes: [] }),
   revisionResponse = { items: [], dueCount: 0, moreDue: 0 },
   hostname = 'example.test',
+  search = '',
   fetchImpl = null,
 } = {}) {
   const elements = new Map();
@@ -131,7 +132,7 @@ function createHarness({
     getComputedStyle: () => ({ fontFamily: 'system-ui' }),
     addEventListener: () => {},
     prompt: () => 'Microeconomics',
-    location: { href: `https://${hostname}/prep.html`, hostname },
+    location: { href: `https://${hostname}/prep.html${search}`, hostname, search },
   };
 
   const sandbox = {
@@ -332,7 +333,9 @@ async function testLessonRendersScenesWhenAllowed() {
   assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the sheet opens');
   assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity');
   assert.equal(prep.state.scenes.length, 2);
-  assert.equal(harness.document.getElementById('sceneCounter').textContent, 'Scene 1 of 2');
+  assert.equal(harness.document.getElementById('sceneCounter').textContent, 'Scene 1 of 2 · IDEA');
+  assert.match(harness.document.getElementById('sceneRoadmap').innerHTML, /IDEA/);
+  assert.match(harness.document.getElementById('sceneRoadmap').innerHTML, /STEPS/);
   assert.match(harness.document.getElementById('sheetNote').textContent, /one of your three free lessons/i);
 }
 
@@ -703,7 +706,261 @@ const tests = [
   testDemoModeIsEnteredOnlyOnLocalHosts,
   testDemoCheckoutDoesNotCallRazorpay,
   testDemoCheckoutIsNotReachableInProduction,
+  testKeywordSearchNarrowsLoadedLessonsAndClears,
+  testSemesterSelectIsSentToTheBackendFilter,
+  testPurchaseDialogReplacesBrowserPrompts,
+  testPurchaseDialogValidatesScopeBeforeOrder,
+  testSemesterPurchaseDialogProducesValidScope,
+  testCreditPillShowsRemainingFreeLessons,
+  testSignedOutVisitorWatchesTeaserImmediately,
+  testTeaserFallsBackToSignInWithoutPreviewScenes,
+  testHeroWatchButtonOpensFirstFreeLesson,
+  testGoogleSignInExplainsItselfWhenUnavailable,
+  testPreviewParamForcesDemoOnAProductionHost,
+  testProductionHostStaysLiveWithoutTheParam,
+  testPreviewParamMustBeExactlyOne,
+  testEveryRenderedInlineHandlerIsParseableLikeABrowserWould,
 ];
+
+async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
+  const catalogue = [
+    { id: 'l1', topic: 'Price elasticity of demand', subject: 'Microeconomics', program: 'B.Com', summary: 'Responsiveness' },
+    { id: 'l2', topic: 'Depreciation', subject: 'Financial Accounting', program: 'B.Com', summary: 'Straight line' },
+  ];
+  const harness = createHarness({ catalogue });
+  await flush();
+  harness.document.getElementById('findInput').value = 'elasticity';
+  harness.window.VriddhiPrep.applyFind();
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.match(html, /Price elasticity of demand/);
+  assert.doesNotMatch(html, /Depreciation/);
+  assert.match(harness.document.getElementById('catalogueInfo').innerHTML, /1 matching lesson/);
+  harness.window.VriddhiPrep.clearFind();
+  const all = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.match(all, /Price elasticity of demand/);
+  assert.match(all, /Depreciation/);
+}
+
+async function testSemesterSelectIsSentToTheBackendFilter() {
+  const harness = createHarness();
+  await flush();
+  harness.window.VriddhiPrep.setSemester('3');
+  await flush();
+  const listCalls = harness.calls.filter((call) => call.name === 'listCatalog');
+  const listCall = listCalls[listCalls.length - 1];
+  assert.equal(listCall.data.semester, '3', 'semester must reach listCatalog, not be echoed and ignored');
+}
+
+async function testPurchaseDialogReplacesBrowserPrompts() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass', { subject: 'Microeconomics' });
+  assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), true);
+  assert.equal(harness.document.getElementById('purchaseSubjectField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseSubject').value, 'Microeconomics');
+  assert.match(harness.document.getElementById('purchaseSubjectOptions').innerHTML, /Microeconomics/);
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.planId, 'subject_pass');
+  assert.equal(order.data.subject, 'Microeconomics');
+  assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), false);
+}
+
+async function testPurchaseDialogValidatesScopeBeforeOrder() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass');
+  harness.document.getElementById('purchaseSubject').value = '   ';
+  prep.confirmPurchaseScope();
+  await flush();
+  assert.match(harness.document.getElementById('purchaseError').textContent, /enter the subject/i);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false);
+}
+
+async function testSemesterPurchaseDialogProducesValidScope() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'B.Com', semester: '3' });
+  assert.equal(harness.document.getElementById('purchaseProgrammeField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseSemesterField').hidden, false);
+  assert.equal(harness.document.getElementById('purchaseProgramme').value, 'B.Com');
+  assert.equal(harness.document.getElementById('purchaseSemester').value, '3');
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.planId, 'semester');
+  assert.equal(order.data.programme, 'B.Com');
+  assert.equal(order.data.semester, '3');
+}
+
+async function testCreditPillShowsRemainingFreeLessons() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 1, unlockedLessonIds: [] },
+  });
+  await flush();
+  const pill = harness.document.getElementById('creditPill');
+  assert.equal(pill.hidden, false);
+  assert.match(pill.textContent, /2 of 3 free left/);
+}
+
+const teaserScenes = [
+  { kind: 'intro', kicker: 'IDEA', title: 'Intro scene', body: 'Body one', steps: [] },
+  { kind: 'concept', kicker: 'CORE IDEA', title: 'Core scene', body: 'Body two', steps: ['step a'] },
+];
+
+async function testSignedOutVisitorWatchesTeaserImmediately() {
+  const harness = createHarness({
+    catalogue: [{ id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x', freePreview: true, previewScenes: teaserScenes }],
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l1');
+  await flush();
+
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false, 'no sign-in wall before any value is shown');
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the teaser plays immediately');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity');
+  assert.match(harness.document.getElementById('sceneCounter').textContent, /Scene 1 of 2/);
+  assert.equal(harness.document.getElementById('paywall').hidden, false);
+  assert.match(harness.document.getElementById('paywallCta').textContent, /free/i, 'one clear free sign-in CTA');
+  assert.equal(harness.document.getElementById('practice').hidden, true, 'practice is not offered on the teaser');
+  assert.equal(api.state.pendingLessonId, 'l1', 'the lesson is remembered for after sign-in');
+
+  harness.document.getElementById('paywallCta').onclick();
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), true, 'the CTA opens sign-in');
+}
+
+async function testTeaserFallsBackToSignInWithoutPreviewScenes() {
+  const harness = createHarness({
+    catalogue: [{ id: 'l2', topic: 'No preview shipped', subject: 'Physics', program: 'B.Sc', freePreview: true }],
+  });
+  await flush();
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l2');
+  await flush();
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), true);
+  assert.equal(harness.window.VriddhiPrep.state.pendingLessonId, 'l2');
+}
+
+async function testHeroWatchButtonOpensFirstFreeLesson() {
+  const harness = createHarness({
+    catalogue: [
+      { id: 'l1', topic: 'Elasticity first', subject: 'Microeconomics', program: 'B.Com', freePreview: true, previewScenes: teaserScenes },
+      { id: 'l2', topic: 'Second lesson', subject: 'Physics', program: 'B.Sc', freePreview: true, previewScenes: teaserScenes },
+    ],
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  api.openFirstFreeLesson();
+  await flush();
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'one click reaches a playing lesson');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity first');
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false);
+}
+
+async function testGoogleSignInExplainsItselfWhenUnavailable() {
+  const harness = createHarness({ catalogue: [] });
+  await flush();
+  const openAuth = harness.sandbox.openAuth || harness.window.openAuth;
+  openAuth('');
+  await harness.window.VriddhiPrep.signInWithGoogle();
+  const message = harness.document.getElementById('authError').textContent;
+  assert.match(message, /not available|demo/i, 'a friendly explanation, never a raw Firebase error');
+  assert.doesNotMatch(message, /firebase|internal|undefined/i);
+}
+
+async function testPreviewParamForcesDemoOnAProductionHost() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app', search: '?preview=1' });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  assert.equal(api.previewOverride(), true);
+  assert.equal(api.state.demo, true, 'an explicit ?preview=1 enters demo even on the production host');
+  assert.equal(harness.document.getElementById('demoBadge').hidden, false, 'the page says it is a demo');
+}
+
+async function testProductionHostStaysLiveWithoutTheParam() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app' });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  assert.equal(api.previewOverride(), false);
+  assert.equal(api.state.demo, false, 'without the parameter the production host stays live');
+}
+
+async function testPreviewParamMustBeExactlyOne() {
+  const harness = createHarness({ hostname: 'vriddhi-studio.web.app', search: '?preview=0' });
+  await flush();
+  assert.equal(harness.window.VriddhiPrep.previewOverride(), false, 'preview=0 is not a demo request');
+}
+
+/**
+ * Parse inline handlers the way a real browser does. A handler built as
+ * onclick="openLesson("id")" silently compiles as just `openLesson(` — the
+ * exact bug that made every lesson card unclickable in production (reported
+ * from a real browser as prep.html:1 SyntaxError: Unexpected end of input)
+ * while every logic-level test stayed green. Decode the attribute exactly like
+ * HTML does, then require the handler source to be parseable JavaScript.
+ */
+function decodeHtmlAttribute(value) {
+  return String(value)
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+function assertInlineHandlersParse(html, label) {
+  const handlers = [...String(html).matchAll(/onclick="([^"]*)"/g)].map((match) => match[1]);
+  assert.ok(handlers.length > 0, `${label}: expected at least one inline handler to check`);
+  for (const raw of handlers) {
+    const source = decodeHtmlAttribute(raw);
+    let error = null;
+    try {
+      new Function(source);
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(!error, `${label}: inline handler "${raw}" is broken JavaScript once the browser parses the attribute (${error && error.message})`);
+  }
+}
+
+async function testEveryRenderedInlineHandlerIsParseableLikeABrowserWould() {
+  const practice = {
+    allowed: true,
+    questions: [{ id: 'q1', question: 'What does &x give?', options: ['Value', 'Address', 'Copy', 'Size'] }],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [
+      { id: 'l1', topic: 'Pointers', subject: 'Problem Solving through C Programming', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: teaserScenes },
+      { id: 'l2', topic: 'Matrices', subject: 'Engineering Mathematics - I', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: teaserScenes },
+    ],
+    practiceResponse: practice,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+
+  assertInlineHandlersParse(harness.document.getElementById('catalogueBody').innerHTML, 'catalogue cards');
+  assertInlineHandlersParse(harness.document.getElementById('filters').innerHTML, 'programme chips');
+
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+  assertInlineHandlersParse(harness.document.getElementById('filters').innerHTML, 'programme chips after filtering');
+
+  await prep.loadPractice('l1');
+  await flush();
+  assertInlineHandlersParse(harness.document.getElementById('practiceBody').innerHTML, 'practice options');
+}
 
 (async () => {
   let failed = 0;

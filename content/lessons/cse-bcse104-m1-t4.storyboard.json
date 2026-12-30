@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "title": "Linear search and binary search",
+ "subtitle": "Linear checks every item; binary halves a sorted list each guess — 1024 items take 1024 checks or just 10.",
+ "sourceTopic": {
+  "curriculumId": "cse-1st-sem-2026-v1",
+  "courseId": "cse-bcse104",
+  "courseCode": "CSE-BCSE104",
+  "courseName": "Problem Solving through C Programming",
+  "moduleId": "m1",
+  "moduleName": "Algorithms",
+  "topicId": "m1-t4",
+  "semester": 1
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "The guessing-game insight",
+   "explanation": "Find a page in a 1000-page sorted book: you open the middle, and instantly half the book is gone. That is binary search — and it only works because the book is sorted.",
+   "narration": "Today: linear search for when you must look everywhere, binary search for when you can cut the world in half.",
+   "steps": [],
+   "visualLabels": [
+    "sorted data",
+    "open the middle",
+    "half is gone"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "One-by-one versus cut-in-half",
+   "explanation": "Linear search checks items one by one — works on anything, costs up to n checks. Binary search jumps to the middle of a SORTED list, compares, and throws away the half that cannot contain the target.",
+   "narration": "Linear is universal and slow; binary is lightning and demands sorted data.",
+   "steps": [],
+   "visualLabels": [
+    "linear: any list, n checks",
+    "binary: sorted only",
+    "discard half each step"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Binary search, four moves",
+   "explanation": "Low and high fence the part of the list that could still hold the target.",
+   "narration": "The routine, exactly as you write it in C.",
+   "steps": [
+    "low←0, high←n−1",
+    "mid←(low+high)/2",
+    "Compare a[mid] with the target",
+    "Keep the half that can hold it; repeat"
+   ],
+   "visualLabels": [
+    "fence",
+    "middle",
+    "compare",
+    "halve"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "The two costs",
+   "explanation": "mid = (low + high) ÷ 2. Linear: O(n) — up to n checks. Binary: O(log₂ n) — 1024 items need at most 10 checks.",
+   "narration": "One line of arithmetic decides the whole algorithm, and one logarithm explains the speed.",
+   "steps": [],
+   "visualLabels": [
+    "mid = (low+high)/2",
+    "linear: O(n)",
+    "binary: O(log₂ n)",
+    "1024 → 10 steps"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Trace: find 23 in [7,14,23,41,56,78,90]",
+   "explanation": "low=0, high=6, mid=3 → a[3]=41 > 23, so keep the LEFT half: high=2. mid=1 → 14 < 23, keep the RIGHT: low=2. mid=2 → a[2]=23. Found in 3 steps.",
+   "narration": "Each line halves the fence. Linear would have checked items one at a time to reach position 3.",
+   "steps": [],
+   "visualLabels": [
+    "mid=3 → 41 too big",
+    "go left: high=2",
+    "mid=1 → 14 too small",
+    "mid=2 → 23 found"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "Sorted, or it lies to you",
+   "explanation": "Binary search on unsorted data answers fast AND wrong. Sorting once and searching many times beats linear; for a single search on unsorted data, just do linear.",
+   "narration": "Ask: is it sorted, and how many times will I search? Those two answers pick the algorithm.",
+   "steps": [],
+   "visualLabels": [
+    "linear: 1024 checks",
+    "binary: 10 checks"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "Binary needs sorted data, computes mid=(low+high)/2, and halves the range: O(log₂ n). Linear works anywhere: O(n). 1024 items → 10 binary steps.",
+   "narration": "Fence, middle, compare, halve — and never binary-search an unsorted list.",
+   "steps": [],
+   "visualLabels": [
+    "sorted first",
+    "mid=(low+high)/2",
+    "halve each step"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  }
+ ],
+ "reviewNote": "Generated from the CSE 1st-sem sheet (module 1: Algorithms). Owner review required before publishing."
+}

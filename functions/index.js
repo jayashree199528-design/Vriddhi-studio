@@ -1,7 +1,6 @@
 const { getApps, initializeApp } = require('firebase-admin/app');
 const { FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
-const { defineSecret } = require('firebase-functions/params');
 const {
   canAuthor,
   canReview,
@@ -10,12 +9,21 @@ const {
   validateInput,
   validateInternalLesson,
 } = require('./logic');
-const { createAnimatedStoryboard } = require('./providers/gemini');
+const { createStoryboard } = require('./providers');
+const { DEFAULT_MODELS } = require('./providers/models');
+const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY } = require('./params');
 
 if (!getApps().length) initializeApp();
 const db = getFirestore();
-const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Pick one provider at deploy time with AI_PROVIDER (gemini | groq | deepseek).
+// The callable mounts all provider secrets so switching providers needs only a
+// config change, not a code change; only the selected one's value is read.
+const PROVIDER_ALIASES = { gemini: 'gemini', groq: 'groq', deepseek: 'deepseek', openai: 'openai' };
+const AI_PROVIDER = PROVIDER_ALIASES[process.env.AI_PROVIDER] || 'gemini';
+const MODEL_ENV_NAMES = { gemini: 'GEMINI_MODEL', groq: 'GROQ_MODEL', deepseek: 'DEEPSEEK_MODEL', openai: 'OPENAI_MODEL' };
+const AI_MODEL = process.env.AI_MODEL
+  || process.env[MODEL_ENV_NAMES[AI_PROVIDER]]
+  || DEFAULT_MODELS[AI_PROVIDER];
 const INTERNAL_LESSONS = 'internalLessons';
 const CALLABLE_OPTIONS = {
   region: 'asia-south1',
@@ -187,19 +195,22 @@ exports.generateAnimatedLesson = callable(async request => {
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const apiKey = GEMINI_API_KEY.value();
+  const PROVIDER_SECRETS = { gemini: GEMINI_API_KEY, groq: GROQ_API_KEY, deepseek: DEEPSEEK_API_KEY, openai: OPENAI_API_KEY };
+  const secret = PROVIDER_SECRETS[AI_PROVIDER] || GEMINI_API_KEY;
+  const secretName = `${AI_PROVIDER.toUpperCase()}_API_KEY`;
+  const apiKey = secret.value();
   if (!apiKey) {
     throw new HttpsError(
       'failed-precondition',
-      'The Gemini provider is not configured yet. Set the GEMINI_API_KEY Firebase Functions secret and deploy the function.'
+      `The ${AI_PROVIDER} provider is not configured yet. Set the ${secretName} Firebase Functions secret and deploy the function.`
     );
   }
 
   try {
-    return await createAnimatedStoryboard(input, { apiKey, model: GEMINI_MODEL });
+    return await createStoryboard(input, { provider: AI_PROVIDER, apiKey, model: AI_MODEL });
   } catch (error) {
     if (error.providerCode === 'rate-limit') {
-      throw new HttpsError('resource-exhausted', 'Gemini is busy or the provider quota was reached. Please try again shortly.');
+      throw new HttpsError('resource-exhausted', 'The explanation provider is busy or its quota was reached. Please try again shortly.');
     }
     if (error.providerCode === 'network' || error.status >= 500) {
       throw new HttpsError('unavailable', 'The explanation provider is temporarily unavailable. Please try again shortly.');
@@ -207,7 +218,7 @@ exports.generateAnimatedLesson = callable(async request => {
     console.error('Animated lesson generation failed:', error.name || 'Error', error.status || 'no-status');
     throw new HttpsError('internal', 'Could not create the animated explanation. Check the lesson notes and try again.');
   }
-}, { secrets: [GEMINI_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
 // ── Vriddhi Prep — B2C module ────────────────────────────────────────────────
 // The catalogue, entitlement, purchase and access-code callables live in their
@@ -224,8 +235,22 @@ exports.razorpayWebhook = b2c.razorpayWebhook;
 exports.createAccessCodes = b2c.createAccessCodes;
 exports.redeemAccessCode = b2c.redeemAccessCode;
 exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
+exports.getPublishReviewGate = b2c.getPublishReviewGate;
+exports.setPublishReviewGate = b2c.setPublishReviewGate;
 exports.getCatalogCoverage = b2c.getCatalogCoverage;
 exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;
+
+// Internal AI agent: a queued storyboard/practice drafts generator with rate
+// spacing, provider fallback and a daily budget cap. Staff-only; its output
+// always lands as a draft a human must apply before anything ships.
+const agent = require('./agent');
+
+exports.enqueueAgentJob = agent.enqueueAgentJob;
+exports.getAgentJobs = agent.getAgentJobs;
+exports.applyAgentStoryboard = agent.applyAgentStoryboard;
+exports.applyAgentPracticeBank = agent.applyAgentPracticeBank;
+exports.processAgentJob = agent.processAgentJob;
+exports.agentSweeper = agent.agentSweeper;
 
 // Practice, revision and learner progress.
 // Content Studio: the catalog layer above lessons. Staff-only callables; no

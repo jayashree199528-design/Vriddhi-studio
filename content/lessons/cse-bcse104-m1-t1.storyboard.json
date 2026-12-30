@@ -1,0 +1,133 @@
+{
+ "version": 1,
+ "title": "Algorithms Fundamentals",
+ "subtitle": "An algorithm is a recipe: finite, unambiguous steps that turn an input into an output — and five properties prove it.",
+ "sourceTopic": {
+  "curriculumId": "cse-1st-sem-2026-v1",
+  "courseId": "cse-bcse104",
+  "courseCode": "CSE-BCSE104",
+  "courseName": "Problem Solving through C Programming",
+  "moduleId": "m1",
+  "moduleName": "Algorithms",
+  "topicId": "m1-t1",
+  "semester": 1
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "An algorithm is a recipe",
+   "explanation": "A recipe takes ingredients, does finite unambiguous steps, and produces a dish. An algorithm takes input, does finite unambiguous steps, and produces output.",
+   "narration": "Today we define the word every exam uses: algorithm — and the five properties that make a set of steps one.",
+   "steps": [],
+   "visualLabels": [
+    "input",
+    "finite unambiguous steps",
+    "output"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "Five properties, every time",
+   "explanation": "Every algorithm must: take zero or more inputs, produce at least one output, be unambiguous (each step means exactly one thing), be finite (it must stop), and be effective (each step is actually doable).",
+   "narration": "Five boxes to tick: input, output, unambiguous, finite, effective. Miss one and it is a wish, not an algorithm.",
+   "steps": [],
+   "visualLabels": [
+    "input",
+    "output",
+    "unambiguous",
+    "finite",
+    "effective"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Building one: largest of three",
+   "explanation": "Assume the first number is the biggest, then let each other number challenge it. Two comparisons decide.",
+   "narration": "Here is the standard pattern: hold a champion and challenge it.",
+   "steps": [
+    "Assume BIG is the first number",
+    "Compare BIG with the second; keep the bigger",
+    "Compare BIG with the third; keep the bigger",
+    "Announce BIG"
+   ],
+   "visualLabels": [
+    "champion",
+    "challenge",
+    "replace",
+    "result"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "How exams want it written",
+   "explanation": "Numbered steps with a fixed vocabulary: Start, Read, If … then, Print, Stop. Pseudocode is the language between English and C.",
+   "narration": "Learn the exam vocabulary once and every algorithm answer becomes fill-in-the-blanks.",
+   "steps": [],
+   "visualLabels": [
+    "Step 1: Start",
+    "Step 2: Read A, B, C",
+    "If condition then…",
+    "Print / Stop"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Worked example: largest of 12, 45, 27",
+   "explanation": "BIG←12. Is 45>BIG? Yes, BIG←45. Is 27>BIG? No. Print 45. Exactly two comparisons, regardless of the order of the numbers.",
+   "narration": "Count the comparisons: two. The order of the inputs cannot change that — finiteness you can see.",
+   "steps": [],
+   "visualLabels": [
+    "BIG←12",
+    "45>BIG → BIG←45",
+    "27>BIG? No",
+    "Print 45"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "The two-question test",
+   "explanation": "Ask any step-list two questions: must it eventually stop, and could any step mean two different things? Both no → algorithm. Either yes → not yet an algorithm.",
+   "narration": "Two questions catch almost every mistake students make in definitions.",
+   "steps": [],
+   "visualLabels": [
+    "Must it stop?",
+    "Is every step single-meaning?"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "Algorithm = input → finite, unambiguous, effective steps → output. Write it with numbered steps and the Start/Read/If/Print/Stop vocabulary.",
+   "narration": "Five properties, one vocabulary, and the two-question test. That is the whole topic.",
+   "steps": [],
+   "visualLabels": [
+    "five properties",
+    "numbered steps",
+    "Start…Stop"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  }
+ ],
+ "reviewNote": "Generated from the CSE 1st-sem sheet (module 1: Algorithms). Owner review required before publishing."
+}

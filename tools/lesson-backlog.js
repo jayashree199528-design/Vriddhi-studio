@@ -23,19 +23,37 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const CURRICULUM_PATH = path.join(ROOT, 'content', 'btech-cse-model-2024.json');
+const CONTENT_DIR = path.join(ROOT, 'content');
 const LESSON_DIR = path.join(ROOT, 'content', 'lessons');
 
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-function loadCurriculum(file = CURRICULUM_PATH) {
-  const doc = readJson(file);
-  if (!doc || !Array.isArray(doc.courses) || !Array.isArray(doc.terms)) {
-    throw new Error(`${path.relative(ROOT, file)} is not a curriculum document`);
+/**
+ * Every curriculum seed in content/ contributes to the backlog. A file is a
+ * curriculum document when it has courses and terms arrays; plan notes and
+ * snapshots in subfolders are skipped. Storyboards may map into any of them.
+ */
+function loadCurriculum(dir = CONTENT_DIR) {
+  const docs = [];
+  if (!fs.existsSync(dir)) return { docs, rows: [] };
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.endsWith('.json')) continue;
+    const file = path.join(dir, name);
+    let doc;
+    try {
+      doc = readJson(file);
+    } catch (error) {
+      continue; // validate-curriculum.js owns the "is this JSON readable" report
+    }
+    if (!doc || !Array.isArray(doc.courses) || !Array.isArray(doc.terms)) continue;
+    docs.push({ file: path.relative(ROOT, file), doc });
   }
-  return doc;
+  if (!docs.length) {
+    throw new Error('No curriculum documents found in content/ (a curriculum has courses and terms arrays).');
+  }
+  return { docs, rows: docs };
 }
 
 /** Stable, human-readable lesson id: course plus topic, e.g. cs301-m4-t2. */
@@ -179,13 +197,15 @@ function main(argv) {
     console.log('Usage: node tools/lesson-backlog.js [--csv|--json] [--out=path] [--semester=N]');
     return 0;
   }
-  const doc = loadCurriculum();
-  const rows = attachStoryboards(backlogRows(doc), storyboards());
+  const { docs } = loadCurriculum();
+  const rows = docs.reduce((acc, entry) => acc.concat(backlogRows(entry.doc)), []);
+  const boards = storyboards();
+  const scoped0 = attachStoryboards(rows, boards);
   const scoped = options.semester
-    ? rows.filter(row => row.semester === options.semester)
-    : rows;
+    ? scoped0.filter(row => row.semester === options.semester)
+    : scoped0;
   if (!scoped.length) {
-    console.error(`No topics for semester ${options.semester}. Semesters run 1 to ${doc.terms.length}.`);
+    console.error(`No topics for semester ${options.semester}.`);
     return 1;
   }
 
@@ -198,7 +218,7 @@ function main(argv) {
       process.stdout.write(csv);
     }
   } else if (options.json) {
-    const output = JSON.stringify({ curriculumId: doc.curriculum.id, rows: scoped }, null, 1);
+    const output = JSON.stringify({ curricula: docs.map(entry => entry.doc.curriculum?.id || ''), rows: scoped }, null, 1);
     if (options.out) {
       fs.writeFileSync(path.resolve(options.out), output);
       console.log(`wrote ${scoped.length} rows to ${options.out}`);
@@ -212,7 +232,7 @@ function main(argv) {
       topics: acc.topics + 1,
       authored: acc.authored + (row.authored ? 1 : 0),
     }), { topics: 0, authored: 0 });
-    console.log(`${doc.curriculum.id} — lesson backlog`);
+    console.log(`${docs.map(entry => entry.doc.curriculum?.id || '(no id)').join(' + ')} — lesson backlog`);
     console.log(lines.join('\n'));
     console.log(`  total: ${totals.topics} topics, ${totals.authored} storyboarded, ${totals.topics - totals.authored} remaining`);
     if (!totals.authored) {
@@ -220,7 +240,7 @@ function main(argv) {
     }
   }
 
-  const orphans = findOrphans(rows, storyboards());
+  const orphans = findOrphans(scoped0, boards);
   if (orphans.length) {
     console.error('\nStoryboards that do not match a curriculum topic:');
     for (const orphan of orphans) console.error(`  ${orphan.file}: ${orphan.reason}`);

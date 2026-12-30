@@ -340,7 +340,19 @@ function lessonSlug({ program, subject, topic }) {
  * Validate the internal lesson before it may become a public catalogue entry.
  * Throws with a message a content reviewer can act on.
  */
-function assertPublishable(lesson) {
+/**
+ * Should publishing demand a recorded second-reviewer approval?
+ * The B2C owner runs a small team, so the gate is a setting
+ * (`internalSettings/publishGate.requireReview`, default off) rather than a
+ * hardcoded rule: B2C lessons ship on the owner's judgment, while B2I can
+ * re-enable the strict two-person gate without a redeploy. The content
+ * checks below are NOT optional in either mode.
+ */
+function publishRequiresReview(gate) {
+  return Boolean(gate && typeof gate === 'object' && gate.requireReview === true);
+}
+
+function assertPublishable(lesson, { requireReview = false } = {}) {
   const source = lesson && typeof lesson === 'object' ? lesson : {};
   const problems = [];
   if (!text(source.topic, 180)) problems.push('a topic is required');
@@ -356,7 +368,7 @@ function assertPublishable(lesson) {
       }
     }
   }
-  if (source.status !== 'approved') {
+  if (requireReview && source.status !== 'approved') {
     problems.push('the draft must be internally approved by a different reviewer first');
   }
   if (problems.length) {
@@ -371,8 +383,8 @@ function assertPublishable(lesson) {
  * private. The deck itself is NOT stored here — it is served by the callable
  * after an access check, so the public collection is safe to read anonymously.
  */
-function toCatalogEntry(lesson, { now = Date.now(), version = 1 } = {}) {
-  const source = assertPublishable(lesson);
+function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview = false } = {}) {
+  const source = assertPublishable(lesson, { requireReview });
   const scenes = source.slides.map((scene) => ({
     kind: text(scene.kind, 24),
     kicker: text(scene.kicker, 64),
@@ -388,6 +400,27 @@ function toCatalogEntry(lesson, { now = Date.now(), version = 1 } = {}) {
               ? scene.animation.visualLabels.map((label) => text(label, 54)).filter(Boolean).slice(0, 4)
               : [],
             durationSeconds: clampNumber(scene.animation.durationSeconds, 4, 9, 6),
+            // Chart data: without these the published diagram draws a generic
+            // picture instead of this lesson's numbers.
+            ...(Array.isArray(scene.animation.visualValues)
+              ? { visualValues: scene.animation.visualValues.slice(0, 8).map((value) => clampDecimal(value)) }
+              : {}),
+            ...(Array.isArray(scene.animation.series)
+              ? {
+                  series: scene.animation.series.slice(0, 3).map((line) => ({
+                    label: text(line?.label, 40),
+                    points: Array.isArray(line?.points)
+                      ? line.points.slice(0, 24).map((point) => [clampDecimal(point?.[0]), clampDecimal(point?.[1])])
+                      : [],
+                  })),
+                }
+              : {}),
+            ...(scene.animation.marker && typeof scene.animation.marker === 'object'
+              ? { marker: { x: clampDecimal(scene.animation.marker.x), label: text(scene.animation.marker.label, 40) } }
+              : {}),
+            ...(scene.animation.shift === true ? { shift: true } : {}),
+            ...(typeof scene.animation.xLabel === 'string' && scene.animation.xLabel.trim() ? { xLabel: text(scene.animation.xLabel, 40) } : {}),
+            ...(typeof scene.animation.yLabel === 'string' && scene.animation.yLabel.trim() ? { yLabel: text(scene.animation.yLabel, 40) } : {}),
           },
         }
       : {}),
@@ -426,6 +459,13 @@ function clampNumber(value, min, max, fallback) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.max(min, Math.min(max, Math.round(number)));
+}
+
+/** Chart values keep decimals (elasticity 0.75, ₹ lakhs) but stay finite and bounded. */
+function clampDecimal(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.max(-1e9, Math.min(1e9, Math.round(number * 10_000) / 10_000));
 }
 
 /** "Module 3 · Trees and graphs" → "3"; "Sem 4" → "4"; otherwise ''. */
@@ -611,6 +651,7 @@ module.exports = {
   planForPricePaise,
   planFromPayment,
   planPricePaise,
+  publishRequiresReview,
   publicCatalogView,
   resolveAccount,
   semesterFrom,

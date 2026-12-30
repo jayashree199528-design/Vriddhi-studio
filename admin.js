@@ -229,11 +229,154 @@
     renderCodes(payload);
   }
 
+  // ── AI agent queue & publish gate ─────────────────────────────────────────
+
+  function statusChip(job) {
+    if (job.status === 'done') return job.cached ? 'done (cached)' : 'done';
+    if (job.status === 'running') return 'running';
+    if (job.status === 'failed') return 'failed';
+    return job.attempts > 0 ? 'retrying' : 'queued';
+  }
+
+  function agentAction(job) {
+    if (job.status !== 'done' || !job.lessonId) return '';
+    if (job.type === 'storyboard') {
+      return `<button class="ghost" type="button" data-apply="storyboard" data-job="${esc(job.id)}">Apply to draft</button>`;
+    }
+    if (job.type === 'mcqs') {
+      return `<button class="ghost" type="button" data-apply="practice" data-job="${esc(job.id)}" data-lesson="${esc(job.lessonId)}">Apply to practice bank</button>`;
+    }
+    return '';
+  }
+
+  function renderAgentJobs(payload) {
+    const body = $('agentRows');
+    if (!body) return;
+    const jobs = Array.isArray(payload && payload.jobs) ? payload.jobs : [];
+    if (!jobs.length) {
+      body.innerHTML = '<tr><td colspan="6">No agent jobs yet. Queue one for a saved lesson above.</td></tr>';
+    } else {
+      body.innerHTML = jobs.map((job) => `
+        <tr>
+          <td>${formatWhen(job.queuedAtMs)}</td>
+          <td>${esc(job.type || '—')}${job.questionCount ? ` · ${job.questionCount}Q` : ''}</td>
+          <td>${esc(job.topic || '—')}</td>
+          <td>${esc(statusChip(job))}${job.error ? `<span class="note"> — ${esc(job.error)}</span>` : ''}</td>
+          <td>${Number(job.attempts) || 0}/${Number(job.maxAttempts) || 4}</td>
+          <td>${agentAction(job)}</td>
+        </tr>`).join('');
+    }
+    const note = $('agentTruncated');
+    if (note) note.hidden = jobs.length < 25;
+  }
+
+  async function loadAgentQueue() {
+    const payload = await call('getAgentJobs');
+    renderAgentJobs(payload);
+  }
+
+  async function loadPublishGate() {
+    const payload = await call('getPublishReviewGate');
+    const toggle = $('publishGateToggle');
+    if (toggle) toggle.value = payload && payload.requireReview ? 'on' : 'off';
+    return payload;
+  }
+
+  async function savePublishGate(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const toggle = $('publishGateToggle');
+    const requireReview = Boolean(toggle && toggle.value === 'on');
+    if (!requireReview) {
+      const sure = window.confirm('Publish lessons without a second reviewer? Each lesson still passes the automated content checks, but no other person reviews it.');
+      if (!sure) return;
+    }
+    const button = $('gateSave');
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('gateStatus', 'Saving…');
+    try {
+      const result = await call('setPublishReviewGate', { requireReview, note: 'set from owner console' });
+      status('gateStatus', result.requireReview
+        ? 'Saved: a second reviewer must approve drafts before publishing.'
+        : 'Saved: owners can publish complete drafts directly.');
+    } catch (error) {
+      status('gateStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function queueAgentJob(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const lessonId = text($('agentLessonId') && $('agentLessonId').value).trim();
+    const type = text($('agentType') && $('agentType').value).trim() || 'storyboard';
+    if (!lessonId) {
+      status('agentStatus', 'Paste the internal lesson ID first (it is in the builder URL when the draft is open).', 'error');
+      return;
+    }
+    const button = $('agentQueue');
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('agentStatus', 'Queueing…');
+    try {
+      const result = await call('enqueueAgentJob', { lessonId, type });
+      if (result.deduped) {
+        status('agentStatus', `This exact job already exists (${result.status}). It was not queued twice.`);
+      } else {
+        status('agentStatus', 'Queued. The agent drafts in the background; refresh the queue to follow progress.');
+      }
+      await loadAgentQueue();
+    } catch (error) {
+      status('agentStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function applyAgentAction(target) {
+    if (!target) return;
+    const action = target.getAttribute('data-apply');
+    const jobId = target.getAttribute('data-job') || '';
+    if (!jobId) return;
+    if (action === 'storyboard') {
+      target.disabled = true;
+      try {
+        const result = await call('applyAgentStoryboard', { jobId });
+        status('agentStatus', `Storyboard applied to draft ${result.lessonId}. Review every scene, then publish.`);
+        await loadAgentQueue();
+      } catch (error) {
+        status('agentStatus', friendlyError(error), 'error');
+      } finally {
+        target.disabled = false;
+      }
+      return;
+    }
+    if (action === 'practice') {
+      const catalogLessonId = target.getAttribute('data-lesson') || '';
+      if (!window.confirm(`Overwrite the practice bank for published lesson ${catalogLessonId} with this agent draft?`)) return;
+      target.disabled = true;
+      try {
+        const result = await call('applyAgentPracticeBank', { jobId, catalogLessonId });
+        status('agentStatus', `Practice bank saved: ${result.stored} questions for ${result.lessonId}.`);
+        await loadAgentQueue();
+      } catch (error) {
+        status('agentStatus', friendlyError(error), 'error');
+      } finally {
+        target.disabled = false;
+      }
+    }
+  }
+
   async function loadConsole() {
     showConsole();
     try {
       await loadOverview();
       await Promise.all([loadStaff(), loadCodes()]);
+      await Promise.all([loadAgentQueue(), loadPublishGate()]).catch((error) => {
+        status('agentStatus', friendlyError(error), 'error');
+      });
       hideBanner();
     } catch (error) {
       if (String(error && error.code).includes('permission-denied')) {
@@ -437,6 +580,25 @@
         try { await loadStaff(); } catch (error) { status('staffStatus', friendlyError(error), 'error'); }
       });
     }
+    const agentForm = $('agentForm');
+    if (agentForm) agentForm.addEventListener('submit', queueAgentJob);
+    const refreshAgent = $('refreshAgent');
+    if (refreshAgent) {
+      refreshAgent.addEventListener('click', async () => {
+        try { await loadAgentQueue(); } catch (error) { status('agentStatus', friendlyError(error), 'error'); }
+      });
+    }
+    const gateForm = $('gateForm');
+    if (gateForm) gateForm.addEventListener('submit', savePublishGate);
+    const agentRows = $('agentRows');
+    if (agentRows) {
+      agentRows.addEventListener('click', (event) => {
+        const target = event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('[data-apply]')
+          : null;
+        if (target) applyAgentAction(target);
+      });
+    }
   }
 
   function boot() {
@@ -456,6 +618,9 @@
     renderCodes,
     renderOrders,
     renderPlans,
+    renderAgentJobs,
+    savePublishGate,
+    queueAgentJob,
     saveStaffRole,
     issueCodes,
     boot,

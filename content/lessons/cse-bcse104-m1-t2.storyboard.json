@@ -1,0 +1,136 @@
+{
+ "version": 1,
+ "title": "Flowcharts and pseudocode",
+ "subtitle": "Plan before you code: four shapes, arrows for direction, and pseudocode as the language between English and C.",
+ "sourceTopic": {
+  "curriculumId": "cse-1st-sem-2026-v1",
+  "courseId": "cse-bcse104",
+  "courseCode": "CSE-BCSE104",
+  "courseName": "Problem Solving through C Programming",
+  "moduleId": "m1",
+  "moduleName": "Algorithms",
+  "topicId": "m1-t2",
+  "semester": 1
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "Draw the plan, then write the code",
+   "explanation": "A flowchart draws the algorithm as shapes and arrows; pseudocode writes it as structured English. Both are plans that make the C code almost mechanical.",
+   "narration": "Today: the four flowchart symbols, and how to write pseudocode an examiner recognises instantly.",
+   "steps": [],
+   "visualLabels": [
+    "flowchart",
+    "pseudocode",
+    "plan first"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "Shape = meaning",
+   "explanation": "Oval starts or ends. Parallelogram reads input or prints output. Rectangle processes (assignments). Diamond asks a yes/no question. Arrows show the direction of flow.",
+   "narration": "Four shapes carry the whole language. Shape alone tells the reader what kind of thing is happening.",
+   "steps": [],
+   "visualLabels": [
+    "oval → start/end",
+    "parallelogram → read/print",
+    "rectangle → process",
+    "diamond → decision"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Flowchart of largest-of-three",
+   "explanation": "The whole flowchart is six boxes and two diamonds.",
+   "narration": "Trace the shapes in order and the algorithm draws itself.",
+   "steps": [
+    "Oval: Start",
+    "Parallelogram: Read A, B, C",
+    "Rectangle: BIG←A",
+    "Diamond: B>BIG? and C>BIG?",
+    "Parallelogram: Print BIG",
+    "Oval: Stop"
+   ],
+   "visualLabels": [
+    "start",
+    "input",
+    "process",
+    "decide",
+    "output"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "Pseudocode conventions",
+   "explanation": "BEGIN and END wrap the algorithm, each step numbered, IF condition THEN …, WHILE condition … ENDWHILE, Read/Print for I/O.",
+   "narration": "Same conventions in every textbook and every exam scheme.",
+   "steps": [],
+   "visualLabels": [
+    "BEGIN … END",
+    "IF cond THEN",
+    "WHILE … ENDWHILE",
+    "Read / Print"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Pseudocode: largest of three",
+   "explanation": "BEGIN; READ A,B,C; BIG←A; IF B>BIG THEN BIG←B; IF C>BIG THEN BIG←C; PRINT BIG; END. Compare this with the flowchart: one diamond per IF.",
+   "narration": "Each IF in pseudocode is one diamond in the flowchart — two IFs, two diamonds.",
+   "steps": [],
+   "visualLabels": [
+    "READ A,B,C",
+    "BIG←A",
+    "IF B>BIG THEN BIG←B",
+    "IF C>BIG THEN BIG←C",
+    "PRINT BIG"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "One diamond, one question",
+   "explanation": "A diamond can only answer yes or no. If a decision has three outcomes, split it into two diamonds. This one rule fixes most flowchart mistakes.",
+   "narration": "Count your diamonds: it should equal the number of yes/no questions your algorithm asks.",
+   "steps": [],
+   "visualLabels": [
+    "diamond = yes/no",
+    "3 outcomes? use 2 diamonds"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "Four shapes (oval, parallelogram, rectangle, diamond), arrows for direction, one question per diamond, and pseudocode with BEGIN/END and IF/THEN.",
+   "narration": "Draw the four shapes, count your diamonds, and write pseudocode the examiner expects.",
+   "steps": [],
+   "visualLabels": [
+    "4 shapes",
+    "arrows = direction",
+    "1 diamond = 1 question"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  }
+ ],
+ "reviewNote": "Generated from the CSE 1st-sem sheet (module 1: Algorithms). Owner review required before publishing."
+}
