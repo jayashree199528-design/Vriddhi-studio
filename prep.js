@@ -514,8 +514,9 @@ let sheetStarted = 0;
 
 async function openLesson(lessonId) {
   if (!state.user) {
-    state.pendingLessonId = lessonId;
-    openAuth('Please sign in — the free lessons are tied to your account.');
+    // A curious visitor watches the free teaser immediately. No form, no
+    // account, no waiting — sign-in is asked for only once they are hooked.
+    openTeaser(lessonId);
     return;
   }
 
@@ -553,6 +554,47 @@ function showSheet(title, sub) {
   $('sheetTitle').textContent = title;
   $('sheetSub').textContent = sub;
   $('sheetPlay').focus();
+}
+
+/**
+ * Play the anonymous teaser straight from the catalogue payload (listCatalog
+ * already ships previewScenes), with one sign-in CTA below the stage. When the
+ * visitor signs in, the auth-state observer re-opens the full lesson.
+ */
+function openTeaser(lessonId) {
+  const lesson = state.lessons.find((item) => item.id === lessonId);
+  const previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  if (!previews.length) {
+    state.pendingLessonId = lessonId;
+    openAuth('Create a free account to watch this lesson — it takes a moment.');
+    return;
+  }
+  state.pendingLessonId = lessonId;
+  state.scenes = previews;
+  state.sceneIndex = 0;
+  state.activeLessonId = '';
+  showSheet(lesson.topic || 'Lesson preview', [lesson.program, lesson.subject, lesson.module].filter(Boolean).join(' · '));
+  $('paywall').hidden = false;
+  $('paywallHeadline').textContent = 'You are watching the free preview';
+  $('paywallDetail').textContent = 'Sign in free to watch every scene and practise. A free account gets three new lessons every month.';
+  const cta = $('paywallCta');
+  cta.textContent = 'Continue — it\'s free';
+  cta.onclick = () => openAuth('Sign in to watch the whole lesson. Your three free lessons are waiting.');
+  $('sheetNote').textContent = 'Free preview — the opening scenes of the full lesson.';
+  $('practice').hidden = true;
+  renderScene();
+}
+
+/** The shortest path to the product: play a lesson right now, no browsing. */
+function openFirstFreeLesson() {
+  const lesson = state.lessons.find((item) => item.freePreview !== false
+    && Array.isArray(item.previewScenes) && item.previewScenes.length)
+    || state.lessons[0];
+  if (!lesson) {
+    scrollToCatalogue();
+    return;
+  }
+  openLesson(lesson.id);
 }
 
 function closeSheet() {
@@ -785,6 +827,32 @@ async function submitSignIn(event) {
   }
 }
 
+/**
+ * One-tap Google sign-in: the shortest path from "curious" to "watching".
+ * Email/password stays below it for students without a Google account.
+ */
+async function signInWithGoogle() {
+  $('authError').textContent = '';
+  if (state.demo) {
+    $('authError').textContent = 'Google sign-in is not available in this preview — use the demo email sign-in below.';
+    return;
+  }
+  const providerCtor = window.firebase && window.firebase.auth && window.firebase.auth.GoogleAuthProvider;
+  if (!state.auth || !providerCtor) {
+    $('authError').textContent = 'Sign-in is not available right now.';
+    return;
+  }
+  try {
+    const provider = new providerCtor();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await state.auth.signInWithPopup(provider);
+    closeAuth();
+    // The auth-state observer re-opens the lesson the visitor was reading.
+  } catch (error) {
+    $('authError').textContent = authErrorCopy(error);
+  }
+}
+
 function authErrorCopy(error) {
   const code = (error && error.code) || '';
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
@@ -794,6 +862,10 @@ function authErrorCopy(error) {
   if (code === 'auth/weak-password') return 'Use at least 6 characters for the password.';
   if (code === 'auth/invalid-email') return 'That email address does not look right.';
   if (code === 'auth/too-many-requests') return 'Too many attempts. Please wait a minute and try again.';
+  if (code === 'auth/popup-closed-by-user') return 'The Google window closed before finishing — try again.';
+  if (code === 'auth/popup-blocked') return 'The browser blocked the Google window. Allow popups, or use the email option below.';
+  if (code === 'auth/unauthorized-domain') return 'Google sign-in is not enabled for this address yet — please use email for now.';
+  if (code === 'auth/operation-not-allowed') return 'This sign-in method is not enabled yet — please use email.';
   return (error && error.message) || 'Could not sign you in.';
 }
 
@@ -1602,6 +1674,9 @@ window.VriddhiPrep = {
   matchesQuery,
   applyFind,
   clearFind,
+  openTeaser,
+  openFirstFreeLesson,
+  signInWithGoogle,
   setSemester,
   setFilter,
   startPurchase,

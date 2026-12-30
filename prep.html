@@ -448,7 +448,8 @@
           one memory cue. No 40-minute video, no scrolling a PDF at midnight.
         </p>
         <div class="hero-cta">
-          <button class="btn btn-primary" type="button" onclick="scrollToCatalogue()">Browse the lessons</button>
+          <button class="btn btn-primary" type="button" onclick="openFirstFreeLesson()">Watch a lesson now</button>
+          <button class="btn" type="button" onclick="scrollToCatalogue()">Browse the lessons</button>
           <button class="btn" type="button" onclick="scrollToPlans()">See plans</button>
         </div>
         <p class="hero-note" id="heroNote">Three free lessons every month. No card needed.</p>
@@ -598,6 +599,8 @@
   <div class="dialog-card">
     <h2 id="authTitle">Sign in to keep your lessons</h2>
     <p>Free accounts keep track of what you have already opened, and give you three new lessons every month.</p>
+    <button class="btn btn-primary btn-block" type="button" id="googleSignIn" onclick="signInWithGoogle()">Continue with Google</button>
+    <p class="dialog-alt">or continue with email</p>
     <form onsubmit="submitSignIn(event)">
       <div class="field">
         <label for="authEmail">Email</label>

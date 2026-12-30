@@ -711,6 +711,10 @@ const tests = [
   testPurchaseDialogValidatesScopeBeforeOrder,
   testSemesterPurchaseDialogProducesValidScope,
   testCreditPillShowsRemainingFreeLessons,
+  testSignedOutVisitorWatchesTeaserImmediately,
+  testTeaserFallsBackToSignInWithoutPreviewScenes,
+  testHeroWatchButtonOpensFirstFreeLesson,
+  testGoogleSignInExplainsItselfWhenUnavailable,
 ];
 
 async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
@@ -800,6 +804,73 @@ async function testCreditPillShowsRemainingFreeLessons() {
   const pill = harness.document.getElementById('creditPill');
   assert.equal(pill.hidden, false);
   assert.match(pill.textContent, /2 of 3 free left/);
+}
+
+const teaserScenes = [
+  { kind: 'intro', kicker: 'IDEA', title: 'Intro scene', body: 'Body one', steps: [] },
+  { kind: 'concept', kicker: 'CORE IDEA', title: 'Core scene', body: 'Body two', steps: ['step a'] },
+];
+
+async function testSignedOutVisitorWatchesTeaserImmediately() {
+  const harness = createHarness({
+    catalogue: [{ id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x', freePreview: true, previewScenes: teaserScenes }],
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l1');
+  await flush();
+
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false, 'no sign-in wall before any value is shown');
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'the teaser plays immediately');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity');
+  assert.match(harness.document.getElementById('sceneCounter').textContent, /Scene 1 of 2/);
+  assert.equal(harness.document.getElementById('paywall').hidden, false);
+  assert.match(harness.document.getElementById('paywallCta').textContent, /free/i, 'one clear free sign-in CTA');
+  assert.equal(harness.document.getElementById('practice').hidden, true, 'practice is not offered on the teaser');
+  assert.equal(api.state.pendingLessonId, 'l1', 'the lesson is remembered for after sign-in');
+
+  harness.document.getElementById('paywallCta').onclick();
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), true, 'the CTA opens sign-in');
+}
+
+async function testTeaserFallsBackToSignInWithoutPreviewScenes() {
+  const harness = createHarness({
+    catalogue: [{ id: 'l2', topic: 'No preview shipped', subject: 'Physics', program: 'B.Sc', freePreview: true }],
+  });
+  await flush();
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  await openLesson('l2');
+  await flush();
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), true);
+  assert.equal(harness.window.VriddhiPrep.state.pendingLessonId, 'l2');
+}
+
+async function testHeroWatchButtonOpensFirstFreeLesson() {
+  const harness = createHarness({
+    catalogue: [
+      { id: 'l1', topic: 'Elasticity first', subject: 'Microeconomics', program: 'B.Com', freePreview: true, previewScenes: teaserScenes },
+      { id: 'l2', topic: 'Second lesson', subject: 'Physics', program: 'B.Sc', freePreview: true, previewScenes: teaserScenes },
+    ],
+  });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  api.openFirstFreeLesson();
+  await flush();
+  assert.equal(harness.document.getElementById('sheet').classList.contains('open'), true, 'one click reaches a playing lesson');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Elasticity first');
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false);
+}
+
+async function testGoogleSignInExplainsItselfWhenUnavailable() {
+  const harness = createHarness({ catalogue: [] });
+  await flush();
+  const openAuth = harness.sandbox.openAuth || harness.window.openAuth;
+  openAuth('');
+  await harness.window.VriddhiPrep.signInWithGoogle();
+  const message = harness.document.getElementById('authError').textContent;
+  assert.match(message, /not available|demo/i, 'a friendly explanation, never a raw Firebase error');
+  assert.doesNotMatch(message, /firebase|internal|undefined/i);
 }
 
 (async () => {
