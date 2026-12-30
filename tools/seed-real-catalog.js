@@ -65,6 +65,13 @@ function main(argv) {
     console.error('That file does not look like a service-account key (expected a private_key field).');
     return 1;
   }
+  // Refuse keys for other Firebase projects — a wrong-project key would write
+  // the lessons into that project's Firestore without any obvious error.
+  if (serviceAccount.project_id && serviceAccount.project_id !== 'vriddhi-studio') {
+    console.error(`That key belongs to the "${serviceAccount.project_id}" project, not vriddhi-studio.`);
+    console.error('Use a vriddhi-studio-...-firebase-adminsdk-....json key (Firebase console → vriddhi-studio → Project settings → Service accounts).');
+    return 1;
+  }
 
   // 2. Seed data, validated by the same server logic that guards publishing.
   const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
