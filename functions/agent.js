@@ -55,8 +55,9 @@ const { DEFAULT_MODELS } = require('./providers/models');
 const { requestGeminiJson } = require('./providers/gemini');
 const { requestGroqJson } = require('./providers/groq');
 const { requestDeepseekJson } = require('./providers/deepseek');
+const { requestOpenaiJson } = require('./providers/openai');
 const { normalizeQuestions } = require('./practice-logic');
-const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY } = require('./params');
+const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY } = require('./params');
 
 if (!getApps().length) initializeApp();
 const db = getFirestore();
@@ -79,6 +80,7 @@ const PROVIDER_SECRETS = {
   gemini: GEMINI_API_KEY,
   groq: GROQ_API_KEY,
   deepseek: DEEPSEEK_API_KEY,
+  openai: OPENAI_API_KEY,
 };
 
 function apiKeyFor(provider) {
@@ -198,7 +200,7 @@ exports.enqueueAgentJob = callableAgent(async request => {
 
   await ref.set(job);
   return { jobId, status: QUEUED, deduped: false };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
 exports.getAgentJobs = callableAgent(async request => {
   await requireStaff(request);
@@ -209,7 +211,7 @@ exports.getAgentJobs = callableAgent(async request => {
   const jobs = [];
   snapshot.forEach(doc => jobs.push(describeJob({ id: doc.id, ...doc.data() })));
   return { jobs };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
 /** The author (or an owner) promotes an agent storyboard into their own draft. */
 exports.applyAgentStoryboard = callableAgent(async request => {
@@ -250,7 +252,7 @@ exports.applyAgentStoryboard = callableAgent(async request => {
   });
 
   return { lessonId, jobId };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
 /** An owner promotes an agent's practice draft into a published lesson's bank. */
 exports.applyAgentPracticeBank = callableAgent(async request => {
@@ -294,7 +296,7 @@ exports.applyAgentPracticeBank = callableAgent(async request => {
   }, { merge: true });
 
   return { lessonId: catalogLessonId, stored: questions.length, dropped, errors };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
 // ── worker ───────────────────────────────────────────────────────────────────
 
@@ -333,7 +335,7 @@ async function runProvider(type, provider, input) {
     const result = await createStoryboard(input, { provider, apiKey, model });
     return { result, provider, model };
   }
-  const requestJson = { gemini: requestGeminiJson, groq: requestGroqJson, deepseek: requestDeepseekJson }[provider] || requestGeminiJson;
+  const requestJson = { gemini: requestGeminiJson, groq: requestGroqJson, deepseek: requestDeepseekJson, openai: requestOpenaiJson }[provider] || requestGeminiJson;
   const parsed = await requestJson({
     apiKey,
     model,
@@ -553,7 +555,7 @@ exports.processAgentJob = onDocumentCreated({
   timeoutSeconds: 300,
   memory: '512MiB',
   maxInstances: 2,
-  secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY],
+  secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY],
 }, 'agentJobs/{jobId}', async event => {
   const jobId = event.params?.jobId;
   const data = event.data?.data?.();
@@ -570,7 +572,7 @@ exports.agentSweeper = onSchedule({
   region: REGION,
   timeoutSeconds: 120,
   memory: '256MiB',
-  secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY],
+  secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY],
 }, async () => {
   const now = Date.now();
 

@@ -37,6 +37,15 @@ const TEXT_PRESETS = {
     outputPerMillionUsd: 0.60,
     note: 'Stronger Groq model with automatic prompt caching.',
   },
+  'gpt-4o-mini': {
+    provider: 'openai',
+    id: 'gpt-4o-mini',
+    // Conservative CEILING, not a verified price: this preset feeds the daily
+    // budget cap, and a cap must overestimate. Verify at platform.openai.com.
+    inputPerMillionUsd: 0.60,
+    outputPerMillionUsd: 2.40,
+    note: 'Ceiling rates for the fourth fallback; the format OpenAI-compatible providers copy, verify live price.',
+  },
   'deepseek-chat': {
     provider: 'deepseek',
     id: 'deepseek-chat',
@@ -53,6 +62,7 @@ const DEFAULT_MODELS = {
   gemini: 'gemini-2.5-flash',
   groq: 'openai/gpt-oss-20b',
   deepseek: 'deepseek-chat',
+  openai: 'gpt-4o-mini',
 };
 
 // Measured shape of a 24k-character source brief + 7-scene storyboard.

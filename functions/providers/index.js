@@ -7,12 +7,14 @@
 const { createAnimatedStoryboard } = require('./gemini');
 const { createGroqStoryboard } = require('./groq');
 const { createDeepseekStoryboard } = require('./deepseek');
+const { createOpenaiStoryboard } = require('./openai');
 const { DEFAULT_MODELS } = require('./models');
 
 const STORYBOARD_CREATORS = {
   gemini: createAnimatedStoryboard,
   groq: createGroqStoryboard,
   deepseek: createDeepseekStoryboard,
+  openai: createOpenaiStoryboard,
 };
 
 function createStoryboard(input, options = {}) {
