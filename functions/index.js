@@ -1,7 +1,6 @@
 const { getApps, initializeApp } = require('firebase-admin/app');
 const { FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
-const { defineSecret } = require('firebase-functions/params');
 const {
   canAuthor,
   canReview,
@@ -12,11 +11,10 @@ const {
 } = require('./logic');
 const { createStoryboard } = require('./providers');
 const { DEFAULT_MODELS } = require('./providers/models');
+const { GEMINI_API_KEY, GROQ_API_KEY } = require('./params');
 
 if (!getApps().length) initializeApp();
 const db = getFirestore();
-const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
-const GROQ_API_KEY = defineSecret('GROQ_API_KEY');
 // Pick one provider at deploy time with AI_PROVIDER (gemini | groq). Only the
 // selected provider's secret is attached to the callable, so deploying with
 // Gemini does not require a Groq key and vice versa.
@@ -235,8 +233,22 @@ exports.razorpayWebhook = b2c.razorpayWebhook;
 exports.createAccessCodes = b2c.createAccessCodes;
 exports.redeemAccessCode = b2c.redeemAccessCode;
 exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
+exports.getPublishReviewGate = b2c.getPublishReviewGate;
+exports.setPublishReviewGate = b2c.setPublishReviewGate;
 exports.getCatalogCoverage = b2c.getCatalogCoverage;
 exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;
+
+// Internal AI agent: a queued storyboard/practice drafts generator with rate
+// spacing, provider fallback and a daily budget cap. Staff-only; its output
+// always lands as a draft a human must apply before anything ships.
+const agent = require('./agent');
+
+exports.enqueueAgentJob = agent.enqueueAgentJob;
+exports.getAgentJobs = agent.getAgentJobs;
+exports.applyAgentStoryboard = agent.applyAgentStoryboard;
+exports.applyAgentPracticeBank = agent.applyAgentPracticeBank;
+exports.processAgentJob = agent.processAgentJob;
+exports.agentSweeper = agent.agentSweeper;
 
 // Practice, revision and learner progress.
 // Content Studio: the catalog layer above lessons. Staff-only callables; no

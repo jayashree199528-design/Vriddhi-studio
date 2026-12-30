@@ -316,9 +316,24 @@ function approvedLesson(overrides = {}) {
   return { id: 'lesson-1', program: 'B.Com', subject: 'Microeconomics', module: 'Module 2', topic: 'Elasticity', status: 'approved', slides: scenes, ...overrides };
 }
 
-test('an unapproved lesson cannot be published', () => {
-  assert.throws(() => assertPublishable(approvedLesson({ status: 'in_review' })), /approved by a different reviewer/);
+test('an unapproved lesson cannot be published while the strict gate is on', () => {
+  assert.throws(
+    () => assertPublishable(approvedLesson({ status: 'in_review' }), { requireReview: true }),
+    /approved by a different reviewer/,
+  );
 });
+
+test('the publish gate defaults to off: a complete draft ships on the owner judgment', () => {
+  const draft = approvedLesson({ status: 'draft' });
+  assert.doesNotThrow(() => assertPublishable(draft), 'the default (B2C) gate must not demand approval');
+  assert.doesNotThrow(() => assertPublishable(draft, { requireReview: false }));
+  assert.doesNotThrow(() => toCatalogEntry(draft, { now: NOW }), 'toCatalogEntry inherits the default-off gate');
+  assert.equal(entryStatusFor(draft), 'published');
+});
+
+function entryStatusFor(lesson) {
+  return toCatalogEntry(lesson, { now: NOW }).status;
+}
 
 test('a lesson without a subject is refused because search and scope depend on it', () => {
   assert.throws(() => assertPublishable(approvedLesson({ subject: '' })), /subject is required/);

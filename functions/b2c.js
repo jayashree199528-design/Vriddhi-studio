@@ -727,8 +727,53 @@ exports.redeemAccessCode = callable(async request => {
 // ── publishing helpers (internal) ────────────────────────────────────────────
 
 /**
- * Turn an approved internal lesson into the public catalogue entry. Callable by
+ * The publish review gate lives in `internalSettings/publishGate` so the
+ * owner can change it without a redeploy. Missing doc = gate off, which is
+ * the B2C default: lessons ship on the owner's judgment. B2I deployments can
+ * switch `requireReview` back on to restore the two-person gate.
+ */
+async function readPublishGate(db) {
+  const snapshot = await db.collection('internalSettings').doc('publishGate').get();
+  const requireReview = snapshot.exists ? snapshot.data()?.requireReview === true : false;
+  return { requireReview };
+}
+
+/** Publish review gate: any staff role may see it; only an owner may flip it. */
+exports.getPublishReviewGate = callable(async request => {
+  const db = getFirestore();
+  const auth = requireAuthForOwner(request);
+  const marker = await db.collection('allowedUsers').doc(auth.uid).get();
+  const role = marker.exists ? marker.data()?.role : null;
+  if (!role) throw new HttpsError('permission-denied', 'This account does not have an internal workspace role.');
+  return readPublishGate(db);
+});
+
+exports.setPublishReviewGate = callable(async request => {
+  const db = getFirestore();
+  const { auth } = await (async () => {
+    const staffAuth = requireAuthForOwner(request);
+    const marker = await db.collection('allowedUsers').doc(staffAuth.uid).get();
+    const staffRole = marker.exists ? marker.data()?.role : null;
+    if (staffRole !== 'owner') throw new HttpsError('permission-denied', 'Only a workspace owner can change the publish gate.');
+    return { auth: staffAuth };
+  })();
+
+  const requireReview = request.data?.requireReview === true;
+  const note = text(request.data?.note, 400);
+  await db.collection('internalSettings').doc('publishGate').set({
+    requireReview,
+    note,
+    updatedByUid: auth.uid,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  return { requireReview };
+});
+
+/**
+ * Turn an internal lesson into the public catalogue entry. Callable by
  * an owner so publishing stays a deliberate, audited act on launch day.
+ * The two-person review step is a setting (see readPublishGate), not a
+ * hardcoded rule; the content checks always run either way.
  *
  * Not exported as a public route: publishing is a staff action, and the public
  * catalogue write path must never be reachable from a browser.
@@ -745,10 +790,11 @@ exports.publishLessonToCatalog = callable(async request => {
   if (!lessonSnapshot.exists) throw new HttpsError('not-found', 'That internal lesson does not exist.');
 
   const lesson = { id: lessonSnapshot.id, ...lessonSnapshot.data() };
+  const gate = await readPublishGate(db);
 
   let entry;
   try {
-    entry = toCatalogEntry(lesson, { now: Date.now() });
+    entry = toCatalogEntry(lesson, { now: Date.now(), requireReview: gate.requireReview });
   } catch (error) {
     throw new HttpsError('failed-precondition', error.message);
   }
@@ -776,7 +822,7 @@ exports.publishLessonToCatalog = callable(async request => {
     catalogPublishedAt: FieldValue.serverTimestamp(),
   });
 
-  return { catalogId: targetRef.id, slug: entry.slug, version, topic: entry.topic };
+  return { catalogId: targetRef.id, slug: entry.slug, version, topic: entry.topic, requireReview: gate.requireReview };
 });
 
 /**

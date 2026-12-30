@@ -112,15 +112,20 @@ firebase functions:secrets:set GROQ_API_KEY              # console.groq.com
 Provider selection is deploy-time configuration on the callable:
 
 ```bash
-firebase functions:config:set ai.provider="gemini" ai.model="gemini-2.5-flash"      # default
-firebase functions:config:set ai.provider="groq"   ai.model="openai/gpt-oss-20b"    # cheapest
-# (read in code as AI_PROVIDER / AI_MODEL; GEMINI_MODEL remains honoured for Gemini)
+# functions/.env — deployed with `firebase deploy` (v2 env-var style)
+AI_PROVIDER=gemini            # or groq
+AI_MODEL=gemini-2.5-flash     # or gemini-2.5-flash-lite / openai/gpt-oss-20b
+AGENT_DAILY_BUDGET_USD=2      # hard daily cap for the internal agent
 ```
+
+The storyboard provider is used by both the direct `generateAnimatedLesson` call and the queued internal AI agent; the agent additionally falls back Gemini → Groq on rate limits and retries with backoff (see §7).
 
 ## 7. Rate limits & abuse protection (in place / planned)
 
+- ✅ **Internal AI agent queue** (`functions/agent.js`): dedupe keys, provider spacing, exponential backoff on 429s, Gemini→Groq fallback, cache by input hash, and a hard daily budget cap (`AGENT_DAILY_BUDGET_USD`, default $2). A busy provider now means "the draft takes a minute longer", never a visible error or a surprise bill.
 - ✅ Provider failures map to safe categories (`resource-exhausted` / `unavailable`), never leaking stack traces.
-- ✅ Only `allowedUsers` (author/reviewer/owner) can call `generateAnimatedLesson`; two-person review gate before publish.
+- ✅ Only `allowedUsers` (author/reviewer/owner) can call the agent or `generateAnimatedLesson`; the agent's output is always a draft a human applies — it never writes to the public catalogue.
+- ✅ The two-person review gate is now an owner setting (`internalSettings/publishGate`): **off for B2C** (owner publishes directly), switch **on** for the B2I pilot. The automated content checks always run either way.
 - 🔲 **Before paid launch (audit P0-4):** Firebase App Check on callables + a per-UID `aiUsage` cap in Firestore. Generation is internal-only today, so this is hardening, not exposure.
 - 🔲 Server-side TTS cached per narration-script hash, so re-renders never re-bill.
 

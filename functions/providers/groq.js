@@ -12,13 +12,22 @@ const { DEFAULT_MODELS } = require('./models');
 const DEFAULT_MODEL = DEFAULT_MODELS.groq;
 const SYSTEM_PROMPT = 'You are an experienced educational explainer and visual storyboard artist. Make accurate ideas easier to understand, and return only the requested structured JSON.';
 
-async function createGroqStoryboard(input, {
+/**
+ * One structured JSON completion against Groq's OpenAI-compatible endpoint.
+ * Shared by the storyboard provider and the internal agent.
+ */
+async function requestGroqJson({
   apiKey,
   model = DEFAULT_MODEL,
+  systemPrompt = SYSTEM_PROMPT,
+  prompt,
+  maxOutputTokens = 6_000,
+  temperature = 0.35,
   fetchImpl = globalThis.fetch,
 } = {}) {
   if (!apiKey) throw new Error('Groq API key is not configured.');
   if (typeof fetchImpl !== 'function') throw new Error('This runtime does not support outbound fetch.');
+  if (typeof prompt !== 'string' || !prompt.trim()) throw new Error('A prompt is required.');
 
   const safeModel = /^[a-zA-Z0-9._/-]{1,100}$/.test(model) ? model : DEFAULT_MODEL;
   let response;
@@ -32,12 +41,12 @@ async function createGroqStoryboard(input, {
       body: JSON.stringify({
         model: safeModel,
         messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: buildUserPrompt(input) },
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: prompt },
         ],
         response_format: { type: 'json_object' },
-        temperature: 0.35,
-        max_tokens: 6_000,
+        temperature,
+        max_tokens: maxOutputTokens,
       }),
       signal: AbortSignal.timeout(100_000),
     });
@@ -57,8 +66,21 @@ async function createGroqStoryboard(input, {
 
   const envelope = await response.json();
   const responseText = envelope?.choices?.[0]?.message?.content;
-  const parsed = parseJsonObject(typeof responseText === 'string' ? responseText.trim() : '');
+  return parseJsonObject(typeof responseText === 'string' ? responseText.trim() : '');
+}
+
+async function createGroqStoryboard(input, {
+  apiKey,
+  model = DEFAULT_MODEL,
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  const parsed = await requestGroqJson({
+    apiKey,
+    model,
+    fetchImpl,
+    prompt: buildUserPrompt(input),
+  });
   return normalizeStoryboard(parsed, input);
 }
 
-module.exports = { DEFAULT_MODEL, createGroqStoryboard };
+module.exports = { DEFAULT_MODEL, createGroqStoryboard, requestGroqJson };

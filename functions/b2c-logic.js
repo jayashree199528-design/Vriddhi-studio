@@ -340,7 +340,19 @@ function lessonSlug({ program, subject, topic }) {
  * Validate the internal lesson before it may become a public catalogue entry.
  * Throws with a message a content reviewer can act on.
  */
-function assertPublishable(lesson) {
+/**
+ * Should publishing demand a recorded second-reviewer approval?
+ * The B2C owner runs a small team, so the gate is a setting
+ * (`internalSettings/publishGate.requireReview`, default off) rather than a
+ * hardcoded rule: B2C lessons ship on the owner's judgment, while B2I can
+ * re-enable the strict two-person gate without a redeploy. The content
+ * checks below are NOT optional in either mode.
+ */
+function publishRequiresReview(gate) {
+  return Boolean(gate && typeof gate === 'object' && gate.requireReview === true);
+}
+
+function assertPublishable(lesson, { requireReview = false } = {}) {
   const source = lesson && typeof lesson === 'object' ? lesson : {};
   const problems = [];
   if (!text(source.topic, 180)) problems.push('a topic is required');
@@ -356,7 +368,7 @@ function assertPublishable(lesson) {
       }
     }
   }
-  if (source.status !== 'approved') {
+  if (requireReview && source.status !== 'approved') {
     problems.push('the draft must be internally approved by a different reviewer first');
   }
   if (problems.length) {
@@ -371,8 +383,8 @@ function assertPublishable(lesson) {
  * private. The deck itself is NOT stored here — it is served by the callable
  * after an access check, so the public collection is safe to read anonymously.
  */
-function toCatalogEntry(lesson, { now = Date.now(), version = 1 } = {}) {
-  const source = assertPublishable(lesson);
+function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview = false } = {}) {
+  const source = assertPublishable(lesson, { requireReview });
   const scenes = source.slides.map((scene) => ({
     kind: text(scene.kind, 24),
     kicker: text(scene.kicker, 64),
@@ -611,6 +623,7 @@ module.exports = {
   planForPricePaise,
   planFromPayment,
   planPricePaise,
+  publishRequiresReview,
   publicCatalogView,
   resolveAccount,
   semesterFrom,

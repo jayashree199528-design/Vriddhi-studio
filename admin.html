@@ -276,6 +276,56 @@
       </table>
     </section>
 
+    <section class="card" aria-labelledby="agentHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="agentHeading">AI agent</h2>
+          <p class="note">Queue storyboard and practice-question drafts for a saved lesson. Jobs run in the background with rate limiting, provider fallback (Gemini → Groq) and a daily spend cap. Results are drafts only — you apply them explicitly; nothing reaches learners automatically.</p>
+        </div>
+        <button class="ghost" id="refreshAgent" type="button">Refresh queue</button>
+      </div>
+      <form class="inline" id="agentForm" novalidate>
+        <div>
+          <label for="agentLessonId">Internal lesson ID</label>
+          <input id="agentLessonId" class="mono" autocomplete="off" placeholder="lesson document id">
+        </div>
+        <div>
+          <label for="agentType">Draft to generate</label>
+          <select id="agentType">
+            <option value="storyboard">Animated storyboard (7 scenes)</option>
+            <option value="mcqs">Practice questions (MCQs)</option>
+          </select>
+        </div>
+        <div>
+          <button class="primary" id="agentQueue" type="submit">Queue job</button>
+        </div>
+      </form>
+      <p class="status" id="agentStatus" role="status"></p>
+      <table>
+        <thead><tr><th>Queued</th><th>Type</th><th>Topic</th><th>Status</th><th>Tries</th><th></th></tr></thead>
+        <tbody id="agentRows"></tbody>
+      </table>
+      <p class="note" id="agentTruncated" hidden>Showing the 25 most recent jobs.</p>
+    </section>
+
+    <section class="card" aria-labelledby="gateHeading">
+      <h2 id="gateHeading">Publish review gate</h2>
+      <p class="note">Off (default): a complete, checked draft can be published by an owner directly — the B2C setting. On: a second internal reviewer must approve every draft before publishing — recommended when the institution (B2I) pilot starts.</p>
+      <form class="inline" id="gateForm" novalidate>
+        <div>
+          <label for="publishGateToggle">Require second reviewer approval</label>
+          <select id="publishGateToggle">
+            <option value="off">Off — owner publishes directly</option>
+            <option value="on">On — second reviewer required</option>
+          </select>
+        </div>
+        <div>
+          <button class="primary" id="gateSave" type="submit">Save gate</button>
+        </div>
+      </form>
+      <p class="status" id="gateStatus" role="status"></p>
+    </section>
+
     <section class="card" aria-labelledby="moreHeading">
       <h2 id="moreHeading">Where the rest lives</h2>
       <p class="note">
