@@ -40,17 +40,16 @@ const state = {
   demoCheckout: null,
 };
 
-// The standard template, per the owner's direction: a warm-white slide with
-// chunky ink type and ONE vivid accent per scene. `deep` is the accent's
-// text-safe shade for small type (kickers); the rotation gives every deck
-// variety inside a single design. Light ground, so diagrams draw in ink.
+// The standard template, matched to the owner's reference (playful brainstorm
+// deck): pure white slide, chunky near-black ink type, and ONE vivid candy
+// accent per scene. The rotation gives every deck variety inside one design.
 const TEMPLATE_PALETTES = [
-  { bg: '#fffcf4', fg: '#23282b', accent: '#f2b23e', deep: '#a06d10' },
-  { bg: '#fffdf7', fg: '#24222b', accent: '#8b5cf0', deep: '#5b3fc4' },
-  { bg: '#fffcf4', fg: '#2a2430', accent: '#ef5da8', deep: '#b03472' },
-  { bg: '#fffdf7', fg: '#212a26', accent: '#1fa97c', deep: '#0e7a5c' },
-  { bg: '#fffcf4', fg: '#2b241f', accent: '#f07a3a', deep: '#b6511a' },
-  { bg: '#fffdf7', fg: '#22262e', accent: '#4e8fe0', deep: '#2f6cc0' },
+  { bg: '#ffffff', fg: '#20242a', accent: '#ffc83d' },
+  { bg: '#fffef9', fg: '#20242a', accent: '#8b5cf0' },
+  { bg: '#ffffff', fg: '#241f26', accent: '#f4568f' },
+  { bg: '#fffef9', fg: '#1f2a24', accent: '#17b877' },
+  { bg: '#ffffff', fg: '#2a211c', accent: '#ff8a3d' },
+  { bg: '#fffef9', fg: '#1f242c', accent: '#4e8fe0' },
 ];
 
 // ── helpers ─────────────────────────────────────────────────────────────────
@@ -115,58 +114,100 @@ function drawStage(canvas, scene, index, time) {
   ctx.fillRect(0, 0, w, h);
 
   const drawn = drawVisual(ctx, w, h, scene, index, time, palette);
-  if (!drawn) drawTemplateMotif(ctx, w, h, palette, index);
+  drawSceneDecor(ctx, w, h, palette, index, drawn ? 'edge' : 'full');
   ctx.restore();
-  return drawn || 'motif';
+  return drawn || 'decor';
 }
 
 /**
- * The standard template's ornament, drawn when a scene has no diagram of its
- * own — the playful look the owner asked for: big ghost numeral, a bold ring,
- * a squiggle and chunky rounded shapes in two brand colours. AI-written
- * content fills the template; the template supplies the design, so no scene
- * is ever a flat, empty field.
+ * The standard template's doodle field — matched to the owner's reference
+ * deck: sparkles, squiggles, candy blobs and a ghost scene numeral scattered
+ * on the white slide. Full strength when the scene has no diagram of its own;
+ * light corner confetti when a diagram carries the scene. AI-written content
+ * fills the template; the template supplies the design, so every lesson from
+ * every author wears the same playful look.
  */
-const MOTIF_FRIEND_COLORS = ['#f2b23e', '#8b5cf0', '#ef5da8', '#f07a3a'];
-function drawTemplateMotif(ctx, w, h, palette, index) {
-  const friend = MOTIF_FRIEND_COLORS[(index + 2) % MOTIF_FRIEND_COLORS.length];
+const CANDY_COLORS = ['#ffc83d', '#8b5cf0', '#f4568f', '#ff8a3d', '#17b877'];
+function drawSceneDecor(ctx, w, h, palette, index, mode) {
+  const candy = (offset) => CANDY_COLORS[(index + offset) % CANDY_COLORS.length];
   ctx.save();
-  // Ghost scene numeral, bottom-right ("01", "02", …).
-  ctx.globalAlpha = 0.16;
-  ctx.fillStyle = palette.fg;
-  ctx.font = `800 ${Math.round(h * 0.42)}px 'Segoe UI', system-ui, sans-serif`;
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.96, h * 0.92);
-  // Bold ring, upper right.
-  ctx.globalAlpha = 0.75;
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = Math.max(3, h * 0.02);
-  ctx.beginPath();
-  ctx.arc(w * 0.76, h * 0.38, h * 0.2, 0, Math.PI * 2);
-  ctx.stroke();
-  // Squiggle across the lower middle.
-  ctx.globalAlpha = 0.55;
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = Math.max(2, h * 0.012);
-  ctx.beginPath();
-  const squiggleY = h * 0.7;
-  ctx.moveTo(w * 0.55, squiggleY);
-  for (let i = 1; i <= 6; i += 1) {
-    ctx.lineTo(w * (0.55 + i * 0.05), squiggleY + (i % 2 ? -1 : 1) * h * 0.035);
+  if (mode === 'full') {
+    // Ghost scene numeral, right side ("01", "02", ...).
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = palette.fg;
+    ctx.font = `800 ${Math.round(h * 0.34)}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(String(index + 1).padStart(2, '0'), w * 0.96, h * 0.42);
+    // Big candy blob bleeding off the bottom-left corner.
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = candy(0);
+    ctx.beginPath();
+    ctx.arc(-h * 0.08, h * 1.04, h * 0.30, 0, Math.PI * 2);
+    ctx.fill();
+    // Second blob bleeding off the top-right corner.
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = candy(2);
+    ctx.beginPath();
+    ctx.arc(w * 1.05, h * 0.02, h * 0.20, 0, Math.PI * 2);
+    ctx.fill();
+    // Bold ring.
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = candy(1);
+    ctx.lineWidth = Math.max(3, h * 0.02);
+    ctx.beginPath();
+    ctx.arc(w * 0.82, h * 0.66, h * 0.13, 0, Math.PI * 2);
+    ctx.stroke();
+    // Chunky rounded square, slightly rotated.
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = candy(3);
+    ctx.translate(w * 0.68, h * 0.24);
+    ctx.rotate(Math.PI / 9);
+    roundRect(ctx, -h * 0.05, -h * 0.05, h * 0.1, h * 0.1, h * 0.03);
+    ctx.fill();
+    ctx.restore();
+    // Squiggle along the bottom.
+    ctx.globalAlpha = 0.7;
+    ctx.strokeStyle = candy(4);
+    ctx.lineWidth = Math.max(2, h * 0.014);
+    ctx.beginPath();
+    const squiggleY = h * 0.88;
+    ctx.moveTo(w * 0.42, squiggleY);
+    for (let i = 1; i <= 6; i += 1) {
+      ctx.lineTo(w * (0.42 + i * 0.045), squiggleY + (i % 2 ? -1 : 1) * h * 0.03);
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
-  // Chunky rounded square in the friend colour, slightly rotated.
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = friend;
-  ctx.translate(w * 0.86, h * 0.62);
-  ctx.rotate(Math.PI / 9);
-  roundRect(ctx, -h * 0.06, -h * 0.06, h * 0.12, h * 0.12, h * 0.03);
-  ctx.fill();
-  // Dot in the friend colour.
-  ctx.globalAlpha = 0.85;
+  // Confetti both modes share: sparkles, a dot, a small ring.
+  drawSparkle(ctx, w * 0.93, h * 0.13, h * 0.035, candy(1), mode === 'full' ? 0.9 : 0.6);
+  drawSparkle(ctx, w * 0.5, h * 0.1, h * 0.022, candy(2), 0.55);
+  ctx.globalAlpha = mode === 'full' ? 0.9 : 0.6;
+  ctx.fillStyle = candy(0);
   ctx.beginPath();
-  ctx.arc(w * 0.62, h * 0.3, h * 0.045, 0, Math.PI * 2);
+  ctx.arc(w * 0.955, h * 0.86, h * 0.016, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = mode === 'full' ? 0.85 : 0.55;
+  ctx.strokeStyle = candy(2);
+  ctx.lineWidth = Math.max(2, h * 0.008);
+  ctx.beginPath();
+  ctx.arc(w * 0.05, h * 0.12, h * 0.02, 0, Math.PI * 2);
+  ctx.stroke();
+  drawSparkle(ctx, w * 0.035, h * 0.55, h * 0.018, candy(3), 0.5);
+  ctx.restore();
+}
+
+/** Four-point sparkle — the reference deck's signature star. */
+function drawSparkle(ctx, x, y, size, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.quadraticCurveTo(x, y, x + size, y);
+  ctx.quadraticCurveTo(x, y, x, y + size);
+  ctx.quadraticCurveTo(x, y, x - size, y);
+  ctx.quadraticCurveTo(x, y, x, y - size);
   ctx.fill();
   ctx.restore();
 }
@@ -191,18 +232,16 @@ function roundRect(ctx, x, y, width, height, radius) {
 }
 
 /**
- * Draw the diagram for a scene.
- *
- * The domain diagrams live in lesson-visuals.js so the studio authoring tool and
- * the storefront draw identically, and so they can be previewed to PNG without a
- * browser (tools/preview-visuals.js). This function only decides where the
- * diagram goes and what colours it uses.
- *
- * The copy sits in the left third of the stage, so diagrams get the right of the
- * stage — except full-width charts, which draw edge to edge behind a scrim.
+ * Scenes draw inside the left copy column on the white slide — except
+ * full-width charts, which draw edge to edge behind a scrim.
  */
 const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'area-growth', 'bars']);
 
+/**
+ * Draw the diagram for a scene. The domain diagrams live in lesson-visuals.js
+ * (shared with the studio); this decides where the diagram goes, what colours
+ * it uses, and how large it renders on the current stage.
+ */
 function drawVisual(ctx, w, h, scene, index, time, palette) {
   const animation = scene.animation || {};
   const type = animation.visualType || (scene.kind === 'steps' ? 'flow' : 'concept-map');
@@ -233,7 +272,8 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
     : { x: w * 0.42, y: h * 0.12, w: w * 0.56, h: h * 0.78 };
 
   if (full) {
-    // Copy overlays a chart, so it needs a scrim to stay readable.
+    // Copy overlays a chart, so it needs a scrim to stay readable. On the
+    // white slide the scrim is the slide colour at high alpha.
     const scrim = ctx.createLinearGradient(0, 0, w * 0.62, 0);
     scrim.addColorStop(0, hexAlpha(palette.bg, 0.94));
     scrim.addColorStop(0.72, hexAlpha(palette.bg, 0.72));
@@ -244,9 +284,20 @@ function drawVisual(ctx, w, h, scene, index, time, palette) {
     ctx.restore();
   }
 
+  // Diagram stroke and label sizes were tuned for the small hero canvas;
+  // scale the whole drawing up on bigger stages so diagrams read chunky
+  // (Canva-poster energy) instead of faint miniatures.
+  const diagramScale = Math.max(1, Math.min(2.2, w / 380));
   ctx.save();
   if (!full) ctx.globalAlpha = 0.94;
-  const drawn = visuals.renderSceneDiagram(ctx, box, spec, progress, theme);
+  ctx.scale(diagramScale, diagramScale);
+  const scaledBox = {
+    x: box.x / diagramScale,
+    y: box.y / diagramScale,
+    w: box.w / diagramScale,
+    h: box.h / diagramScale,
+  };
+  const drawn = visuals.renderSceneDiagram(ctx, scaledBox, spec, progress, theme);
   ctx.restore();
   return drawn || null;
 }
@@ -302,7 +353,8 @@ function startHero() {
   const renderText = () => {
     const scene = HERO_SCENES[heroIndex];
     $('heroKicker').textContent = scene.kicker;
-    $('heroKicker').style.color = TEMPLATE_PALETTES[heroIndex % TEMPLATE_PALETTES.length].deep;
+    $('heroKicker').style.color = '#1b1e22';
+    $('heroKicker').style.background = TEMPLATE_PALETTES[heroIndex % TEMPLATE_PALETTES.length].accent;
     $('heroTitle').textContent = scene.title;
     const copy = $('heroCopy');
     const steps = $('heroSteps');
@@ -725,7 +777,8 @@ function renderScene() {
   stage.style.color = palette.fg;
 
   $('sheetKicker').textContent = scene.kicker || '';
-  $('sheetKicker').style.color = palette.deep;
+  $('sheetKicker').style.color = '#1b1e22';
+  $('sheetKicker').style.background = palette.accent;
   $('sheetSceneTitle').textContent = scene.title || '';
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
