@@ -31,6 +31,12 @@ const state = {
   // Re-explain (AI rewrite of the current scene) and the doubt solver.
   reexplain: null,
   pendingDoubt: '',
+  // The lesson plays itself: when narration for a scene finishes, the next
+  // scene opens and starts speaking (owner request). Toggleable.
+  autoAdvance: true,
+  // Recent doubts, so closing the sheet never loses the answer (owner: "why
+  // can't I rewatch it once it is closed").
+  doubtHistory: [],
   // practice
   practice: null,
   answers: {},
@@ -867,11 +873,11 @@ function renderScene() {
     steps.innerHTML = '';
   }
 
-  // Re-explain actions exist only inside an entitled lesson on the real
-  // backend — never on the teaser, the paywall or the offline demo.
+  // Re-explain chips show wherever scenes play on the real backend (teaser
+  // included — tapping one asks for sign-in); the offline demo hides them.
   const row = $('reexplainRow');
   if (row) {
-    row.hidden = !state.activeLessonId || Boolean(state.demo);
+    row.hidden = Boolean(state.demo);
     const reset = $('reexplainReset');
     if (reset) reset.hidden = !state.reexplain;
     if (state.reexplain) {
@@ -914,7 +920,18 @@ function stepScene(delta) {
 // ── AI explainers (re-explain + doubt solver) ───────────────────────────────
 /** Re-explain the current scene: same verified facts, learner-chosen angle. */
 async function onReexplain(mode) {
-  if (!state.activeLessonId) return;
+  if (state.demo) return;
+  if (!state.activeLessonId) {
+    // Teaser or paywall: the server only re-explains lessons the learner can
+    // watch, so hand off to sign-in (the teaser resumes the full lesson after)
+    // or point a capped learner at the plans.
+    if (!state.user) {
+      openAuth('Sign in free to re-explain this scene — Simpler, Deeper or Exam view.');
+      return;
+    }
+    toast('Re-explaining works on lessons you can watch — see plans below.');
+    return;
+  }
   const buttons = Array.from(document.querySelectorAll('.reexplain-row .rx'));
   buttons.forEach((button) => { button.disabled = true; });
   try {
@@ -975,6 +992,7 @@ function openDoubtResult(result) {
   state.scenes = result.scenes || [];
   state.sceneIndex = 0;
   state.activeLessonId = '';
+  recordDoubtResult(result);
   showSheet(result.title || 'Your doubt, explained');
   $('paywall').hidden = true;
   $('practice').hidden = true;
@@ -986,6 +1004,44 @@ function openDoubtResult(result) {
       ? 'From the answered cache — instant, and free for everyone asking the same thing.'
       : 'Fresh answer — now cached, so the next student asking this gets it instantly.';
   }
+}
+
+/**
+ * Recent doubts stay one tap away: closing the sheet never loses the answer
+ * (owner report). Re-opening replays the stored scenes and never calls the
+ * backend — the server's shared cache already made repeats free.
+ */
+function recordDoubtResult(result) {
+  const entry = { title: result.title || 'Your doubt', question: result.question || '', scenes: result.scenes || [] };
+  state.doubtHistory = [entry, ...state.doubtHistory.filter((item) => item.title !== entry.title)].slice(0, 8);
+  persistDoubtHistory();
+  renderDoubtHistory();
+}
+
+function persistDoubtHistory() {
+  try {
+    if (window.localStorage) window.localStorage.setItem('vriddhiDoubts', JSON.stringify(state.doubtHistory.slice(0, 8)));
+  } catch (_) { /* private mode: history lives for the session */ }
+}
+
+function renderDoubtHistory() {
+  const wrap = $('doubtHistory');
+  if (!wrap) return;
+  if (!state.doubtHistory.length) {
+    wrap.hidden = true;
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.hidden = false;
+  wrap.innerHTML = state.doubtHistory
+    .map((item, index) => `<button class="chip" type="button" onclick="restoreDoubt(${index})">${esc(String(item.title).slice(0, 38))}</button>`)
+    .join('');
+}
+
+function restoreDoubt(index) {
+  const entry = state.doubtHistory[Number(index)];
+  if (!entry) return;
+  openDoubtResult({ ...entry, cached: true });
 }
 
 // ── narration (browser speech, preview quality) ─────────────────────────────
@@ -1041,6 +1097,7 @@ function speakScene() {
       state.speaking = false;
       const button = $('sheetPlay');
       if (button) button.textContent = '▶';
+      scheduleAutoAdvance();
       return;
     }
     const utterance = new SpeechSynthesisUtterance(sentences[i].trim());
@@ -1058,6 +1115,36 @@ function speakScene() {
   state.speaking = true;
   $('sheetPlay').textContent = '❚❚';
   speakNext(0);
+}
+
+// ── auto-play (the lesson plays itself) ─────────────────────────────────────
+/**
+ * When a scene's narration finishes, open the next scene and start speaking —
+ * the player behaves like a video instead of a flipbook (owner request).
+ * Stops on the last scene; disabled entirely by the Auto-play toggle.
+ */
+function scheduleAutoAdvance() {
+  if (!state.autoAdvance) return;
+  if (state.sceneIndex >= state.scenes.length - 1) return;
+  setTimeout(() => {
+    if (state.speaking || !state.scenes.length) return;
+    if (state.sceneIndex >= state.scenes.length - 1) return;
+    stepScene(1);
+    speakScene();
+  }, 420);
+}
+
+function toggleAutoPlay() {
+  state.autoAdvance = !state.autoAdvance;
+  persistAutoPlay();
+  const button = $('autoPlayToggle');
+  if (button) button.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
+}
+
+function persistAutoPlay() {
+  try {
+    if (window.localStorage) window.localStorage.setItem('vriddhiAutoPlay', state.autoAdvance ? '1' : '0');
+  } catch (_) { /* private mode: the toggle just lives for the session */ }
 }
 
 // ── auth ────────────────────────────────────────────────────────────────────
@@ -1079,6 +1166,24 @@ function toggleAuthMode() {
   $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
   $('authModeToggle').textContent = signup ? 'Sign in instead' : 'Create an account';
   $('authError').textContent = '';
+  // Lead capture (owner request): mobile, college, branch and semester so a
+  // real person can help the student choose a plan. Sign-in stays short.
+  const profile = $('profileFields');
+  if (profile) profile.hidden = !signup;
+}
+
+/** Read + validate the lead-capture fields; throws learner-friendly errors. */
+function readProfileFields() {
+  const digits = String($('authPhone').value || '').replace(/\D/g, '');
+  const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  if (phone.length !== 10) throw new Error('Enter your 10-digit mobile number — we use it only to help you pick a plan.');
+  const college = String($('authCollege').value || '').trim();
+  if (college.length < 3) throw new Error('Add your college name so we can suggest the right plans.');
+  const branch = String($('authBranch').value || '').trim();
+  if (branch.length < 2) throw new Error('Add your branch (e.g. CSE, ECE, Mechanical).');
+  const semester = Number($('authSemester').value);
+  if (!Number.isInteger(semester) || semester < 1 || semester > 8) throw new Error('Pick your semester.');
+  return { phone: `+91${phone}`, college, branch, semester };
 }
 
 async function submitSignIn(event) {
@@ -1108,6 +1213,7 @@ async function submitSignIn(event) {
       await refreshEntitlement();
       await refreshRevisionButton();
       closeAuth();
+      toast(`You're in as ${email}. Three free lessons are yours this month.`);
       if (state.pendingLessonId) {
         const lessonId = state.pendingLessonId;
         state.pendingLessonId = null;
@@ -1123,14 +1229,20 @@ async function submitSignIn(event) {
 
     if (!state.auth) throw new Error('Sign-in is not available right now.');
     if (state.authMode === 'signup') {
+      const profile = readProfileFields();
       const credential = await state.auth.createUserWithEmailAndPassword(email, password);
       if (credential.user && credential.user.sendEmailVerification) {
         credential.user.sendEmailVerification().catch(() => {});
       }
+      // Best-effort: a failed profile save must never block the account.
+      try {
+        await call('saveLearnerProfile', profile);
+      } catch (_) { /* the profile can be captured later */ }
     } else {
       await state.auth.signInWithEmailAndPassword(email, password);
     }
     closeAuth();
+    toast(`You're in as ${email}. Three free lessons are yours this month.`);
     if (state.pendingLessonId) {
       const lessonId = state.pendingLessonId;
       state.pendingLessonId = null;
@@ -1871,6 +1983,18 @@ function renderAuthState() {
 
 function boot() {
   preloadMoodArt();
+  try {
+    if (window.localStorage && window.localStorage.getItem('vriddhiAutoPlay') === '0') state.autoAdvance = false;
+  } catch (_) { /* private mode */ }
+  const autoButton = $('autoPlayToggle');
+  if (autoButton) autoButton.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
+  try {
+    if (window.localStorage) {
+      const saved = JSON.parse(window.localStorage.getItem('vriddhiDoubts') || '[]');
+      if (Array.isArray(saved)) state.doubtHistory = saved.slice(0, 8);
+    }
+  } catch (_) { /* corrupt storage: start fresh */ }
+  renderDoubtHistory();
   if (state.demo) {
     const doubt = $('doubt');
     if (doubt) doubt.hidden = true;
@@ -2030,6 +2154,9 @@ window.VriddhiPrep = {
   openTeaser,
   openFirstFreeLesson,
   signInWithGoogle,
+  toggleAutoPlay,
+  restoreDoubt,
+  readProfileFields,
   setSemester,
   setFilter,
   startPurchase,

@@ -234,6 +234,7 @@ exports.getMyEntitlement = b2c.getMyEntitlement;
 exports.createPlanOrder = b2c.createPlanOrder;
 exports.razorpayWebhook = b2c.razorpayWebhook;
 exports.createAccessCodes = b2c.createAccessCodes;
+exports.saveLearnerProfile = b2c.saveLearnerProfile;
 exports.reexplainScene = explain.reexplainScene;
 exports.solveDoubt = explain.solveDoubt;
 exports.redeemAccessCode = b2c.redeemAccessCode;

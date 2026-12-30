@@ -189,6 +189,10 @@
       background: var(--surface); padding: 0 14px; font-size: 14px; color: var(--ink);
     }
     .doubt-input:focus { outline: none; box-shadow: var(--focus); border-color: var(--forest); }
+    .doubt-history { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    .doubt-history .chip { cursor: pointer; }
+    .field-row { display: flex; gap: 10px; }
+    .field-row .field { flex: 1; }
     .stage-play {
       width: 34px; height: 34px; width: clamp(34px, 5.2cqi, 58px); height: clamp(34px, 5.2cqi, 58px);
       border-radius: 50%; border: 0;
@@ -593,6 +597,7 @@
       <button class="btn btn-primary" type="submit" id="doubtButton">Explain my doubt</button>
     </form>
     <p class="hero-note" id="doubtStatus"></p>
+    <div class="doubt-history" id="doubtHistory" hidden aria-label="Your recent doubts"></div>
   </section>
 
   <section class="block wrap" id="plans" aria-labelledby="plansHeading">
@@ -639,6 +644,7 @@
     <div class="sheet-controls">
       <button class="btn btn-sm" type="button" onclick="stepScene(-1)">← Previous</button>
       <button class="btn btn-sm" type="button" onclick="stepScene(1)">Next →</button>
+      <button class="btn btn-sm" type="button" id="autoPlayToggle" onclick="toggleAutoPlay()">Auto-play: On</button>
       <span class="spacer"></span>
       <span class="who" id="sceneCounter"></span>
     </div>
@@ -684,6 +690,31 @@
       <div class="field">
         <label for="authPassword">Password</label>
         <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+      </div>
+      <div id="profileFields" hidden>
+        <div class="field">
+          <label for="authPhone">Mobile number</label>
+          <input id="authPhone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="10-digit mobile">
+        </div>
+        <div class="field">
+          <label for="authCollege">College name</label>
+          <input id="authCollege" type="text" maxlength="140" placeholder="e.g. RV College of Engineering">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="authBranch">Branch</label>
+            <input id="authBranch" type="text" maxlength="80" placeholder="e.g. CSE">
+          </div>
+          <div class="field">
+            <label for="authSemester">Semester</label>
+            <select id="authSemester">
+              <option value="">Select</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+            </select>
+          </div>
+        </div>
+        <p class="hero-note">Used only to help you pick the right plan — we may call or WhatsApp this number.</p>
       </div>
       <p class="error-text" id="authError" role="alert"></p>
       <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>

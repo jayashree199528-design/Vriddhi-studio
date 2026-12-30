@@ -426,6 +426,28 @@ function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview =
   };
 }
 
+/**
+ * Validate the lead-capture profile a student submits at sign-up (mobile,
+ * college, branch, semester). Pure so tests pin the rules; the callable uses
+ * this before writing learnerProfiles.
+ */
+function normalizeLearnerProfile(input) {
+  const digits = String(input?.phone || '').replace(/\D/g, '');
+  const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    throw new Error('Enter a valid 10-digit Indian mobile number.');
+  }
+  const college = text(input?.college, 140);
+  if (!college || college.length < 3) throw new Error('College name is required.');
+  const branch = text(input?.branch, 80);
+  if (!branch || branch.length < 2) throw new Error('Branch is required.');
+  const semester = Number(input?.semester);
+  if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
+    throw new Error('Semester must be a number from 1 to 8.');
+  }
+  return { phone: `+91${phone}`, college, branch, semester };
+}
+
 function clampNumber(value, min, max, fallback) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
@@ -656,6 +678,7 @@ module.exports = {
   isPaidPlan,
   lessonScope,
   lessonSlug,
+  normalizeLearnerProfile,
   periodKey,
   planCoversLesson,
   planForPricePaise,

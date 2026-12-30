@@ -35,6 +35,7 @@ const {
   getPlan,
   hashAccessCode,
   lessonSlug,
+  normalizeLearnerProfile,
   planPricePaise,
   publicCatalogView,
   resolveAccount,
@@ -1114,6 +1115,30 @@ exports.generatePracticeBank = callable(async request => {
  * Learner dashboard: what to revise, and how far along each subject is.
  * One read per screen instead of N.
  */
+/**
+ * Lead capture at sign-up (owner request): mobile, college, branch and
+ * semester land in learnerProfiles/<uid> so a real person can help the
+ * student choose a plan. The browser never writes this collection directly —
+ * only this callable, which re-validates everything.
+ */
+exports.saveLearnerProfile = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  let profile;
+  try {
+    profile = normalizeLearnerProfile(request.data || {});
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message || 'Check the profile fields.');
+  }
+  await db.collection('learnerProfiles').doc(auth.uid).set({
+    uid: auth.uid,
+    email: auth.token?.email || '',
+    ...profile,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  return { ok: true };
+});
+
 exports.getMyProgress = callable(async request => {
   const auth = requireLearner(request);
   const db = getFirestore();
