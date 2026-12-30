@@ -98,16 +98,30 @@ function main(argv) {
   }
 
   // 3. Write with the Admin SDK from functions/node_modules (already installed).
+  //    createRequire pointed at functions/ resolves the package by name through
+  //    its exports map — the same instance the deployed functions use — and
+  //    works on Windows and Unix alike.
   let admin;
+  let getFirestore;
   try {
-    admin = require(path.join(ROOT, 'functions', 'node_modules', 'firebase-admin'));
+    const { createRequire } = require('node:module');
+    const functionsRequire = createRequire(path.join(ROOT, 'functions', 'package.json'));
+    admin = functionsRequire('firebase-admin');
+    ({ getFirestore } = functionsRequire('firebase-admin/firestore'));
   } catch (error) {
     console.error('firebase-admin is not installed. Run: cd functions && npm ci');
     return 1;
   }
 
-  admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-  const db = admin.firestore();
+  let db;
+  try {
+    admin.initializeApp({ credential: admin.cert(serviceAccount) });
+    db = getFirestore();
+  } catch (error) {
+    console.error(`Could not start the Firebase Admin SDK with that key (${error.code || error.name || 'error'}).`);
+    console.error('Is this the service-account JSON for the vriddhi-studio project, downloaded today? If the project uses a different Firebase account, download a fresh key.');
+    return 1;
+  }
   const now = new Date();
 
   (async () => {
@@ -140,7 +154,8 @@ function main(argv) {
       console.log('Sign out and back in once if the catalogue looks cached.');
       return 0;
     } catch (error) {
-      console.error(`Write failed: ${error.code || error.name || 'Error'} — check that the key belongs to the vriddhi-studio project and Firestore is in Native mode.`);
+      console.error(`Write failed: ${error.code || error.name || 'Error'}.`);
+      console.error('Check that the key belongs to the vriddhi-studio project and Firestore is in Native mode.');
       return 1;
     }
   })().then((code) => process.exitCode = code).catch(() => process.exitCode = 1);
