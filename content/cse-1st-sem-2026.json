@@ -679,22 +679,22 @@
       },
       {
        "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
+       "name": "Flowcharts and pseudocode",
        "subtopics": []
       },
       {
        "id": "m1-t3",
-       "name": "Design & Implementation",
+       "name": "Time complexity and Big-O basics",
        "subtopics": []
       },
       {
        "id": "m1-t4",
-       "name": "Industry Standard Practices",
+       "name": "Linear search and binary search",
        "subtopics": []
       },
       {
        "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
+       "name": "Bubble sort and selection sort",
        "subtopics": []
       }
      ]

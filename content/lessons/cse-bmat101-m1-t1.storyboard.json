@@ -1,0 +1,131 @@
+{
+ "version": 1,
+ "title": "Matrices Fundamentals",
+ "subtitle": "Rows first, columns second: reading a matrix, its order, and the one rule that decides whether AB even exists.",
+ "sourceTopic": {
+  "curriculumId": "cse-1st-sem-2026-v1",
+  "courseId": "cse-bmat101",
+  "courseCode": "CSE-BMAT101",
+  "courseName": "Engineering Mathematics - I (Calculus & Linear Algebra)",
+  "moduleId": "m1",
+  "moduleName": "Matrices",
+  "topicId": "m1-t1",
+  "semester": 1
+ },
+ "reviewed": false,
+ "scenes": [
+  {
+   "kind": "intro",
+   "kicker": "TODAY’S IDEA",
+   "title": "A matrix is a table with rules",
+   "explanation": "A matrix is just numbers in a grid — but the position of each number carries the meaning, and one rule governs every product.",
+   "narration": "Today we read matrices the way exams write them: order, elements, and the multiplication rule.",
+   "steps": [],
+   "visualLabels": [
+    "rows × columns",
+    "a_ij = element",
+    "order decides everything"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "concept",
+   "kicker": "THE CORE IDEA",
+   "title": "Order: rows first, columns second",
+   "explanation": "An m×n matrix has m rows and n columns — always rows first. The element a_ij sits at row i, column j, and swapping those two indices is the most common exam mistake.",
+   "narration": "Rows first, columns second, and a_ij means row i, column j. Everything else follows from that.",
+   "steps": [],
+   "visualLabels": [
+    "m×n: m rows, n cols",
+    "a₂₃ = row 2, col 3",
+    "order is not optional"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "steps",
+   "kicker": "BREAK IT DOWN",
+   "title": "Can I multiply A and B?",
+   "explanation": "Run this check before writing anything in a product question.",
+   "narration": "One check, then four moves.",
+   "steps": [
+    "Write each order: A is m×n",
+    "Check: columns of A = rows of B",
+    "Multiply row by column, element by element",
+    "Sum into c_ij — the answer is m×(p)"
+   ],
+   "visualLabels": [
+    "orders",
+    "match",
+    "multiply",
+    "sum"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "formula",
+   "kicker": "FORMULA & KEY TERMS",
+   "title": "The product rule and the identity",
+   "explanation": "AB exists only when columns of A equal rows of B, and the result has order m×p. The identity I satisfies AI = IA = A.",
+   "narration": "If the inner numbers disagree, the product does not exist — that is a full-mark answer, not a failure.",
+   "steps": [],
+   "visualLabels": [
+    "(AB)_ij = Σ a_ik · b_kj",
+    "A(m×n)·B(n×p) → m×p",
+    "AI = IA = A"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "example",
+   "kicker": "APPLY THE IDEA",
+   "title": "Worked example: a 2×2 product",
+   "explanation": "A = [2 1; 3 4] and B = [1 0; 5 2]. c₁₁ = 2·1 + 1·5 = 7, c₁₂ = 2·0 + 1·2 = 2, and the same move on row 2 gives AB = [7 2; 23 8].",
+   "narration": "Row of A meets column of B, pair by pair, and the sum lands in that cell.",
+   "steps": [],
+   "visualLabels": [
+    "A = [2 1; 3 4]",
+    "B = [1 0; 5 2]",
+    "c₁₁ = 2·1 + 1·5 = 7",
+    "AB = [7 2; 23 8]"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "trick",
+   "kicker": "REMEMBER IT",
+   "title": "Rows meet columns",
+   "explanation": "For AB, the inner numbers must match — rows of A against columns of B. Draw the two orders side by side: if the touching numbers are equal, go ahead; if not, write 'not defined'.",
+   "narration": "The touching numbers must shake hands. When they match, multiply; when they do not, the product is not defined.",
+   "steps": [],
+   "visualLabels": [
+    "rows of A",
+    "cols of B"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  },
+  {
+   "kind": "recap",
+   "kicker": "QUICK RECAP",
+   "title": "What to carry into the exam",
+   "explanation": "Order is rows × columns, a_ij is row i column j, AB needs columns of A = rows of B, and the identity leaves a matrix unchanged.",
+   "narration": "Rows first, columns second; match the inner numbers; and AI = A.",
+   "steps": [],
+   "visualLabels": [
+    "order = rows × cols",
+    "a_ij: row i, col j",
+    "inner numbers must match",
+    "AI = IA = A"
+   ],
+   "durationSeconds": 6,
+   "reviewNote": "Generated draft; owner to verify every explanation before publish."
+  }
+ ],
+ "reviewNote": "Generated from the CSE 1st-sem sheet (module 1: Algorithms). Owner review required before publishing."
+}

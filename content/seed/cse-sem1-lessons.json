@@ -208,7 +208,7 @@
      "explanation": "A wild pointer holds a random address; dereferencing it corrupts memory silently. A NULL pointer crashes immediately and visibly, which is far easier to debug."
     }
    ],
-   "reviewNote": "Owner-reviewed draft generated from the CSE 1st-sem sheet. Owner checked explanations before seeding."
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
   },
   {
    "id": "cse-bmat101-m1-t1",
@@ -418,7 +418,1064 @@
      "explanation": "The identity acts like the number 1 in multiplication: AI = IA = A."
     }
    ],
-   "reviewNote": "Owner-reviewed draft generated from the CSE 1st-sem sheet. Owner checked explanations before seeding."
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+  },
+  {
+   "id": "cse-bcse104-m1-t1",
+   "program": "B.E. / B.Tech",
+   "branch": "CSE",
+   "subject": "Problem Solving through C Programming",
+   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+   "topic": "Algorithms Fundamentals",
+   "summary": "An algorithm is a recipe: finite, unambiguous steps that turn an input into an output — and five properties prove it.",
+   "status": "approved",
+   "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m1",
+    "moduleName": "Algorithms",
+    "topicId": "m1-t1",
+    "semester": 1
+   },
+   "slides": [
+    {
+     "kind": "intro",
+     "kicker": "TODAY’S IDEA",
+     "title": "An algorithm is a recipe",
+     "body": "A recipe takes ingredients, does finite unambiguous steps, and produces a dish. An algorithm takes input, does finite unambiguous steps, and produces output.",
+     "narration": "Today we define the word every exam uses: algorithm — and the five properties that make a set of steps one.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "input",
+       "finite unambiguous steps",
+       "output"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "concept",
+     "kicker": "THE CORE IDEA",
+     "title": "Five properties, every time",
+     "body": "Every algorithm must: take zero or more inputs, produce at least one output, be unambiguous (each step means exactly one thing), be finite (it must stop), and be effective (each step is actually doable).",
+     "narration": "Five boxes to tick: input, output, unambiguous, finite, effective. Miss one and it is a wish, not an algorithm.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "input",
+       "output",
+       "unambiguous",
+       "finite",
+       "effective"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "steps",
+     "kicker": "BREAK IT DOWN",
+     "title": "Building one: largest of three",
+     "body": "Assume the first number is the biggest, then let each other number challenge it. Two comparisons decide.",
+     "narration": "Here is the standard pattern: hold a champion and challenge it.",
+     "steps": [
+      "Assume BIG is the first number",
+      "Compare BIG with the second; keep the bigger",
+      "Compare BIG with the third; keep the bigger",
+      "Announce BIG"
+     ],
+     "animation": {
+      "visualType": "flow",
+      "visualLabels": [
+       "champion",
+       "challenge",
+       "replace",
+       "result"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "formula",
+     "kicker": "FORMULA & KEY TERMS",
+     "title": "How exams want it written",
+     "body": "Numbered steps with a fixed vocabulary: Start, Read, If … then, Print, Stop. Pseudocode is the language between English and C.",
+     "narration": "Learn the exam vocabulary once and every algorithm answer becomes fill-in-the-blanks.",
+     "steps": [],
+     "animation": {
+      "visualType": "formula-set",
+      "visualLabels": [
+       "Step 1: Start",
+       "Step 2: Read A, B, C",
+       "If condition then…",
+       "Print / Stop"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "example",
+     "kicker": "APPLY THE IDEA",
+     "title": "Worked example: largest of 12, 45, 27",
+     "body": "BIG←12. Is 45>BIG? Yes, BIG←45. Is 27>BIG? No. Print 45. Exactly two comparisons, regardless of the order of the numbers.",
+     "narration": "Count the comparisons: two. The order of the inputs cannot change that — finiteness you can see.",
+     "steps": [],
+     "animation": {
+      "visualType": "process",
+      "visualLabels": [
+       "BIG←12",
+       "45>BIG → BIG←45",
+       "27>BIG? No",
+       "Print 45"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "trick",
+     "kicker": "REMEMBER IT",
+     "title": "The two-question test",
+     "body": "Ask any step-list two questions: must it eventually stop, and could any step mean two different things? Both no → algorithm. Either yes → not yet an algorithm.",
+     "narration": "Two questions catch almost every mistake students make in definitions.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "Must it stop?",
+       "Is every step single-meaning?"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "recap",
+     "kicker": "QUICK RECAP",
+     "title": "What to carry into the exam",
+     "body": "Algorithm = input → finite, unambiguous, effective steps → output. Write it with numbered steps and the Start/Read/If/Print/Stop vocabulary.",
+     "narration": "Five properties, one vocabulary, and the two-question test. That is the whole topic.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "five properties",
+       "numbered steps",
+       "Start…Stop"
+      ],
+      "durationSeconds": 6
+     }
+    }
+   ],
+   "practice": [
+    {
+     "question": "Which of these is NOT a required property of an algorithm?",
+     "options": [
+      "Finiteness",
+      "Definiteness (unambiguous steps)",
+      "Effectiveness",
+      "Fewer than 100 steps"
+     ],
+     "answerIndex": 3,
+     "explanation": "There is no length limit. The required properties are input, output, definiteness, finiteness and effectiveness."
+    },
+    {
+     "question": "A step-list sometimes loops forever. Which property does it fail?",
+     "options": [
+      "Definiteness",
+      "Finiteness",
+      "Input",
+      "Output"
+     ],
+     "answerIndex": 1,
+     "explanation": "Finiteness means it must stop after a finite number of steps, for every input."
+    },
+    {
+     "question": "Finding the largest of three numbers needs at most how many comparisons?",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "answerIndex": 1,
+     "explanation": "Hold one as champion and run two challenges: compare with the second, then with the third."
+    },
+    {
+     "question": "Which step is AMBIGUOUS (so not algorithmic)?",
+     "options": [
+      "Set A to 10",
+      "Set A to the biggest value",
+      "Add 3 to A",
+      "Print A"
+     ],
+     "answerIndex": 1,
+     "explanation": "'The biggest value' does not say biggest of what. Every step must mean exactly one thing."
+    },
+    {
+     "question": "How many inputs may an algorithm take?",
+     "options": [
+      "Exactly one",
+      "Zero or more",
+      "At least two",
+      "Exactly as many as its outputs"
+     ],
+     "answerIndex": 1,
+     "explanation": "The definition allows zero or more inputs — but at least one output is required."
+    }
+   ],
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+  },
+  {
+   "id": "cse-bcse104-m1-t2",
+   "program": "B.E. / B.Tech",
+   "branch": "CSE",
+   "subject": "Problem Solving through C Programming",
+   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+   "topic": "Flowcharts and pseudocode",
+   "summary": "Plan before you code: four shapes, arrows for direction, and pseudocode as the language between English and C.",
+   "status": "approved",
+   "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m1",
+    "moduleName": "Algorithms",
+    "topicId": "m1-t2",
+    "semester": 1
+   },
+   "slides": [
+    {
+     "kind": "intro",
+     "kicker": "TODAY’S IDEA",
+     "title": "Draw the plan, then write the code",
+     "body": "A flowchart draws the algorithm as shapes and arrows; pseudocode writes it as structured English. Both are plans that make the C code almost mechanical.",
+     "narration": "Today: the four flowchart symbols, and how to write pseudocode an examiner recognises instantly.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "flowchart",
+       "pseudocode",
+       "plan first"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "concept",
+     "kicker": "THE CORE IDEA",
+     "title": "Shape = meaning",
+     "body": "Oval starts or ends. Parallelogram reads input or prints output. Rectangle processes (assignments). Diamond asks a yes/no question. Arrows show the direction of flow.",
+     "narration": "Four shapes carry the whole language. Shape alone tells the reader what kind of thing is happening.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "oval → start/end",
+       "parallelogram → read/print",
+       "rectangle → process",
+       "diamond → decision"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "steps",
+     "kicker": "BREAK IT DOWN",
+     "title": "Flowchart of largest-of-three",
+     "body": "The whole flowchart is six boxes and two diamonds.",
+     "narration": "Trace the shapes in order and the algorithm draws itself.",
+     "steps": [
+      "Oval: Start",
+      "Parallelogram: Read A, B, C",
+      "Rectangle: BIG←A",
+      "Diamond: B>BIG? and C>BIG?",
+      "Parallelogram: Print BIG",
+      "Oval: Stop"
+     ],
+     "animation": {
+      "visualType": "flow",
+      "visualLabels": [
+       "start",
+       "input",
+       "process",
+       "decide",
+       "output"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "formula",
+     "kicker": "FORMULA & KEY TERMS",
+     "title": "Pseudocode conventions",
+     "body": "BEGIN and END wrap the algorithm, each step numbered, IF condition THEN …, WHILE condition … ENDWHILE, Read/Print for I/O.",
+     "narration": "Same conventions in every textbook and every exam scheme.",
+     "steps": [],
+     "animation": {
+      "visualType": "formula-set",
+      "visualLabels": [
+       "BEGIN … END",
+       "IF cond THEN",
+       "WHILE … ENDWHILE",
+       "Read / Print"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "example",
+     "kicker": "APPLY THE IDEA",
+     "title": "Pseudocode: largest of three",
+     "body": "BEGIN; READ A,B,C; BIG←A; IF B>BIG THEN BIG←B; IF C>BIG THEN BIG←C; PRINT BIG; END. Compare this with the flowchart: one diamond per IF.",
+     "narration": "Each IF in pseudocode is one diamond in the flowchart — two IFs, two diamonds.",
+     "steps": [],
+     "animation": {
+      "visualType": "process",
+      "visualLabels": [
+       "READ A,B,C",
+       "BIG←A",
+       "IF B>BIG THEN BIG←B",
+       "IF C>BIG THEN BIG←C",
+       "PRINT BIG"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "trick",
+     "kicker": "REMEMBER IT",
+     "title": "One diamond, one question",
+     "body": "A diamond can only answer yes or no. If a decision has three outcomes, split it into two diamonds. This one rule fixes most flowchart mistakes.",
+     "narration": "Count your diamonds: it should equal the number of yes/no questions your algorithm asks.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "diamond = yes/no",
+       "3 outcomes? use 2 diamonds"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "recap",
+     "kicker": "QUICK RECAP",
+     "title": "What to carry into the exam",
+     "body": "Four shapes (oval, parallelogram, rectangle, diamond), arrows for direction, one question per diamond, and pseudocode with BEGIN/END and IF/THEN.",
+     "narration": "Draw the four shapes, count your diamonds, and write pseudocode the examiner expects.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "4 shapes",
+       "arrows = direction",
+       "1 diamond = 1 question"
+      ],
+      "durationSeconds": 6
+     }
+    }
+   ],
+   "practice": [
+    {
+     "question": "Which shape represents a decision in a flowchart?",
+     "options": [
+      "Oval",
+      "Diamond",
+      "Rectangle",
+      "Parallelogram"
+     ],
+     "answerIndex": 1,
+     "explanation": "A diamond asks a yes/no question; the two answers leave by two different arrows."
+    },
+    {
+     "question": "A parallelogram is used for:",
+     "options": [
+      "Start and end",
+      "Input and output",
+      "Decisions",
+      "Loops"
+     ],
+     "answerIndex": 1,
+     "explanation": "Parallelograms are reserved for reading input and printing output."
+    },
+    {
+     "question": "Why do flowchart arrows matter?",
+     "options": [
+      "Decoration",
+      "They show the direction the algorithm flows",
+      "They count the steps",
+      "They mark errors"
+     ],
+     "answerIndex": 1,
+     "explanation": "Arrows define the order of execution; without direction, the chart is ambiguous."
+    },
+    {
+     "question": "In pseudocode, a WHILE loop must eventually:",
+     "options": [
+      "Be indented",
+      "Make its condition false, or it never ends",
+      "Print something",
+      "Use a counter variable"
+     ],
+     "answerIndex": 1,
+     "explanation": "Finiteness lives here: something inside must move the condition toward false."
+    },
+    {
+     "question": "How many diamonds does the largest-of-three flowchart need?",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "answerIndex": 1,
+     "explanation": "Two comparisons (B>BIG, C>BIG) — each comparison is one diamond."
+    }
+   ],
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+  },
+  {
+   "id": "cse-bcse104-m1-t3",
+   "program": "B.E. / B.Tech",
+   "branch": "CSE",
+   "subject": "Problem Solving through C Programming",
+   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+   "topic": "Time complexity and Big-O basics",
+   "summary": "Count operations, not seconds: how 3n+2 becomes O(n), why nested loops mean O(n²), and halving means O(log n).",
+   "status": "approved",
+   "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m1",
+    "moduleName": "Algorithms",
+    "topicId": "m1-t3",
+    "semester": 1
+   },
+   "slides": [
+    {
+     "kind": "intro",
+     "kicker": "TODAY’S IDEA",
+     "title": "Count the work, not the clock",
+     "body": "Two programs can finish in different seconds on different machines, yet do exactly the same work. Big-O measures the work — how the step count grows as the input grows.",
+     "narration": "Today we learn the exam's favourite question: what is the time complexity of this loop?",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "count operations",
+       "not seconds",
+       "machine-independent"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "concept",
+     "kicker": "THE CORE IDEA",
+     "title": "Keep the dominant term, drop constants",
+     "body": "As n grows huge, the fastest-growing piece decides everything: 3n+2 grows like n, so it is O(n). n²+100n+500 grows like n², so it is O(n²).",
+     "narration": "Big-O is about the shape of growth. Constants and slow terms vanish as n gets large.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "3n+2 → O(n)",
+       "n²+100n → O(n²)",
+       "dominant term wins"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "steps",
+     "kicker": "BREAK IT DOWN",
+     "title": "Finding Big-O in four moves",
+     "body": "Apply these to any loop question and the answer falls out.",
+     "narration": "The exam routine, in order.",
+     "steps": [
+      "Count operations in terms of n",
+      "Drop constants: 3n → n",
+      "Keep the dominant term: n²+n → n²",
+      "Report the worst case"
+     ],
+     "animation": {
+      "visualType": "flow",
+      "visualLabels": [
+       "count",
+       "drop constants",
+       "dominant",
+       "worst case"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "formula",
+     "kicker": "FORMULA & KEY TERMS",
+     "title": "The four you must recognise",
+     "body": "O(1): fixed work, like arr[5]. O(log n): the range halves each step. O(n): one pass over the data. O(n²): a loop inside a loop.",
+     "narration": "Four growth rates cover almost every first-year question.",
+     "steps": [],
+     "animation": {
+      "visualType": "formula-set",
+      "visualLabels": [
+       "O(1) constant",
+       "O(log n) halving",
+       "O(n) single pass",
+       "O(n²) nested loops"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "example",
+     "kicker": "APPLY THE IDEA",
+     "title": "Worked example: nested loops at n = 100",
+     "body": "The inner loop runs n times, and the outer runs it n times: n·n = n². At n=100 that is 10,000 operations — while a single pass does 100. The bars say it all.",
+     "narration": "Watch the explosion: nesting one loop inside another multiplies, not adds.",
+     "steps": [],
+     "animation": {
+      "visualType": "bars",
+      "visualLabels": [
+       "O(1)",
+       "O(log n)",
+       "O(n)",
+       "O(n²)"
+      ],
+      "durationSeconds": 6,
+      "visualValues": [
+       1,
+       7,
+       100,
+       10000
+      ]
+     }
+    },
+    {
+     "kind": "trick",
+     "kicker": "REMEMBER IT",
+     "title": "Halving means log, nesting means square",
+     "body": "Anything that halves the remaining work each step (like binary search) is O(log n). Anything nested inside anything is O(n²). Memorise those two patterns and most answers are instant.",
+     "narration": "Halve → log. Nest → square. Single pass → n.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "halving → log n",
+       "nesting → n²",
+       "one pass → n"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "recap",
+     "kicker": "QUICK RECAP",
+     "title": "What to carry into the exam",
+     "body": "Big-O = worst-case growth rate. Simplify by dropping constants and keeping the dominant term. Know O(1), O(log n), O(n), O(n²) on sight.",
+     "narration": "Count, simplify, report the worst case — and recognise the four growth rates.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "worst case",
+       "drop constants",
+       "four rates"
+      ],
+      "durationSeconds": 6
+     }
+    }
+   ],
+   "practice": [
+    {
+     "question": "3n + 2 simplifies to which Big-O?",
+     "options": [
+      "O(3n)",
+      "O(n)",
+      "O(n+2)",
+      "O(2)"
+     ],
+     "answerIndex": 1,
+     "explanation": "Constants are dropped in Big-O: 3n+2 grows linearly, so it is O(n)."
+    },
+    {
+     "question": "n² + 100n + 500 simplifies to:",
+     "options": [
+      "O(n)",
+      "O(n²)",
+      "O(500)",
+      "O(n³)"
+     ],
+     "answerIndex": 1,
+     "explanation": "The n² term dominates as n grows; everything slower is dropped."
+    },
+    {
+     "question": "Accessing arr[5] in an array costs:",
+     "options": [
+      "O(1)",
+      "O(n)",
+      "O(log n)",
+      "O(n²)"
+     ],
+     "answerIndex": 0,
+     "explanation": "Direct indexing does the same fixed work no matter how big the array is — constant time."
+    },
+    {
+     "question": "A loop runs n times, and inside it another loop runs n times. Total work?",
+     "options": [
+      "O(n)",
+      "O(2n)",
+      "O(n²)",
+      "O(log n)"
+     ],
+     "answerIndex": 2,
+     "explanation": "The inner loop runs n times for EACH of the n outer runs: n·n = n²."
+    },
+    {
+     "question": "Halving the search range every step gives:",
+     "options": [
+      "O(n)",
+      "O(n²)",
+      "O(log n)",
+      "O(1)"
+     ],
+     "answerIndex": 2,
+     "explanation": "Halving again and again reaches 1 in about log₂ n steps — the binary search pattern."
+    }
+   ],
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+  },
+  {
+   "id": "cse-bcse104-m1-t4",
+   "program": "B.E. / B.Tech",
+   "branch": "CSE",
+   "subject": "Problem Solving through C Programming",
+   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+   "topic": "Linear search and binary search",
+   "summary": "Linear checks every item; binary halves a sorted list each guess — 1024 items take 1024 checks or just 10.",
+   "status": "approved",
+   "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m1",
+    "moduleName": "Algorithms",
+    "topicId": "m1-t4",
+    "semester": 1
+   },
+   "slides": [
+    {
+     "kind": "intro",
+     "kicker": "TODAY’S IDEA",
+     "title": "The guessing-game insight",
+     "body": "Find a page in a 1000-page sorted book: you open the middle, and instantly half the book is gone. That is binary search — and it only works because the book is sorted.",
+     "narration": "Today: linear search for when you must look everywhere, binary search for when you can cut the world in half.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "sorted data",
+       "open the middle",
+       "half is gone"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "concept",
+     "kicker": "THE CORE IDEA",
+     "title": "One-by-one versus cut-in-half",
+     "body": "Linear search checks items one by one — works on anything, costs up to n checks. Binary search jumps to the middle of a SORTED list, compares, and throws away the half that cannot contain the target.",
+     "narration": "Linear is universal and slow; binary is lightning and demands sorted data.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "linear: any list, n checks",
+       "binary: sorted only",
+       "discard half each step"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "steps",
+     "kicker": "BREAK IT DOWN",
+     "title": "Binary search, four moves",
+     "body": "Low and high fence the part of the list that could still hold the target.",
+     "narration": "The routine, exactly as you write it in C.",
+     "steps": [
+      "low←0, high←n−1",
+      "mid←(low+high)/2",
+      "Compare a[mid] with the target",
+      "Keep the half that can hold it; repeat"
+     ],
+     "animation": {
+      "visualType": "flow",
+      "visualLabels": [
+       "fence",
+       "middle",
+       "compare",
+       "halve"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "formula",
+     "kicker": "FORMULA & KEY TERMS",
+     "title": "The two costs",
+     "body": "mid = (low + high) ÷ 2. Linear: O(n) — up to n checks. Binary: O(log₂ n) — 1024 items need at most 10 checks.",
+     "narration": "One line of arithmetic decides the whole algorithm, and one logarithm explains the speed.",
+     "steps": [],
+     "animation": {
+      "visualType": "formula-set",
+      "visualLabels": [
+       "mid = (low+high)/2",
+       "linear: O(n)",
+       "binary: O(log₂ n)",
+       "1024 → 10 steps"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "example",
+     "kicker": "APPLY THE IDEA",
+     "title": "Trace: find 23 in [7,14,23,41,56,78,90]",
+     "body": "low=0, high=6, mid=3 → a[3]=41 > 23, so keep the LEFT half: high=2. mid=1 → 14 < 23, keep the RIGHT: low=2. mid=2 → a[2]=23. Found in 3 steps.",
+     "narration": "Each line halves the fence. Linear would have checked items one at a time to reach position 3.",
+     "steps": [],
+     "animation": {
+      "visualType": "process",
+      "visualLabels": [
+       "mid=3 → 41 too big",
+       "go left: high=2",
+       "mid=1 → 14 too small",
+       "mid=2 → 23 found"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "trick",
+     "kicker": "REMEMBER IT",
+     "title": "Sorted, or it lies to you",
+     "body": "Binary search on unsorted data answers fast AND wrong. Sorting once and searching many times beats linear; for a single search on unsorted data, just do linear.",
+     "narration": "Ask: is it sorted, and how many times will I search? Those two answers pick the algorithm.",
+     "steps": [],
+     "animation": {
+      "visualType": "bars",
+      "visualLabels": [
+       "linear: 1024 checks",
+       "binary: 10 checks"
+      ],
+      "durationSeconds": 6,
+      "visualValues": [
+       1024,
+       10
+      ]
+     }
+    },
+    {
+     "kind": "recap",
+     "kicker": "QUICK RECAP",
+     "title": "What to carry into the exam",
+     "body": "Binary needs sorted data, computes mid=(low+high)/2, and halves the range: O(log₂ n). Linear works anywhere: O(n). 1024 items → 10 binary steps.",
+     "narration": "Fence, middle, compare, halve — and never binary-search an unsorted list.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "sorted first",
+       "mid=(low+high)/2",
+       "halve each step"
+      ],
+      "durationSeconds": 6
+     }
+    }
+   ],
+   "practice": [
+    {
+     "question": "Binary search requires the list to be:",
+     "options": [
+      "Sorted",
+      "Made of unique numbers",
+      "Stored in a tree",
+      "Small"
+     ],
+     "answerIndex": 0,
+     "explanation": "Halving only works because sortedness lets you decide which half to throw away."
+    },
+    {
+     "question": "At most how many checks does binary search need on 1024 items?",
+     "options": [
+      "1024",
+      "512",
+      "10",
+      "100"
+     ],
+     "answerIndex": 2,
+     "explanation": "2¹⁰ = 1024, so ten halvings reach a single item: O(log₂ n) = 10."
+    },
+    {
+     "question": "With low = 0 and high = 6, what is mid?",
+     "options": [
+      "3",
+      "3.5",
+      "2",
+      "6"
+     ],
+     "answerIndex": 0,
+     "explanation": "mid = (0+6)/2 = 3 — integer division in C."
+    },
+    {
+     "question": "Linear search on 500 items checks at most how many?",
+     "options": [
+      "1",
+      "250",
+      "500",
+      "1000"
+     ],
+     "answerIndex": 2,
+     "explanation": "Worst case: the item is last or missing — every one of the 500 items is checked."
+    },
+    {
+     "question": "You must search an UNSORTED list of 1000 items once. Best choice?",
+     "options": [
+      "Sort, then binary search",
+      "Linear search",
+      "Binary search anyway",
+      "Shuffle and guess"
+     ],
+     "answerIndex": 1,
+     "explanation": "One linear pass is O(n). Sorting first costs O(n log n) — only worth it for many searches."
+    }
+   ],
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+  },
+  {
+   "id": "cse-bcse104-m1-t5",
+   "program": "B.E. / B.Tech",
+   "branch": "CSE",
+   "subject": "Problem Solving through C Programming",
+   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+   "topic": "Bubble sort and selection sort",
+   "summary": "Bubble swaps neighbours so the largest bubbles to the end; selection picks the smallest into the front — both do n(n−1)/2 comparisons.",
+   "status": "approved",
+   "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m1",
+    "moduleName": "Algorithms",
+    "topicId": "m1-t5",
+    "semester": 1
+   },
+   "slides": [
+    {
+     "kind": "intro",
+     "kicker": "TODAY’S IDEA",
+     "title": "Two simple ways to sort",
+     "body": "Bubble sort fixes the END first: compare neighbours, swap if wrong, and the largest bubbles to the last position each pass. Selection sort fixes the FRONT first: pick the smallest of what remains.",
+     "narration": "Today: the two sorts every first-year exam asks, traced by hand.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "bubble → neighbours swap",
+       "selection → pick smallest",
+       "both: n(n−1)/2 compares"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "concept",
+     "kicker": "THE CORE IDEA",
+     "title": "Fix the end versus fix the front",
+     "body": "Bubble: after one full pass, the largest element is guaranteed to sit at the end — the sorted region grows from the right. Selection: after one pass, the smallest sits at the front — it grows from the left.",
+     "narration": "Same comparisons, different guarantees. Knowing what one pass PROVES is the exam question.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "bubble: end grows",
+       "selection: front grows",
+       "one pass, one guarantee"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "steps",
+     "kicker": "BREAK IT DOWN",
+     "title": "One bubble pass",
+     "body": "Walk the array left to right, swapping any wrong-order neighbours. The biggest value rides the swaps to the end.",
+     "narration": "Four moves, then repeat on the unsorted part.",
+     "steps": [
+      "Compare a[0] and a[1]; swap if left is bigger",
+      "Move to the next pair",
+      "Reach the end — the largest is now last",
+      "Repeat on the unsorted part"
+     ],
+     "animation": {
+      "visualType": "flow",
+      "visualLabels": [
+       "compare pair",
+       "swap if wrong",
+       "largest lands last",
+       "shrink the range"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "formula",
+     "kicker": "FORMULA & KEY TERMS",
+     "title": "The counts you will be asked for",
+     "body": "Comparisons for both: n(n−1)/2 — for n=5 that is 10. Bubble with a swapped-flag can stop early: best case O(n). Selection always does all passes: O(n²). Selection swaps at most n−1 times.",
+     "narration": "One formula for comparisons, two different swap counts, one early exit.",
+     "steps": [],
+     "animation": {
+      "visualType": "formula-set",
+      "visualLabels": [
+       "compares = n(n−1)/2",
+       "bubble best (flag): O(n)",
+       "selection always: O(n²)",
+       "selection swaps ≤ n−1"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "example",
+     "kicker": "APPLY THE IDEA",
+     "title": "Trace: one bubble pass on [29,10,14,37,13]",
+     "body": "(29,10) swap → [10,29,14,37,13]. (29,14) swap → [10,14,29,37,13]. (29,37) fine. (37,13) swap → [10,14,29,13,37]. One pass done: 37 is fixed at the end.",
+     "narration": "Three swaps, four comparisons, and the largest value is locked in place.",
+     "steps": [],
+     "animation": {
+      "visualType": "bars",
+      "visualLabels": [
+       "10",
+       "14",
+       "29",
+       "13",
+       "37"
+      ],
+      "durationSeconds": 6,
+      "visualValues": [
+       10,
+       14,
+       29,
+       13,
+       37
+      ]
+     }
+    },
+    {
+     "kind": "trick",
+     "kicker": "REMEMBER IT",
+     "title": "The swapped flag is free speed",
+     "body": "If a bubble pass makes no swaps, the list is sorted — stop right there. That flag turns an already-sorted list into one O(n) pass. Selection has no such luck: it always finishes all its passes.",
+     "narration": "Exam line worth memorising: 'bubble with a flag is O(n) in the best case; selection is always O(n²)'.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "no swaps → stop",
+       "already sorted → O(n)",
+       "selection: no early exit"
+      ],
+      "durationSeconds": 6
+     }
+    },
+    {
+     "kind": "recap",
+     "kicker": "QUICK RECAP",
+     "title": "What to carry into the exam",
+     "body": "Bubble swaps neighbours, largest lands last each pass. Selection picks the smallest into the front. Both compare n(n−1)/2 times; bubble can exit early, selection swaps least.",
+     "narration": "Two guarantees, one comparison count, and the flag trick.",
+     "steps": [],
+     "animation": {
+      "visualType": "concept-map",
+      "visualLabels": [
+       "bubble: end first",
+       "selection: front first",
+       "n(n−1)/2 compares"
+      ],
+      "durationSeconds": 6
+     }
+    }
+   ],
+   "practice": [
+    {
+     "question": "After ONE full bubble-sort pass, what is guaranteed?",
+     "options": [
+      "The whole list is sorted",
+      "The largest element is at the end",
+      "The smallest is at the front",
+      "The middle is sorted"
+     ],
+     "answerIndex": 1,
+     "explanation": "Each pass carries the largest remaining value to the end; the rest may still be unsorted."
+    },
+    {
+     "question": "Each selection-sort pass places:",
+     "options": [
+      "The largest remaining, at the end",
+      "The smallest remaining, at the front",
+      "Any out-of-place pair",
+      "The median value"
+     ],
+     "answerIndex": 1,
+     "explanation": "Selection finds the minimum of the unsorted region and swaps it into the front."
+    },
+    {
+     "question": "How many comparisons does either sort make for n = 5?",
+     "options": [
+      "10",
+      "15",
+      "25",
+      "5"
+     ],
+     "answerIndex": 0,
+     "explanation": "n(n−1)/2 = 5·4/2 = 10 comparisons for both bubble and selection."
+    },
+    {
+     "question": "Which can finish an already-sorted list in ONE pass (O(n) best case)?",
+     "options": [
+      "Selection sort",
+      "Bubble sort with a swapped flag",
+      "Both",
+      "Neither"
+     ],
+     "answerIndex": 1,
+     "explanation": "No swaps in a pass means sorted: the flag stops bubble immediately. Selection always completes all passes."
+    },
+    {
+     "question": "Which sort does FEWER swaps (data allowing)?",
+     "options": [
+      "Bubble sort",
+      "Selection sort — at most n−1",
+      "They always swap equally",
+      "Neither swaps"
+     ],
+     "answerIndex": 1,
+     "explanation": "Selection does one swap per pass (at most n−1 total); bubble can swap many times per pass."
+    }
+   ],
+   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
   }
  ]
 }
