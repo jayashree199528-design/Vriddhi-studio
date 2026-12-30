@@ -28,6 +28,9 @@ const state = {
   sceneIndex: 0,
   speaking: false,
   pendingLessonId: null,
+  // Re-explain (AI rewrite of the current scene) and the doubt solver.
+  reexplain: null,
+  pendingDoubt: '',
   // practice
   practice: null,
   answers: {},
@@ -64,6 +67,8 @@ const MOOD_ART = {
   recap: 'art/mood-phone.png',
   steps: 'art/mood-explain.png',
 };
+// Scene kinds the illustrated cast carries instead of a diagram.
+const MOOD_KINDS = new Set(['intro', 'trick', 'recap']);
 const MOOD_IMAGES = {};
 function preloadMoodArt() {
   if (typeof Image !== 'function') return;
@@ -153,7 +158,7 @@ function drawMoodArt(ctx, w, h, scene, index, time) {
   const img = MOOD_IMAGES[src];
   if (!img || !img.complete || !img.naturalWidth) return;
   const bob = Math.sin((time || 0) / 900 + index) * h * 0.012;
-  const size = Math.min(w * 0.34, h * 0.62);
+  const size = Math.min(w * 0.36, h * 0.68);
   ctx.save();
   ctx.globalAlpha = 0.98;
   ctx.drawImage(img, w * 0.60, h - size - h * 0.04 + bob, size, size);
@@ -288,10 +293,11 @@ const FULL_WIDTH_VISUALS = new Set(['line-chart', 'curve', 'supply-demand', 'are
 function drawVisual(ctx, w, h, scene, index, time, palette) {
   const visuals = window.VriddhiVisuals;
   if (!visuals) return;
-  // A scene with no diagram spec gets the template's illustrated character
-  // and the full doodle field — never a generic placeholder diagram (owner:
-  // the reference deck is illustrated, so diagramless scenes are too).
-  if (!scene.animation || !scene.animation.visualType) return null;
+  // Illustrated scenes: the template's characters carry intro, trick and
+  // recap (their generic node diagrams read as placeholders — owner report),
+  // while data scenes (concept, steps, formula, example) keep their real
+  // diagrams. Scenes with no spec at all are always illustrated.
+  if (MOOD_KINDS.has(scene.kind) || !scene.animation || !scene.animation.visualType) return null;
   const type = scene.animation.visualType;
   const animation = scene.animation;
 
@@ -771,6 +777,7 @@ function closeSheet() {
   state.practice = null;
   state.graded = null;
   state.answers = {};
+  state.reexplain = null;
   $('practice').hidden = true;
   const roadmap = $('sceneRoadmap');
   if (roadmap) roadmap.innerHTML = '';
@@ -818,9 +825,25 @@ function renderSceneRoadmap() {
     .join('');
 }
 
+/** The scene as shown: the AI re-explain rewrite when one is active. */
+function sceneForDisplay() {
+  const scene = state.scenes[state.sceneIndex];
+  if (!scene) return scene;
+  const alt = state.reexplain;
+  if (!alt) return scene;
+  return {
+    ...scene,
+    title: alt.title || scene.title,
+    body: alt.body || scene.body,
+    steps: (Array.isArray(alt.steps) && alt.steps.length) ? alt.steps : (scene.steps || []),
+    narration: alt.narration || scene.narration,
+  };
+}
+
 function renderScene() {
   const scene = state.scenes[state.sceneIndex];
   if (!scene) return;
+  const display = sceneForDisplay();
   const stage = $('sheetStage');
   const palette = TEMPLATE_PALETTES[state.sceneIndex % TEMPLATE_PALETTES.length];
   stage.style.background = palette.bg;
@@ -829,19 +852,31 @@ function renderScene() {
   $('sheetKicker').textContent = scene.kicker || '';
   $('sheetKicker').style.color = '#1b1e22';
   $('sheetKicker').style.background = palette.accent;
-  $('sheetSceneTitle').textContent = scene.title || '';
+  $('sheetSceneTitle').textContent = display.title || '';
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
-  if (Array.isArray(scene.steps) && scene.steps.length) {
-    copy.hidden = Boolean(scene.body);
-    if (scene.body) copy.textContent = scene.body; else copy.hidden = true;
+  if (Array.isArray(display.steps) && display.steps.length) {
+    copy.hidden = Boolean(display.body);
+    if (display.body) copy.textContent = display.body; else copy.hidden = true;
     steps.hidden = false;
-    steps.innerHTML = scene.steps.map((step) => `<li>${esc(step)}</li>`).join('');
+    steps.innerHTML = display.steps.map((step) => `<li>${esc(step)}</li>`).join('');
   } else {
     copy.hidden = false;
-    copy.textContent = scene.body || '';
+    copy.textContent = display.body || '';
     steps.hidden = true;
     steps.innerHTML = '';
+  }
+
+  // Re-explain actions exist only inside an entitled lesson on the real
+  // backend — never on the teaser, the paywall or the offline demo.
+  const row = $('reexplainRow');
+  if (row) {
+    row.hidden = !state.activeLessonId || Boolean(state.demo);
+    const reset = $('reexplainReset');
+    if (reset) reset.hidden = !state.reexplain;
+    if (state.reexplain) {
+      $('sheetNote').textContent = 'AI re-explained — same verified facts, different wording.';
+    }
   }
 
   // The canvas always paints: the scene's diagram when it has one, the mood
@@ -871,8 +906,86 @@ function renderScene() {
 function stepScene(delta) {
   if (!state.scenes.length) return;
   stopSpeaking();
+  state.reexplain = null;
   state.sceneIndex = Math.max(0, Math.min(state.scenes.length - 1, state.sceneIndex + delta));
   renderScene();
+}
+
+// ── AI explainers (re-explain + doubt solver) ───────────────────────────────
+/** Re-explain the current scene: same verified facts, learner-chosen angle. */
+async function onReexplain(mode) {
+  if (!state.activeLessonId) return;
+  const buttons = Array.from(document.querySelectorAll('.reexplain-row .rx'));
+  buttons.forEach((button) => { button.disabled = true; });
+  try {
+    const result = await call('reexplainScene', {
+      lessonId: state.activeLessonId,
+      sceneIndex: state.sceneIndex,
+      mode,
+    });
+    state.reexplain = { ...result, mode };
+    renderScene();
+  } catch (error) {
+    toast(friendlyError(error));
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+function resetReexplain() {
+  state.reexplain = null;
+  renderScene();
+}
+
+/** Doubt solver: any question, answered as a 3-scene mini lesson. */
+async function solveDoubt() {
+  const input = $('doubtQuestion');
+  const status = $('doubtStatus');
+  const button = $('doubtButton');
+  const question = String(input.value || '').trim();
+  if (question.length < 8) {
+    status.textContent = 'Type the doubt in a few words — a topic, a formula, or "why does X happen?".';
+    input.focus();
+    return;
+  }
+  if (!state.user) {
+    state.pendingDoubt = question;
+    openAuth('Sign in free to use the doubt solver — 3 doubts a day, and answers are cached for everyone asking the same thing.');
+    return;
+  }
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = 'Thinking…';
+  status.textContent = '';
+  try {
+    const result = await call('solveDoubt', { question });
+    openDoubtResult(result);
+  } catch (error) {
+    status.textContent = friendlyError(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+}
+
+/** Render the mini lesson in the same player the catalogue uses. */
+function openDoubtResult(result) {
+  closeSheet();
+  state.reexplain = null;
+  state.scenes = result.scenes || [];
+  state.sceneIndex = 0;
+  state.activeLessonId = '';
+  showSheet(result.title || 'Your doubt, explained');
+  $('paywall').hidden = true;
+  $('practice').hidden = true;
+  $('sheetNote').textContent = 'AI-generated explainer — double-check with your textbook. Not the human-checked catalogue.';
+  renderScene();
+  const status = $('doubtStatus');
+  if (status) {
+    status.textContent = result.cached
+      ? 'From the answered cache — instant, and free for everyone asking the same thing.'
+      : 'Fresh answer — now cached, so the next student asking this gets it instantly.';
+  }
 }
 
 // ── narration (browser speech, preview quality) ─────────────────────────────
@@ -894,6 +1007,7 @@ function cycleSpeechRate() {
 
 function stopSpeaking() {
   state.speaking = false;
+  state.speechSession = (state.speechSession || 0) + 1;
   const button = $('sheetPlay');
   if (button) button.textContent = '▶';
   try {
@@ -902,7 +1016,7 @@ function stopSpeaking() {
 }
 
 function speakScene() {
-  const scene = state.scenes[state.sceneIndex];
+  const scene = sceneForDisplay();
   if (!scene || !window.speechSynthesis) {
     toast('Your browser cannot read this aloud. The captions are on screen.');
     return;
@@ -915,21 +1029,35 @@ function speakScene() {
     .filter(Boolean).join('. ').trim();
   if (!text) return;
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = SPEECH_RATES[state.speechRateIndex] || 1;
-  utterance.lang = 'en-IN';
-  const voices = window.speechSynthesis.getVoices() || [];
-  const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
-  if (indian) utterance.voice = indian;
-
-  utterance.onend = () => {
-    state.speaking = false;
-    const button = $('sheetPlay');
-    if (button) button.textContent = '▶';
+  // Speak sentence by sentence with a short pause between sentences. One flat
+  // utterance reads like a robot; sentence cadence with room to breathe reads
+  // like a person explaining something (owner: "no expression").
+  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  const session = (state.speechSession || 0) + 1;
+  state.speechSession = session;
+  const speakNext = (i) => {
+    if (session !== state.speechSession) return;
+    if (i >= sentences.length) {
+      state.speaking = false;
+      const button = $('sheetPlay');
+      if (button) button.textContent = '▶';
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(sentences[i].trim());
+    utterance.rate = SPEECH_RATES[Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1] || 1;
+    utterance.lang = 'en-IN';
+    const voices = window.speechSynthesis.getVoices() || [];
+    const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
+    if (indian) utterance.voice = indian;
+    utterance.onend = () => {
+      if (session !== state.speechSession) return;
+      setTimeout(() => speakNext(i + 1), 140);
+    };
+    window.speechSynthesis.speak(utterance);
   };
   state.speaking = true;
   $('sheetPlay').textContent = '❚❚';
-  window.speechSynthesis.speak(utterance);
+  speakNext(0);
 }
 
 // ── auth ────────────────────────────────────────────────────────────────────
@@ -984,6 +1112,11 @@ async function submitSignIn(event) {
         const lessonId = state.pendingLessonId;
         state.pendingLessonId = null;
         openLesson(lessonId);
+      } else if (state.pendingDoubt) {
+        const question = state.pendingDoubt;
+        state.pendingDoubt = '';
+        $('doubtQuestion').value = question;
+        solveDoubt();
       }
       return;
     }
@@ -1002,6 +1135,11 @@ async function submitSignIn(event) {
       const lessonId = state.pendingLessonId;
       state.pendingLessonId = null;
       openLesson(lessonId);
+    } else if (state.pendingDoubt) {
+      const question = state.pendingDoubt;
+      state.pendingDoubt = '';
+      $('doubtQuestion').value = question;
+      solveDoubt();
     }
   } catch (error) {
     $('authError').textContent = authErrorCopy(error);
@@ -1705,16 +1843,26 @@ async function refreshRevisionButton() {
 function renderAuthState() {
   const button = $('authButton');
   const who = $('whoLabel');
+  const account = $('accountLink');
   if (state.user) {
     button.textContent = 'Sign out';
     button.onclick = signOut;
+    // Signed-in chrome: quiet sign-out, email + credits + Account visible.
+    button.classList.remove('btn-primary');
+    button.classList.add('btn-ghost');
+    if (account) account.hidden = false;
     who.hidden = false;
     who.textContent = state.user.email || 'Signed in';
   } else {
     button.textContent = 'Sign in';
     button.onclick = () => openAuth();
+    // Signed-out chrome: one loud CTA, no Account door (owner report: the two
+    // states used to look identical).
+    button.classList.add('btn-primary');
+    button.classList.remove('btn-ghost');
     const revise = $('reviseButton');
     if (revise) revise.hidden = true;
+    if (account) account.hidden = true;
     who.hidden = true;
     who.textContent = '';
     renderCreditPill();
@@ -1723,6 +1871,10 @@ function renderAuthState() {
 
 function boot() {
   preloadMoodArt();
+  if (state.demo) {
+    const doubt = $('doubt');
+    if (doubt) doubt.hidden = true;
+  }
   renderFilters();
   renderPlans();
   startHero();

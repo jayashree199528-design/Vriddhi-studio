@@ -136,3 +136,13 @@ The storyboard provider is used by both the direct `generateAnimatedLesson` call
 ## 8. Verify before you trust the numbers
 
 Prices were checked from public pricing pages on 25 Sep / 27 Oct / 15 Oct / Nov–Dec 2026 and are recorded in the audit. Before any pricing decision: re-read Gemini, Google TTS, Groq and Razorpay price pages (they change quarterly); treat provider consoles as authoritative over blog posts; and re-run `functions/providers/models.js` presets against what you see. All INR figures assume ₹88/US$1.
+
+## 9. Becoming staff and generating lessons yourself (owner runbook)
+
+The AI generation tools are the internal factory — students never see them. To use them on production:
+
+1. **Create your staff login.** Open `https://vriddhi-studio.web.app/staff-login.html` → *Create an account* → sign up with your Gmail and a password (Firebase Email auth).
+2. **Give that account the owner role.** Firebase console → Firestore Database → *Start collection* `allowedUsers` → document ID = **your UID** (Firebase console → Authentication → Users → copy the UID) → field `role` (string) = `owner`. Only a document here grants any internal access; `owner` unlocks everything below.
+3. **Generate.** Sign in at `admin.html` (owner console) → the AI agent panel → enqueue a job for a curriculum topic (`storyboard` and/or `mcqs`). The agent drafts through the Gemini→Groq→DeepSeek→OpenAI chain, machine-checks the result, and shows it as *done* in the same panel — press **Apply** to turn the draft into an internal lesson draft.
+4. **Review and publish.** Open the lesson in the Content Studio (`studio.html`), read it like a professor, fix what you want, then publish to the catalogue (the publish gate is off for B2C; the automated checks run regardless).
+5. The 7-step builder (`staff-login.html` → lesson builder) remains the manual authoring path with its own *Animate with AI* button per draft.
