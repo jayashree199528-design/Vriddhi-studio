@@ -345,7 +345,7 @@ function renderFilters() {
   const el = $('filters');
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
-    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${JSON.stringify(value)})">${esc(program)}</button>`;
+    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
   }).join('');
 }
 
@@ -473,7 +473,7 @@ function renderCatalogue() {
   body.innerHTML = `<div class="cards">${visible.map((lesson) => {
     const owned = unlocked.has(lesson.id);
     return `
-    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${JSON.stringify(lesson.id)})">
+    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
@@ -1341,7 +1341,7 @@ function renderPractice() {
         ${question.options.map((option, optionIndex) => `
           <button class="opt" type="button"
             aria-pressed="${state.answers[question.id] === optionIndex}"
-            onclick="chooseAnswer(${JSON.stringify(question.id)}, ${optionIndex})">
+            onclick="chooseAnswer(${esc(JSON.stringify(question.id))}, ${optionIndex})">
             <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
             <span>${esc(option)}</span>
           </button>`).join('')}
@@ -1492,7 +1492,7 @@ function renderRevision() {
         ${item.question.options.map((option, optionIndex) => `
           <button class="opt" type="button"
             aria-pressed="${state.answers[item.question.id] === optionIndex}"
-            onclick="chooseAnswer(${JSON.stringify(item.question.id)}, ${optionIndex})">
+            onclick="chooseAnswer(${esc(JSON.stringify(item.question.id))}, ${optionIndex})">
             <span class="key">${String.fromCharCode(65 + optionIndex)}</span>
             <span>${esc(option)}</span>
           </button>`).join('')}

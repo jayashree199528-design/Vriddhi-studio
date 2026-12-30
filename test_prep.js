@@ -719,6 +719,7 @@ const tests = [
   testPreviewParamForcesDemoOnAProductionHost,
   testProductionHostStaysLiveWithoutTheParam,
   testPreviewParamMustBeExactlyOne,
+  testEveryRenderedInlineHandlerIsParseableLikeABrowserWould,
 ];
 
 async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
@@ -898,6 +899,67 @@ async function testPreviewParamMustBeExactlyOne() {
   const harness = createHarness({ hostname: 'vriddhi-studio.web.app', search: '?preview=0' });
   await flush();
   assert.equal(harness.window.VriddhiPrep.previewOverride(), false, 'preview=0 is not a demo request');
+}
+
+/**
+ * Parse inline handlers the way a real browser does. A handler built as
+ * onclick="openLesson("id")" silently compiles as just `openLesson(` — the
+ * exact bug that made every lesson card unclickable in production (reported
+ * from a real browser as prep.html:1 SyntaxError: Unexpected end of input)
+ * while every logic-level test stayed green. Decode the attribute exactly like
+ * HTML does, then require the handler source to be parseable JavaScript.
+ */
+function decodeHtmlAttribute(value) {
+  return String(value)
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+function assertInlineHandlersParse(html, label) {
+  const handlers = [...String(html).matchAll(/onclick="([^"]*)"/g)].map((match) => match[1]);
+  assert.ok(handlers.length > 0, `${label}: expected at least one inline handler to check`);
+  for (const raw of handlers) {
+    const source = decodeHtmlAttribute(raw);
+    let error = null;
+    try {
+      new Function(source);
+    } catch (caught) {
+      error = caught;
+    }
+    assert.ok(!error, `${label}: inline handler "${raw}" is broken JavaScript once the browser parses the attribute (${error && error.message})`);
+  }
+}
+
+async function testEveryRenderedInlineHandlerIsParseableLikeABrowserWould() {
+  const practice = {
+    allowed: true,
+    questions: [{ id: 'q1', question: 'What does &x give?', options: ['Value', 'Address', 'Copy', 'Size'] }],
+    mastery: { mastery: 0, total: 0, secure: 0 },
+  };
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [
+      { id: 'l1', topic: 'Pointers', subject: 'Problem Solving through C Programming', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: teaserScenes },
+      { id: 'l2', topic: 'Matrices', subject: 'Engineering Mathematics - I', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: teaserScenes },
+    ],
+    practiceResponse: practice,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+
+  assertInlineHandlersParse(harness.document.getElementById('catalogueBody').innerHTML, 'catalogue cards');
+  assertInlineHandlersParse(harness.document.getElementById('filters').innerHTML, 'programme chips');
+
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+  assertInlineHandlersParse(harness.document.getElementById('filters').innerHTML, 'programme chips after filtering');
+
+  await prep.loadPractice('l1');
+  await flush();
+  assertInlineHandlersParse(harness.document.getElementById('practiceBody').innerHTML, 'practice options');
 }
 
 (async () => {
