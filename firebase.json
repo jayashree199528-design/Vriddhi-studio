@@ -36,6 +36,24 @@
     ],
     "headers": [
       {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=60, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "max-age=60, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "**",
         "headers": [
           {

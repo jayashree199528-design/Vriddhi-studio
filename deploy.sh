@@ -207,8 +207,17 @@ done
 
 # Firebase serves index.html at "/" instead of honouring the hosting rewrite,
 # so a regression here would silently put every student on the staff login.
-root_body="$(curl -s --max-time 15 "$BASE/" || true)"
-if printf '%s' "$root_body" | grep -q './prep.html' && ! printf '%s' "$root_body" | grep -qi 'internal lesson workspace'; then
+# The release only just went out and edge caches can lag a few seconds, so
+# retry before declaring failure — propagation lag is not a regression.
+root_ok=0
+for attempt in 1 2 3 4; do
+  root_body="$(curl -s --max-time 15 "$BASE/" || true)"
+  if printf '%s' "$root_body" | grep -q './prep.html' && ! printf '%s' "$root_body" | grep -qi 'internal lesson workspace'; then
+    root_ok=1; break
+  fi
+  [ "$attempt" = 4 ] || sleep 10
+done
+if [ "$root_ok" = 1 ]; then
   ok "/ redirects to the student portal"
 else
   fail "/ is not the student portal; index.html must redirect to prep.html (staff login lives at staff-login.html)"
