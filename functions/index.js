@@ -235,6 +235,7 @@ exports.createPlanOrder = b2c.createPlanOrder;
 exports.razorpayWebhook = b2c.razorpayWebhook;
 exports.createAccessCodes = b2c.createAccessCodes;
 exports.saveLearnerProfile = b2c.saveLearnerProfile;
+exports.getMyProfile = b2c.getMyProfile;
 exports.reexplainScene = explain.reexplainScene;
 exports.solveDoubt = explain.solveDoubt;
 const translate = require('./translate');

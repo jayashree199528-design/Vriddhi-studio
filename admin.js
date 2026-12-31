@@ -267,13 +267,15 @@
   function downloadLeadsCsv() {
     const profiles = Array.isArray(state.leads) ? state.leads : [];
     if (!profiles.length) return;
-    const header = ['email', 'phone', 'programme', 'college', 'branch', 'semester', 'joined', 'uid'];
+    const header = ['email', 'name', 'phone', 'programme', 'degree', 'college', 'branch', 'semester', 'joined', 'uid'];
     const lines = [header.join(',')];
     for (const lead of profiles) {
       lines.push([
         csvCell(lead.email),
+        csvCell(lead.name),
         csvCell(String(lead.phone || '').replace(/[^0-9]/g, '')),
         csvCell(lead.programme),
+        csvCell(lead.degree),
         csvCell(lead.college),
         csvCell(lead.branch),
         csvCell(lead.semester || ''),

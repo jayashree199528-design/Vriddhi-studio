@@ -820,14 +820,19 @@
       </div>
       <div id="profileFields" hidden>
         <div class="field">
+          <label for="authName">Full name</label>
+          <input id="authName" type="text" maxlength="80" autocomplete="name" placeholder="As on your college ID">
+        </div>
+        <div class="field">
           <label for="authProgramme">Programme</label>
-          <select id="authProgramme">
+          <select id="authProgramme" onchange="syncBranchField()">
             <option value="">Select (optional)</option>
-            <option>B.E. / B.Tech</option>
-            <option>B.Com</option>
-            <option>B.Sc</option>
-            <option>BBA</option>
-            <option>BA</option>
+            <option value="B.E.">B.E.</option>
+            <option value="B.Tech">B.Tech</option>
+            <option value="B.Com">B.Com</option>
+            <option value="B.Sc">B.Sc</option>
+            <option value="BBA">BBA</option>
+            <option value="BA">BA</option>
           </select>
         </div>
         <div class="field">
@@ -842,6 +847,14 @@
           <div class="field">
             <label for="authBranch">Branch</label>
             <input id="authBranch" type="text" maxlength="80" placeholder="e.g. CSE">
+            <select id="authBranchSelect" hidden>
+              <option value="">Select your branch</option>
+              <option value="CSE">CSE — Computer Science</option>
+              <option value="ECE">ECE — Electronics &amp; Communication</option>
+              <option value="EEE">EEE — Electrical &amp; Electronics</option>
+              <option value="MECH">MECH — Mechanical</option>
+              <option value="CIVIL">CIVIL — Civil</option>
+            </select>
           </div>
           <div class="field">
             <label for="authSemester">Semester</label>

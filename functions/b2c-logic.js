@@ -80,6 +80,7 @@ const UNLIMITED_FREE_EMAILS = [
 // shelf scopes to this at signup (owner request: a CSE student never browses
 // B.Com lessons).
 const LEARNER_PROGRAMMES = ['B.E. / B.Tech', 'B.Com', 'B.Sc', 'BBA', 'BA'];
+const ENGINEERING_DEGREES = ['B.E.', 'B.Tech'];
 
 /** True when an account's verified email is on the unlimited-free list. */
 function isUnlimitedFreeEmail(email) {
@@ -513,6 +514,12 @@ function normalizeLearnerProfile(input) {
   if (programme && !LEARNER_PROGRAMMES.includes(programme)) {
     throw new Error('Choose a programme from the list (e.g. B.E. / B.Tech).');
   }
+  // Engineering is one programme with two degrees: B.E. and B.Tech. The degree is
+  // kept separately; the programme stays the catalogue value 'B.E. / B.Tech'.
+  const degree = text(input?.degree, 10);
+  if (degree && !ENGINEERING_DEGREES.includes(degree)) throw new Error('Choose B.E. or B.Tech.');
+  const name = text(input?.name, 80);
+  if (!name || name.length < 2) throw new Error('Name is required.');
   const college = text(input?.college, 140);
   if (!college || college.length < 3) throw new Error('College name is required.');
   const branch = text(input?.branch, 80);
@@ -521,7 +528,7 @@ function normalizeLearnerProfile(input) {
   if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
     throw new Error('Semester must be a number from 1 to 8.');
   }
-  return { phone: `+91${phone}`, programme, college, branch, semester };
+  return { phone: `+91${phone}`, name, programme, degree, college, branch, semester };
 }
 
 function clampNumber(value, min, max, fallback) {
@@ -779,4 +786,5 @@ module.exports = {
   isUnlimitedFreeEmail,
   UNLIMITED_FREE_EMAILS,
   LEARNER_PROGRAMMES,
+  ENGINEERING_DEGREES,
 };

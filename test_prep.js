@@ -78,6 +78,7 @@ function createHarness({
   fetchImpl = null,
   voices = [],
   catalogPlans = null,
+  learnerProfile = null,
 } = {}) {
   const elements = new Map();
   const calls = [];
@@ -123,6 +124,7 @@ function createHarness({
       };
     },
     getLesson: () => lessonResult || { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'T', previewScenes: [] } },
+    getMyProfile: () => ({ profile: learnerProfile }),
     getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
     createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
     redeemAccessCode: () => ({ ok: true, planId: 'subject_pass', planName: 'Subject Pass' }),
@@ -804,6 +806,7 @@ const tests = [
   testSyllabusRegistryPicksTheLearnersBranch,
   testBranchChipsScopeTheShelfToOneBranch,
   testProfileCompletionBannersDialogsAndScopes,
+  testSignInRestoresTheSavedProfileBranchAndSemester,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -902,26 +905,33 @@ async function testSignupCapturesTheLeadProfileAndValidatesIt() {
   toggleAuthMode();
   assert.equal(harness.document.getElementById('profileFields').hidden, false, 'sign-up shows the lead-capture fields');
 
-  // Missing mobile: validation speaks the learner's language, no account, no call.
+  // Missing name: the name is required before anything else.
   const submitSignIn = harness.sandbox.submitSignIn || harness.window.submitSignIn;
+  await submitSignIn({ preventDefault() {} });
+  assert.match(harness.document.getElementById('authError').textContent, /full name/i);
+
+  // Missing mobile: validation speaks the learner's language, no account, no call.
+  harness.document.getElementById('authName').value = 'Asha Rao';
   await submitSignIn({ preventDefault() {} });
   assert.match(harness.document.getElementById('authError').textContent, /mobile/i);
 
   // Complete form: account created, profile captured through the callable.
   harness.document.getElementById('authEmail').value = 'new.student@example.com';
   harness.document.getElementById('authPassword').value = 'secret1';
-  harness.document.getElementById('authProgramme').value = 'B.E. / B.Tech';
+  harness.document.getElementById('authProgramme').value = 'B.Tech';
   harness.document.getElementById('authPhone').value = '98450 12345';
   harness.document.getElementById('authCollege').value = 'RV College of Engineering';
-  harness.document.getElementById('authBranch').value = 'CSE';
+  harness.document.getElementById('authBranchSelect').value = 'CSE';
   harness.document.getElementById('authSemester').value = '3';
   await submitSignIn({ preventDefault() {} });
   const profileCall = harness.calls.find((c) => c.name === 'saveLearnerProfile');
   assert.ok(profileCall, 'the lead reaches the backend through the callable');
   assert.equal(profileCall.data.phone, '+919845012345');
+  assert.equal(profileCall.data.name, 'Asha Rao');
   assert.equal(profileCall.data.college, 'RV College of Engineering');
   assert.equal(profileCall.data.branch, 'CSE');
-  assert.equal(profileCall.data.programme, 'B.E. / B.Tech', 'the programme is captured (programme scoping)');
+  assert.equal(profileCall.data.programme, 'B.E. / B.Tech', 'B.Tech is the catalogue programme (programme scoping)');
+  assert.equal(profileCall.data.degree, 'B.Tech', 'the degree is kept separately');
   assert.equal(profileCall.data.semester, 3);
   assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false, 'the dialog closes on success');
   assert.match(harness.document.getElementById('toast').textContent, /You're in as new\.student@example\.com/, 'sign-in success is impossible to miss');
@@ -1046,13 +1056,25 @@ async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
 }
 
 async function testSemesterSelectIsSentToTheBackendFilter() {
-  const harness = createHarness();
+  // The semester narrows the branch already on the page (same filter the profile
+  // uses), so no listCatalog request carries a semester. A server-side semester
+  // filter left the other semesters empty and showed them as "In production".
+  const catalogue = [
+    { id: 's2', topic: 'Binary Trees', subject: 'Data Structures', program: 'B.E. / B.Tech', branch: 'CSE', semester: '2', summary: 's', freePreview: true },
+    { id: 's3', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue });
   await flush();
   harness.window.VriddhiPrep.setSemester('3');
   await flush();
   const listCalls = harness.calls.filter((call) => call.name === 'listCatalog');
-  const listCall = listCalls[listCalls.length - 1];
-  assert.equal(listCall.data.semester, '3', 'semester must reach listCatalog, not be echoed and ignored');
+  assert.ok(listCalls.length > 0);
+  for (const call of listCalls) assert.equal(call.data.semester, undefined, 'no semester is sent to listCatalog');
+  assert.equal(harness.window.VriddhiPrep.state.semester, '3');
+  const body = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(body.includes('Pointers'), 'the chosen semester shows');
+  assert.ok(!body.includes('Binary Trees'), 'other semesters are hidden, not shown as production');
+  assert.ok(!body.includes('In production'), 'no production rows for the chosen semester');
 }
 
 async function testPurchaseDialogReplacesBrowserPrompts() {
@@ -1932,10 +1954,11 @@ async function testProfileCompletionBannersDialogsAndScopes() {
   assert.equal(harness.document.getElementById('profileFields').hidden, false, 'the profile fields show');
 
   // Completing the form (demo mode: no backend call) scopes the shelf.
-  harness.document.getElementById('authProgramme').value = 'B.E. / B.Tech';
+  harness.document.getElementById('authName').value = 'Asha Rao';
+  harness.document.getElementById('authProgramme').value = 'B.E.';
   harness.document.getElementById('authPhone').value = '9845012345';
   harness.document.getElementById('authCollege').value = 'RV College of Engineering';
-  harness.document.getElementById('authBranch').value = 'CSE';
+  harness.document.getElementById('authBranchSelect').value = 'CSE';
   harness.document.getElementById('authSemester').value = '1';
   const submitSignIn = harness.sandbox.submitSignIn || harness.window.submitSignIn;
   await submitSignIn({ preventDefault() {} });
@@ -1952,6 +1975,31 @@ async function testProfileCompletionBannersDialogsAndScopes() {
   const anon = createHarness({ catalogue: [] });
   await flush();
   assert.equal(anon.document.getElementById('profileBanner').hidden, true, 'no banner when signed out');
+}
+
+async function testSignInRestoresTheSavedProfileBranchAndSemester() {
+  // Owner report: a CSE, Semester 2 learner saw every branch and the wrong
+  // semester after sign-in. The saved profile must scope the shelf on every
+  // sign-in, not only at signup, and the semester must filter client-side.
+  const harness = createHarness({
+    user: { uid: 'u2' },
+    learnerProfile: { name: 'Asha Rao', programme: 'B.E. / B.Tech', degree: 'B.E.', college: 'RVCE', branch: 'CSE', semester: 2 },
+    catalogue: [
+      { id: 'c2', topic: 'Binary Trees', subject: 'Data Structures', program: 'B.E. / B.Tech', branch: 'CSE', semester: '2', summary: 's', freePreview: true },
+    ],
+    repeatCatalogue: true,
+  });
+  await flush();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  assert.equal(prep.state.myBranchKey, 'CSE', 'the saved branch drives the shelf');
+  assert.equal(prep.state.semester, '2', 'the saved semester is selected');
+  const listCalls = harness.calls.filter((c) => c.name === 'listCatalog');
+  assert.ok(listCalls.length > 0);
+  for (const call of listCalls) assert.equal(call.data.semester, undefined, 'no server-side semester filter');
+  assert.ok(listCalls.some((c) => c.data.branch === 'CSE'), 'the branch reaches listCatalog');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('Your branch'), 'the branch is locked to the profile');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Binary Trees'), 'the semester-2 CSE lesson shows');
 }
 
 async function testMobileFieldClampsToTenDigits() {
