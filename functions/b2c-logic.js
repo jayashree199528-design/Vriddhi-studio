@@ -272,7 +272,10 @@ function lessonScope(lesson) {
     // Derive the semester from the module name when it is not stored
     // explicitly, using the same parser as toCatalogEntry, so the access
     // decision and the published entry can never disagree about it.
-    semester: (text(source.semester, 40) || semesterFrom(source.module, source.moduleName)).toLowerCase(),
+    // An explicit empty semester means "no semester" (placement aptitude). It
+    // must not be read back from the module label, where "Module 1" would
+    // otherwise file the lesson under semester 1.
+    semester: (source.semester === '' ? '' : (text(source.semester, 40) || semesterFrom(source.module, source.moduleName))).toLowerCase(),
     module: text(source.module, 180).toLowerCase(),
     published: source.status === 'published',
     freePreview: Boolean(source.freePreview),
@@ -485,7 +488,8 @@ function toCatalogEntry(lesson, { now = Date.now(), version = 1, requireReview =
     branch: text(source.branch, 140),
     subject: text(source.subject, 180),
     module: text(source.module, 180),
-    semester: semesterFrom(source.module, source.semester),
+    // Explicitly no semester (placement aptitude): see the note in the lesson view.
+    semester: source.semester === '' ? '' : semesterFrom(source.module, source.semester),
     topic: text(source.topic, 180),
     summary: buildSummary(scenes),
     sceneCount: scenes.length,

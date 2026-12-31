@@ -29,6 +29,34 @@ curator-candidate`, and faculty must review the pack before a class uses it.
 The bridging supplement (`bca-foundations-application-computing`, no semester) is
 left out. Scope and evidence: `docs/BCA-CONTENT-SCOPE.md`.
 
+## B.Com, BBA, B.Sc and placement aptitude (curator-authored candidates)
+
+These four packs come from the companion repo's commerce, science and aptitude
+data. They are converted by `tools/convert-companion-packs.js` (usage is in its
+header). Each pack is `candidate`, has no course codes, and needs faculty review
+before a class uses it.
+
+| Pack | Courses | Modules | Subtopics (lessons) | Semesters |
+| --- | --- | --- | --- | --- |
+| `bcom-2026-seed.json` | 19 | 58 | 290 | 1–6 |
+| `bba-2026-seed.json` | 20 | 31 | 155 | 1–6 |
+| `bsc-2026-seed.json` | 8 | 40 | 200 | 1–4 (the source has no 5–6 B.Sc subjects) |
+| `aptitude-2026-seed.json` | 3 | 56 | 310 | none: applies to every programme |
+
+Mapping: each subject becomes a course, each topic a module, and each subtopic a
+lesson. The companion sources explain each topic in one markdown piece rather than
+one per subtopic, so each subtopic's brief is a run of whole sentences from that
+piece, in source order. Where the topic has a "###" section per subtopic, that
+section is used instead. Where a brief is thin, the source only has short formula
+labels. The mapping is reported by the converter. Aptitude has its own per-subtopic
+briefs, and the B.Com/BBA/B.Sc subjects that are shared between programmes are
+written once per programme, so their lesson ids stay unique.
+
+Aptitude is shown as its own shelf beside the programme chips, and every
+programme's learners can open it. It is not a degree and is never offered at
+signup. Aptitude lessons have no semester, so the semester selector does not show
+them.
+
 ## Detailed VTU layer (ECE, EEE, ME, CV)
 
 For these four branches, semesters 3–7 core courses and labs come from the companion

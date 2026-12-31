@@ -810,6 +810,7 @@ const tests = [
   testCseSemesterOneShowsNoOtherBranchLessons,
   testAnonymousVisitorGetsOneFreeTeaserPerDevice,
   testBcaIsAProgrammeOfItsOwn,
+  testAptitudeShelfIsOpenToEveryProgramme,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2074,6 +2075,30 @@ async function testBcaIsAProgrammeOfItsOwn() {
   assert.equal(listCall.data.program, 'BCA', 'the BCA chip asks for the BCA programme');
   assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('>BCA<'), 'the BCA chip is offered');
+}
+
+async function testAptitudeShelfIsOpenToEveryProgramme() {
+  // Placement aptitude is a shelf beside the programme chips, reachable from a
+  // scoped B.Com learner's shelf, and never offered as a degree at signup.
+  const catalogue = [
+    { id: 'apt1', topic: 'Percentages', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', branch: null, semester: '', module: 'Module 1 · Percentages', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.applyProfileProgramme({ programme: 'B.Com' });
+  await flush();
+  const chips = harness.document.getElementById('filters').innerHTML;
+  assert.ok(chips.includes('Placement Aptitude'), 'a scoped learner sees the aptitude shelf');
+  assert.ok(chips.includes('>B.Com<'), 'their own programme chip is still there');
+  prep.setFilter('Placement Aptitude');
+  await flush();
+  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
+  assert.equal(listCall.data.program, 'Placement Aptitude', 'the aptitude shelf asks for the aptitude programme value');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('Open to every programme'),
+    'the aptitude shelf says it is open to every programme');
+  const signup = fs.readFileSync(path.join(__dirname, 'prep.html'), 'utf8');
+  assert.ok(!/<option value="Placement Aptitude"/.test(signup), 'aptitude is not offered as a degree at signup');
 }
 
 async function testMobileFieldClampsToTenDigits() {

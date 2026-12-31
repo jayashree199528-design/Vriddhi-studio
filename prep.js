@@ -541,6 +541,9 @@ function friendlyError(error) {
 
 // ── catalogue ───────────────────────────────────────────────────────────────
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
+// Placement aptitude applies to every programme, so it is a shelf of its own
+// beside the programme chips. It is not a programme: signup never offers it.
+const APTITUDE_SHELF = 'Placement Aptitude';
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 // Engineering is one programme with five branches. Their lessons share module
 // titles and differ only in the course code, so the shelf must pick one branch
@@ -666,18 +669,22 @@ function renderBranchChips() {
 
 function renderFilters() {
   const el = $('filters');
+  const aptitudeChip = `<button class="chip" type="button" aria-pressed="${state.filter === APTITUDE_SHELF}" title="Quantitative, reasoning and verbal aptitude. Open to every programme." onclick="setFilter(${esc(JSON.stringify(APTITUDE_SHELF))})">${esc(APTITUDE_SHELF)}</button>`;
   // Programme scoping (owner request): a student mapped to a programme at
   // signup sees only their programme — other programmes' chips are hidden.
+  // Placement aptitude stays reachable from the scoped shelf.
   if (state.myProgramme && PROGRAMS.includes(state.myProgramme)) {
-    el.innerHTML = `<button class="chip" type="button" aria-pressed="true" title="Your programme, captured at signup">${esc(state.myProgramme)}</button>`
-      + '<span class="scope-note">Showing your programme only</span>'
-      + (state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
+    const onAptitude = state.filter === APTITUDE_SHELF;
+    el.innerHTML = `<button class="chip" type="button" aria-pressed="${!onAptitude}" title="Your programme, captured at signup" onclick="setFilter(${esc(JSON.stringify(state.myProgramme))})">${esc(state.myProgramme)}</button>`
+      + aptitudeChip
+      + `<span class="scope-note">${onAptitude ? 'Open to every programme' : 'Showing your programme only'}</span>`
+      + (!onAptitude && state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
     return;
   }
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
     return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
-  }).join('') + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
+  }).join('') + aptitudeChip + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
 }
 
 /**

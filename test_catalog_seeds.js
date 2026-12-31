@@ -52,7 +52,7 @@ test('every imported subtopic across all packs has exactly one catalog lesson', 
   const lessons = seedDocs.flatMap(({ doc }) => doc.lessons || []);
   // CSE 1,035 + ECE 1,030 + EEE 1,030 + ME 1,055 + CV 1,055 (detailed VTU layer for sem 3–7)
   // + BCA 440 (curator-candidate study pack, 22 courses × 5 modules × 4 subtopics).
-  assert.equal(subtopicCount, 5645, 'the six imported packs contain 5,645 subtopics');
+  assert.equal(subtopicCount, 6600, 'the ten imported packs contain 6,600 subtopics');
   assert.equal(lessons.length, subtopicCount, 'one lesson per subtopic, no gaps or duplicates');
   assert.equal(new Set(lessons.map((lesson) => lesson.id)).size, lessons.length, 'lesson ids are unique');
   assert.deepEqual(
@@ -101,10 +101,16 @@ test('every generated lesson passes the real publish and practice validators', (
     if (entry.semester) {
       assert.equal(String(entry.semester), String(lesson.semester), `${lesson.id}: semester matches module label`);
     }
-    // The course code in brackets is optional: the BCA pack has none.
-    const parsed = /^Semester\s+(\d{1,2})\s*·\s*Module\s+(\d{1,2})\s*·\s*(.+?)(?:\s*\(([^)]+)\))?$/.exec(lesson.module);
+    // Courses with a semester are labelled "Semester N · Module M · title".
+    // Placement aptitude has no semester: its label is "Module M · title" and
+    // its lesson semester is empty, so the storefront shows it on every shelf.
+    const parsed = /^(?:Semester\s+(\d{1,2})\s*·\s*)?Module\s+(\d{1,2})\s*·\s*(.+?)(?:\s*\(([^)]+)\))?$/.exec(lesson.module);
     assert.ok(parsed, `${lesson.id}: module label must parse for the storefront drill-down`);
-    assert.equal(parsed[1], String(lesson.semester), `${lesson.id}: label semester`);
+    if (lesson.semester) {
+      assert.equal(parsed[1], String(lesson.semester), `${lesson.id}: label semester`);
+    } else {
+      assert.equal(parsed[1], undefined, `${lesson.id}: a lesson without a semester has no semester in its label`);
+    }
     assert.equal(parsed[4] || null, lesson.sourceTopic.courseCode || null, `${lesson.id}: label course code`);
   }
 });

@@ -300,6 +300,20 @@ test('semester is parsed out of free-text module names', () => {
   assert.equal(semesterFrom('', 'Sem 5'), '5');
 });
 
+test('a lesson with an explicitly empty semester stays unsemestered (placement aptitude)', () => {
+  // Aptitude module labels read "Module 1 · …". Without the explicit-empty rule
+  // the parser would file them under semester 1. Uses a real generated lesson.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'seed', 'apt-2026-lessons.json'), 'utf8'));
+  const lesson = seed.lessons[0];
+  assert.equal(lesson.semester, '');
+  assert.match(lesson.module, /^Module 1 ·/);
+  const entry = toCatalogEntry(lesson, { requireReview: false });
+  assert.equal(entry.semester, '');
+  assert.equal(semesterFrom('Module 1 · Number System'), '1', 'the label parser itself is unchanged');
+});
+
 test('duration formatting is human, not raw seconds', () => {
   assert.equal(formatDuration(45), '45s');
   assert.equal(formatDuration(252), '4m 12s');
