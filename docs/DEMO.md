@@ -15,22 +15,40 @@ use it to check content from any machine before publishing.
 
 ## Putting reviewed lessons on the live site
 
-Once lessons exist in `content/seed/` (currently the two CSE Semester 1
-lessons), publish them to the real Firestore catalogue:
+`content/seed/` holds the owner-approved Semester 1 lessons
+(`cse-sem1-lessons.json`) plus five generated branch catalogs —
+`{cse,ece,eee,me,cv}-2026-lessons.json` — built from the imported 2026 packs by
+`node tools/build-catalog-seeds.js`. Together they cover all 5,635 subtopics
+across CSE, ECE, EEE, MECH and CIVIL, 8 semesters each.
 
-```bash
+```powershell
 # 1. Firebase console → Project settings → Service accounts →
 #    "Generate new private key" → save the JSON anywhere OUTSIDE this repo.
-# 2. Dry run first (writes nothing):
-node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json
-# 3. Publish:
-node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json --write
+# 2. Dry run everything (writes nothing, validates all 5,635 lessons):
+node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all
+# 3. Publish a branch at a time after subject review:
+node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all --branch=CSE --write --approve-candidates
+# 4. Publish the remaining branches (outline-only modules need explicit sign-off):
+node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all --write --approve-candidates --allow-outline-only
 ```
+
+To publish only the original 26 owner-approved Semester 1 lessons, omit `--all`:
+
+```powershell
+node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --write
+```
+
+Useful filters for a staged rollout: `--semester=1`, `--limit=250`, and
+`--seed=content/seed/cse-2026-lessons.json` (repeatable).
 
 The tool validates every lesson through the same code as the server publish
 path (`toCatalogEntry` + `normalizeQuestions`), then writes `prepCatalog/{id}`
 and `practiceQuestions/{id}`. It is idempotent — each run bumps the version.
-Never commit the key; if one leaks, delete it in the console.
+Generated lessons are `status: "candidate"` with `sourceQuality` set to
+`detailed` or `outline-only`: `--write` refuses to publish candidates until
+`--approve-candidates` is passed, and outline-only modules (whose imported
+source has no verified formulas or worked values) require `--allow-outline-only`
+as well. Never commit the key; if one leaks, delete it in the console.
 
 ## The local demo server
 
