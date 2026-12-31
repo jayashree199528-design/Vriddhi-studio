@@ -106,12 +106,20 @@ function createHarness({
     addEventListener: () => {},
   };
 
+  // Realistic pagination: the FIRST call carries a next-page cursor, later
+  // calls return the (already complete) catalogue with no cursor — otherwise
+  // the drill-down's auto-loader would loop forever against the stub.
+  let catalogueCalls = 0;
   const responses = {
-    listCatalog: () => ({
-      lessons: catalogue,
-      nextCursor: catalogue.length ? 'cursor-2' : null,
-      ...(catalogPlans ? { plans: catalogPlans } : {}),
-    }),
+    listCatalog: () => {
+      catalogueCalls += 1;
+      const more = catalogue.length && catalogueCalls === 1;
+      return {
+        lessons: more ? catalogue : [],
+        nextCursor: more ? 'cursor-2' : null,
+        ...(catalogPlans ? { plans: catalogPlans } : {}),
+      };
+    },
     getLesson: () => lessonResult || { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'T', previewScenes: [] } },
     getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
     createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
@@ -234,8 +242,11 @@ async function testCatalogueRendersOnBoot() {
   assert.ok(html.includes('Price elasticity'), 'lesson must appear');
   assert.ok(html.includes('Ohm’s law'), 'second lesson must appear');
   assert.equal(api.state.lessons.length, 2);
-  assert.equal(api.state.cursor, 'cursor-2', 'a next-page cursor must be kept');
-  assert.equal(document.getElementById('moreButton').hidden, false, 'load more must be offered');
+  // The drill-down auto-loads every page (owner report: a paginated tree
+  // stopped mid-way and modules looked missing), so no cursor remains.
+  assert.equal(api.state.cursor, null, 'the browse tree loads the full catalogue');
+  assert.equal(document.getElementById('moreButton').hidden, true, 'load more is retired for the browse view');
+  assert.ok(calls.filter((call) => call.name === 'listCatalog').length >= 2, 'the auto-loader followed the cursor');
 }
 
 async function testCatalogueCardShowsWhatIsInside() {
@@ -785,6 +796,9 @@ const tests = [
   testUnlimitedFreeAccountsSeeAnUnlimitedState,
   testSignedInHeroDiffersAndContinuesTheLastLesson,
   testCatalogueDrillsDownSemesterModuleTopicSubtopic,
+  testSyllabusSkeletonShowsEverySemesterWithProductionRows,
+  testProgrammeScopingFiltersTheShelfToOneProgramme,
+  testPaidLearnersLoseTheLoudPlansButton,
 ];
 
 const autoScenes = [
@@ -890,6 +904,7 @@ async function testSignupCapturesTheLeadProfileAndValidatesIt() {
   // Complete form: account created, profile captured through the callable.
   harness.document.getElementById('authEmail').value = 'new.student@example.com';
   harness.document.getElementById('authPassword').value = 'secret1';
+  harness.document.getElementById('authProgramme').value = 'B.E. / B.Tech';
   harness.document.getElementById('authPhone').value = '98450 12345';
   harness.document.getElementById('authCollege').value = 'RV College of Engineering';
   harness.document.getElementById('authBranch').value = 'CSE';
@@ -900,6 +915,7 @@ async function testSignupCapturesTheLeadProfileAndValidatesIt() {
   assert.equal(profileCall.data.phone, '+919845012345');
   assert.equal(profileCall.data.college, 'RV College of Engineering');
   assert.equal(profileCall.data.branch, 'CSE');
+  assert.equal(profileCall.data.programme, 'B.E. / B.Tech', 'the programme is captured (programme scoping)');
   assert.equal(profileCall.data.semester, 3);
   assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), false, 'the dialog closes on success');
   assert.match(harness.document.getElementById('toast').textContent, /You're in as new\.student@example\.com/, 'sign-in success is impossible to miss');
@@ -1680,5 +1696,119 @@ async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
   prep.clearFind();
   html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('semester-head'), 'clearing the search restores the drill-down');
+}
+
+async function testSyllabusSkeletonShowsEverySemesterWithProductionRows() {
+  // Owner request: "complete the CSE all 6 sem". The drill-down merges the
+  // CSE 2026 syllabus skeleton: courses still being produced appear as honest
+  // "In production" rows, and semesters without published lessons appear
+  // collapsed — the structure is visible before every lesson is authored.
+  const harness = createHarness({
+    catalogue: [{
+      id: 'c1', topic: 'Pointers and arrays', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1',
+      module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true, sceneCount: 3,
+      subtopics: ['A pointer is an address'],
+    }],
+  });
+  harness.window.VRIDDHI_SYLLABUS = {
+    programme: 'B.E. / B.Tech',
+    semesters: [
+      { semester: 1, courses: [
+        { code: 'CSE-BCSE104', name: 'Problem Solving through C Programming', modules: [{ title: 'Pointers', subtopics: 3 }] },
+        { code: 'CSE-BPHY102', name: 'Applied Engineering Physics', modules: [{ title: 'Quantum Mechanics', subtopics: 5 }] },
+      ] },
+      { semester: 2, courses: [
+        { code: 'CSE-BMAT201', name: 'Engineering Mathematics - II', modules: [{ title: 'ODEs', subtopics: 5 }] },
+      ] },
+    ],
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+
+  assert.ok(html.includes('Applied Engineering Physics'), 'a sem-1 course without lessons shows as a production row');
+  assert.ok(html.includes('In production'), 'the production badge is shown');
+  assert.ok(html.includes('>Semester 2<'), 'a semester with no published lessons still appears');
+  assert.ok(html.includes('in production'), 'its semester header says in production, not 0 lessons');
+  assert.ok(html.includes('CSE-BPHY102'), 'the course code shows on production rows');
+  assert.ok(html.includes('Engineering Mathematics - II'), 'sem-2 courses are listed');
+  // Published modules win: the C module row is expandable with its topic,
+  // production rows sit below real modules.
+  assert.ok(html.includes('Pointers and arrays'), 'the published lesson keeps its topic row');
+  assert.ok(html.indexOf('Pointers and arrays') < html.indexOf('Applied Engineering Physics'),
+    'production rows sort below published modules');
+  // Without the syllabus global the tree still renders (older cached page).
+  const bare = createHarness({ catalogue: [{ id: 'c1', topic: 'T', subject: 'S', program: 'P', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true }] });
+  bare.window.VRIDDHI_SYLLABUS = null;
+  await flush();
+  const bareHtml = bare.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(bareHtml.includes('Pointers'), 'no syllabus skeleton means the plain tree still works');
+}
+
+async function testProgrammeScopingFiltersTheShelfToOneProgramme() {
+  // Owner request: a B.Tech/BE CSE student should never browse B.Com lessons.
+  // Signup captures the programme; the shelf filters to it and the other
+  // programme chips disappear.
+  const harness = createHarness({
+    catalogue: [
+      { id: 'cse1', topic: 'Pointers', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1', summary: 's', freePreview: true },
+      { id: 'bcom1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', semester: '3', summary: 's', freePreview: true },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const catalogueCalls = () => harness.calls.filter((c) => c.name === 'listCatalog');
+
+  prep.applyProfileProgramme({ programme: 'B.E. / B.Tech' });
+  await flush();
+  const chips = harness.document.getElementById('filters').innerHTML;
+  assert.ok(chips.includes('B.E. / B.Tech'), 'their own programme chip shows');
+  assert.ok(!chips.includes('>B.Com<'), 'other programme chips are hidden');
+  assert.ok(!chips.includes('>All<'), 'the All chip is hidden too');
+  assert.ok(chips.includes('Showing your programme only'), 'the scoping is explained on the page');
+  assert.equal(harness.window.localStorage.getItem('vriddhiProgramme'), 'B.E. / B.Tech',
+    'the scoping is remembered across visits');
+  const last = catalogueCalls().slice(-1)[0];
+  assert.equal(last.data.program, 'B.E. / B.Tech', 'the request filters server-side to their programme');
+  assert.ok(!harness.document.getElementById('catalogueBody').innerHTML.includes('Elasticity'),
+    'the B.Com card is not on a CSE student\'s shelf');
+
+  // An unknown/garbage programme is ignored — the shelf stays open.
+  const lax = createHarness({ catalogue: [{ id: 'x1', topic: 'T', subject: 'S', program: 'B.Com', semester: '1', summary: 's', freePreview: true }] });
+  await flush();
+  lax.window.VriddhiPrep.applyProfileProgramme({ programme: 'PhD Quantum Alchemy' });
+  await flush();
+  assert.equal(lax.window.VriddhiPrep.state.myProgramme, '', 'a programme outside the chip list is ignored');
+}
+
+async function testPaidLearnersLoseTheLoudPlansButton() {
+  // Owner request: once a student takes a subscription, the Plans button
+  // leaves the main page — a small icon keeps the entry point instead.
+  const paid = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [{ id: 'l1', topic: 'T', subject: 'S', program: 'P', semester: '1', summary: 's', freePreview: true }],
+    entitlements: { planId: 'semester', planName: 'Semester', active: true, validUntil: Date.now() + 86400000, daysRemaining: 30, monthlyLessonLimit: null, unlockedLessonIds: [], plans: [] },
+  });
+  await flush();
+  const prep = paid.window.VriddhiPrep;
+  await prep.refreshEntitlement();
+  assert.equal(paid.document.getElementById('planButton').hidden, true, 'the loud Plans button is hidden for a subscriber');
+  assert.equal(paid.document.getElementById('planIcon').hidden, false, 'a small plan icon replaces it');
+  assert.ok(paid.document.getElementById('planIcon').title.includes('Semester'), 'the icon names their plan');
+  assert.equal(paid.document.getElementById('heroPlansBtn').hidden, true, 'the hero See plans button hides too');
+
+  const free = createHarness({
+    user: { uid: 'u2' },
+    catalogue: [],
+    entitlements: { planId: 'free', planName: 'Free', active: false, monthlyLessonLimit: 3, usedThisMonth: 1, unlockedLessonIds: [], plans: [] },
+  });
+  await flush();
+  await free.window.VriddhiPrep.refreshEntitlement();
+  assert.equal(free.document.getElementById('planButton').hidden, false, 'free learners keep the Plans button (conversion path)');
+  assert.equal(free.document.getElementById('planIcon').hidden, true, 'the icon stays hidden for free learners');
+
+  const anon = createHarness({ catalogue: [] });
+  await flush();
+  assert.equal(anon.document.getElementById('planButton').hidden, false, 'signed-out visitors keep the Plans button');
 }
 

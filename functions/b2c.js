@@ -1297,6 +1297,7 @@ exports.listLearnerProfiles = callable(async request => {
       uid: doc.id,
       email: text(data.email, 200),
       phone: text(data.phone, 20),
+      programme: text(data.programme, 40),
       college: text(data.college, 180),
       branch: text(data.branch, 120),
       semester: Number(data.semester) || 0,
