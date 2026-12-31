@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerate syllabus-cse-2026.js from content/external/cse-2026-seed.json.
+"""Regenerate syllabus-2026.js from content/external/*-2026-seed.json.
 
-The storefront's drill-down merges this skeleton so every CSE semester shows
-its courses (even ones still in production). Run from the repo root:
+The storefront's drill-down merges these skeletons so every branch shows its
+full syllabus (courses still in production render as "In production" rows).
+Run from the repo root:
     python3 tools/make-syllabus-digest.py
 """
 import json
@@ -13,38 +14,49 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "content", "external", "cse-2026-seed.json")
-OUT = os.path.join(ROOT, "syllabus-cse-2026.js")
+TRACKS = [
+    ("cse-2026-seed.json", "CSE"),
+    ("ece-2026-seed.json", "ECE"),
+    ("eee-2026-seed.json", "EEE"),
+    ("me-2026-seed.json", "MECH"),
+    ("cv-2026-seed.json", "CIVIL"),
+]
 
-with open(SRC, encoding="utf-8") as handle:
-    seed = json.load(handle)
-
-semesters = {}
-for course in seed["semesters"]:
-    semesters.setdefault(course["semester"], []).append({
-        "code": course["courseCode"],
-        "name": course["name"],
-        "modules": [
-            {"title": module["title"], "subtopics": len(module.get("subtopics", []))}
-            for module in course["modules"]
+registry = {}
+for filename, key in TRACKS:
+    path = os.path.join(ROOT, "content", "external", filename)
+    with open(path, encoding="utf-8") as handle:
+        seed = json.load(handle)
+    semesters = {}
+    for course in seed["semesters"]:
+        semesters.setdefault(course["semester"], []).append({
+            "code": course["courseCode"],
+            "name": course["name"],
+            "modules": [
+                {"title": module["title"], "subtopics": len(module.get("subtopics", []))}
+                for module in course["modules"]
+            ],
+        })
+    registry[key] = {
+        "programme": "B.E. / B.Tech",
+        "branch": key,
+        "note": ("Syllabus skeleton from the engineering content pack. Courses without "
+                 "published lessons yet are in production; lessons ship as they pass "
+                 "human review."),
+        "semesters": [
+            {"semester": number, "courses": semesters[number]}
+            for number in sorted(semesters)
         ],
-    })
+    }
 
-digest = {
-    "programme": "B.E. / B.Tech",
-    "note": ("B.E./B.Tech CSE 2026 syllabus skeleton from the engineering content pack. "
-             "Courses without published lessons yet are marked in production; lessons "
-             "ship as they pass human review."),
-    "semesters": [
-        {"semester": number, "courses": semesters[number]}
-        for number in sorted(semesters)
-    ],
-}
+out = os.path.join(ROOT, "syllabus-2026.js")
+with open(out, "w", encoding="utf-8") as handle:
+    handle.write("/* Generated from content/external/*-2026-seed.json — the B.E./B.Tech syllabus\n"
+                 "   skeletons for every branch (8 semesters each). Regenerate with\n"
+                 "   tools/make-syllabus-digest.py if the packs change. */\n")
+    handle.write("window.VRIDDHI_SYLLABI = " + json.dumps(registry, ensure_ascii=False) + ";\n")
 
-with open(OUT, "w", encoding="utf-8") as handle:
-    handle.write("/* Generated from content/external/cse-2026-seed.json — the CSE 2026 syllabus skeleton "
-                 "(8 semesters). Regenerate with tools/make-syllabus-digest.py if the pack changes. */\n")
-    handle.write("window.VRIDDHI_SYLLABUS = " + json.dumps(digest, ensure_ascii=False) + ";\n")
-
-print(f"wrote {OUT}: {len(digest['semesters'])} semesters, "
-      f"{sum(len(s['courses']) for s in digest['semesters'])} courses")
+courses = sum(len(s["semesters"]) for s in [registry[k] for k in registry])
+print(f"wrote {out}: {len(registry)} branches, "
+      f"{sum(len(t['semesters']) for t in registry.values())} semester blocks, "
+      f"{sum(len(c['courses']) for t in registry.values() for c in t['semesters'])} courses")

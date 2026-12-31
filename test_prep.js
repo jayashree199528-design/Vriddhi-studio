@@ -799,6 +799,9 @@ const tests = [
   testSyllabusSkeletonShowsEverySemesterWithProductionRows,
   testProgrammeScopingFiltersTheShelfToOneProgramme,
   testPaidLearnersLoseTheLoudPlansButton,
+  testSyllabusRegistryPicksTheLearnersBranch,
+  testProfileCompletionBannersDialogsAndScopes,
+  testMobileFieldClampsToTenDigits,
 ];
 
 const autoScenes = [
@@ -1810,5 +1813,102 @@ async function testPaidLearnersLoseTheLoudPlansButton() {
   const anon = createHarness({ catalogue: [] });
   await flush();
   assert.equal(anon.document.getElementById('planButton').hidden, false, 'signed-out visitors keep the Plans button');
+}
+
+async function testSyllabusRegistryPicksTheLearnersBranch() {
+  // Owner: "why are ECE EEE MECH CIVIL not uploaded?" — all five branch
+  // skeletons now ship in one registry; the learner's branch picks the track.
+  const harness = createHarness({
+    catalogue: [{
+      id: 'c1', topic: 'Pointers and arrays', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1',
+      module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true, sceneCount: 3,
+      subtopics: ['A pointer is an address'],
+    }],
+  });
+  harness.window.VRIDDHI_SYLLABI = {
+    CSE: { programme: 'B.E. / B.Tech', branch: 'CSE', semesters: [{ semester: 1, courses: [{ code: 'CSE-BPHY102', name: 'CSE Physics', modules: [] }] }] },
+    ECE: { programme: 'B.E. / B.Tech', branch: 'ECE', semesters: [{ semester: 1, courses: [{ code: 'ECE-BMAT101', name: 'ECE Maths', modules: [] }, { code: 'ECE-BEC303', name: 'Signals & Systems', modules: [] }] }] },
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+
+  let html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('CSE Physics'), 'the default track is CSE');
+
+  prep.state.myBranchKey = 'ECE';
+  prep.renderCatalogue();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Signals &amp; Systems'), 'an ECE learner sees the ECE skeleton (escaped & in HTML)');
+  assert.ok(html.includes('ECE-BEC303'), 'the ECE course code shows');
+  assert.ok(html.includes('Pointers and arrays'), 'published lessons still render for any branch');
+}
+
+async function testProfileCompletionBannersDialogsAndScopes() {
+  // Owner complaint: the page looked identical before and after sign-in.
+  // Google sign-ins never captured a programme, so the shelf never scoped.
+  // The signed-in-only banner + completion dialog fix both.
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [
+      { id: 'cse1', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', semester: '1', summary: 's', freePreview: true },
+      { id: 'bcom1', topic: 'Elasticity', subject: 'Micro', program: 'B.Com', semester: '3', summary: 's', freePreview: true },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+
+  assert.equal(harness.document.getElementById('profileBanner').hidden, false,
+    'a signed-in learner without a profile sees the personalise banner');
+  assert.ok(harness.window.localStorage.getItem('vriddhiProfileDone') === null);
+
+  prep.dismissProfileBanner();
+  assert.equal(harness.document.getElementById('profileBanner').hidden, true, 'Not now dismisses it');
+  assert.equal(harness.window.localStorage.getItem('vriddhiProfileDone'), '1', 'the dismissal is remembered');
+  harness.window.localStorage.setItem('vriddhiProfileDone', '');
+
+  prep.renderProfileBanner();
+  assert.equal(harness.document.getElementById('profileBanner').hidden, false);
+  prep.openProfileDialog();
+  const dialog = harness.document.getElementById('authDialog');
+  assert.ok(dialog.classList.contains('open'), 'the auth dialog opens as the completion form');
+  assert.ok(harness.document.getElementById('authTitle').textContent.includes('Complete your profile'));
+  assert.equal(harness.document.getElementById('authEmailField').hidden, true, 'email is hidden in profile mode');
+  assert.equal(harness.document.getElementById('authPasswordField').hidden, true, 'password is hidden in profile mode');
+  assert.equal(harness.document.getElementById('authSocialBlock').hidden, true, 'the Google button is hidden in profile mode');
+  assert.equal(harness.document.getElementById('profileFields').hidden, false, 'the profile fields show');
+
+  // Completing the form (demo mode: no backend call) scopes the shelf.
+  harness.document.getElementById('authProgramme').value = 'B.E. / B.Tech';
+  harness.document.getElementById('authPhone').value = '9845012345';
+  harness.document.getElementById('authCollege').value = 'RV College of Engineering';
+  harness.document.getElementById('authBranch').value = 'CSE';
+  harness.document.getElementById('authSemester').value = '1';
+  const submitSignIn = harness.sandbox.submitSignIn || harness.window.submitSignIn;
+  await submitSignIn({ preventDefault() {} });
+  await flush();
+  assert.ok(harness.window.localStorage.getItem('vriddhiProfileDone') === '1', 'completion is remembered');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('Showing your programme only'),
+    'the shelf scoped to the chosen programme');
+  assert.ok(!harness.document.getElementById('catalogueBody').innerHTML.includes('Elasticity'),
+    'the B.Com card is gone from a scoped shelf');
+  assert.equal(prep.state.myBranchKey, 'CSE', 'the branch key drives the syllabus track');
+  assert.equal(harness.document.getElementById('profileBanner').hidden, true, 'the banner retires once scoped');
+
+  // A signed-out visitor never sees the banner.
+  const anon = createHarness({ catalogue: [] });
+  await flush();
+  assert.equal(anon.document.getElementById('profileBanner').hidden, true, 'no banner when signed out');
+}
+
+async function testMobileFieldClampsToTenDigits() {
+  // Owner request: the mobile field only accepts 10 digits — no letters, no
+  // +91 prefix, no over-paste.
+  const prep = createHarness().window.VriddhiPrep;
+  assert.equal(prep.clampPhoneInput('98450 12345'), '9845012345');
+  assert.equal(prep.clampPhoneInput('+91 9845012345'), '9845012345', 'a +91 country code is dropped, not swallowed');
+  assert.equal(prep.clampPhoneInput('98abc450123'), '98450123');
+  assert.equal(prep.clampPhoneInput('123456789012345'), '1234567890');
+  assert.equal(prep.clampPhoneInput(''), '');
+  assert.equal(prep.clampPhoneInput(null), '');
 }
 
