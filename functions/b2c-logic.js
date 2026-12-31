@@ -506,9 +506,12 @@ function normalizeLearnerProfile(input) {
   if (!/^[6-9]\d{9}$/.test(phone)) {
     throw new Error('Enter a valid 10-digit Indian mobile number.');
   }
+  // Programme is optional: Google sign-ins and pre-existing accounts have no
+  // programme, and an account must never be blocked over scoping metadata.
+  // A PRESENT but unknown programme is rejected (typo protection).
   const programme = text(input?.programme, 40);
-  if (!LEARNER_PROGRAMMES.includes(programme)) {
-    throw new Error('Programme is required (e.g. B.E. / B.Tech).');
+  if (programme && !LEARNER_PROGRAMMES.includes(programme)) {
+    throw new Error('Choose a programme from the list (e.g. B.E. / B.Tech).');
   }
   const college = text(input?.college, 140);
   if (!college || college.length < 3) throw new Error('College name is required.');

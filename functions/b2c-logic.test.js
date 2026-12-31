@@ -516,10 +516,15 @@ test('normalizeLearnerProfile rejects invalid numbers and empty fields', () => {
   assert.throws(() => normalizeLearnerProfile({ ...base, branch: '' }), /Branch/);
   assert.throws(() => normalizeLearnerProfile({ ...base, semester: 9 }), /Semester/);
   assert.throws(() => normalizeLearnerProfile({ ...base, semester: 'x' }), /Semester/);
-  // Programme scoping (owner request): the programme is required and must be
-  // one the storefront actually shows as a chip.
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 1 }), /Programme/);
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', programme: 'PhD Quantum Alchemy', college: 'RVCE', branch: 'CSE', semester: 1 }), /Programme/);
+  // Programme scoping (owner request): optional but validated when present —
+  // an account must never be blocked over scoping metadata (Google sign-ins,
+  // pre-scoping accounts), while a typo'd programme cannot slip through.
+  assert.equal(
+    normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 1 }).programme,
+    '',
+    'a missing programme is accepted, not a blocker',
+  );
+  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', programme: 'PhD Quantum Alchemy', college: 'RVCE', branch: 'CSE', semester: 1 }), /programme from the list/);
   assert.equal(normalizeLearnerProfile({ phone: '9845012345', programme: 'BBA', college: 'RVCE', branch: 'CSE', semester: 1 }).programme, 'BBA');
 });
 

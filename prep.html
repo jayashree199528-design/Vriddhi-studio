@@ -262,6 +262,16 @@
     .subtopic-go { margin-left: auto; font-size: 11.5px; color: var(--forest); opacity: 0; }
     .subtopic:hover .subtopic-go { opacity: 1; }
     .chev { font-size: 12px; }
+    .module-production { border-style: dashed; background: transparent; }
+    .module-production .module-title { color: var(--muted); font-weight: 600; }
+    .tag.soon { background: var(--paper-deep); color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
+    .production-list { display: grid; gap: 4px; }
+    .production-topic { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); padding: 5px 6px; border-bottom: 1px dashed var(--line); }
+    .production-topic:last-child { border-bottom: 0; }
+    .semester-production .semester-head { background: var(--paper-deep); }
+    .scope-note { color: var(--muted); font-size: 12px; margin-left: 8px; }
+    .profile-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--forest-soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 13.5px; }
+    .profile-banner[hidden] { display: none; }
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
       padding: 18px; display: flex; flex-direction: column; gap: 10px; text-align: left;
@@ -568,6 +578,9 @@
       <span class="credit-pill" id="creditPill" hidden></span>
       <span class="demo-badge" id="demoBadge" hidden title="No real payments are taken in this preview">Demo</span>
       <button class="btn btn-ghost btn-sm" id="reviseButton" type="button" onclick="openRevision()" hidden>Revise</button>
+      <button class="btn btn-ghost btn-sm" id="planIcon" type="button" onclick="scrollToPlans()" hidden aria-label="Your plan" title="Your plan">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
+      </button>
       <button class="btn btn-ghost btn-sm" id="planButton" type="button" onclick="scrollToPlans()">Plans</button>
       <a class="btn btn-ghost btn-sm" id="accountLink" href="./account.html">Account</a>
       <button class="btn btn-primary btn-sm" id="authButton" type="button" onclick="openAuth()">Sign in</button>
@@ -588,7 +601,7 @@
         <div class="hero-cta">
           <button class="btn btn-primary" type="button" id="heroPrimaryCta" onclick="openFirstFreeLesson()">Watch a lesson now</button>
           <button class="btn" type="button" onclick="scrollToCatalogue()">Browse the lessons</button>
-          <button class="btn" type="button" onclick="scrollToPlans()">See plans</button>
+          <button class="btn" type="button" id="heroPlansBtn" onclick="scrollToPlans()">See plans</button>
         </div>
         <p class="hero-note" id="heroNote">Three free lessons every month. No card needed.</p>
       </div>
@@ -635,6 +648,11 @@
   <section class="block wrap" id="catalogue" aria-labelledby="catalogueHeading">
     <div class="section-head">
       <div>
+        <div class="profile-banner" id="profileBanner" hidden>
+          <span><b>Personalise your shelf.</b> Tell us your programme once — we hide every other branch.</span>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openProfileDialog()">Complete profile</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="dismissProfileBanner()">Not now</button>
+        </div>
         <h2 id="catalogueHeading">Find the concept you're stuck on</h2>
         <p>Every lesson here has passed internal review. Type a topic or pick your semester, then open one free.</p>
       </div>
@@ -784,24 +802,37 @@
     <div class="auth-main">
       <h2 id="authTitle">Sign in to keep your lessons</h2>
       <p class="auth-sub">Free accounts keep track of what you have already opened, and give you three new lessons every month.</p>
-      <button class="btn btn-google btn-block" type="button" id="googleSignIn" onclick="signInWithGoogle()">
+      <div id="authSocialBlock">
+            <button class="btn btn-google btn-block" type="button" id="googleSignIn" onclick="signInWithGoogle()">
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
         Continue with Google
       </button>
       <div class="auth-divider"><span>or continue with email</span></div>
+      </div>
       <form onsubmit="submitSignIn(event)">
-      <div class="field">
+      <div class="field" id="authEmailField">
         <label for="authEmail">Email</label>
         <input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com">
       </div>
-      <div class="field">
+      <div class="field" id="authPasswordField">
         <label for="authPassword">Password</label>
         <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
       </div>
       <div id="profileFields" hidden>
         <div class="field">
+          <label for="authProgramme">Programme</label>
+          <select id="authProgramme">
+            <option value="">Select (optional)</option>
+            <option>B.E. / B.Tech</option>
+            <option>B.Com</option>
+            <option>B.Sc</option>
+            <option>BBA</option>
+            <option>BA</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="authPhone">Mobile number</label>
-          <input id="authPhone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="10-digit mobile">
+          <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile">
         </div>
         <div class="field">
           <label for="authCollege">College name</label>
@@ -826,12 +857,14 @@
       <p class="error-text" id="authError" role="alert"></p>
       <button class="btn btn-primary btn-block" type="submit" id="authSubmit">Sign in</button>
     </form>
-      <p class="dialog-alt">
-        New here? <button class="btn btn-ghost btn-sm" type="button" id="authModeToggle" onclick="toggleAuthMode()" style="min-height:0;padding:0 4px;text-decoration:underline">Create an account</button>
-      </p>
-      <p class="dialog-alt" style="margin-bottom:0">
-        <button class="btn btn-ghost btn-sm" type="button" onclick="sendReset()" style="min-height:0;padding:0 4px;text-decoration:underline">Forgot your password?</button>
-      </p>
+      <div id="authAltBlocks">
+        <p class="dialog-alt">
+          New here? <button class="btn btn-ghost btn-sm" type="button" id="authModeToggle" onclick="toggleAuthMode()" style="min-height:0;padding:0 4px;text-decoration:underline">Create an account</button>
+        </p>
+        <p class="dialog-alt" style="margin-bottom:0">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="sendReset()" style="min-height:0;padding:0 4px;text-decoration:underline">Forgot your password?</button>
+        </p>
+      </div>
     </div>
   </div>
 </div>
@@ -927,6 +960,7 @@
 <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-functions-compat.js" defer></script>
 <script src="/lesson-visuals.js" defer></script>
 <script src="/firebase-config.js" defer></script>
+<script src="/syllabus-2026.js" defer></script>
 <script src="/prep.js" defer></script>
 </body>
 </html>

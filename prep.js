@@ -31,6 +31,9 @@ const state = {
   // The learner's own programme (captured at signup, owner request): when set,
   // the shelf filters to it and the other programme chips are hidden.
   myProgramme: '',
+  // Normalised branch (CSE/ECE/EEE/MECH/CIVIL) — picks which syllabus
+  // skeleton the drill-down merges (owner: every branch, not just CSE).
+  myBranchKey: '',
   filter: '',
   semester: '',
   // True once the learner picks a semester by hand; before that, the semester
@@ -538,6 +541,92 @@ function friendlyError(error) {
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'B.E. / B.Tech'];
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
+/**
+ * Map a free-text branch ("CSE", "cse", "Computer Science", "ECE", "Mechanical")
+ * onto a syllabus track key. Empty when nothing matches — the CSE skeleton is
+ * the default because it is the branch with live lessons.
+ */
+function normalizeBranchKey(branch) {
+  const value = String(branch || '').toUpperCase().replace(/[^A-Z ]/g, ' ').trim();
+  if (!value) return '';
+  if (/^CSE\b|^CS\b|COMPUTER/.test(value)) return 'CSE';
+  if (/^ECE\b|ELECTRONICS/.test(value) && !/ELECTRICAL/.test(value)) return 'ECE';
+  if (/^EEE\b|^EE\b|ELECTRICAL/.test(value)) return 'EEE';
+  if (/^MECH\b|^ME\b|MECHANICAL/.test(value)) return 'MECH';
+  if (/^CIVIL\b|^CV\b|CIVIL/.test(value)) return 'CIVIL';
+  return '';
+}
+
+/**
+ * Digits only, max 10 (owner request: the mobile field cannot be mistyped
+ * with stray characters or an over-long number).
+ */
+function clampPhoneInput(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+  return digits.slice(0, 10);
+}
+
+// ── profile completion (signed-in learners without a captured profile) ──────
+/**
+ * Google sign-in skips the lead-capture form, and accounts created before
+ * programme scoping existed have no programme on file — so their shelf looks
+ * exactly like the signed-out page (owner complaint). This banner is the
+ * signed-in-only element that fixes both: complete the profile once and the
+ * shelf scopes to their programme.
+ */
+function renderProfileBanner() {
+  const banner = $('profileBanner');
+  if (!banner) return;
+  let done = false;
+  try {
+    done = Boolean(window.localStorage && window.localStorage.getItem('vriddhiProfileDone'));
+  } catch (_) { /* private mode: show the banner for the session */ }
+  banner.hidden = !(state.user && !done && !state.myProgramme);
+}
+
+function markProfileComplete() {
+  try {
+    if (window.localStorage) window.localStorage.setItem('vriddhiProfileDone', '1');
+  } catch (_) { /* private mode */ }
+  renderProfileBanner();
+}
+
+function dismissProfileBanner() {
+  markProfileComplete();
+  toast('You can complete your profile anytime from Account.');
+}
+
+/** Reuse the auth dialog as a profile-completion form (email/password hidden). */
+function openProfileDialog() {
+  state.authMode = 'profile';
+  const title = $('authTitle');
+  if (title) title.textContent = 'Complete your profile';
+  const submit = $('authSubmit');
+  if (submit) submit.textContent = 'Save & personalise';
+  const hide = (id) => { const el = $(id); if (el) el.hidden = true; };
+  hide('authSocialBlock');
+  hide('authEmailField');
+  hide('authPasswordField');
+  hide('authAltBlocks');
+  const profile = $('profileFields');
+  if (profile) profile.hidden = false;
+  const error = $('authError');
+  if (error) error.textContent = '';
+  openAuth(undefined, true);
+}
+
+/** Restore the auth dialog to its default sign-in shape. */
+function resetAuthDialog() {
+  const show = (id) => { const el = $(id); if (el) el.hidden = false; };
+  show('authSocialBlock');
+  show('authEmailField');
+  show('authPasswordField');
+  show('authAltBlocks');
+  const error = $('authError');
+  if (error) error.textContent = '';
+}
+
 function renderFilters() {
   const el = $('filters');
   // Programme scoping (owner request): a student mapped to a programme at
@@ -559,7 +648,18 @@ function renderFilters() {
  */
 function applyProfileProgramme(profile) {
   const programme = String((profile && profile.programme) || '').trim();
-  if (!PROGRAMS.includes(programme)) return;
+  const branchKey = normalizeBranchKey(profile && profile.branch);
+  if (branchKey) {
+    state.myBranchKey = branchKey;
+    try {
+      if (window.localStorage) window.localStorage.setItem('vriddhiBranchKey', branchKey);
+    } catch (_) { /* private mode */ }
+  }
+  if (!PROGRAMS.includes(programme)) {
+    renderFilters();
+    renderCatalogue();
+    return;
+  }
   state.myProgramme = programme;
   try {
     if (window.localStorage) window.localStorage.setItem('vriddhiProgramme', programme);
@@ -832,7 +932,13 @@ function syllabusCourseCodes(publishedModules) {
 }
 
 function mergeSyllabusIntoTree(tree) {
-  const syllabus = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
+  // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
+  // CIVIL packs all ship); CSE is the default because it is what is live.
+  const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
+  const legacy = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
+  const syllabus = registry
+    ? (registry[state.myBranchKey || 'CSE'] || registry.CSE || null)
+    : legacy;
   const bySemester = new Map(tree.map((block) => [String(block.semester), block]));
   const merged = [...tree];
   if (!syllabus || !Array.isArray(syllabus.semesters)) return merged;
@@ -1710,10 +1816,21 @@ function persistAutoPlay() {
 }
 
 // ── auth ────────────────────────────────────────────────────────────────────
-function openAuth(message) {
+function openAuth(message, keepMode = false) {
+  if (state.authMode === 'profile' && !keepMode) {
+    state.authMode = 'signin';
+    resetAuthDialog();
+    const title = $('authTitle');
+    if (title) title.textContent = 'Sign in to keep your lessons';
+    const submit = $('authSubmit');
+    if (submit) submit.textContent = 'Sign in';
+    const profile = $('profileFields');
+    if (profile) profile.hidden = true;
+  }
   $('authDialog').classList.add('open');
   if (message) $('authError').textContent = message;
-  $('authEmail').focus();
+  const email = $('authEmail');
+  if (email && !$('authEmailField').hidden) email.focus();
 }
 
 function closeAuth() {
@@ -1722,7 +1839,12 @@ function closeAuth() {
 }
 
 function toggleAuthMode() {
-  state.authMode = state.authMode === 'signin' ? 'signup' : 'signin';
+  if (state.authMode === 'profile') {
+    resetAuthDialog();
+    state.authMode = 'signup';
+  } else {
+    state.authMode = state.authMode === 'signin' ? 'signup' : 'signin';
+  }
   const signup = state.authMode === 'signup';
   $('authTitle').textContent = signup ? 'Create your free account' : 'Sign in to keep your lessons';
   $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
@@ -1739,8 +1861,10 @@ function readProfileFields() {
   const digits = String($('authPhone').value || '').replace(/\D/g, '');
   const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
   if (phone.length !== 10) throw new Error('Enter your 10-digit mobile number — we use it only to help you pick a plan.');
-  const programme = String($('authProgramme') ? $('authProgramme').value : '').trim();
-  if (!PROGRAMS.includes(programme)) throw new Error('Pick your programme (e.g. B.E. / B.Tech).');
+  // Optional: a missing programme must never block an account (the profile
+  // banner nags until it is captured); an INVALID one is simply ignored.
+  const programmeRaw = String($('authProgramme') ? $('authProgramme').value : '').trim();
+  const programme = PROGRAMS.includes(programmeRaw) ? programmeRaw : '';
   const college = String($('authCollege').value || '').trim();
   if (college.length < 3) throw new Error('Add your college name so we can suggest the right plans.');
   const branch = String($('authBranch').value || '').trim();
@@ -1761,6 +1885,28 @@ async function submitSignIn(event) {
   button.textContent = state.authMode === 'signup' ? 'Creating…' : 'Signing in…';
 
   try {
+    if (state.authMode === 'profile') {
+      // Signed-in profile completion: save, scope the shelf, done.
+      const profile = readProfileFields();
+      if (!state.demo) {
+        try {
+          await call('saveLearnerProfile', profile);
+        } catch (_) { /* the profile can be captured later */ }
+      }
+      markProfileComplete();
+      applyProfileProgramme(profile);
+      applyProfileSemester(profile);
+      resetAuthDialog();
+      state.authMode = 'signin';
+      $('authTitle').textContent = 'Sign in to keep your lessons';
+      $('authSubmit').textContent = 'Sign in';
+      $('profileFields').hidden = true;
+      closeAuth();
+      toast(profile.programme
+        ? `Your shelf now shows ${profile.programme} lessons only.`
+        : 'Profile saved — welcome aboard.');
+      return;
+    }
     if (state.demo) {
       const endpoint = state.authMode === 'signup' ? '/api/demo/signup' : '/api/demo/signin';
       const response = await fetch(endpoint, {
@@ -2610,7 +2756,9 @@ function renderAuthState() {
     who.textContent = '';
     renderCreditPill();
     renderPlanEntries(null);
+    renderProfileBanner();
   }
+  renderProfileBanner();
 }
 
 function boot() {
@@ -2625,6 +2773,17 @@ function boot() {
       state.filter = remembered;
     }
   } catch (_) { /* private mode: no remembered scoping */ }
+  try {
+    const branch = window.localStorage ? window.localStorage.getItem('vriddhiBranchKey') : '';
+    if (branch) state.myBranchKey = branch;
+  } catch (_) { /* private mode */ }
+  const phoneInput = $('authPhone');
+  if (phoneInput) {
+    phoneInput.addEventListener('input', () => {
+      const clamped = clampPhoneInput(phoneInput.value);
+      if (clamped !== phoneInput.value) phoneInput.value = clamped;
+    });
+  }
   const autoButton = $('autoPlayToggle');
   if (autoButton) autoButton.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
   // Remembered lesson language (owner: five regional languages). Signed-out
@@ -2812,6 +2971,13 @@ window.VriddhiPrep = {
   applyProfileProgramme,
   renderPlanEntries,
   mergeSyllabusIntoTree,
+  normalizeBranchKey,
+  clampPhoneInput,
+  renderProfileBanner,
+  markProfileComplete,
+  dismissProfileBanner,
+  openProfileDialog,
+  resetAuthDialog,
   renderPassBanner,
   applyProfileSemester,
   renderSceneRoadmap,
