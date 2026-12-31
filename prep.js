@@ -726,8 +726,11 @@ async function restoreLearnerProfile() {
   const profile = data && data.profile;
   if (!profile || !profile.programme) return;
   const branchKey = normalizeBranchKey(profile.branch);
-  const changed = profile.programme !== state.myProgramme || (branchKey && branchKey !== state.myBranchKey);
-  if (changed) applyProfileProgramme(profile);
+  // Reload whenever the shelf on screen is not the saved profile's scope, not
+  // only when the stored values differ. A returning learner's remembered values
+  // can match while the lessons on screen were loaded unscoped.
+  const wanted = `${profile.programme}|${branchKey || ''}`;
+  if (wanted !== catalogueScope()) applyProfileProgramme(profile);
   if (profile.semester) applyProfileSemester(profile);
 }
 
@@ -887,11 +890,20 @@ function renderCatalogueInfo(count) {
   }
 }
 
+/** The programme and branch the shelf is scoped to right now. */
+function catalogueScope() {
+  return `${state.filter || ''}|${activeBranch() || ''}`;
+}
+
 async function loadCatalogue(reset = false) {
   const body = $('catalogueBody');
   if (reset) {
     body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>';
   }
+  // A response is only shown if the scope it was requested for is still the
+  // scope on screen. Otherwise a boot-time load (not yet scoped to the profile)
+  // could land after the profile load and put every branch back on the shelf.
+  const scope = catalogueScope();
   try {
     const data = await call('listCatalog', {
       limit: CATALOGUE_PAGE,
@@ -899,6 +911,7 @@ async function loadCatalogue(reset = false) {
       branch: activeBranch() || undefined,
       cursor: state.cursor || undefined,
     });
+    if (scope !== catalogueScope()) return;
     state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
     state.cursor = data.nextCursor;
     // Prices actually in force (owner overrides applied) ride along on every
@@ -915,6 +928,7 @@ async function loadCatalogue(reset = false) {
       await loadCatalogue(false);
     }
   } catch (error) {
+    if (scope !== catalogueScope()) return;
     body.innerHTML = `
       <div class="state">
         <strong>The catalogue could not load.</strong>
@@ -1123,10 +1137,24 @@ function renderCatalogueTree(lessons, unlocked) {
   }).join('');
 }
 
+/**
+ * Client-side guard, matching the server's filters: a lesson from another
+ * programme or branch never shows, even if it was loaded before the scope changed.
+ */
+function lessonInScope(lesson) {
+  if (state.filter && String(lesson.program || '') !== state.filter) return false;
+  const branch = activeBranch();
+  if (state.filter === BRANCH_PROGRAMME && branch) {
+    return String(lesson.branch || '').toUpperCase() === branch;
+  }
+  return true;
+}
+
 function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
+    && lessonInScope(lesson)
     && (!state.semester || String(lesson.semester) === state.semester));
   renderPassBanner();
 
@@ -1140,6 +1168,16 @@ function renderCatalogue() {
         </div>`;
       more.hidden = !state.cursor;
       return;
+    }
+    // No published lessons in scope, but the syllabus still lists this branch's
+    // courses: draw them as production rows rather than a bare "not published".
+    if (!state.query) {
+      const skeleton = renderCatalogueTree([], new Set());
+      if (skeleton) {
+        body.innerHTML = `<div class="tree">${skeleton}</div>`;
+        more.hidden = !state.cursor;
+        return;
+      }
     }
     body.innerHTML = `
       <div class="state">

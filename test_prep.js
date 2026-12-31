@@ -807,6 +807,7 @@ const tests = [
   testBranchChipsScopeTheShelfToOneBranch,
   testProfileCompletionBannersDialogsAndScopes,
   testSignInRestoresTheSavedProfileBranchAndSemester,
+  testCseSemesterOneShowsNoOtherBranchLessons,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2000,6 +2001,31 @@ async function testSignInRestoresTheSavedProfileBranchAndSemester() {
   assert.ok(listCalls.some((c) => c.data.branch === 'CSE'), 'the branch reaches listCatalog');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('Your branch'), 'the branch is locked to the profile');
   assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Binary Trees'), 'the semester-2 CSE lesson shows');
+}
+
+async function testCseSemesterOneShowsNoOtherBranchLessons() {
+  // Owner report: CSE, Semester 1 selected, yet other branches' Semester 1
+  // modules appeared. This server returns every branch's lesson whatever branch
+  // is asked for (what an unscoped or late response looks like), so the client
+  // must keep the CSE shelf to CSE lessons on its own.
+  const harness = createHarness({
+    user: { uid: 'u3' },
+    learnerProfile: { name: 'Asha Rao', programme: 'B.E. / B.Tech', degree: 'B.Tech', college: 'RVCE', branch: 'CSE', semester: 1 },
+    catalogue: [
+      { id: 'cse-s1', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 4 · Pointers (BCSE104)', summary: 's', freePreview: true },
+      { id: 'ece-s1', topic: 'Diodes', subject: 'Electronics', program: 'B.E. / B.Tech', branch: 'ECE', semester: '1', module: 'Semester 1 · Module 2 · Diodes (BECE101)', summary: 's', freePreview: true },
+      { id: 'mech-s1', topic: 'Engineering Mechanics Lab', subject: 'Mechanics', program: 'B.E. / B.Tech', branch: 'MECH', semester: '1', module: 'Semester 1 · Module 3 · Mechanics (MECH101)', summary: 's', freePreview: true },
+    ],
+    repeatCatalogue: true,
+  });
+  await flush();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  assert.equal(prep.state.semester, '1', 'Semester 1 is selected from the profile');
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Pointers'), 'the CSE Semester 1 lesson shows');
+  assert.ok(!html.includes('Diodes'), 'no ECE Semester 1 lesson');
+  assert.ok(!html.includes('Mechanics'), 'no MECH Semester 1 lesson');
 }
 
 async function testMobileFieldClampsToTenDigits() {
