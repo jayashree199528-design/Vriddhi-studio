@@ -6,10 +6,10 @@ const path = require('node:path');
 const appSource = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 const htmlSource = fs.readFileSync(path.join(__dirname, 'staff-login.html'), 'utf8');
 // Firebase serves index.html at "/" instead of honouring the hosting rewrite,
-// so the root page must itself send students to the portal (and never show
-// the staff login there).
+// so index.html is the public landing page itself. It must send visitors to the
+// portal with the sign-in dialog open, and never show the staff login there.
 const rootSource = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-assert.match(rootSource, /prep\.html/, 'the bare root (index.html) must redirect students to the portal');
+assert.match(rootSource, /prep\.html\?signin=1/, 'the landing page must send visitors to the portal sign-in');
 assert.doesNotMatch(rootSource, /internal lesson workspace/, 'the staff login must not be served at the root');
 
 function createElement() {
