@@ -4352,6 +4352,1023 @@
           "explanation": "The array name passes the address of element zero; the helper’s writes through that address are real — same trick as swap, no copy ever made."
         }
       ]
+    },
+    {
+      "id": "cse-bcse104-m5-t1",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 5 · Structures & File Handling (CSE-BCSE104)",
+      "topic": "Structures: grouping different types",
+      "summary": "A structure packs a name, an age and marks into ONE record — and the dot reads a field while the arrow reads through a pointer.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m5",
+        "moduleName": "Structures & File Handling",
+        "topicId": "m5-t1",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "One record for a whole student",
+          "body": "A student has a name (text), an age (whole number) and marks (a fraction). Five loose variables scatter one person across memory — a structure packs them into a single record with a name.",
+          "narration": "The final module opens with the idea that tames real programs. A student is not one number: a name made of letters, an age made of one whole number, marks made of a fraction. Three different types, one person. Scattering them across five loose variables works until it does not — a structure gives that person ONE name in your program, one record you can pass, copy and store. Exams open and close the course with this.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "name · age · marks",
+              "three types, one record",
+              "struct packs them"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "struct: a box with labelled compartments",
+          "body": "struct Student { char name[20]; int age; float marks; }; declares a new TYPE. struct Student s1; then builds one record. No memory is used until a variable is declared.",
+          "narration": "Read the declaration as a blueprint, not a building. struct Student with braces lists the compartments: twenty characters for the name, an int for the age, a float for the marks. That line creates a TYPE — no memory yet, just the shape. struct Student s1 is the moment the building is constructed and a real record exists. The exam loves this distinction: declaration defines, variable allocates.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "struct = the blueprint",
+              "members = compartments",
+              "variable = the building"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Members and the dot",
+          "body": "s.age reads a member, s.marks = 91.0 writes one. With the struct itself in hand, the dot connects record to field — s.age, never s->age.",
+          "narration": "Working with a record is one symbol: the dot. s dot age reads the age out. s dot marks equals ninety-one writes the marks in. The dot is the door between the record and its compartment — and it is the correct door exactly when you hold the record itself. Hold an address instead, and a different symbol takes over — that is the very next scene.",
+          "steps": [
+            "Declare: struct Student s",
+            "Fill: strcpy name, set age",
+            "Read: s.age",
+            "Update: s.marks = 91.0"
+          ],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "s.age reads",
+              "s.marks = writes",
+              "dot = the door"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Pass it: copy or address",
+          "body": "Passing s copies the WHOLE record (safe, costly). Passing &s hands the address: void bump(struct Student *p) { p->age += 1; } mutates the caller’s record. Dot for the variable, arrow for the pointer.",
+          "narration": "Module 4 taught you the two ways anything travels, and structures follow both. Pass s by value and the function gets a full photocopy of the record — every member — safe to work on, costly to carry. Pass ampersand s and the function holds the address: p arrow age adds one to the caller’s real record. And now the rule that scores the mark: dot when you hold the variable, arrow when you hold a pointer. p arrow age is literally star p dot age, written short.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "pass s → full copy",
+              "pass &s → mutation",
+              "dot vs arrow"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: one student record",
+          "body": "struct Student s = {\"Ananya\", 18, 88.5}; — s.name is \"Ananya\", s.age is 18. bump(&s) makes s.age 19 through p->age += 1. The caller sees the change.",
+          "narration": "One complete tour. Declare and initialise in one line: Ananya, eighteen, eighty-eight point five. Read s dot name — Ananya comes out. Call bump with ampersand s: inside, p arrow age plus equals one writes nineteen into the caller’s record. Back in main, s dot age is nineteen — no copy took the change to the grave. Record in hand, address to mutate, dot and arrow each in their place.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "{\"Ananya\", 18, 88.5}",
+              "bump(&s): age → 19",
+              "caller sees 19"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Arrow = star-dot, written short",
+          "body": "p->age is exactly (*p).age. When a paper asks which operator a pointer to a struct uses, answer: the arrow — and mention it expands to star-dot. Dot on a pointer is a compile error.",
+          "narration": "If you remember one thing, make it the expansion. p arrow age and star p dot age are the same sentence in two fonts. The arrow exists because star p dot age is clumsy and everyone writes the short form. So the one-mark question answers itself: hold the record, use the dot; hold the address, use the arrow — and the arrow is just star-dot wearing a suit.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "p->age ≡ (*p).age",
+              "record → dot",
+              "pointer → arrow"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "struct declares a type; a variable allocates. The dot reads and writes members on the record itself; &s plus the arrow mutates the caller’s copy. Arrow = star-dot. Next: two space-savers — unions and enums.",
+          "narration": "Carry this away: a structure is a blueprint until you declare a variable, the dot is its door, and passing the address lets a helper rearrange the caller’s furniture through the arrow. Say arrow equals star-dot and you sound like an engineer. Next up: the union that shares one whiteboard, and the enum that gives names to numbers.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "type ≠ variable",
+              "dot · arrow",
+              "arrow = (*p).field"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "Declaring struct Student { char name[20]; int age; float marks; };",
+          "options": [
+            "Allocates memory for one student",
+            "Defines a new type; no memory until a variable is declared",
+            "Creates an array of students",
+            "Is a compile error"
+          ],
+          "answerIndex": 1,
+          "explanation": "The struct definition is a blueprint; memory exists only once you declare a variable of that type."
+        },
+        {
+          "question": "With struct Student s;, you read the age as:",
+          "options": [
+            "s->age",
+            "s.age",
+            "age.s",
+            "*s.age"
+          ],
+          "answerIndex": 1,
+          "explanation": "When you hold the record itself, the dot connects it to a member — s.age."
+        },
+        {
+          "question": "Passing &s to a helper lets it:",
+          "options": [
+            "Work on a private copy only",
+            "Mutate the caller’s record through the arrow",
+            "Not access members at all",
+            "Automatically copy the record back"
+          ],
+          "answerIndex": 1,
+          "explanation": "The address lets the helper write through p->field into the caller’s real record — same mechanism as swap."
+        },
+        {
+          "question": "For struct Student *p pointing at a record, p->age means:",
+          "options": [
+            "p.age",
+            "(*p).age",
+            "&p.age",
+            "*(p.age)"
+          ],
+          "answerIndex": 1,
+          "explanation": "The arrow is shorthand for star-then-dot: follow the pointer, then take the member."
+        },
+        {
+          "question": "Passing a large struct by value:",
+          "options": [
+            "Is impossible in C",
+            "Copies every member into the function’s parameter",
+            "Passes it by reference automatically",
+            "Shares storage with the caller"
+          ],
+          "answerIndex": 1,
+          "explanation": "Call by value copies the whole record; pass a pointer when the copy would be wasteful or mutation is needed."
+        }
+      ]
+    },
+    {
+      "id": "cse-bcse104-m5-t2",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 5 · Structures & File Handling (CSE-BCSE104)",
+      "topic": "Unions and enumerated types",
+      "summary": "A union’s members share one overlapping storage — only the last writer wins — and an enum gives readable names to a fixed set of numbers.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m5",
+        "moduleName": "Structures & File Handling",
+        "topicId": "m5-t2",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Two space-savers",
+          "body": "A union lets several members SHARE one storage — only the most recently written member is meaningful. An enum names a finite set of integral values so code reads like English. Both are theory-paper regulars.",
+          "narration": "Two short topics today, both famous for one-mark questions. First, the union: a strange box where all members live in the SAME space, taking turns. Second, the enum: a way to give names to a small set of numbers so your program says PASS instead of one. Neither is difficult — each is one clean idea, stated exactly, worth easy marks.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "union: shared storage",
+              "enum: named numbers",
+              "easy marks, stated exactly"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "The union’s overlapping storage",
+          "body": "union Value { int i; float f; }; — i and f START at the same address. The union is as big as its largest member. Writing f overwrites i’s bytes: only the most recently written member is meaningful.",
+          "narration": "Picture a single whiteboard with two labels pinned to it. union Value holds an int i and a float f — and both names point at the SAME bytes. The union’s size is the largest member, not the sum. Write f, and its bytes land wherever i lived; read i now and you are reinterpreting a float’s bytes as an int — garbage, not an error. That is the whole idea: members share overlapping storage, and only the most recently written member is meaningful.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "one whiteboard, two labels",
+              "size = largest member",
+              "last writer wins"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The tag discipline",
+          "body": "Because nothing marks WHICH member is live, you track it yourself: write one member, record which in a tag, read only that member. A tagged union stores tag + value together.",
+          "narration": "Here is how real programs keep the whiteboard honest. Beat one: write exactly one member. Beat two: record which one — a small tag field, say zero for int and one for float. Beat three: on reading, check the tag first and read only that member. Package them together — a struct holding the tag beside the union — and you have a tagged union, the pattern behind every serious data format. Skip the tag and you are reading yesterday’s writing as today’s.",
+          "steps": [
+            "Write ONE member",
+            "Record which: set the tag",
+            "On read: check the tag",
+            "Read only that member"
+          ],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "write · tag · check · read",
+              "tag + value together",
+              "never trust the other"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "enum: names for numbers",
+          "body": "enum Status { FAIL, PASS, TOPPER }; gives FAIL=0, PASS=1, TOPPER=2 (counting from zero unless set). Readability for states — and raw ints from input must be validated before treated as an enum value.",
+          "narration": "The enum is the polite member of the family. enum Status lists three names, and C numbers them from zero: FAIL is zero, PASS is one, TOPPER is two — unless you assign your own values. Now the code can say if mark equals PASS instead of if mark equals one. One warning the exam rewards: a raw int typed by a user is NOT an enum value until you validate it — an input of seven is no Status at all.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "FAIL=0 · PASS=1 · TOPPER=2",
+              "states read like English",
+              "validate raw ints first"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: one storage, two views",
+          "body": "union Value v; v.i = 65; reading v.f is garbage — the bytes of 65 reinterpreted. v.f = 2.5; now v.i is garbage. With tag=INT set before v.i = 65, reading v.i returns 65 — honest.",
+          "narration": "Trace it with numbers. v dot i equals sixty-five writes an int’s bytes onto the whiteboard. Read v dot f now — the same bytes, reinterpreted as a float: garbage. Write v dot f equals two point five, and v dot i becomes garbage in return. One storage, two views, never simultaneously valid. Now add the tag: set tag to INT, write v dot i sixty-five, and every read that checks the tag first gets sixty-five back — honest data, disciplined program.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "v.i = 65 → v.f is garbage",
+              "v.f = 2.5 → v.i is garbage",
+              "tag first → honest read"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Whiteboard vs notebooks",
+          "body": "The memory hook: a struct gives each member its OWN notebook; a union gives all members ONE whiteboard. The exam sentence: “union members share overlapping storage; the program must track which member is currently valid.”",
+          "narration": "If you remember one thing, make it the furniture. A struct is a shelf of notebooks — every member has its own pages, all live at once. A union is one whiteboard — writing one member smears the other. When the theory question asks what a union allows, write the exact sentence: members share overlapping storage, and the program must track which member currently holds a valid value. That sentence IS the mark.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "struct = notebooks",
+              "union = one whiteboard",
+              "share overlapping storage"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Union: overlapping storage, size of the largest member, last writer wins, tag to track the live member. Enum: names from zero unless set, readable states, validate input. Next: files — programs that remember.",
+          "narration": "Carry this away: the union is one whiteboard shared by its members — sized by the largest, valid only for the last writer, kept honest by a tag. The enum names a small set of numbers from zero, turning states into readable words, and raw input stays invalid until checked. Next up: the file workflow — where your program finally remembers things after it exits.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "overlap · tag · last wins",
+              "enum from zero",
+              "validate input"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "What does a union allow its members to do?",
+          "options": [
+            "Occupy separate storage exactly like a structure",
+            "Share overlapping storage",
+            "Automatically select the active member",
+            "Store only character strings"
+          ],
+          "answerIndex": 1,
+          "explanation": "Union members share the same memory region; the program must track which member currently contains a valid value."
+        },
+        {
+          "question": "After v.f = 2.5 on union Value { int i; float f; }, reading v.i gives:",
+          "options": [
+            "2",
+            "Garbage — the float’s bytes reinterpreted as an int",
+            "A compile error",
+            "0 always"
+          ],
+          "answerIndex": 1,
+          "explanation": "Only the most recently written member is meaningful; the other view reinterprets the same bytes."
+        },
+        {
+          "question": "The size of a union is:",
+          "options": [
+            "The sum of all members",
+            "The size of its largest member",
+            "Always one byte",
+            "The size of the first member"
+          ],
+          "answerIndex": 1,
+          "explanation": "All members overlap, so one region big enough for the largest member suffices."
+        },
+        {
+          "question": "In enum Status { FAIL, PASS, TOPPER }; the value of PASS is:",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "Undefined"
+          ],
+          "answerIndex": 1,
+          "explanation": "Enumerations count from zero unless you assign values: FAIL=0, PASS=1, TOPPER=2."
+        },
+        {
+          "question": "Why does a tagged union store a tag beside the value?",
+          "options": [
+            "To save memory",
+            "To record which member currently holds a valid value",
+            "To make the union larger",
+            "To convert between types automatically"
+          ],
+          "answerIndex": 1,
+          "explanation": "Nothing in the union itself marks the live member — the tag is the program’s honest memory of what was written last."
+        }
+      ]
+    },
+    {
+      "id": "cse-bcse104-m5-t3",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 5 · Structures & File Handling (CSE-BCSE104)",
+      "topic": "File streams: open, read, write, close",
+      "summary": "fopen opens a stream, modes promise what happens to your data, and the workflow is five beats: fopen → check → read/write → check → fclose.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m5",
+        "moduleName": "Structures & File Handling",
+        "topicId": "m5-t3",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Programs that remember",
+          "body": "Every variable you have ever declared died at return. Files outlive the program. fopen opens the door, and the five-beat workflow — open, check, read/write, check, close — is the skeleton of every file program.",
+          "narration": "Everything this course built lived and died inside one run: marks calculated, arrays sorted, records filled — then the program ended and it was all gone. Today that changes. A file is storage that OUTLIVES your program, and C hands you the door handle: fopen. The entire skill is one workflow you will chant today — open, check, read or write, check, close. Learn the beats once; every exam question is just these five in some costume.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "variables die at return",
+              "files outlive the run",
+              "five beats, every time"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "fopen and the stream",
+          "body": "FILE *fp = fopen(\"marks.txt\", \"r\"); — fopen returns a FILE* stream, or NULL if it failed. The mode (\"r\", \"w\", \"a\") states your intention. Check the result the moment you hold it.",
+          "narration": "Meet the signature you will write for the rest of your career. FILE star, fp equals fopen, filename comma mode. The mode is a single letter of intent: r asks to read, w asks to write, a asks to append. And the return is a stream — a handle to the open file — or NULL when the door did not open: file missing, no permission, disk full. NULL is not rare; it is the normal answer to a wrong filename. Which is why beat two exists.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "FILE *fp = fopen(…)",
+              "r · w · a",
+              "NULL = the door did not open"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The five-beat workflow",
+          "body": "Beat 1: fopen with a mode. Beat 2: check fp != NULL. Beat 3: read or write (fgets, fscanf, fprintf). Beat 4: check those results too. Beat 5: fclose — on every exit path.",
+          "narration": "The skeleton, beat by beat. One: open with an honest mode. Two: check the stream — if fp equals NULL, the story ends here with a report, not a crash. Three: do the work — fgets reads lines, fscanf parses values, fprintf writes. Four: check those results as well; reads can fail midway. Five: close the door with fclose, every time, from every exit. Miss beat two and a NULL stream crashes you at beat three. Skip beat five and you leak a handle the operating system needed.",
+          "steps": [
+            "fopen with a mode",
+            "check: fp != NULL",
+            "read / write the data",
+            "check those results",
+            "fclose — every exit path"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "open → check",
+              "work → check",
+              "close"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Modes and their promises",
+          "body": "\"r\" = read; fails if the file is missing. \"w\" = write; CREATES or TRUNCATES to zero length. \"a\" = append; keeps existing bytes. Choose \"w\" carelessly and the old file is erased before your first write.",
+          "narration": "Know what each mode promises, because one of them destroys data by design. r reads, and honestly fails when the file is absent. w writes — and if the file already exists, it is TRUNCATED to zero length the moment you open: every old byte gone before you have written a single new one. a appends, keeping what is there and adding at the end. The truncation trap is a real exam question and a real career scar: pick w when you meant a, and yesterday’s data is already ashes.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "r: fail if missing",
+              "w: truncate to zero!",
+              "a: keep and append"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: write, then read back",
+          "body": "fopen(\"marks.txt\",\"w\") → check → three fprintf lines → fclose. Reopen with \"r\" → check → fgets loop prints each line → fclose. The round trip proves the file remembered.",
+          "narration": "Run the full round trip once. Open marks dot txt for writing, check the stream, print three lines of marks, close. Now reopen for reading — check again — and fgets in a loop echoes each line to the screen until there is nothing left, then close. Between the two closes, the program even exited no memory of those marks — the FILE remembered them. That persistence is the entire point of today, and the trace above is the exam’s favourite fill-in-the-blanks.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "w: 3 lines → fclose",
+              "r: fgets loop",
+              "the file remembered"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "NULL stream = no door",
+          "body": "Using a NULL stream is undefined behaviour. The one-liner that guards every open: if (fp == NULL) { report and stop; } — write it the same instant you write fopen, never “later”.",
+          "narration": "If you remember one thing, pair fopen with its bodyguard. A NULL stream is not an empty file — it is NO file, and reading or writing through it is undefined behaviour. The professional reflex is to write the check in the same breath as the open: if fp equals NULL, report and stop. Students add it “later”; later is where crashes live. Two lines, always together — fopen and its NULL check.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "NULL = no door",
+              "check in the same breath",
+              "never “later”"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "FILE *fp = fopen(name, mode); NULL on failure — check immediately. r fails if missing, w truncates, a appends. Five beats: open, check, work, check, close. Next: EOF versus real errors, and cleanup discipline.",
+          "narration": "Carry this away: fopen hands you a stream or NULL, the modes make promises — r fails, w truncates, a appends — and the five-beat workflow is the skeleton of every file program ever written. Write the check the moment you write the open. Next up: the two ways reading ends, and the discipline of closing what you opened.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "stream or NULL",
+              "r · w(truncate!) · a",
+              "five beats"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "fopen returns:",
+          "options": [
+            "The file’s contents as a string",
+            "A FILE* stream, or NULL when the open fails",
+            "The number of bytes in the file",
+            "Always zero"
+          ],
+          "answerIndex": 1,
+          "explanation": "The stream is the handle you read and write through; NULL means the door did not open and must be checked immediately."
+        },
+        {
+          "question": "Opening an EXISTING file with mode \"w\":",
+          "options": [
+            "Appends to it",
+            "Truncates it to zero length before any write",
+            "Fails with NULL",
+            "Opens it read-only"
+          ],
+          "answerIndex": 1,
+          "explanation": "\"w\" promises a fresh file: the old contents are erased at open — choose \"a\" to keep them."
+        },
+        {
+          "question": "The correct order of the file workflow is:",
+          "options": [
+            "Read, open, check, close",
+            "fopen, check for NULL, read/write, check results, fclose",
+            "fopen, read, check, reopen",
+            "check, fopen, write, forget"
+          ],
+          "answerIndex": 1,
+          "explanation": "Open, check, work, check, close — skipping the first check is how NULL-stream crashes are born."
+        },
+        {
+          "question": "fprintf(fp, \"%d\", n) writes:",
+          "options": [
+            "To the screen only",
+            "To the file the stream fp refers to",
+            "To a new file named n",
+            "Nowhere until fclose"
+          ],
+          "answerIndex": 1,
+          "explanation": "The stream argument decides the destination — that is how the same function serves any open file."
+        },
+        {
+          "question": "Every successful fopen must eventually be matched by:",
+          "options": [
+            "A reopen",
+            "An fclose on every exit path",
+            "A rewind",
+            "A NULL check"
+          ],
+          "answerIndex": 1,
+          "explanation": "A stream left open leaks an operating-system file handle — close it on the normal path AND the error path."
+        }
+      ]
+    },
+    {
+      "id": "cse-bcse104-m5-t4",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 5 · Structures & File Handling (CSE-BCSE104)",
+      "topic": "EOF, errors and cleanup discipline",
+      "summary": "Reading can end two ways: EOF is the normal “stream is empty” report, an error means something broke — and fclose belongs on every exit path.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m5",
+        "moduleName": "Structures & File Handling",
+        "topicId": "m5-t4",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Two ways reading ends",
+          "body": "The loop finishes because the file ran out (EOF — normal) or because a read failed (error). Confusing them is the classic exam trap. And today’s second law: close the stream on every exit path.",
+          "narration": "Last lesson you learned to open doors; today you learn how stories end. A read loop stops for exactly two reasons: the file ran out of data — that is EOF, a polite report, not a problem — or a read genuinely failed, which IS a problem. Papers adore swapping those two on you. And the second law of the day: every door you open, you close — from every exit, not just the happy one.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "EOF: normal exhaustion",
+              "error: something broke",
+              "close on every exit"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "EOF is a report, not a crash",
+          "body": "Reads signal the end by returning EOF (or NULL from fgets). Reaching EOF means the stream is exhausted — success, not failure. feof and ferror tell you WHICH ending you got.",
+          "narration": "Recalibrate your instincts: EOF is good news. When fgets returns NULL or a read returns EOF, the stream is simply saying there is no more data — the job finished. An actual failure is a different event: a disk hiccup, a broken stream, and it is reported separately. C gives you the two questions to ask after a loop: feof — did we end because the data ran out? ferror — did something break along the way? Two functions, two honest answers.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "EOF = no more data",
+              "a success signal",
+              "feof · ferror ask why"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The read-loop shape",
+          "body": "while (fgets(line, sizeof line, fp) != NULL) { process } — loop on SUCCESS. After the loop, ask feof: did we end because the data ran out? The “while not EOF” antipattern processes a phantom last record.",
+          "narration": "Here is the shape to copy forever: while fgets does NOT return NULL, process the line. You loop while reads succeed, and you ask questions only after the loop ends. Now the famous antipattern the exam dangles: checking for EOF BEFORE reading — while not eof, read, process. That shape processes one phantom record at the end, because EOF is only known after a read fails. Loop on success; classify the ending after. That one discipline kills a whole family of bugs.",
+          "steps": [
+            "Loop while fgets != NULL",
+            "Process each line inside",
+            "After the loop: feof?",
+            "Or ferror — a real failure?"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "loop on success",
+              "classify after",
+              "never while(!eof)"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Close on EVERY exit path",
+          "body": "Normal return OR error bail-out: fclose(fp) before leaving. A leaked stream holds an OS file handle; leaks pile up until the system refuses new files. One exit path — or fclose before each return.",
+          "narration": "The cleanup law has teeth. Every open stream holds an operating-system file handle, and handles are finite — leak enough and the machine refuses to open anything new, for your program and sometimes for others. So fclose belongs on the happy path AND the sad path: write the file, close it; discover a bad read halfway, close it on the way out. The engineering trick is to funnel every ending through ONE exit path with a single fclose — or, failing that, to close before every return you write.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "handles are finite",
+              "happy path AND sad path",
+              "one exit, one fclose"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: the failed open",
+          "body": "fopen(\"grades.txt\",\"r\") returns NULL → report, return early: no reads attempted, nothing to leak. And a botched destination \"w\" open can truncate a file BEFORE any write — check before writing.",
+          "narration": "Two short endings, traced. First: grades dot txt does not exist, fopen returns NULL, and the program reports and returns — no reads were attempted, no stream leaks, the caller hears an honest error. That is beat two saving your program. Second, the sneakier one: you open a DESTINATION with w and the open half-works — the old file is already truncated, before a single byte was written. The fuel of every backup script is this check: verify the open BEFORE you let the mode do its damage.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "NULL → report, return",
+              "nothing leaked",
+              "w truncates BEFORE writing"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "“EOF is not an error”",
+          "body": "The exam sentence, verbatim: “reaching EOF is normal termination — it signals the stream is exhausted; a read or write failure is a real error.” Name feof and ferror as the two checks and the mark is yours.",
+          "narration": "If you remember one thing, it is the sentence to write when the question says distinguish EOF from an error: reaching EOF is normal termination — the stream is exhausted; a read or write failure is a real error. Then name your tools: feof asks whether we ended by running out, ferror asks whether something broke. Two sentences, two function names — that is a full-mark answer in any paper that sets this topic.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "EOF = normal end",
+              "failure = real error",
+              "feof · ferror"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Loop while reads SUCCEED; classify the ending after with feof/ferror. EOF is normal exhaustion, never a failure. fclose on every exit path — handles are finite. Next: the capstone — copying a whole file.",
+          "narration": "Carry this away: end your loops on success, ask feof and ferror who ended them, treat EOF as the friendly report it is, and close every stream from every exit — handles are finite and examiners know it. Next up, the finale: one program that uses every beat of this module to copy a file, line by line.",
+          "steps": [],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "loop on success",
+              "feof vs ferror",
+              "close everywhere"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "Reaching EOF means:",
+          "options": [
+            "A read error occurred",
+            "The stream is exhausted — normal termination",
+            "The file is corrupted",
+            "fclose was forgotten"
+          ],
+          "answerIndex": 1,
+          "explanation": "EOF is not an error; it signals there is no more data. A failed read is a separate, real error."
+        },
+        {
+          "question": "After a read loop ends, the two functions that classify WHY are:",
+          "options": [
+            "fopen and fclose",
+            "feof and ferror",
+            "fgets and fputs",
+            "malloc and free"
+          ],
+          "answerIndex": 1,
+          "explanation": "feof asks whether the stream simply ran out; ferror reports a genuine read/write failure."
+        },
+        {
+          "question": "The “while (!feof(fp)) read” shape is wrong because:",
+          "options": [
+            "feof crashes on NULL",
+            "EOF is only known after a read fails, so it processes a phantom last record",
+            "It skips the first line",
+            "feof is not callable inside loops"
+          ],
+          "answerIndex": 1,
+          "explanation": "Loop while the READ succeeds instead — while (fgets(…) != NULL) — and classify the ending after the loop."
+        },
+        {
+          "question": "A stream that is never closed:",
+          "options": [
+            "Is closed automatically at the first read",
+            "Leaks an operating-system file handle",
+            "Becomes NULL",
+            "Truncates the file"
+          ],
+          "answerIndex": 1,
+          "explanation": "Handles are finite; leaked streams pile up until opens start failing — fclose belongs on every exit path."
+        },
+        {
+          "question": "Opening a DESTINATION file with \"w\" that fails midway can:",
+          "options": [
+            "Append to the source",
+            "Corrupt or truncate the destination before any bytes are written",
+            "Duplicate the file safely",
+            "Return a non-NULL stream always"
+          ],
+          "answerIndex": 1,
+          "explanation": "The \"w\" truncation happens at open — which is why the open result is checked before any writing begins."
+        }
+      ]
+    },
+    {
+      "id": "cse-bcse104-m5-t5",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 5 · Structures & File Handling (CSE-BCSE104)",
+      "topic": "Case study: copying a text file",
+      "summary": "The capstone exam program: copy a text file line by line — two streams, checks on every open, loop on success, feof to confirm, both closed.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m5",
+        "moduleName": "Structures & File Handling",
+        "topicId": "m5-t5",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "The capstone program",
+          "body": "Copy one file to another: two streams, two checks, one loop, one feof confirmation, two closes. Fifteen lines that use every beat of this module — a standard full-question exam program.",
+          "narration": "Every course deserves a finale, and this is yours. Copying a text file sounds humble — until you see that it needs EVERYTHING this module taught: two opens with two checks, the success-shaped loop, the EOF confirmation, and closes on every path. Examiners set it as a full question because it cannot be faked: every beat you skip leaves a visible hole. Fifteen lines today — write them with me.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "two streams · one loop",
+              "every beat, one program",
+              "the full-question classic"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Two streams, one loop",
+          "body": "Open the source \"r\" and the destination \"w\", CHECK both (NULL = not found / cannot create), copy line by line until a read returns NULL, then close both. Line-at-a-time keeps memory constant at any file size.",
+          "narration": "See the shape before the code. Two doors: the source for reading, the destination for writing — and BOTH gets the NULL check, because each can fail for its own reason. One loop: read a line from the source, write it to the destination, repeat while reads succeed. Line by line — not the whole file at once — so a two-gigabyte file copies in the same tiny memory as a two-kilobyte one. Then both doors close. That is the whole architecture; now the details.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "src \"r\" · dst \"w\"",
+              "check BOTH streams",
+              "line-at-a-time = constant memory"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The copy skeleton, beat by beat",
+          "body": "1: fopen src \"r\", check. 2: fopen dst \"w\", check. 3: while (fgets != NULL) fputs to dst. 4: confirm feof(src) — ended by exhaustion, not error. 5: fclose both. Five beats, in this order, on purpose.",
+          "narration": "The skeleton in five beats — and the order is exam marks. Beat one, open the source for reading and check it. Beat TWO, only then open the destination for writing — the order matters, and the trick scene explains why. Beat three, the loop: while fgets returns a line, fputs it across. Beat four, after the loop, confirm feof of src is true — the copy ended because the source ran out, not because a read broke. Beat five, fclose both streams. Say the beats in this order and the program writes itself.",
+          "steps": [
+            "fopen src \"r\" → check",
+            "fopen dst \"w\" → check",
+            "while fgets: fputs across",
+            "confirm feof(src)",
+            "fclose both"
+          ],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "src first, then dst",
+              "loop on success",
+              "confirm · close both"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The exam signatures",
+          "body": "FILE *src = fopen(argv[1], \"r\"); FILE *dst = fopen(argv[2], \"w\"); while (fgets(buf, sizeof buf, src) != NULL) fputs(buf, dst); — write these three lines verbatim; the paper expects exactly them.",
+          "narration": "Three lines that carry most of the marks — write them verbatim. FILE star src equals fopen of the source name, r. FILE star dst equals fopen of the destination name, w. While fgets of buffer, its size, src does not return NULL — fputs of buffer, dst. Read a line, ship a line, in a loop that ends on success. Around them live the checks and the closes from the previous two lessons. The examiner looks for exactly these signatures; give them exactly.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "fopen(argv[1], \"r\")",
+              "fopen(argv[2], \"w\")",
+              "fgets → fputs, until NULL"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: marks.txt → backup.txt",
+          "body": "src opens ✓, dst opens ✓, three lines cross (\"45\\n78\\n32\\n\"), fgets returns NULL, feof(src) is true — ended honestly — both streams close. backup.txt now holds the three lines.",
+          "narration": "Trace it with a real file. marks dot txt holds forty-five, seventy-eight, thirty-two — one per line. Source opens; destination opens; both checks pass. The loop: forty-five crosses, seventy-eight crosses, thirty-two crosses. Next fgets returns NULL — the loop ends. Beat four: feof of src is TRUE, so we ended because the file ran out, not because anything broke. Both streams close. Open backup dot txt later and the three marks are sitting there. The copy is real; the discipline made it trustworthy.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "45 · 78 · 32 cross",
+              "fgets → NULL",
+              "feof ✓ → both closed"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Open the source FIRST",
+          "body": "If the destination \"w\" opens first and THEN the source fails, backup.txt is already truncated — destroyed for nothing. Order: src → check → dst → check → copy → close. One-line exam wisdom.",
+          "narration": "If you remember one thing, make it the order. Imagine opening the destination first: w truncates backup dot txt at open — and THEN the source open fails, file missing. You have now destroyed the backup you were trying to make. So the order is law: source first, check it, destination second, check it, copy, close both. One sentence of exam wisdom — and one real career scar prevented.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "\"w\" truncates at open",
+              "src first — or destroy nothing-ly",
+              "order IS the mark"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Copy program: src \"r\" → check, dst \"w\" → check, while fgets != NULL fputs, confirm feof(src), fclose both. Source opens FIRST — a failed source must not truncate the destination. The C course is complete.",
+          "narration": "Carry this away, and carry the whole course with it: the copy program is your module in miniature — opens checked, loop on success, EOF confirmed, both doors closed, source opened first. And look how far you have come: algorithms, loops, functions, pointers, and now records and files. The C course is complete — every next program you write is just these ideas, arranged anew.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "five beats, one program",
+              "src opens first",
+              "course complete ✓"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "The correct order for the file-copy program is:",
+          "options": [
+            "Open dst, open src, copy, close src",
+            "fopen src \"r\" → check, fopen dst \"w\" → check, copy, close both",
+            "Open both, copy, close dst only",
+            "Copy, then open, then check"
+          ],
+          "answerIndex": 1,
+          "explanation": "Source first (a failed source must not truncate the destination), every open checked, both streams closed."
+        },
+        {
+          "question": "Why copy line by line instead of loading the whole file?",
+          "options": [
+            "Lines are easier to print",
+            "Memory use stays constant no matter how large the file is",
+            "fgets is faster than fread",
+            "Files must be copied in lines"
+          ],
+          "answerIndex": 1,
+          "explanation": "A fixed-size buffer processes any file size with constant memory — the stated advantage of the line-at-a-time design."
+        },
+        {
+          "question": "After the copy loop ends, the program should confirm:",
+          "options": [
+            "fclose returned zero",
+            "feof(src) is true — ended by exhaustion, not a read error",
+            "The destination is open",
+            "argv is non-empty"
+          ],
+          "answerIndex": 1,
+          "explanation": "A loop can end by failure too; feof confirms the copy reached the true end of the source."
+        },
+        {
+          "question": "The copy loop’s condition is:",
+          "options": [
+            "while (!feof(src))",
+            "while (fgets(buf, sizeof buf, src) != NULL)",
+            "while (src != NULL)",
+            "while (ferror(src))"
+          ],
+          "answerIndex": 1,
+          "explanation": "Loop while the READ succeeds; the !feof shape processes a phantom last record."
+        },
+        {
+          "question": "Opening the destination before the source risks:",
+          "options": [
+            "Nothing — order is irrelevant",
+            "Truncating backup.txt even when the source is missing",
+            "Appending instead of writing",
+            "A double fclose"
+          ],
+          "answerIndex": 1,
+          "explanation": "\"w\" truncates at open; if the source open then fails, the destination was destroyed for nothing."
+        }
+      ]
     }
   ]
 }

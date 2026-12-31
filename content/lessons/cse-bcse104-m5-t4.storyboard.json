@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "EOF, errors and cleanup discipline",
+  "subtitle": "Problem Solving through C Programming · Module 5 · Structures & File Handling",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m5",
+    "moduleName": "Structures & File Handling",
+    "topicId": "m5-t4",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Two ways reading ends",
+      "explanation": "The loop finishes because the file ran out (EOF — normal) or because a read failed (error). Confusing them is the classic exam trap. And today’s second law: close the stream on every exit path.",
+      "narration": "Last lesson you learned to open doors; today you learn how stories end. A read loop stops for exactly two reasons: the file ran out of data — that is EOF, a polite report, not a problem — or a read genuinely failed, which IS a problem. Papers adore swapping those two on you. And the second law of the day: every door you open, you close — from every exit, not just the happy one.",
+      "steps": [],
+      "visualLabels": [
+        "EOF: normal exhaustion",
+        "error: something broke",
+        "close on every exit"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "EOF is a report, not a crash",
+      "explanation": "Reads signal the end by returning EOF (or NULL from fgets). Reaching EOF means the stream is exhausted — success, not failure. feof and ferror tell you WHICH ending you got.",
+      "narration": "Recalibrate your instincts: EOF is good news. When fgets returns NULL or a read returns EOF, the stream is simply saying there is no more data — the job finished. An actual failure is a different event: a disk hiccup, a broken stream, and it is reported separately. C gives you the two questions to ask after a loop: feof — did we end because the data ran out? ferror — did something break along the way? Two functions, two honest answers.",
+      "steps": [],
+      "visualLabels": [
+        "EOF = no more data",
+        "a success signal",
+        "feof · ferror ask why"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The read-loop shape",
+      "explanation": "while (fgets(line, sizeof line, fp) != NULL) { process } — loop on SUCCESS. After the loop, ask feof: did we end because the data ran out? The “while not EOF” antipattern processes a phantom last record.",
+      "narration": "Here is the shape to copy forever: while fgets does NOT return NULL, process the line. You loop while reads succeed, and you ask questions only after the loop ends. Now the famous antipattern the exam dangles: checking for EOF BEFORE reading — while not eof, read, process. That shape processes one phantom record at the end, because EOF is only known after a read fails. Loop on success; classify the ending after. That one discipline kills a whole family of bugs.",
+      "steps": [
+        "Loop while fgets != NULL",
+        "Process each line inside",
+        "After the loop: feof?",
+        "Or ferror — a real failure?"
+      ],
+      "visualLabels": [
+        "loop on success",
+        "classify after",
+        "never while(!eof)"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Close on EVERY exit path",
+      "explanation": "Normal return OR error bail-out: fclose(fp) before leaving. A leaked stream holds an OS file handle; leaks pile up until the system refuses new files. One exit path — or fclose before each return.",
+      "narration": "The cleanup law has teeth. Every open stream holds an operating-system file handle, and handles are finite — leak enough and the machine refuses to open anything new, for your program and sometimes for others. So fclose belongs on the happy path AND the sad path: write the file, close it; discover a bad read halfway, close it on the way out. The engineering trick is to funnel every ending through ONE exit path with a single fclose — or, failing that, to close before every return you write.",
+      "steps": [],
+      "visualLabels": [
+        "handles are finite",
+        "happy path AND sad path",
+        "one exit, one fclose"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: the failed open",
+      "explanation": "fopen(\"grades.txt\",\"r\") returns NULL → report, return early: no reads attempted, nothing to leak. And a botched destination \"w\" open can truncate a file BEFORE any write — check before writing.",
+      "narration": "Two short endings, traced. First: grades dot txt does not exist, fopen returns NULL, and the program reports and returns — no reads were attempted, no stream leaks, the caller hears an honest error. That is beat two saving your program. Second, the sneakier one: you open a DESTINATION with w and the open half-works — the old file is already truncated, before a single byte was written. The fuel of every backup script is this check: verify the open BEFORE you let the mode do its damage.",
+      "steps": [],
+      "visualLabels": [
+        "NULL → report, return",
+        "nothing leaked",
+        "w truncates BEFORE writing"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "“EOF is not an error”",
+      "explanation": "The exam sentence, verbatim: “reaching EOF is normal termination — it signals the stream is exhausted; a read or write failure is a real error.” Name feof and ferror as the two checks and the mark is yours.",
+      "narration": "If you remember one thing, it is the sentence to write when the question says distinguish EOF from an error: reaching EOF is normal termination — the stream is exhausted; a read or write failure is a real error. Then name your tools: feof asks whether we ended by running out, ferror asks whether something broke. Two sentences, two function names — that is a full-mark answer in any paper that sets this topic.",
+      "steps": [],
+      "visualLabels": [
+        "EOF = normal end",
+        "failure = real error",
+        "feof · ferror"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Loop while reads SUCCEED; classify the ending after with feof/ferror. EOF is normal exhaustion, never a failure. fclose on every exit path — handles are finite. Next: the capstone — copying a whole file.",
+      "narration": "Carry this away: end your loops on success, ask feof and ferror who ended them, treat EOF as the friendly report it is, and close every stream from every exit — handles are finite and examiners know it. Next up, the finale: one program that uses every beat of this module to copy a file, line by line.",
+      "steps": [],
+      "visualLabels": [
+        "loop on success",
+        "feof vs ferror",
+        "close everywhere"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 5: Structures & File Handling). Owner review required before publishing."
+}

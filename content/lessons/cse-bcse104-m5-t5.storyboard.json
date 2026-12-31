@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Case study: copying a text file",
+  "subtitle": "Problem Solving through C Programming · Module 5 · Structures & File Handling",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m5",
+    "moduleName": "Structures & File Handling",
+    "topicId": "m5-t5",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The capstone program",
+      "explanation": "Copy one file to another: two streams, two checks, one loop, one feof confirmation, two closes. Fifteen lines that use every beat of this module — a standard full-question exam program.",
+      "narration": "Every course deserves a finale, and this is yours. Copying a text file sounds humble — until you see that it needs EVERYTHING this module taught: two opens with two checks, the success-shaped loop, the EOF confirmation, and closes on every path. Examiners set it as a full question because it cannot be faked: every beat you skip leaves a visible hole. Fifteen lines today — write them with me.",
+      "steps": [],
+      "visualLabels": [
+        "two streams · one loop",
+        "every beat, one program",
+        "the full-question classic"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Two streams, one loop",
+      "explanation": "Open the source \"r\" and the destination \"w\", CHECK both (NULL = not found / cannot create), copy line by line until a read returns NULL, then close both. Line-at-a-time keeps memory constant at any file size.",
+      "narration": "See the shape before the code. Two doors: the source for reading, the destination for writing — and BOTH gets the NULL check, because each can fail for its own reason. One loop: read a line from the source, write it to the destination, repeat while reads succeed. Line by line — not the whole file at once — so a two-gigabyte file copies in the same tiny memory as a two-kilobyte one. Then both doors close. That is the whole architecture; now the details.",
+      "steps": [],
+      "visualLabels": [
+        "src \"r\" · dst \"w\"",
+        "check BOTH streams",
+        "line-at-a-time = constant memory"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The copy skeleton, beat by beat",
+      "explanation": "1: fopen src \"r\", check. 2: fopen dst \"w\", check. 3: while (fgets != NULL) fputs to dst. 4: confirm feof(src) — ended by exhaustion, not error. 5: fclose both. Five beats, in this order, on purpose.",
+      "narration": "The skeleton in five beats — and the order is exam marks. Beat one, open the source for reading and check it. Beat TWO, only then open the destination for writing — the order matters, and the trick scene explains why. Beat three, the loop: while fgets returns a line, fputs it across. Beat four, after the loop, confirm feof of src is true — the copy ended because the source ran out, not because a read broke. Beat five, fclose both streams. Say the beats in this order and the program writes itself.",
+      "steps": [
+        "fopen src \"r\" → check",
+        "fopen dst \"w\" → check",
+        "while fgets: fputs across",
+        "confirm feof(src)",
+        "fclose both"
+      ],
+      "visualLabels": [
+        "src first, then dst",
+        "loop on success",
+        "confirm · close both"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The exam signatures",
+      "explanation": "FILE *src = fopen(argv[1], \"r\"); FILE *dst = fopen(argv[2], \"w\"); while (fgets(buf, sizeof buf, src) != NULL) fputs(buf, dst); — write these three lines verbatim; the paper expects exactly them.",
+      "narration": "Three lines that carry most of the marks — write them verbatim. FILE star src equals fopen of the source name, r. FILE star dst equals fopen of the destination name, w. While fgets of buffer, its size, src does not return NULL — fputs of buffer, dst. Read a line, ship a line, in a loop that ends on success. Around them live the checks and the closes from the previous two lessons. The examiner looks for exactly these signatures; give them exactly.",
+      "steps": [],
+      "visualLabels": [
+        "fopen(argv[1], \"r\")",
+        "fopen(argv[2], \"w\")",
+        "fgets → fputs, until NULL"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: marks.txt → backup.txt",
+      "explanation": "src opens ✓, dst opens ✓, three lines cross (\"45\\n78\\n32\\n\"), fgets returns NULL, feof(src) is true — ended honestly — both streams close. backup.txt now holds the three lines.",
+      "narration": "Trace it with a real file. marks dot txt holds forty-five, seventy-eight, thirty-two — one per line. Source opens; destination opens; both checks pass. The loop: forty-five crosses, seventy-eight crosses, thirty-two crosses. Next fgets returns NULL — the loop ends. Beat four: feof of src is TRUE, so we ended because the file ran out, not because anything broke. Both streams close. Open backup dot txt later and the three marks are sitting there. The copy is real; the discipline made it trustworthy.",
+      "steps": [],
+      "visualLabels": [
+        "45 · 78 · 32 cross",
+        "fgets → NULL",
+        "feof ✓ → both closed"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Open the source FIRST",
+      "explanation": "If the destination \"w\" opens first and THEN the source fails, backup.txt is already truncated — destroyed for nothing. Order: src → check → dst → check → copy → close. One-line exam wisdom.",
+      "narration": "If you remember one thing, make it the order. Imagine opening the destination first: w truncates backup dot txt at open — and THEN the source open fails, file missing. You have now destroyed the backup you were trying to make. So the order is law: source first, check it, destination second, check it, copy, close both. One sentence of exam wisdom — and one real career scar prevented.",
+      "steps": [],
+      "visualLabels": [
+        "\"w\" truncates at open",
+        "src first — or destroy nothing-ly",
+        "order IS the mark"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Copy program: src \"r\" → check, dst \"w\" → check, while fgets != NULL fputs, confirm feof(src), fclose both. Source opens FIRST — a failed source must not truncate the destination. The C course is complete.",
+      "narration": "Carry this away, and carry the whole course with it: the copy program is your module in miniature — opens checked, loop on success, EOF confirmed, both doors closed, source opened first. And look how far you have come: algorithms, loops, functions, pointers, and now records and files. The C course is complete — every next program you write is just these ideas, arranged anew.",
+      "steps": [],
+      "visualLabels": [
+        "five beats, one program",
+        "src opens first",
+        "course complete ✓"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 5: Structures & File Handling). Owner review required before publishing."
+}

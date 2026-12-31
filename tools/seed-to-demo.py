@@ -41,6 +41,11 @@ DEMO_IDS = {
     "cse-bcse104-m4-t3": "les-null-dangling",
     "cse-bcse104-m4-t4": "les-pointers-arrays",
     "cse-bcse104-m4-t5": "les-pointer-swap",
+    "cse-bcse104-m5-t1": "les-struct-records",
+    "cse-bcse104-m5-t2": "les-union-enum",
+    "cse-bcse104-m5-t3": "les-file-streams",
+    "cse-bcse104-m5-t4": "les-eof-cleanup",
+    "cse-bcse104-m5-t5": "les-file-copy",
 }
 
 
