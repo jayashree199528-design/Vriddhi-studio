@@ -653,7 +653,7 @@
         "verifiedBy": "",
         "verifiedAt": "",
         "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-        "notes": "Topic names beyond module 2 of each course are sheet templates pending refinement."
+        "notes": "Topic names beyond module 3 of each course are sheet templates pending refinement."
       },
       "courseOutcomes": [
         {
@@ -746,27 +746,27 @@
           "topics": [
             {
               "id": "m3-t1",
-              "name": "Functions & Recursion Fundamentals",
+              "name": "Function anatomy and call flow",
               "subtopics": []
             },
             {
               "id": "m3-t2",
-              "name": "Mathematical & Analytical Modeling",
+              "name": "Call by value and return values",
               "subtopics": []
             },
             {
               "id": "m3-t3",
-              "name": "Design & Implementation",
+              "name": "Scope and passing arrays to functions",
               "subtopics": []
             },
             {
               "id": "m3-t4",
-              "name": "Industry Standard Practices",
+              "name": "Recursion and base cases",
               "subtopics": []
             },
             {
               "id": "m3-t5",
-              "name": "Case Study & Problem Solving",
+              "name": "Recursion case study: factorial & Fibonacci",
               "subtopics": []
             }
           ]

@@ -234,11 +234,11 @@
           "moduleNo": 3,
           "moduleName": "Functions & Recursion",
           "topics": [
-            "Functions & Recursion Fundamentals",
-            "Mathematical & Analytical Modeling",
-            "Design & Implementation",
-            "Industry Standard Practices",
-            "Case Study & Problem Solving"
+            "Function anatomy and call flow",
+            "Call by value and return values",
+            "Scope and passing arrays to functions",
+            "Recursion and base cases",
+            "Recursion case study: factorial & Fibonacci"
           ]
         },
         {

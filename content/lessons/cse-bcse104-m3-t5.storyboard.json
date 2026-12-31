@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Recursion case study: factorial & Fibonacci",
+  "subtitle": "Problem Solving through C Programming · Module 3 · Functions & Recursion",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m3",
+    "moduleName": "Functions & Recursion",
+    "topicId": "m3-t5",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Two classics, one lens",
+      "explanation": "Factorial and Fibonacci are the two recursion questions every paper sets. One is a chain of single calls; the other is a tree — and the shape decides everything.",
+      "narration": "Time to put the machinery to work on the two famous names. Factorial you can now trace blindfolded. Fibonacci is its mischievous cousin: the same idea of base plus shrink, but every level calls itself twice. That one extra call changes the whole geometry — from a chain into a tree — and by the end of this lesson you will know why that matters for speed, and when a plain loop simply wins.",
+      "steps": [],
+      "visualLabels": [
+        "factorial: the chain",
+        "fibonacci: the tree",
+        "shape decides cost"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Chain vs tree",
+      "explanation": "factorial calls itself ONCE per level — a straight chain of n calls. fibonacci calls itself TWICE — the calls branch, and the same subproblem gets computed over and over.",
+      "narration": "Here is the core distinction. Factorial makes one call per level: four asks three asks two — a neat chain, n calls deep and no wider. Fibonacci makes two calls per level: fib of four asks fib of three and fib of two at the same time — each of those asks two more. The picture stops being a line and becomes a tree, and trees grow explosively. One extra call per level is all it takes.",
+      "steps": [],
+      "visualLabels": [
+        "factorial: 1 call/level",
+        "fibonacci: 2 calls/level",
+        "chain → tree → explosion"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "fib(4) by tree",
+      "explanation": "fib(4) = fib(3) + fib(2); fib(3) = fib(2) + fib(1) — fib(2) is computed twice, and deeper trees repeat far more. The bases fib(0)=0, fib(1)=1 stop it.",
+      "narration": "Trace fib of four as a tree. The root asks fib of three and fib of two. Fib of three asks fib of two and fib of one. Stop and notice: fib of two appears twice — the same question answered twice by the same expensive method. The bases, fib of zero is zero and fib of one is one, are the leaves where the tree stops, and the answers bubble upward to make three. In bigger trees, that repeated work multiplies — that is the exam insight.",
+      "steps": [
+        "fib(4) → fib(3) + fib(2)",
+        "fib(3) → fib(2) + fib(1)",
+        "fib(2) computed TWICE",
+        "Bases: fib(0) = 0, fib(1) = 1",
+        "Answers bubble up → 3"
+      ],
+      "visualLabels": [
+        "same work, twice",
+        "a tree, not a chain",
+        "loop skips the repeats"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The two definitions",
+      "explanation": "fact(n) = n · fact(n−1), fact(0) = 1. fib(n) = fib(n−1) + fib(n−2), fib(0) = 0, fib(1) = 1. One base for factorial, two for Fibonacci.",
+      "narration": "Write both definitions side by side, because papers ask for them verbatim. Factorial: n times factorial of n minus one, anchored at factorial of zero equals one — a single base case. Fibonacci: the sum of the previous two, anchored at two bases, zero and one. The number of base cases is not decoration — it is exactly the number of self-calls plus one, and forgetting the second Fibonacci base is the classic crash.",
+      "steps": [],
+      "visualLabels": [
+        "fact: n · fact(n−1)",
+        "fib: f(n−1) + f(n−2)",
+        "bases: 1 for fact · 2 for fib"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: fact(4) = 24 by returns",
+      "explanation": "fact(0)=1 returns, fact(1)=1·1=1, fact(2)=2·1=2, fact(3)=3·2=6, fact(4)=4·6=24 — each level multiplies its own n by the level below.",
+      "narration": "One clean numeric trace to bank the marks. At the bottom, fact of zero returns one. Fact of one takes its own one and multiplies the one below: one. Fact of two: two times one is two. Fact of three: three times two is six. Fact of four: four times six is twenty-four. Each level did exactly one multiplication — that is the chain shape paying off, linear work for a linear problem.",
+      "steps": [],
+      "visualLabels": [
+        "fact(1) = 1",
+        "fact(2) = 2",
+        "fact(3) = 6",
+        "fact(4) = 24"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "When the loop wins",
+      "explanation": "Flat, linear repetition — factorial, sums — is simpler and faster as a loop. Nested subproblems — trees, divide and conquer — are where recursion shines. Know both spellings.",
+      "narration": "If you remember one thing, make it the chooser’s rule. When the repetition is flat and linear — sum one to n, factorial — a plain loop is shorter, faster, and cannot overflow anything. When the problem naturally nests — tree traversal, divide and conquer — recursion is the honest shape of the solution. Papers love the question write Fibonacci iteratively, so make sure you can spell both versions before the exam does.",
+      "steps": [],
+      "visualLabels": [
+        "flat repeat → loop",
+        "nested → recursion",
+        "know both spellings"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Factorial: one call per level, a chain, fact(4) = 24. Fibonacci: two calls per level, a tree that repeats work. Linear repetition → loop; nested problems → recursion.",
+      "narration": "Carry this away: the call shape tells you the cost. One self-call per level builds a chain like factorial — trace it as a ladder of multiplications to twenty-four. Two self-calls build a tree like Fibonacci — beautiful, correct, and wasteful because it recomputes the same subproblems. Choose loops for flat repetition and recursion for nested problems. Module 4 arrives next, and it unlocks the trick this module promised: functions that truly change their caller.",
+      "steps": [],
+      "visualLabels": [
+        "chain: fact = 24",
+        "tree: fib repeats work",
+        "loop or recursion: choose"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 3: Functions & Recursion). Owner review required before publishing."
+}
