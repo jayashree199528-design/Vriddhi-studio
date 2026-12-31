@@ -34,6 +34,32 @@ const PACKS = [
   ['cv', 'cv2026Seed.ts', 'CV_SEMESTERS_2026'],
 ]
 
+/**
+ * Detailed VTU 2022 layer (owner decision, 2026-12-31): for ECE, EEE, ME and CV
+ * the companion repo ships full-fledged core courses and labs for semesters 3–7
+ * (worked examples and MCQs per module) next to the outline packs. Those detailed
+ * courses replace the outline core courses of the same semester. Outline courses
+ * are kept where no detailed counterpart exists: electives, projects, internships,
+ * maths that the VTU scheme does not have, and every course in semesters 1, 2 and 8.
+ */
+const DETAILED_PACKS = {
+  ece: ['eceCoreSemester3.ts:ECE_SEMESTER_3', 'eceCoreSemester4.ts:ECE_SEMESTER_4', 'eceCoreSemester5.ts:ECE_SEMESTER_5',
+        'eceCoreSemesters6to7.ts:ECE_SEMESTERS_6_TO_7', 'eceCoreLabsAndOptions.ts:ECE_LABS_AND_OPTIONS'],
+  eee: ['eeeCoreSemester3.ts:EEE_SEMESTER_3', 'eeeCoreSemester4.ts:EEE_SEMESTER_4', 'eeeCoreSemester5.ts:EEE_SEMESTER_5',
+        'eeeCoreSemesters6to7.ts:EEE_SEMESTERS_6_TO_7', 'eeeCoreLabsAndSupplement.ts:EEE_LABS_AND_SUPPLEMENT'],
+  me: ['meCoreSemester3.ts:ME_SEMESTER_3', 'meCoreSemester4.ts:ME_SEMESTER_4', 'meCoreSemester5.ts:ME_SEMESTER_5',
+       'meCoreSemesters6to7.ts:ME_SEMESTERS_6_TO_7', 'meCoreLabsAndSupplement.ts:ME_LABS_AND_SUPPLEMENT'],
+  cv: ['cvCoreSemester3.ts:CV_SEMESTER_3', 'cvCoreSemester4.ts:CV_SEMESTER_4', 'cvCoreSemester5.ts:CV_SEMESTER_5',
+       'cvCoreSemesters6to7.ts:CV_SEMESTERS_6_TO_7', 'cvCoreLabsAndSupplement.ts:CV_LABS_AND_SUPPLEMENT'],
+}
+const DETAILED_SEMESTERS = new Set([3, 4, 5, 6, 7])
+// Outline courses that have no detailed VTU counterpart and must stay as outline.
+const NOT_REPLACEABLE = /Elective|Open Elective|Mini Project|Internship|Capstone|Project Phase|Seminar|Placement|Self-study/i
+const IS_MATHS = /Mathematic/i
+const OPTION_CODE = /\d[A-KM-Z]$/
+
+const HELPER_PREFIX = `const m = (id, title, overview, subtopics, keyModel, workedExample, examTip, question, answer, distractors, explanation, prerequisites) => ({ id, title, overview, subtopics, keyModel, workedExample, examTip, question: { question, answer, distractors, explanation }, ...(prerequisites && prerequisites.length ? { prerequisites } : {}) });\n`
+
 function stripTypes(ts) {
   let js = ts
     .replace(/^import type .*$/gm, '')
@@ -52,6 +78,45 @@ function stripTypes(ts) {
     // plain param annotations `: string`
     .replace(/: string(?=\s*[,)])/g, '')
   return js
+}
+
+/** Evaluate one detailed Core/Labs file (uses the local m() helper, no compiler). */
+function extractDetailed(file, exportName) {
+  const src = fs.readFileSync(path.join(dataDir, file), 'utf8')
+  const js = stripTypes(src.replace(/^import .*$/gm, ''))
+  return new Function(`${HELPER_PREFIX}${js}\nreturn ${exportName};`)()
+}
+
+/** Build the ECE/EEE/ME/CV pack: outline for sem 1, 2, 8 and non-replaceable courses; detailed VTU core for sem 3–7. */
+function mergeDetailed(branch, outlineSemesters) {
+  let detailed = DETAILED_PACKS[branch].flatMap((entry) => {
+    const [file, exportName] = entry.split(':')
+    return extractDetailed(file, exportName)
+  }).filter((course) => DETAILED_SEMESTERS.has(course.semester) && course.courseCode)
+  // Options (ESC/AEC/PE, codes such as BEC306C or BEC405A) are not seeded: their
+  // titles cannot be verified against the scheme. Labs end in L and stay.
+  const options = detailed.filter((course) => OPTION_CODE.test(course.courseCode))
+  detailed = detailed.filter((course) => !OPTION_CODE.test(course.courseCode))
+  for (const course of detailed) {
+    for (const mod of course.modules) {
+      if (!mod.id || !mod.title || !mod.overview || !Array.isArray(mod.subtopics) || !mod.keyModel ||
+          !mod.workedExample || !mod.examTip || !mod.question || typeof mod.question.question !== 'string') {
+        throw new Error(`detailed ${branch}: malformed module record: ${mod.id || '(no id)'}`)
+      }
+    }
+  }
+  const detailedMathsSems = new Set(detailed.filter((c) => IS_MATHS.test(c.name)).map((c) => c.semester))
+  const kept = outlineSemesters.filter((course) => {
+    if (!DETAILED_SEMESTERS.has(course.semester)) return true
+    if (NOT_REPLACEABLE.test(course.name)) return true
+    if (IS_MATHS.test(course.name) && !detailedMathsSems.has(course.semester)) return true
+    return false
+  })
+  const outlineInDetailedSemesters = outlineSemesters.filter((c) => DETAILED_SEMESTERS.has(c.semester))
+  const replaced = outlineInDetailedSemesters.length - kept.filter((c) => DETAILED_SEMESTERS.has(c.semester)).length
+  const merged = [...kept, ...detailed.map((course) => ({ ...course, detailedSource: 'vtu2022-detailed' }))]
+    .sort((a, b) => (a.semester - b.semester) || ((a.order ?? 999) - (b.order ?? 999)))
+  return { semesters: merged, replacedOutlineCourses: replaced, detailedCourses: detailed.length, optionCoursesNotSeeded: options.map((c) => c.courseCode), keptOutlineCourses: kept.filter((c) => DETAILED_SEMESTERS.has(c.semester)).length }
 }
 
 function extract(branch, file, exportName) {
@@ -85,14 +150,27 @@ function main() {
   fs.mkdirSync(outDir, { recursive: true })
   const report = []
   for (const [branch, file, exportName] of PACKS) {
-    const { semesters, courses, modules } = extract(branch, file, exportName)
+    const outline = extract(branch, file, exportName)
+    let semesters = outline.semesters
+    let sourceFile = `functions/src/data/${file}`
+    let status = 'candidate — authored outline-level content; sheet module names verbatim; studio review gate applies before publish'
+    let detailedNote = null
+    if (DETAILED_PACKS[branch]) {
+      const merged = mergeDetailed(branch, outline.semesters)
+      semesters = merged.semesters
+      sourceFile = [sourceFile, ...DETAILED_PACKS[branch].map((entry) => `functions/src/data/${entry.split(':')[0]}`)].join(' + ')
+      status = 'candidate — semesters 3–7 core and labs are the detailed VTU 2022 mirror (worked examples and MCQs, codes VTU); electives, projects, semesters 1–2 and 8 remain outline-only. Confirm unit boundaries with the college before publish.'
+      detailedNote = { detailedCourses: merged.detailedCourses, replacedOutlineCourses: merged.replacedOutlineCourses, keptOutlineCourses: merged.keptOutlineCourses, optionCoursesNotSeeded: merged.optionCoursesNotSeeded }
+    }
+    const { courses, modules } = { courses: semesters.length, modules: semesters.reduce((n, c) => n + c.modules.length, 0) }
     const json = {
       provenance: {
         sourceRepo: 'smanoj1813-collab/Vriddhi-engineering',
-        sourceFile: `functions/src/data/${file}`,
+        sourceFile,
         sourceCommit,
         extractedOn: new Date().toISOString().slice(0, 10),
-        status: 'candidate — authored outline-level content; sheet module names verbatim; studio review gate applies before publish',
+        status,
+        ...(detailedNote ? { detailedLayer: detailedNote } : {}),
       },
       semesters,
     }

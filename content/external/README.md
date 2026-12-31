@@ -1,7 +1,8 @@
 # External seed imports (read-only source material)
 
 Extracted from the companion repo **smanoj1813-collab/Vriddhi-engineering**
-(`functions/src/data/*2026Seed.ts`) by `tools/extract-external-seed.mjs`.
+(`functions/src/data/*2026Seed.ts`, and for ECE/EEE/ME/CV the detailed `*Core*` and
+`*Labs*` files) by `tools/extract-external-seed.mjs`.
 
 Regenerate any time the source repo updates:
 
@@ -18,6 +19,19 @@ node tools/extract-external-seed.mjs [path-to-Vriddhi-engineering-checkout]
 | `eee-2026-seed.json` | B.Tech EEE | 46 | 230 |
 | `me-2026-seed.json` | B.Tech ME | 46 | 230 |
 | `cv-2026-seed.json` | B.Tech CV | 46 | 230 |
+
+## Detailed VTU layer (ECE, EEE, ME, CV)
+
+For these four branches, semesters 3–7 core courses and labs come from the companion
+repo's detailed files (VTU 2022 codes such as `BME301`, five modules each, worked
+examples and MCQs). They replace the outline courses of the same semester. Outline
+courses stay where no detailed counterpart exists: electives, mini projects, open
+electives, internships and capstones, and the mathematics course for ME and CV, which the
+VTU scheme does not have. Semesters 1–2 and 8 are outline-only. Options such as
+`BEC306C` and `BEC405A` are not seeded. Each pack's `provenance.detailedLayer` records the counts.
+
+Module quality follows this layer: only detailed-layer modules are `detailed`; everything else
+in these four packs is `outline-only`. CSE is unchanged.
 
 ## Status of this content
 
