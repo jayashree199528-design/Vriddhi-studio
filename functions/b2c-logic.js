@@ -79,7 +79,7 @@ const UNLIMITED_FREE_EMAILS = [
 // The programmes a learner can belong to (the storefront's chip list). The
 // shelf scopes to this at signup (owner request: a CSE student never browses
 // B.Com lessons).
-const LEARNER_PROGRAMMES = ['B.E. / B.Tech', 'B.Com', 'B.Sc', 'BBA', 'BA'];
+const LEARNER_PROGRAMMES = ['B.E. / B.Tech', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA'];
 const ENGINEERING_DEGREES = ['B.E.', 'B.Tech'];
 
 /** True when an account's verified email is on the unlimited-free list. */

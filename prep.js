@@ -540,7 +540,7 @@ function friendlyError(error) {
 }
 
 // ── catalogue ───────────────────────────────────────────────────────────────
-const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'B.E. / B.Tech'];
+const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 // Engineering is one programme with five branches. Their lessons share module
 // titles and differ only in the course code, so the shelf must pick one branch

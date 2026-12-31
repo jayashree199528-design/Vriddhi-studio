@@ -809,6 +809,7 @@ const tests = [
   testSignInRestoresTheSavedProfileBranchAndSemester,
   testCseSemesterOneShowsNoOtherBranchLessons,
   testAnonymousVisitorGetsOneFreeTeaserPerDevice,
+  testBcaIsAProgrammeOfItsOwn,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2057,6 +2058,22 @@ async function testAnonymousVisitorGetsOneFreeTeaserPerDevice() {
   await prep.openLesson('a');
   await flush();
   assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the same lesson can be reopened');
+}
+
+async function testBcaIsAProgrammeOfItsOwn() {
+  // BCA is a programme with no branches: its chip requests BCA lessons and
+  // never the engineering branch filter.
+  const catalogue = [
+    { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  harness.window.VriddhiPrep.setFilter('BCA');
+  await flush();
+  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
+  assert.equal(listCall.data.program, 'BCA', 'the BCA chip asks for the BCA programme');
+  assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('>BCA<'), 'the BCA chip is offered');
 }
 
 async function testMobileFieldClampsToTenDigits() {

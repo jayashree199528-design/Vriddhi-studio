@@ -20,6 +20,15 @@ node tools/extract-external-seed.mjs [path-to-Vriddhi-engineering-checkout]
 | `me-2026-seed.json` | B.Tech ME | 46 | 230 |
 | `cv-2026-seed.json` | B.Tech CV | 46 | 230 |
 
+## BCA study pack (curator-authored candidate)
+
+`bca-2026-seed.json` holds 22 BCA courses (semesters 1–6), 110 modules, one lesson
+per subtopic (440 lessons). It is a curator-authored candidate pack, not an official
+university scheme. It asserts no course codes. Every lesson is `sourceQuality:
+curator-candidate`, and faculty must review the pack before a class uses it.
+The bridging supplement (`bca-foundations-application-computing`, no semester) is
+left out. Scope and evidence: `docs/BCA-CONTENT-SCOPE.md`.
+
 ## Detailed VTU layer (ECE, EEE, ME, CV)
 
 For these four branches, semesters 3–7 core courses and labs come from the companion
