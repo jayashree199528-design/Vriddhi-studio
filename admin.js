@@ -240,12 +240,13 @@
           <tr>
             <td>${esc(lead.email || '—')}</td>
             <td class="mono">${esc(lead.phone || '—')}</td>
+            <td>${esc(lead.programme || '—')}</td>
             <td>${esc(lead.college || '—')}</td>
             <td>${esc(lead.branch || '—')}</td>
             <td>${esc(String(lead.semester || '—'))}</td>
             <td class="muted">${lead.createdAtMs ? new Date(lead.createdAtMs).toLocaleDateString() : '—'}</td>
           </tr>`).join('')
-        : '<tr><td colspan="6" class="muted">No signup profiles yet. Every signup captures email, phone, college, branch and semester.</td></tr>';
+        : '<tr><td colspan="7" class="muted">No signup profiles yet. Every signup captures email, phone, programme, college, branch and semester.</td></tr>';
     }
     if (note) note.textContent = profiles.length
       ? `${profiles.length} profile${profiles.length === 1 ? '' : 's'}${payload.truncated ? ' (capped at 1000)' : ''} — showing the 8 newest here; the CSV has them all.`
@@ -266,12 +267,13 @@
   function downloadLeadsCsv() {
     const profiles = Array.isArray(state.leads) ? state.leads : [];
     if (!profiles.length) return;
-    const header = ['email', 'phone', 'college', 'branch', 'semester', 'joined', 'uid'];
+    const header = ['email', 'phone', 'programme', 'college', 'branch', 'semester', 'joined', 'uid'];
     const lines = [header.join(',')];
     for (const lead of profiles) {
       lines.push([
         csvCell(lead.email),
         csvCell(String(lead.phone || '').replace(/[^0-9]/g, '')),
+        csvCell(lead.programme),
         csvCell(lead.college),
         csvCell(lead.branch),
         csvCell(lead.semester || ''),

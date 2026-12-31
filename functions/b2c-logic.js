@@ -76,6 +76,11 @@ const UNLIMITED_FREE_EMAILS = [
   'smanoj1813@gmail.com',      // student-side test account
 ];
 
+// The programmes a learner can belong to (the storefront's chip list). The
+// shelf scopes to this at signup (owner request: a CSE student never browses
+// B.Com lessons).
+const LEARNER_PROGRAMMES = ['B.E. / B.Tech', 'B.Com', 'B.Sc', 'BBA', 'BA'];
+
 /** True when an account's verified email is on the unlimited-free list. */
 function isUnlimitedFreeEmail(email) {
   return typeof email === 'string' && UNLIMITED_FREE_EMAILS.includes(email.trim().toLowerCase());
@@ -501,6 +506,10 @@ function normalizeLearnerProfile(input) {
   if (!/^[6-9]\d{9}$/.test(phone)) {
     throw new Error('Enter a valid 10-digit Indian mobile number.');
   }
+  const programme = text(input?.programme, 40);
+  if (!LEARNER_PROGRAMMES.includes(programme)) {
+    throw new Error('Programme is required (e.g. B.E. / B.Tech).');
+  }
   const college = text(input?.college, 140);
   if (!college || college.length < 3) throw new Error('College name is required.');
   const branch = text(input?.branch, 80);
@@ -509,7 +518,7 @@ function normalizeLearnerProfile(input) {
   if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
     throw new Error('Semester must be a number from 1 to 8.');
   }
-  return { phone: `+91${phone}`, college, branch, semester };
+  return { phone: `+91${phone}`, programme, college, branch, semester };
 }
 
 function clampNumber(value, min, max, fallback) {
@@ -766,4 +775,5 @@ module.exports = {
   PLAN_OVERRIDE_LIMITS,
   isUnlimitedFreeEmail,
   UNLIMITED_FREE_EMAILS,
+  LEARNER_PROGRAMMES,
 };

@@ -28,6 +28,9 @@ const state = {
   translationCache: {},
   // Scene to jump to once the next lesson finishes loading (subtopic click).
   pendingSceneIndex: 0,
+  // The learner's own programme (captured at signup, owner request): when set,
+  // the shelf filters to it and the other programme chips are hidden.
+  myProgramme: '',
   filter: '',
   semester: '',
   // True once the learner picks a semester by hand; before that, the semester
@@ -537,10 +540,35 @@ const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 function renderFilters() {
   const el = $('filters');
+  // Programme scoping (owner request): a student mapped to a programme at
+  // signup sees only their programme — other programmes' chips are hidden.
+  if (state.myProgramme && PROGRAMS.includes(state.myProgramme)) {
+    el.innerHTML = `<button class="chip" type="button" aria-pressed="true" title="Your programme, captured at signup">${esc(state.myProgramme)}</button>`
+      + '<span class="scope-note">Showing your programme only</span>';
+    return;
+  }
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
     return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
   }).join('');
+}
+
+/**
+ * Apply the learner's captured programme (owner request: a CSE student should
+ * never browse B.Com lessons). Persists locally, scopes the shelf, reloads.
+ */
+function applyProfileProgramme(profile) {
+  const programme = String((profile && profile.programme) || '').trim();
+  if (!PROGRAMS.includes(programme)) return;
+  state.myProgramme = programme;
+  try {
+    if (window.localStorage) window.localStorage.setItem('vriddhiProgramme', programme);
+  } catch (_) { /* private mode: the scoping lives for the session */ }
+  state.filter = programme;
+  state.cursor = null;
+  state.lessons = [];
+  renderFilters();
+  loadCatalogue(true);
 }
 
 function setFilter(value) {
@@ -706,6 +734,12 @@ async function loadCatalogue(reset = false) {
       renderPlans();
     }
     renderCatalogue();
+    // The drill-down must show every module (owner report: with pagination the
+    // Semester 1 tree stopped mid-way and modules looked missing). While the
+    // learner is browsing (not searching), quietly pull the remaining pages.
+    if (!state.query && state.cursor && state.lessons.length < 300) {
+      await loadCatalogue(false);
+    }
   } catch (error) {
     body.innerHTML = `
       <div class="state">
@@ -783,8 +817,46 @@ function toggleSubtopics(lessonId) {
   renderCatalogue();
 }
 
+/**
+ * Merge the CSE syllabus skeleton (window.VRIDDHI_SYLLABUS, generated from the
+ * engineering content pack) into the published-lesson tree (owner request:
+ * "complete the CSE all 6 sem"). Courses whose lessons are still being
+ * produced appear as honest "in production" rows; semesters without any
+ * published lessons appear collapsed. Published modules win — the skeleton
+ * only ever ADDS, never hides real lessons.
+ */
+function syllabusCourseCodes(publishedModules) {
+  const codes = new Set();
+  for (const mod of publishedModules) if (mod.code) codes.add(String(mod.code).replace(/[\s-]/g, '').toUpperCase());
+  return codes;
+}
+
+function mergeSyllabusIntoTree(tree) {
+  const syllabus = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
+  const bySemester = new Map(tree.map((block) => [String(block.semester), block]));
+  const merged = [...tree];
+  if (!syllabus || !Array.isArray(syllabus.semesters)) return merged;
+  for (const entry of syllabus.semesters) {
+    const key = String(entry.semester);
+    let block = bySemester.get(key);
+    if (!block) {
+      block = { semester: key, modules: [], syllabusOnlySemester: true };
+      bySemester.set(key, block);
+      merged.push(block);
+    }
+    const publishedCodes = syllabusCourseCodes(block.modules);
+    for (const course of entry.courses || []) {
+      const norm = String(course.code || '').replace(/[\s-]/g, '').toUpperCase();
+      if (publishedCodes.has(norm)) continue;
+      // no: 99 keeps production rows BELOW real modules (modules sort by number).
+      block.modules.push({ no: 99, title: course.name, code: course.code, lessons: [], production: course });
+    }
+  }
+  return merged.sort((a, b) => Number(a.semester) - Number(b.semester));
+}
+
 function renderCatalogueTree(lessons, unlocked) {
-  const tree = buildCatalogTree(lessons);
+  const tree = mergeSyllabusIntoTree(buildCatalogTree(lessons));
   if (!tree.length) return '';
   const firstSemester = tree[0].semester;
   return tree.map((semesterBlock) => {
@@ -825,6 +897,20 @@ function renderCatalogueTree(lessons, unlocked) {
           </div>
         </div>`;
       }).join('');
+      if (mod.production) {
+        const planned = mod.production.modules || [];
+        return `
+      <div class="module module-production">
+        <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
+          <span class="module-title">${esc(mod.production.title || mod.title)}</span>
+          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
+          <span class="tag soon">In production</span>
+          <span class="module-count">${planned.length} module${planned.length === 1 ? '' : 's'} planned · ${planned.reduce((total, m) => total + (m.subtopics || 0), 0)} subtopics</span>
+          <span class="chev">${modOpen ? '▾' : '▸'}</span>
+        </button>
+        <div class="module-body production-list"${modOpen ? '' : ' hidden'}>${planned.map((m) => `<div class="production-topic">${esc(m.title)}<span class="tag soon">soon</span></div>`).join('')}</div>
+      </div>`;
+      }
       return `
       <div class="module">
         <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
@@ -837,10 +923,10 @@ function renderCatalogueTree(lessons, unlocked) {
       </div>`;
     }).join('');
     return `
-    <section class="semester">
+    <section class="semester${semesterBlock.syllabusOnlySemester ? ' semester-production' : ''}">
       <button class="semester-head" type="button" onclick="toggleSemester(${esc(JSON.stringify(semKey))})">
         <span class="semester-title">Semester ${esc(semKey)}</span>
-        <span class="semester-count">${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}</span>
+        <span class="semester-count">${lessonTotal ? `${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}` : 'in production'}</span>
         <span class="chev">${semOpen ? '▾' : '▸'}</span>
       </button>
       <div class="semester-body"${semOpen ? '' : ' hidden'}>${moduleRows}</div>
@@ -1653,13 +1739,15 @@ function readProfileFields() {
   const digits = String($('authPhone').value || '').replace(/\D/g, '');
   const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
   if (phone.length !== 10) throw new Error('Enter your 10-digit mobile number — we use it only to help you pick a plan.');
+  const programme = String($('authProgramme') ? $('authProgramme').value : '').trim();
+  if (!PROGRAMS.includes(programme)) throw new Error('Pick your programme (e.g. B.E. / B.Tech).');
   const college = String($('authCollege').value || '').trim();
   if (college.length < 3) throw new Error('Add your college name so we can suggest the right plans.');
   const branch = String($('authBranch').value || '').trim();
   if (branch.length < 2) throw new Error('Add your branch (e.g. CSE, ECE, Mechanical).');
   const semester = Number($('authSemester').value);
   if (!Number.isInteger(semester) || semester < 1 || semester > 8) throw new Error('Pick your semester.');
-  return { phone: `+91${phone}`, college, branch, semester };
+  return { phone: `+91${phone}`, programme, college, branch, semester };
 }
 
 async function submitSignIn(event) {
@@ -1714,7 +1802,9 @@ async function submitSignIn(event) {
       try {
         await call('saveLearnerProfile', profile);
       } catch (_) { /* the profile can be captured later */ }
-      // The shelf opens on the semester they signed up for (owner request).
+      // The shelf opens on the semester they signed up for, scoped to their
+      // programme (owner requests): a CSE student never browses B.Com lessons.
+      applyProfileProgramme(profile);
       applyProfileSemester(profile);
     } else {
       await state.auth.signInWithEmailAndPassword(email, password);
@@ -2175,6 +2265,25 @@ async function submitRedeem(event) {
 }
 
 // ── entitlement ─────────────────────────────────────────────────────────────
+/**
+ * Plans entry points (owner request): once a learner is ON a paid plan the
+ * loud "Plans" button leaves the nav — a small icon takes over so the page
+ * reads like their product, not a sales page. Signed-out and free learners
+ * keep the full button (that is the conversion path).
+ */
+function renderPlanEntries(account) {
+  const button = $('planButton');
+  const icon = $('planIcon');
+  const active = Boolean(account && account.active);
+  if (button) button.hidden = active;
+  if (icon) {
+    icon.hidden = !active;
+    if (account && account.planName) icon.title = `${account.planName} — view your plan`;
+  }
+  const heroPlans = $('heroPlansBtn');
+  if (heroPlans) heroPlans.hidden = active;
+}
+
 function renderCreditPill() {
   const el = $('creditPill');
   if (!el) return;
@@ -2217,6 +2326,7 @@ async function refreshEntitlement() {
         : `You have used your free lessons this month. A Subject Pass is ${planPriceLabel('subject_pass').price}.`);
     }
     renderCreditPill();
+    renderPlanEntries(account);
     renderPlans();
     renderCatalogue();
   } catch (error) {
@@ -2499,6 +2609,7 @@ function renderAuthState() {
     who.hidden = true;
     who.textContent = '';
     renderCreditPill();
+    renderPlanEntries(null);
   }
 }
 
@@ -2507,6 +2618,13 @@ function boot() {
   try {
     if (window.localStorage && window.localStorage.getItem('vriddhiAutoPlay') === '0') state.autoAdvance = false;
   } catch (_) { /* private mode */ }
+  try {
+    const remembered = window.localStorage ? window.localStorage.getItem('vriddhiProgramme') : '';
+    if (remembered && PROGRAMS.includes(remembered)) {
+      state.myProgramme = remembered;
+      state.filter = remembered;
+    }
+  } catch (_) { /* private mode: no remembered scoping */ }
   const autoButton = $('autoPlayToggle');
   if (autoButton) autoButton.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
   // Remembered lesson language (owner: five regional languages). Signed-out
@@ -2691,6 +2809,9 @@ window.VriddhiPrep = {
   toggleSubtopics,
   openLessonAt,
   applyPendingSceneIndex,
+  applyProfileProgramme,
+  renderPlanEntries,
+  mergeSyllabusIntoTree,
   renderPassBanner,
   applyProfileSemester,
   renderSceneRoadmap,

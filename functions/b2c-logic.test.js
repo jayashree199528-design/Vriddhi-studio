@@ -498,23 +498,29 @@ test('codes are stored hashed and the hash is stable across case and spaces', ()
 });
 
 test('normalizeLearnerProfile accepts a clean lead and normalises the phone', () => {
-  const profile = normalizeLearnerProfile({ phone: '98450 12345', college: 'RVCE', branch: 'CSE', semester: '3' });
+  const profile = normalizeLearnerProfile({ phone: '98450 12345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'CSE', semester: '3' });
   assert.equal(profile.phone, '+919845012345');
   assert.equal(profile.college, 'RVCE');
   assert.equal(profile.semester, 3);
 });
 
 test('normalizeLearnerProfile strips a +91 country code', () => {
-  const profile = normalizeLearnerProfile({ phone: '+91 9845012345', college: 'RVCE', branch: 'ECE', semester: 1 });
+  const profile = normalizeLearnerProfile({ phone: '+91 9845012345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'ECE', semester: 1 });
   assert.equal(profile.phone, '+919845012345');
 });
 
 test('normalizeLearnerProfile rejects invalid numbers and empty fields', () => {
-  assert.throws(() => normalizeLearnerProfile({ phone: '12345', college: 'RVCE', branch: 'CSE', semester: 1 }), /mobile/);
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: '', branch: 'CSE', semester: 1 }), /College/);
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: '', semester: 1 }), /Branch/);
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 9 }), /Semester/);
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 'x' }), /Semester/);
+  const base = { phone: '9845012345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'CSE', semester: 1 };
+  assert.throws(() => normalizeLearnerProfile({ ...base, phone: '12345' }), /mobile/);
+  assert.throws(() => normalizeLearnerProfile({ ...base, college: '' }), /College/);
+  assert.throws(() => normalizeLearnerProfile({ ...base, branch: '' }), /Branch/);
+  assert.throws(() => normalizeLearnerProfile({ ...base, semester: 9 }), /Semester/);
+  assert.throws(() => normalizeLearnerProfile({ ...base, semester: 'x' }), /Semester/);
+  // Programme scoping (owner request): the programme is required and must be
+  // one the storefront actually shows as a chip.
+  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 1 }), /Programme/);
+  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', programme: 'PhD Quantum Alchemy', college: 'RVCE', branch: 'CSE', semester: 1 }), /Programme/);
+  assert.equal(normalizeLearnerProfile({ phone: '9845012345', programme: 'BBA', college: 'RVCE', branch: 'CSE', semester: 1 }).programme, 'BBA');
 });
 
 // ── unlimited free accounts (owner's admin + student test account) ───────────
