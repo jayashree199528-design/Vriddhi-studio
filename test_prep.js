@@ -247,8 +247,12 @@ async function testCatalogueCardShowsWhatIsInside() {
     semester: '3', durationLabel: '4m 12s', summary: 'Elasticity is responsiveness.',
     freePreview: true, sceneCount: 7, practiceCount: 5,
   }];
-  const { document } = createHarness({ catalogue });
+  const { document, api } = createHarness({ catalogue });
   await flush();
+  // The card grid is the search view (the default browse is the semester
+  // drill-down now), so search to render it.
+  document.getElementById('findInput').value = 'elasticity';
+  api.applyFind();
   const html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('7 scenes'), 'the card must say how many scenes');
   assert.ok(html.includes('5 questions'), 'the card must say there is practice');
@@ -262,8 +266,10 @@ async function testCatalogueCardSaysNothingItDoesNotKnow() {
     id: 'l1', topic: 'Ohm law', subject: 'Physics', program: 'B.Sc',
     semester: '2', durationLabel: '3m', summary: 'V equals IR.', freePreview: true, sceneCount: 7,
   }];
-  const { document } = createHarness({ catalogue });
+  const { document, api } = createHarness({ catalogue });
   await flush();
+  document.getElementById('findInput').value = 'Ohm';
+  api.applyFind();
   const html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('7 scenes'), 'scene count still shows');
   assert.ok(!html.includes('question'), 'no practice claim when no practice exists');
@@ -778,6 +784,7 @@ const tests = [
   testPlanCardsShowThePricesTheServerReports,
   testUnlimitedFreeAccountsSeeAnUnlimitedState,
   testSignedInHeroDiffersAndContinuesTheLastLesson,
+  testCatalogueDrillsDownSemesterModuleTopicSubtopic,
 ];
 
 const autoScenes = [
@@ -1291,6 +1298,8 @@ async function testShelfMarksLessonsOutsideASemesterPass() {
     entitlements: SEMESTER_PASS,
   });
   await flush();
+  harness.document.getElementById('findInput').value = 'a';
+  harness.window.VriddhiPrep.applyFind();
   const html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('In your pass'), 'the covered lesson is labelled');
   assert.ok(html.includes('Semester 2 pass'), 'the other-semester lesson says it needs its own pass');
@@ -1611,5 +1620,65 @@ async function testSignedInHeroDiffersAndContinuesTheLastLesson() {
   await priced.window.VriddhiPrep.refreshEntitlement();
   assert.ok(priced.document.getElementById('heroNote').textContent.includes('₹149'),
     'the exhausted note quotes the live subject-pass price');
+}
+
+async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
+  // Owner request: the landing page must not be a flat wall of cards. It is a
+  // Semester → Module → Topic drill-down, and inside each topic the scene
+  // titles are the subtopics, each clickable straight to its scene.
+  const catalogue = [
+    { id: 'm4a', topic: 'Pointers and arrays', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1',
+      module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 'Addresses, not values.', freePreview: true,
+      sceneCount: 3, subtopics: ['A pointer is an address', 'Arrays decay to pointers', 'Null and dangling'],
+      previewScenes: BILINGUAL_SCENES.slice(0, 3) },
+    { id: 'm1a', topic: 'Algorithms Fundamentals', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1',
+      module: 'Semester 1 · Module 1 · Algorithms (CSE-BCSE104)', summary: 'What makes an algorithm.', freePreview: true,
+      sceneCount: 3, subtopics: ['Every algorithm: input to output', 'Finite and terminating'],
+      previewScenes: BILINGUAL_SCENES.slice(0, 3) },
+    { id: 's2a', topic: 'Differential equations', subject: 'Mathematics', program: 'B.E. / B.Tech', semester: '2',
+      module: 'Semester 2 · Module 1 · Matrices (BMAT102)', summary: 'Rates of change.', freePreview: true,
+      sceneCount: 3, subtopics: ['What is a derivative'], previewScenes: BILINGUAL_SCENES.slice(0, 3) },
+  ];
+  const harness = createHarness({ catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  let html = harness.document.getElementById('catalogueBody').innerHTML;
+
+  assert.ok(html.includes('>Semester 1<'), 'a Semester 1 block renders');
+  assert.ok(html.includes('>Semester 2<'), 'a Semester 2 block renders');
+  assert.ok(html.indexOf('Module 1 · Algorithms') < html.indexOf('Module 4 · Pointers'),
+    'modules sort by module number, not catalogue order');
+  assert.ok(html.includes('CSE-BCSE104'), 'the course code shows on the module row');
+  assert.ok(html.includes('semester-body" hidden'), 'semester blocks start collapsed except the first');
+  assert.ok(html.includes('module-body" hidden'), 'module bodies start collapsed');
+  assert.ok(html.includes('Algorithms Fundamentals'), 'the open first semester already lists its topics');
+
+  // Expand a module → its topic cards appear.
+  prep.toggleModule('1·1');
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Pointers and arrays'), 'expanding the module reveals its topics');
+  assert.ok(html.includes('3 subtopics inside'), 'a topic offers its subtopics');
+
+  // Expand subtopics → scene titles; click one → the lesson opens at that scene.
+  prep.toggleSubtopics('m4a');
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Arrays decay to pointers'), 'subtopic titles are the scene titles');
+  assert.ok(!html.includes('secret'), 'no scene bodies leak into the tree');
+  prep.openLessonAt('m4a', 1);
+  await flush();
+  assert.ok(harness.document.getElementById('sheet').classList.contains('open'), 'a subtopic opens the lesson');
+  assert.equal(prep.state.sceneIndex, 1, 'the lesson lands on the clicked subtopic scene');
+
+  // Search keeps the flat grid (a list of hits, not a hierarchy).
+  harness.document.getElementById('findInput').value = 'Pointers';
+  prep.applyFind();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('class="cards"'), 'search renders the flat card grid');
+  assert.ok(!html.includes('semester-head'), 'search hides the drill-down tree');
+
+  // Back to browse → the tree returns.
+  prep.clearFind();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('semester-head'), 'clearing the search restores the drill-down');
 }
 

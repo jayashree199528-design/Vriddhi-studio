@@ -20,6 +20,14 @@ const state = {
   cursor: null,
   // Prices actually in force, from listCatalog (owner overrides applied).
   plans: null,
+  // Semester → module → topic drill-down state (owner request): which blocks
+  // are expanded. Keys are strings; values are booleans.
+  treeOpen: { sems: {}, mods: {}, subs: {} },
+  // Translated decks already fetched this session (lessonId_lang → deck), so
+  // switching languages back and forth is instant instead of another call.
+  translationCache: {},
+  // Scene to jump to once the next lesson finishes loading (subtopic click).
+  pendingSceneIndex: 0,
   filter: '',
   semester: '',
   // True once the learner picks a semester by hand; before that, the semester
@@ -711,6 +719,135 @@ function loadMore() {
   loadCatalogue(false);
 }
 
+// ── semester → module → topic drill-down ────────────────────────────────────
+/**
+ * Split a catalogue module label such as
+ *   "Semester 1 · Module 4 · Pointers (CSE-BCSE104)"
+ * into its parts. Returns null for labels that do not follow the contract —
+ * those lessons still appear, grouped under "More lessons".
+ */
+function parseModuleLabel(moduleStr) {
+  const match = /^Semester\s+(\d{1,2})\s*·\s*Module\s+(\d{1,2})\s*·\s*(.+?)(?:\s*\(([^)]+)\))?$/.exec(
+    String(moduleStr || '').trim()
+  );
+  if (!match) return null;
+  return { semester: match[1], no: Number(match[2]), title: match[3].trim(), code: match[4] || '' };
+}
+
+/**
+ * Group the loaded catalogue into the drill-down tree: semesters ascending,
+ * modules within a semester by module number, lessons in catalogue order.
+ */
+function buildCatalogTree(lessons) {
+  const semesters = new Map();
+  for (const lesson of Array.isArray(lessons) ? lessons : []) {
+    const parsed = parseModuleLabel(lesson && lesson.module);
+    const semesterKey = parsed ? parsed.semester : String((lesson && lesson.semester) || '0');
+    if (!semesters.has(semesterKey)) semesters.set(semesterKey, new Map());
+    const modules = semesters.get(semesterKey);
+    const moduleKey = parsed ? `${parsed.no}·${parsed.code || parsed.title}` : '0·more';
+    if (!modules.has(moduleKey)) {
+      modules.set(moduleKey, parsed
+        ? { no: parsed.no, title: parsed.title, code: parsed.code, lessons: [] }
+        : { no: 0, title: 'More lessons', code: '', lessons: [] });
+    }
+    modules.get(moduleKey).lessons.push(lesson);
+  }
+  return [...semesters.entries()]
+    .map(([semester, modules]) => ({
+      semester,
+      modules: [...modules.values()].sort((a, b) => (a.no - b.no) || a.title.localeCompare(b.title)),
+    }))
+    .sort((a, b) => Number(a.semester) - Number(b.semester));
+}
+
+function treeSemesterOpen(key, firstKey) {
+  if (key in state.treeOpen.sems) return state.treeOpen.sems[key];
+  return key === firstKey; // the first semester starts open so the drill-down is visible
+}
+
+function toggleSemester(key) {
+  state.treeOpen.sems[key] = !(key in state.treeOpen.sems
+    ? state.treeOpen.sems[key]
+    : false);
+  renderCatalogue();
+}
+
+function toggleModule(key) {
+  state.treeOpen.mods[key] = !state.treeOpen.mods[key];
+  renderCatalogue();
+}
+
+function toggleSubtopics(lessonId) {
+  state.treeOpen.subs[lessonId] = !state.treeOpen.subs[lessonId];
+  renderCatalogue();
+}
+
+function renderCatalogueTree(lessons, unlocked) {
+  const tree = buildCatalogTree(lessons);
+  if (!tree.length) return '';
+  const firstSemester = tree[0].semester;
+  return tree.map((semesterBlock) => {
+    const semKey = semesterBlock.semester;
+    const semOpen = treeSemesterOpen(semKey, firstSemester);
+    const lessonTotal = semesterBlock.modules.reduce((total, mod) => total + mod.lessons.length, 0);
+    const moduleRows = semesterBlock.modules.map((mod, modIndex) => {
+      const modKey = `${semKey}·${modIndex}`;
+      const modOpen = Boolean(state.treeOpen.mods[modKey]);
+      const topicRows = mod.lessons.map((lesson) => {
+        const owned = unlocked.has(lesson.id);
+        const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
+        const locked = badge && badge.cls === 'locked';
+        const subs = Array.isArray(lesson.subtopics) ? lesson.subtopics : [];
+        const subsOpen = Boolean(state.treeOpen.subs[lesson.id]);
+        const subRows = subs.map((title, index) => `
+            <button class="subtopic" type="button" onclick="openLessonAt(${esc(JSON.stringify(lesson.id))}, ${index})">
+              <span class="subtopic-no">${index + 1}</span>
+              <span>${esc(title)}</span>
+              <span class="subtopic-go">watch →</span>
+            </button>`).join('');
+        return `
+        <div class="topic">
+          <div class="topic-main">
+            <button class="topic-title" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
+              ${owned ? '<span class="tag owned">Unlocked</span>'
+                : badge ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
+                : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
+              <span class="topic-name">${esc(lesson.topic)}</span>
+              <span class="topic-go">${owned ? 'Re-watch' : locked ? 'Unlock' : 'Open'} →</span>
+            </button>
+            <p class="topic-summary">${esc(lesson.summary || 'A focused concept explainer.')}</p>
+            ${subs.length ? `
+            <button class="topic-inside" type="button" onclick="toggleSubtopics(${esc(JSON.stringify(lesson.id))})">
+              ${subsOpen ? '▾' : '▸'} ${subs.length} subtopic${subs.length === 1 ? '' : 's'} inside
+            </button>
+            <div class="subtopics"${subsOpen ? '' : ' hidden'}>${subRows}</div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      return `
+      <div class="module">
+        <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
+          <span class="module-title">${mod.no ? `Module ${mod.no}` : 'More lessons'}${mod.title ? ` · ${esc(mod.title)}` : ''}</span>
+          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
+          <span class="module-count">${mod.lessons.length} topic${mod.lessons.length === 1 ? '' : 's'}</span>
+          <span class="chev">${modOpen ? '▾' : '▸'}</span>
+        </button>
+        <div class="module-body"${modOpen ? '' : ' hidden'}>${topicRows}</div>
+      </div>`;
+    }).join('');
+    return `
+    <section class="semester">
+      <button class="semester-head" type="button" onclick="toggleSemester(${esc(JSON.stringify(semKey))})">
+        <span class="semester-title">Semester ${esc(semKey)}</span>
+        <span class="semester-count">${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}</span>
+        <span class="chev">${semOpen ? '▾' : '▸'}</span>
+      </button>
+      <div class="semester-body"${semOpen ? '' : ' hidden'}>${moduleRows}</div>
+    </section>`;
+  }).join('');
+}
+
 function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
@@ -752,7 +889,7 @@ function renderCatalogue() {
    * what is inside (scenes, practice) so a learner can tell two lessons apart
    * without opening both.
    */
-  body.innerHTML = `<div class="cards">${visible.map((lesson) => {
+  function lessonCardHtml(lesson) {
     const owned = unlocked.has(lesson.id);
     const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
     const locked = badge && badge.cls === 'locked';
@@ -780,7 +917,15 @@ function renderCatalogue() {
         <span class="card-go">${owned ? 'Re-watch' : locked ? 'Unlock' : 'Open'} →</span>
       </div>
     </button>`;
-  }).join('')}</div>`;
+  }
+
+  if (!state.query) {
+    // Default browse: the semester drill-down (owner request). Search keeps
+    // the flat card grid — a list of hits, not a hierarchy to walk.
+    body.innerHTML = `<div class="tree">${renderCatalogueTree(visible, unlocked)}</div>`;
+  } else {
+    body.innerHTML = `<div class="cards">${visible.map(lessonCardHtml).join('')}</div>`;
+  }
 
   more.hidden = !state.cursor;
 }
@@ -797,6 +942,24 @@ function scrollToPlans(fromPaywall = false) {
 // ── lesson sheet ────────────────────────────────────────────────────────────
 let sheetFrame = null;
 let sheetStarted = 0;
+
+/**
+ * Open a lesson and land directly on one of its subtopics (the drill-down's
+ * subtopic rows). Signed-out visitors land on the clamped teaser scene.
+ */
+function openLessonAt(lessonId, sceneIndex) {
+  const index = Number(sceneIndex) || 0;
+  state.pendingSceneIndex = index > 0 ? index : 0;
+  openLesson(lessonId);
+}
+
+/** Consume the pending subtopic jump once scenes are on screen. */
+function applyPendingSceneIndex() {
+  if (!state.pendingSceneIndex) return;
+  const max = Math.max(0, state.scenes.length - 1);
+  state.sceneIndex = Math.min(state.pendingSceneIndex, max);
+  state.pendingSceneIndex = 0;
+}
 
 async function openLesson(lessonId) {
   if (!state.user) {
@@ -830,6 +993,7 @@ async function openLesson(lessonId) {
     $('sheetNote').textContent = data.consumedFreeCredit
       ? 'This used one of your three free lessons this month. Re-opening it later is always free.'
       : 'Included in your plan. Re-open this lesson any time.';
+    applyPendingSceneIndex();
     renderScene();
     loadPractice(lessonId);
     if (data.consumedFreeCredit) {
@@ -877,6 +1041,7 @@ function openTeaser(lessonId) {
   $('sheetNote').textContent = 'Free preview — the opening scenes of the full lesson.';
   $('practice').hidden = true;
   setLanguagePickerEnabled(false);
+  applyPendingSceneIndex();
   renderScene();
 }
 
@@ -1086,21 +1251,50 @@ function setLanguage(lang) {
  * server-side). Scenes keep rendering English until the translation lands, so
  * the learner is never staring at a spinner.
  */
-async function loadTranslations(lessonId, lang) {
+const TRANSLATION_RETRY_DELAY_MS = 1200;
+
+async function loadTranslations(lessonId, lang, attempt = 1) {
   if (!lessonId || !lang || lang === 'en') return;
   const info = LESSON_LANGUAGES[lang];
+  // Session cache: a language the learner already fetched this visit applies
+  // instantly instead of another round trip (the server cache makes repeat
+  // *learners* fast; this makes repeat *toggles* fast too).
+  const cacheKey = `${lessonId}_${lang}`;
+  const cached = state.translationCache[cacheKey];
+  if (cached) {
+    if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    state.translations = cached;
+    renderScene();
+    return;
+  }
+  if (attempt === 1) {
+    toast(`Translating to ${info ? info.label : lang} — the first time takes about 20 seconds, the next time it is instant.`);
+  }
   try {
     const data = await call('translateLesson', { lessonId, lang });
     if (state.activeLessonId !== lessonId || state.language !== lang) return;
     if (data && data.unavailable) {
+      // One quiet retry rides over cold starts and provider blips; after
+      // that, say so honestly. (Demo mode never retries: its "unavailable"
+      // answer is deliberate, and the note must appear immediately.)
+      if (attempt < 2 && !state.demo) {
+        setTimeout(() => loadTranslations(lessonId, lang, 2), TRANSLATION_RETRY_DELAY_MS);
+        return;
+      }
       toast(data.note || 'Translation is being switched on — showing English for now.');
       return;
     }
-    state.translations = { lang: data.lang, scenes: data.scenes || [] };
+    const deck = { lang: data.lang, scenes: data.scenes || [] };
+    state.translationCache[cacheKey] = deck;
+    state.translations = deck;
     renderScene();
     toast(`Now showing in ${info ? info.label : lang}.`);
   } catch (error) {
     if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    if (attempt < 2 && !state.demo) {
+      setTimeout(() => loadTranslations(lessonId, lang, 2), TRANSLATION_RETRY_DELAY_MS);
+      return;
+    }
     toast(friendlyError(error));
   }
 }
@@ -2489,6 +2683,14 @@ window.VriddhiPrep = {
   planPriceLabel,
   rememberLastLesson,
   continueLastLesson,
+  parseModuleLabel,
+  buildCatalogTree,
+  renderCatalogueTree,
+  toggleSemester,
+  toggleModule,
+  toggleSubtopics,
+  openLessonAt,
+  applyPendingSceneIndex,
   renderPassBanner,
   applyProfileSemester,
   renderSceneRoadmap,

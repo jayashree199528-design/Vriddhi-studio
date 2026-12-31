@@ -413,8 +413,13 @@ test('the public view strips the deck down to teaser scenes', () => {
   assert.deepEqual(teaserIntro.animation.visualValues, [0.25, 0.75]);
   assert.ok(!('scenes' in view), 'the full deck must not be in the anonymous view');
   const serialized = JSON.stringify(view);
-  assert.ok(!serialized.includes('steps title'), 'non-preview scenes must not be included');
-  assert.equal(serialized.includes('example body'), false);
+  // Scene TITLES are public navigation data now: they surface as the drill-down's
+  // subtopics. The CONTENT of non-preview scenes (bodies, narration) stays gated.
+  assert.deepEqual(view.subtopics,
+    ['intro title', 'concept title', 'steps title', 'formula title', 'example title', 'trick title', 'recap title'],
+    'every scene title rides along as a subtopic');
+  assert.equal(serialized.includes('example body'), false, 'non-preview scene bodies stay gated');
+  assert.equal(serialized.includes('example narration'), false, 'non-preview narration stays gated');
 });
 
 // ── payments ────────────────────────────────────────────────────────────────
@@ -554,5 +559,26 @@ test('isUnlimitedFreeEmail matches case and spacing, rejects lookalikes', () => 
   assert.equal(isUnlimitedFreeEmail(null), false);
   assert.equal(isUnlimitedFreeEmail(undefined), false);
   assert.equal(isUnlimitedFreeEmail(42), false);
+});
+
+// ── catalogue subtopics (drill-down) ─────────────────────────────────────────
+
+test('publicCatalogView exposes scene titles as subtopics and nothing else', () => {
+  const scenes = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'].map((title, i) => ({
+    kind: ['intro', 'concept', 'steps', 'formula', 'example', 'trick', 'recap', 'extra'][i],
+    kicker: 'K',
+    title,
+    body: `body of ${title}`,
+    narration: `narration of ${title}`,
+  }));
+  const view = publicCatalogView({ id: 'x', scenes, practiceCount: 5 });
+  assert.deepEqual(view.subtopics, ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+    'all seven scene titles surface for the drill-down (capped at 7)');
+  const serialized = JSON.stringify(view);
+  assert.ok(serialized.includes('body of T1'), 'preview-scene bodies are public teaser content');
+  assert.ok(!serialized.includes('body of T4'), 'non-preview scene bodies stay behind getLesson');
+  assert.ok(!serialized.includes('narration of T4'), 'non-preview narration stays behind getLesson');
+  const empty = publicCatalogView({ id: 'y', scenes: [] });
+  assert.deepEqual(empty.subtopics, [], 'no scenes means no subtopic claims');
 });
 
