@@ -284,7 +284,9 @@ function publishedLesson(id, overrides = {}) {
 
 const BUDGET = {
   // A listing page: the page size plus one lookahead document to detect "more".
-  listCatalog: { reads: 21, writes: 0 },
+  // Listing page + lookahead + the planConfig/overrides doc with the owner's
+  // live prices (a single-doc get, so the page cost stays flat as the catalogue grows).
+  listCatalog: { reads: 22, writes: 0 },
   // One document, settled by a single-field query.
   getLessonPreview: { reads: 1, writes: 0 },
   // The learner's own entitlement.
@@ -357,7 +359,7 @@ test('browsing the catalogue writes nothing at all', async () => {
   await callableNamed(exports, 'getLessonPreview')({ data: { slug: 'slug-les-a' } });
 
   assert.equal(fake.metrics.writes, 0, 'an anonymous visitor must cost writes: none');
-  assert.equal(fake.metrics.reads, 2, 'one lookahead read for the listing, one for the preview');
+  assert.equal(fake.metrics.reads, 3, 'listing page + lookahead, the preview, and the live-prices doc');
 });
 
 test('opening a lesson costs two reads and one write', async () => {

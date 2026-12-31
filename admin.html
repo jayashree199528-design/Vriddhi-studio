@@ -269,10 +269,34 @@
 
     <section class="card" aria-labelledby="pricingHeading">
       <h2 id="pricingHeading">Prices in force</h2>
-      <p class="note">Read-only. Prices live in <span class="mono">functions/b2c-logic.js</span> and are deployed with the functions, so the page and the charge cannot drift apart.</p>
+      <p class="note">Edit a paid plan's price (₹) or duration (days) and save — the storefront and the charge both read these values, so they can never drift apart. Free is not purchasable and stays fixed. Leave everything as-is to keep the defaults.</p>
+      <form id="pricingForm" novalidate>
+        <table>
+          <thead><tr><th>Plan</th><th>Price (₹)</th><th>Duration (days)</th><th>Status</th></tr></thead>
+          <tbody id="planRows"></tbody>
+        </table>
+        <div class="section-head" style="margin-top:12px;">
+          <button class="primary" id="pricingSave" type="submit">Save prices</button>
+          <span class="note" id="pricingNote" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="leadsHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="leadsHeading">Leads — signup profiles (calling list)</h2>
+          <p class="note">Email, +91 phone, college, branch and semester, captured at signup. Newest first, up to 1000. The CSV phone column is digits-only so Excel cannot mangle it.</p>
+        </div>
+        <div>
+          <button class="ghost" id="loadLeads" type="button">Load leads</button>
+          <button class="ghost" id="downloadLeads" type="button" hidden>Download CSV</button>
+        </div>
+      </div>
+      <p class="note" id="leadsNote" role="status"></p>
       <table>
-        <thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Scope</th></tr></thead>
-        <tbody id="planRows"></tbody>
+        <thead><tr><th>Email</th><th>Phone</th><th>College</th><th>Branch</th><th>Sem</th><th>Joined</th></tr></thead>
+        <tbody id="leadRows"></tbody>
       </table>
     </section>
 

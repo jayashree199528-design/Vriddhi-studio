@@ -254,7 +254,7 @@ test('the overview counts with aggregation and lists only recent orders', async 
   assert.equal(result.counts.entitlements, 1);
   assert.equal(result.recentOrders.length, 10, 'the order table is bounded at ten rows');
 
-  assert.equal(fake.metrics.aggregations, 5, 'five counters, five aggregation reads');
+  assert.equal(fake.metrics.aggregations, 6, 'six counters (staff, codes, redeemed, orders, entitlements, profiles), six aggregation reads');
   assert.ok(fake.metrics.reads <= 1 + 20, `a 25-order workspace must not be scanned (saw ${fake.metrics.reads})`);
   assert.match(result.revenueNote, /not summed/i);
 });

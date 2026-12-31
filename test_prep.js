@@ -75,6 +75,7 @@ function createHarness({
   search = '',
   fetchImpl = null,
   voices = [],
+  catalogPlans = null,
 } = {}) {
   const elements = new Map();
   const calls = [];
@@ -106,7 +107,11 @@ function createHarness({
   };
 
   const responses = {
-    listCatalog: () => ({ lessons: catalogue, nextCursor: catalogue.length ? 'cursor-2' : null }),
+    listCatalog: () => ({
+      lessons: catalogue,
+      nextCursor: catalogue.length ? 'cursor-2' : null,
+      ...(catalogPlans ? { plans: catalogPlans } : {}),
+    }),
     getLesson: () => lessonResult || { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'T', previewScenes: [] } },
     getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
     createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
@@ -768,6 +773,9 @@ const tests = [
   testKannadaNarrationUsesTheKannadaVoiceAndLangTag,
   testMissingVoiceFallsBackToEnglishNarrationWithTranslatedCaptions,
   testTranslationFailureAndDemoFallbackNeverBlankTheScene,
+  testLanguagePickerIsDisabledOnTeaserAndPaywallSheets,
+  testLanguagePickerReEnablesInsideAnAllowedLesson,
+  testPlanCardsShowThePricesTheServerReports,
 ];
 
 const autoScenes = [
@@ -1448,4 +1456,78 @@ async function testTranslationFailureAndDemoFallbackNeverBlankTheScene() {
   await flush();
   assert.ok(demo.document.getElementById('sheetCopy').textContent.includes('A loop repeats work.'), 'the demo fallback keeps the English scene');
   assert.ok(demo.document.getElementById('toast').textContent.includes('switched on'), 'the demo says honestly what is happening');
+}
+
+async function testLanguagePickerIsDisabledOnTeaserAndPaywallSheets() {
+  // Owner screenshot: the language picker sat visible on a paywalled teaser
+  // and silently did nothing. It must be disabled with a reason there.
+  const teaser = createHarness({
+    catalogue: [{ id: 'l1', topic: 'Loops Fundamentals', subject: 'C', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: BILINGUAL_SCENES.slice(0, 1) }],
+  });
+  await flush();
+  const prep = teaser.window.VriddhiPrep;
+  await prep.openLesson('l1');
+  await flush();
+  let select = teaser.document.getElementById('langSelect');
+  assert.equal(select.disabled, true, 'the teaser sheet disables the language picker');
+  assert.ok(select.title.length > 0, 'the disabled picker carries a reason');
+
+  const paywalled = createHarness({
+    user: { uid: 'u1' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 3, unlockedLessonIds: [], plans: [] },
+    catalogue: [{ id: 'l1', topic: 'Loops Fundamentals', subject: 'C', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: BILINGUAL_SCENES.slice(0, 1) }],
+    lessonResult: { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'Loops Fundamentals', previewScenes: [] } },
+  });
+  await flush();
+  await paywalled.window.VriddhiPrep.openLesson('l1');
+  await flush();
+  select = paywalled.document.getElementById('langSelect');
+  assert.equal(select.disabled, true, 'the paywall sheet disables the language picker');
+  // Changing it anyway (keyboard/select edge) reverts and explains.
+  select.value = 'kn';
+  paywalled.window.VriddhiPrep.setLanguage('kn');
+  assert.ok(paywalled.document.getElementById('toast').textContent.includes('Open the full lesson'), 'the guard explains why nothing happened');
+  assert.equal(select.value, 'en', 'the selection reverts to English');
+}
+
+async function testLanguagePickerReEnablesInsideAnAllowedLesson() {
+  const harness = makeLanguageHarness();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openLesson('l1');
+  await flush();
+  const select = harness.document.getElementById('langSelect');
+  assert.equal(select.disabled, false, 'an allowed lesson re-enables the picker');
+  assert.equal(select.title, 'Lesson language', 'the reason is cleared');
+  prep.setLanguage('kn');
+  await flush();
+  assert.equal(select.value, 'kn', 'the picker works inside an allowed lesson');
+}
+
+async function testPlanCardsShowThePricesTheServerReports() {
+  // The owner changes prices in the console; the shelf must show the new
+  // prices (listCatalog carries the values actually in force), not stale copy.
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [{ id: 'l1', topic: 'Loops', subject: 'C', program: 'B.E. / B.Tech', semester: '1', freePreview: true }],
+    catalogPlans: [
+      { id: 'free', name: 'Free', pricePaise: 0, durationDays: 0, scope: 'none' },
+      { id: 'subject_pass', name: 'Subject Pass', pricePaise: 14_900, durationDays: 90, scope: 'subject' },
+      { id: 'semester', name: 'Semester', pricePaise: 24_900, durationDays: 150, scope: 'programme' },
+      { id: 'annual', name: 'Annual', pricePaise: 49_900, durationDays: 365, scope: 'all' },
+    ],
+  });
+  await flush();
+  const html = harness.document.getElementById('plansBody').innerHTML;
+  assert.ok(html.includes('₹249'), 'the semester card shows the override price');
+  assert.ok(html.includes('₹149'), 'the subject card shows the override price');
+  assert.ok(html.includes('₹499'), 'the annual card keeps its price');
+  assert.ok(!html.includes('₹199'), 'the stale default is gone');
+  assert.ok(html.includes('for 150 days'), 'the duration label follows the override');
+  // The purchase summary uses the same label, so a learner never confirms a
+  // price the server would not charge.
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'B.E. / B.Tech', semester: '1' });
+  const summary = harness.document.getElementById('purchaseSummary').innerHTML;
+  assert.ok(summary.includes('₹249'), 'the purchase dialog shows the override price too');
 }

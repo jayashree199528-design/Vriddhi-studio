@@ -18,6 +18,8 @@ const state = {
   authMode: 'signin',
   lessons: [],
   cursor: null,
+  // Prices actually in force, from listCatalog (owner overrides applied).
+  plans: null,
   filter: '',
   semester: '',
   // True once the learner picks a semester by hand; before that, the semester
@@ -689,6 +691,12 @@ async function loadCatalogue(reset = false) {
     });
     state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
     state.cursor = data.nextCursor;
+    // Prices actually in force (owner overrides applied) ride along on every
+    // catalogue page; the plan cards re-render if they changed.
+    if (Array.isArray(data.plans)) {
+      state.plans = data.plans;
+      renderPlans();
+    }
     renderCatalogue();
   } catch (error) {
     body.innerHTML = `
@@ -811,6 +819,7 @@ async function openLesson(lessonId) {
     // Language preference applies the moment a real lesson opens (teasers
     // stay English — translation is an account feature).
     state.translations = null;
+    setLanguagePickerEnabled(true);
     if (state.language !== 'en' && state.user) loadTranslations(lessonId, state.language);
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
@@ -866,6 +875,7 @@ function openTeaser(lessonId) {
   cta.onclick = () => openAuth('Sign in to watch the whole lesson. Your three free lessons are waiting.');
   $('sheetNote').textContent = 'Free preview — the opening scenes of the full lesson.';
   $('practice').hidden = true;
+  setLanguagePickerEnabled(false);
   renderScene();
 }
 
@@ -885,6 +895,7 @@ function closeSheet() {
   $('sheet').classList.remove('open');
   document.body.style.overflow = '';
   stopSpeaking();
+  setLanguagePickerEnabled(true);
   if (sheetFrame) cancelAnimationFrame(sheetFrame);
   sheetFrame = null;
   state.scenes = [];
@@ -898,6 +909,9 @@ function closeSheet() {
 }
 
 function renderPaywall(data) {
+  state.activeLessonId = '';
+  state.translations = null;
+  setLanguagePickerEnabled(false);
   showSheet(data.lesson?.topic || 'Lesson');
   // Show the teaser scenes behind the paywall so the learner sees the quality.
   state.scenes = (data.lesson?.previewScenes || []).slice(0, 1);
@@ -1003,11 +1017,32 @@ function sceneForDisplay() {
  * handoff (translation is an account feature, like re-explain); the choice is
  * remembered across visits.
  */
+/**
+ * The picker only works on a FULL lesson: translations are fetched per lesson
+ * id with watch-access enforced, and a teaser/paywall sheet has no lesson to
+ * translate (owner screenshot: the picker sat there doing nothing). Disable it
+ * with a reason instead of a silent no-op.
+ */
+function setLanguagePickerEnabled(enabled) {
+  const select = $('langSelect');
+  if (!select) return;
+  select.disabled = !enabled;
+  select.title = enabled ? 'Lesson language' : 'Open the full lesson to read it in another language';
+}
+
 function setLanguage(lang) {
   const code = LESSON_LANGUAGES[lang] ? lang : 'en';
   if (code !== 'en' && !state.user) {
     toast('Sign in free to read and hear lessons in your language.');
     openAuth();
+    const select = $('langSelect');
+    if (select) select.value = state.language;
+    return;
+  }
+  if (code !== 'en' && !state.activeLessonId) {
+    // Teaser or paywall sheet: nothing to translate yet (the picker is
+    // disabled; this guard catches the keyboard/select edge cases too).
+    toast('Open the full lesson to read it in another language.');
     const select = $('langSelect');
     if (select) select.value = state.language;
     return;
@@ -1627,16 +1662,41 @@ const PLAN_COPY = {
   },
 };
 
+/**
+ * The plan record as the server reports it in listCatalog (owner price
+ * overrides applied), or null. The fallback is PLAN_COPY — kept in sync with
+ * the code defaults by a test — so the page still shows prices if the field
+ * is missing (demo mode, older cache).
+ */
+function serverPlan(planId) {
+  if (!state.plans || !Array.isArray(state.plans)) return null;
+  return state.plans.find((plan) => plan && plan.id === planId) || null;
+}
+
+function planPriceLabel(planId) {
+  const server = serverPlan(planId);
+  if (server && Number.isFinite(server.pricePaise)) {
+    const rupees = server.pricePaise / 100;
+    return {
+      price: Number.isInteger(rupees) ? `₹${rupees}` : `₹${rupees.toFixed(2)}`,
+      unit: server.durationDays ? `for ${server.durationDays} days` : 'forever',
+    };
+  }
+  const copy = PLAN_COPY[planId];
+  return copy ? { price: copy.price, unit: copy.unit } : { price: '', unit: '' };
+}
+
 function renderPlans() {
   const body = $('plansBody');
   const featured = 'semester';
   body.innerHTML = Object.entries(PLAN_COPY).map(([id, plan]) => {
     const current = state.entitlement && state.entitlement.planId === id;
+    const label = planPriceLabel(id);
     return `
     <div class="plan${id === featured ? ' featured' : ''}">
       ${id === featured ? '<span class="plan-badge">Most students pick this</span>' : ''}
       <h3>${esc(plan.name)}</h3>
-      <div class="price">${esc(plan.price)} <small>${esc(plan.unit)}</small></div>
+      <div class="price">${esc(label.price)} <small>${esc(label.unit)}</small></div>
       ${plan.note ? `<p class="plan-note">${esc(plan.note)}</p>` : ''}
       <ul>${plan.features.map((feature) => `
         <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--forest);flex:0 0 auto;margin-top:3px"><path d="m4 12 5 5L20 6"/></svg><span>${esc(feature)}</span></li>`).join('')}
@@ -1671,10 +1731,11 @@ function startPurchase(planId, hints = {}) {
   const plan = PLAN_COPY[planId];
   if (!plan || planId === 'free') return;
 
+  const label = planPriceLabel(planId);
   state.purchase = { planId, hints };
   $('purchaseTitle').textContent = `Unlock ${plan.name}`;
   const summary = $('purchaseSummary');
-  summary.innerHTML = `<b>${esc(plan.name)} · ${esc(plan.price)} ${esc(plan.unit)}</b>${esc(plan.note)}`;
+  summary.innerHTML = `<b>${esc(plan.name)} · ${esc(label.price)} ${esc(label.unit)}</b>${esc(plan.note)}`;
   $('purchaseError').textContent = '';
 
   const subjects = [...new Set(state.lessons.map((lesson) => lesson.subject).filter(Boolean))].sort();
@@ -2385,6 +2446,8 @@ window.VriddhiPrep = {
   renderCatalogue,
   coversLesson,
   passBadgeFor,
+  serverPlan,
+  planPriceLabel,
   renderPassBanner,
   applyProfileSemester,
   renderSceneRoadmap,
