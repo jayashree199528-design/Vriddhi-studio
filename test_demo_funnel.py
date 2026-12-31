@@ -27,6 +27,16 @@ import subprocess
 import sys
 import time
 import urllib.error
+
+# Windows consoles default to a legacy codec (cp1252) that cannot print the
+# arrows and middle dots used in check names — the funnel must never die on
+# its own output (owner deploy crash: 'charmap' codec can't encode \u2192).
+# Force UTF-8, and replace anything the terminal still cannot show.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
