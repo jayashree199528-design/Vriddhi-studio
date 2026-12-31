@@ -2804,6 +2804,7 @@ class Handler(BaseHTTPRequestHandler):
         program = str(data.get("program") or "").strip()
         subject = str(data.get("subject") or "").strip()
         semester = str(data.get("semester") or "").strip()
+        branch = str(data.get("branch") or "").strip()
 
         with LOCK:
             entries = [e for e in STATE["catalog"].values() if e["status"] == "published"]
@@ -2814,6 +2815,8 @@ class Handler(BaseHTTPRequestHandler):
             entries = [e for e in entries if e.get("subject") == subject]
         if semester:
             entries = [e for e in entries if e.get("semester") == semester]
+        if branch:
+            entries = [e for e in entries if e.get("branch") == branch]
 
         entries.sort(key=lambda e: (e.get("program", ""), e.get("subject", "")))
         limit = max(1, min(50, int(data.get("limit") or 20)))
@@ -2825,6 +2828,7 @@ class Handler(BaseHTTPRequestHandler):
                 "program": program,
                 "subject": subject,
                 "semester": semester or None,
+                "branch": branch or None,
             },
         })
 

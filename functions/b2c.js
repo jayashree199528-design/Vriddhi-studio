@@ -158,6 +158,10 @@ exports.listCatalog = callable(async request => {
   const program = text(data.program, 120);
   const subject = text(data.subject, 180);
   const semester = text(data.semester, 40);
+  // Branch (CSE/ECE/EEE/MECH/CIVIL). Without it the B.E./B.Tech shelf mixed all
+  // five branches under one semester, because they share module titles and
+  // differ only in the course code — so a CSE student saw MECH modules as CSE.
+  const branch = text(data.branch, 20);
   const cursor = text(data.cursor, 200);
 
   let query = db.collection(CATALOGUE).where('status', '==', 'published');
@@ -171,6 +175,7 @@ exports.listCatalog = callable(async request => {
   // semester" and silently returned every semester. Each combination has its own
   // composite index, listed in firestore.indexes.json.
   if (semester) query = query.where('semester', '==', semester);
+  if (branch) query = query.where('branch', '==', branch);
 
   query = query.orderBy('publishedAt', 'desc').limit(limit + 1);
 
@@ -196,7 +201,7 @@ exports.listCatalog = callable(async request => {
   return {
     lessons: page.map(doc => publicCatalogView({ id: doc.id, ...doc.data() })),
     nextCursor: hasMore ? page[page.length - 1].id : null,
-    filters: { program, subject, semester: semester || null },
+    filters: { program, subject, semester: semester || null, branch: branch || null },
     // Prices actually in force (owner overrides applied), so the storefront
     // cards can never show a price the charge would not honour.
     plans: publicPlanSummary(await effectivePlans(db)),

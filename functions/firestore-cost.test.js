@@ -349,6 +349,30 @@ test('every filter the response reports is actually applied', async () => {
   assert.equal(unfiltered.lessons.length, 3, 'no filter means everything');
 });
 
+test('the branch filter keeps one engineering branch off the CSE shelf', async () => {
+  // Owner report: MECH and CIVIL modules appeared under CSE. Branches share
+  // module titles, so the server must be able to return ONE branch only.
+  const lessons = {
+    'cse1': publishedLesson('cse1', { semester: '1', program: 'B.E. / B.Tech', branch: 'CSE', module: 'Semester 1 · Module 1 · Matrices (CSE-BMAT101)' }),
+    'mech1': publishedLesson('mech1', { semester: '1', program: 'B.E. / B.Tech', branch: 'MECH', module: 'Semester 1 · Module 1 · Matrices (MECH-BMAT101)' }),
+    'mech2': publishedLesson('mech2', { semester: '2', program: 'B.E. / B.Tech', branch: 'MECH', module: 'Semester 2 · Module 1 · ODEs (MECH-BMAT201)' }),
+  };
+  const fake = createFirestore({ prepCatalog: lessons });
+  const { exports } = loadB2c(fake);
+  const list = callableNamed(exports, 'listCatalog');
+
+  const cse = await list({ data: { program: 'B.E. / B.Tech', branch: 'CSE' } });
+  assert.deepEqual(cse.lessons.map(l => l.id), ['cse1'], 'a CSE request must not return MECH lessons');
+  assert.equal(cse.filters.branch, 'CSE', 'the response must report the branch it applied');
+
+  const mechSemester1 = await list({ data: { branch: 'MECH', semester: '1' } });
+  assert.deepEqual(mechSemester1.lessons.map(l => l.id), ['mech1'], 'branch and semester must combine');
+
+  const unbranched = await list({ data: { program: 'B.E. / B.Tech' } });
+  assert.equal(unbranched.lessons.length, 3, 'no branch means every branch (existing callers keep working)');
+  assert.equal(unbranched.filters.branch, null);
+});
+
 test('browsing the catalogue writes nothing at all', async () => {
   const fake = createFirestore({
     prepCatalog: { 'les-a': publishedLesson('les-a') },
