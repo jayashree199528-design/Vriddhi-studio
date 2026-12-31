@@ -739,6 +739,10 @@ const tests = [
   testAutoPlayToggleStopsTheMarch,
   testDoubtHistoryChipsReopenAnswersWithoutCallingTheBackend,
   testSignupCapturesTheLeadProfileAndValidatesIt,
+  testSemesterPassCoverageMirrorMatchesTheServerRules,
+  testShelfMarksLessonsOutsideASemesterPass,
+  testSemesterBannerTellsTheTruthWhileBrowsing,
+  testPaywallNamesTheSemesterTheLearnerCrossedInto,
 ];
 
 const autoScenes = [
@@ -1216,3 +1220,90 @@ async function testEveryRenderedInlineHandlerIsParseableLikeABrowserWould() {
   }
   console.log('\nFrontend storefront tests passed.');
 })();
+
+// ── semester pass shelf behaviour (owner: buy 1 sem → restrict the rest) ─────
+
+const SEMESTER_PASS = {
+  planId: 'semester', planName: 'Semester', scope: 'programme',
+  scopeProgramme: 'B.E. / B.Tech', scopeSemester: '1', active: true,
+  monthlyLessonLimit: null, usedThisMonth: 0, unlockedLessonIds: [], plans: [],
+};
+
+const TWO_SEMESTER_CATALOGUE = [
+  { id: 'csem1', topic: 'Loops Fundamentals', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1', durationLabel: '4m', summary: 's', freePreview: false },
+  { id: 'csem2', topic: 'Differential equations', subject: 'Mathematics - II', program: 'B.E. / B.Tech', semester: '2', durationLabel: '4m', summary: 's', freePreview: false },
+];
+
+async function testSemesterPassCoverageMirrorMatchesTheServerRules() {
+  // The shelf mirror must agree with decideLessonAccess — a badge that shows
+  // "In your pass" for a lesson the server would refuse is a false promise.
+  const prep = createHarness().window.VriddhiPrep;
+  const sem1 = { program: 'B.E. / B.Tech', semester: '1', subject: 'C Programming' };
+  const sem2 = { program: 'B.E. / B.Tech', semester: '2', subject: 'Mathematics - II' };
+  assert.equal(prep.coversLesson(SEMESTER_PASS, sem1), true, 'a Semester 1 pass covers its own semester');
+  assert.equal(prep.coversLesson(SEMESTER_PASS, sem2), false, 'a Semester 1 pass must NOT cover Semester 2');
+  assert.equal(prep.coversLesson({ active: true, scope: 'all' }, sem2), true, 'annual covers every semester');
+  assert.equal(prep.coversLesson({ active: true, scope: 'programme', scopeProgramme: 'B.E. / B.Tech' }, sem2), true, 'a programme pass with no recorded semester covers the programme');
+  assert.equal(prep.coversLesson({ active: true, scope: 'subject', scopeSubject: 'Physics' }, { subject: 'physics', program: 'B.Sc' }), true, 'subject scope matches case-insensitively');
+  assert.equal(prep.coversLesson({ active: true, scope: 'subject', scopeSubject: 'Physics' }, { subject: 'Maths', program: 'B.Sc' }), false, 'a subject pass does not leak to other subjects');
+  assert.equal(prep.coversLesson({ active: false, scope: 'all' }, sem1), false, 'an inactive entitlement covers nothing');
+}
+
+async function testShelfMarksLessonsOutsideASemesterPass() {
+  const harness = createHarness({
+    catalogue: TWO_SEMESTER_CATALOGUE,
+    user: { uid: 'u1' },
+    entitlements: SEMESTER_PASS,
+  });
+  await flush();
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('In your pass'), 'the covered lesson is labelled');
+  assert.ok(html.includes('Semester 2 pass'), 'the other-semester lesson says it needs its own pass');
+  assert.equal((html.match(/Semester 2 pass/g) || []).length, 1, 'only the Semester 2 card is locked');
+  assert.ok(html.includes('Unlock'), 'a locked card offers Unlock, not Open');
+  assert.ok(html.includes('card-locked'), 'the locked card carries the muted styling hook');
+}
+
+async function testSemesterBannerTellsTheTruthWhileBrowsing() {
+  const harness = createHarness({
+    catalogue: TWO_SEMESTER_CATALOGUE,
+    user: { uid: 'u1' },
+    entitlements: SEMESTER_PASS,
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setSemester('2');
+  await flush();
+  let banner = harness.document.getElementById('passBanner');
+  assert.equal(banner.hidden, false, 'browsing outside the pass shows the banner');
+  assert.ok(banner.innerHTML.includes('Semester 2'), 'the banner names the browsed semester');
+  assert.ok(banner.innerHTML.includes('Semester 1'), 'the banner names the semester the pass covers');
+  assert.ok(banner.innerHTML.includes('scrollToPlans'), 'the banner offers the pass CTA');
+
+  prep.setSemester('1');
+  await flush();
+  banner = harness.document.getElementById('passBanner');
+  assert.equal(banner.hidden, false, 'browsing the owned semester still confirms');
+  assert.ok(banner.innerHTML.includes('in your pass'), 'the owned semester gets the positive confirmation');
+  assert.ok(!banner.innerHTML.includes('scrollToPlans'), 'no upsell CTA inside the covered semester');
+}
+
+async function testPaywallNamesTheSemesterTheLearnerCrossedInto() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    entitlements: SEMESTER_PASS,
+    catalogue: TWO_SEMESTER_CATALOGUE,
+    lessonResult: {
+      allowed: false,
+      reason: 'out_of_scope',
+      paywall: { headline: 'This lesson is outside your current pass.', detail: 'Extend it.', suggestedPlan: 'semester', scopeHint: '2' },
+      lesson: { topic: 'Differential equations', semester: '2', previewScenes: [] },
+    },
+  });
+  await flush();
+  await harness.window.VriddhiPrep.openLesson('csem2');
+  await flush();
+  const headline = harness.document.getElementById('paywallHeadline').textContent;
+  assert.ok(headline.includes('Semester 2'), 'the paywall names the semester they crossed into');
+  assert.ok(headline.includes('Semester 1'), 'the paywall names the semester they own');
+}

@@ -238,6 +238,31 @@ def run(base: str) -> None:
     except AssertionError as error:
         check("another account cannot confirm someone else's order", False, str(error))
 
+    print("\n10. a semester pass is scoped to its semester (owner: buy 1 sem, get 1 sem)")
+    sem = Client(base)
+    sem.token = sem.post("/api/demo/signup", {"email": "sem1@example.com", "password": "secret123"})["token"]
+    missing = sem.post("/api/createPlanOrder", {"planId": "semester"}, expect=400)
+    check("a semester order demands its programme", "programme" in missing["error"])
+    sem_order = sem.post("/api/createPlanOrder", {
+        "planId": "semester", "programme": "B.E. / B.Tech", "semester": "1",
+    })
+    check("semester order carries the scope", sem_order["planId"] == "semester")
+    sem.post("/api/confirmCheckoutPayment", {"orderId": sem_order["orderId"]})
+    sem_plan = sem.post("/api/getMyEntitlement")
+    check("plan is semester", sem_plan["planId"] == "semester")
+    check("scoped to the bought semester", sem_plan["scopeSemester"] == "1")
+    check("scoped to the bought programme", sem_plan["scopeProgramme"] == "B.E. / B.Tech")
+    inside = sem.post("/api/getLesson", {"lessonId": "les-loops-fundamentals"})
+    check("a Semester 1 lesson opens on a Semester 1 pass", inside["allowed"] is True)
+    check("opened via the semester plan", inside.get("viaPlan") == "semester")
+    outside = sem.post("/api/getLesson", {"lessonId": "les-diff-equations"})
+    check("same programme, Semester 2 → refused", outside["allowed"] is False)
+    check("reason is out of scope", outside["reason"] == "out_of_scope")
+    check("paywall names the semester wall", "Semester 2" in outside["paywall"]["headline"])
+    check("paywall suggests the semester pass", outside["paywall"]["suggestedPlan"] == "semester")
+    sem_practice = sem.post("/api/getLessonPractice", {"lessonId": "les-diff-equations"})
+    check("practice is withheld outside the semester", sem_practice["allowed"] is False)
+
 
 def main() -> int:
     spawn = "--spawn" in sys.argv

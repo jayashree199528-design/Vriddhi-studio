@@ -1763,6 +1763,85 @@ scene("recap", "QUICK RECAP", "What to carry into the exam",
             }
         ],
     },
+    {
+        "id": "les-diff-equations",
+        "program": "B.E. / B.Tech",
+        "branch": "CSE",
+        "subject": "Engineering Mathematics - II",
+        "module": "Semester 2 · Module 1 · Differential Equations & Transforms (CSE-BMAT201)",
+        "topic": "First-order differential equations",
+        "summary": "A differential equation is a rule for change — separate the variables, integrate both sides, and never drop the +C.",
+        "scenes": [
+            scene("intro", "TODAY’S IDEA", "When change has a rule",
+                  "A cooling coffee cup and a decaying battery both obey a rule: the rate of change depends on the current value. Differential equations turn that rule into a formula.",
+                  "Here is the idea that separates the engineers from the calculators. Some quantities change at a rate that depends on where they are right now — hot coffee cools fast at first, then slowly. A differential equation writes that rule in symbols, dy by dx equals something, and solving it predicts the whole future from one rule. Semester two opens with this, and it never leaves the exam.",
+                  visual="concept-map",
+                  labels=["rate depends on value", "one rule → whole future", "dy/dx = f(x, y)"]),
+            scene("concept", "THE CORE IDEA", "What dy/dx = f(x, y) says",
+                  "The equation says: at every point (x, y), the slope of the solution is f(x, y). A solution is the curve whose slope agrees with f everywhere.",
+                  "Read the equation as a set of instructions for slopes. Walk along the plane; at each spot the equation hands you a number — the slope your curve must have there. A solution is simply the path that obeys every instruction. That picture is why first-order equations are solvable at all: you are following a slope field, not guessing a formula.",
+                  visual="concept-map",
+                  labels=["at each point: a slope", "solution follows the field", "slope agrees everywhere"]),
+            scene("steps", "BREAK IT DOWN", "Separate, integrate, solve",
+                  "Variable-separable method: collect all y with dy and all x with dx, integrate each side, and finish with one constant C.",
+                  "The workhorse method of this module has three beats. First, separate: push every y to the dy side and every x to the dx side. Second, integrate both sides — each adds its own antiderivative. Third, fold the two constants into one C and solve for y if the exam wants y explicit. If the equation will not separate, that is a different method — say so in one line and move to the next question.",
+                  steps=["Get all y on the dy side", "Get all x on the dx side", "Integrate both sides", "One constant: C", "Solve for y if asked"],
+                  visual="process",
+                  labels=["separate", "integrate", "+C", "solve"]),
+            scene("formula", "FORMULA & KEY TERMS", "The general solution",
+                  "∫(1/y) dy = ∫k dx gives ln|y| = kx + C, so y = Ae^(kx). The constant C (or A) is fixed by one initial condition.",
+                  "Write the two results every paper quotes. The general solution keeps the constant: ln of y equals kx plus C, which unfolds into y equals A times e to the kx. A is not decoration — it is the one free choice the equation leaves you. One initial condition, like y of zero equals three, pins A down and turns the general solution into the particular one.",
+                  visual="formula",
+                  labels=["ln|y| = kx + C", "y = A·e^(kx)", "one condition pins A"]),
+            scene("example", "APPLY THE IDEA", "Worked: dy/dx = y, y(0) = 3",
+                  "Separate: dy/y = dx. Integrate: ln|y| = x + C. So y = Ae^x, and y(0) = 3 forces A = 3 — the answer is y = 3e^x.",
+                  "Trace the full method once, slowly. Separate: dy over y equals dx. Integrate: ln of y equals x plus C. Exponentiate: y equals A e to the x. Now use the condition — at x equals zero, y is three, so three equals A times one, and A is three. The particular solution is y equals three e to the x. Check it: differentiate — the derivative is three e to the x, which is y itself. The rule holds.",
+                  visual="process",
+                  labels=["dy/y = dx", "ln|y| = x + C", "y(0)=3 → A=3", "y = 3e^x ✓"]),
+            scene("trick", "REMEMBER IT", "Never drop the +C",
+                  "Every indefinite integral carries an arbitrary constant. Drop it and the initial condition has nothing to fix — examiners cut one mark for a missing C every single time.",
+                  "If you remember one thing, make it the plus C. The moment you integrate without limits, a constant is born, and it is not optional. Drop it and your initial condition becomes useless — you cannot solve for a constant that does not exist. And note the two sides each make a constant, but subtracting them merges into one: always write one C, not two.",
+                  visual="concept-map",
+                  labels=["indefinite ⇒ +C", "condition fixes C", "two sides → one C"]),
+            scene("recap", "QUICK RECAP", "What to carry into the exam",
+                  "First-order equation = slope rule. Separable ones: separate, integrate, one C, apply the condition. General solution keeps C; particular solution pins it.",
+                  "Carry this away: a first-order equation is a rule for slopes, and the separable kind falls to the three-beat method — separate, integrate, one constant. The general solution carries C; the initial condition pins it; y equals A e to the kx is the growth-and-decay shape you will reuse all semester. Next lecture: exact equations and integrating factors.",
+                  visual="concept-map",
+                  labels=["slope rule", "separate · integrate · C", "condition → particular"]),
+        ],
+        "practice": [
+            {
+                "question": "A first-order differential equation specifies:",
+                "options": ["The value of y at every x", "The slope of the solution at every point", "Only the initial condition", "The area under the curve"],
+                "answerIndex": 1,
+                "explanation": "dy/dx = f(x, y) gives the slope at each point; the solution is the curve whose slope agrees everywhere.",
+            },
+            {
+                "question": "The variable-separable method applies when:",
+                "options": ["The equation is linear in x", "f(x, y) factors as g(x)·h(y)", "y is always positive", "The derivative is constant"],
+                "answerIndex": 1,
+                "explanation": "Separation needs the right-hand side to split into a pure-x factor times a pure-y factor.",
+            },
+            {
+                "question": "Solving dy/dx = 5y gives the family:",
+                "options": ["y = 5x + C", "y = Ce^(5x)", "y = x^5 + C", "y = ln(5x) + C"],
+                "answerIndex": 1,
+                "explanation": "Separate to dy/y = 5 dx, integrate to ln|y| = 5x + C, exponentiate: y = Ce^(5x).",
+            },
+            {
+                "question": "The initial condition y(0) = 3 is used to:",
+                "options": ["Choose the method of integration", "Fix the arbitrary constant", "Check the slope", "Make the equation separable"],
+                "answerIndex": 1,
+                "explanation": "The general solution carries an arbitrary constant; one condition pins it to a particular solution.",
+            },
+            {
+                "question": "How many arbitrary constants does ONE initial condition determine in a first-order equation?",
+                "options": ["None", "Exactly one", "Two", "All of them"],
+                "answerIndex": 1,
+                "explanation": "A first-order general solution has exactly one constant, so one condition fixes it completely.",
+            },
+        ],
+    },
 ]
 
 
@@ -2080,12 +2159,23 @@ class Handler(BaseHTTPRequestHandler):
                     "scopeHint": entry.get("subject", ""),
                 }
             elif reason == "out_of_scope":
-                paywall = {
-                    "headline": "This lesson is outside your current pass.",
-                    "detail": f"Your pass covers {entry.get('program') or entry.get('subject')}. Extend it to include this subject.",
-                    "suggestedPlan": "subject_pass",
-                    "scopeHint": entry.get("subject", ""),
-                }
+                scoped = str((raw or {}).get("scopeSemester") or "")
+                lesson_sem = str(entry.get("semester") or "")
+                if scoped and lesson_sem and scoped != lesson_sem:
+                    paywall = {
+                        "headline": f"Semester {lesson_sem} isn't in your Semester {scoped} pass.",
+                        "detail": (f"Your pass covers Semester {scoped}. The Semester {lesson_sem} pass "
+                                   f"opens every Semester {lesson_sem} lesson."),
+                        "suggestedPlan": "semester",
+                        "scopeHint": lesson_sem,
+                    }
+                else:
+                    paywall = {
+                        "headline": "This lesson is outside your current pass.",
+                        "detail": f"Your pass covers {entry.get('program') or entry.get('subject')}. Extend it to include this subject.",
+                        "suggestedPlan": "subject_pass",
+                        "scopeHint": entry.get("subject", ""),
+                    }
             else:
                 paywall = {"headline": "This lesson is not available yet.",
                            "detail": "It may still be in review.", "suggestedPlan": None, "scopeHint": ""}

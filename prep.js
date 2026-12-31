@@ -20,6 +20,10 @@ const state = {
   cursor: null,
   filter: '',
   semester: '',
+  // True once the learner picks a semester by hand; before that, the semester
+  // they gave at signup preselects the dropdown (owner: the shelf should open
+  // on the semester being bought).
+  semesterTouched: false,
   query: '',
   purchase: null,
   // The lesson currently open in the sheet.
@@ -533,7 +537,96 @@ function setFilter(value) {
 
 /** Semester is a real Firestore filter; the select writes to it directly. */
 function setSemester(value) {
+  state.semesterTouched = true;
   state.semester = /^\d{1,2}$/.test(String(value || '').trim()) ? String(value).trim() : '';
+  state.cursor = null;
+  state.lessons = [];
+  loadCatalogue(true);
+}
+
+// ── pass coverage (display mirror of the server's decideLessonAccess) ───────
+//
+// The SERVER decides at open time — getLesson runs decideLessonAccess and its
+// answer is final. These helpers only decide what the shelf SHOWS, so a
+// learner can see which cards sit outside their pass before tapping. If the
+// mirror and the server ever disagree, the server wins and this is a
+// convenience, never the enforcement.
+function coversLesson(account, lesson) {
+  if (!account || !account.active) return false;
+  const lessonSource = lesson || {};
+  if (account.scope === 'all') return true;
+  if (account.scope === 'subject') {
+    const target = String(account.scopeSubject || '').trim().toLowerCase();
+    if (!target) return false;
+    return target === String(lessonSource.subject || '').trim().toLowerCase();
+  }
+  if (account.scope === 'programme') {
+    const programme = String(account.scopeProgramme || '').trim().toLowerCase();
+    if (!programme) return false;
+    const lessonProgramme = String(lessonSource.program || lessonSource.programme || '').trim().toLowerCase();
+    if (programme !== lessonProgramme) return false;
+    // A semester pass is scoped to one semester when the purchase recorded one;
+    // a lesson with no semester metadata must not become unopenable.
+    const semester = String(account.scopeSemester || '').trim();
+    const lessonSemester = String(lessonSource.semester || '').trim();
+    if (semester && lessonSemester && semester !== lessonSemester) return false;
+    return true;
+  }
+  return false;
+}
+
+/** The shelf ribbon for one card, or null when the shelf says nothing. */
+function passBadgeFor(account, lesson) {
+  if (!account || !account.active || account.scope === 'none') return null;
+  return coversLesson(account, lesson)
+    ? { cls: 'covered', label: 'In your pass' }
+    : { cls: 'locked', label: lesson && lesson.semester && account.scopeSemester
+      ? `Semester ${lesson.semester} pass`
+      : 'Outside your pass' };
+}
+
+/**
+ * The one-line banner above the shelf while a semester filter is on: a
+ * semester-pass holder is told plainly whether the browsed semester is theirs
+ * (owner: "restrict other semester content if the student buys 1 sem" — the
+ * restriction must be visible while browsing, not only on click).
+ */
+function renderPassBanner() {
+  const el = $('passBanner');
+  if (!el) return;
+  const account = state.entitlement;
+  const applies = state.user && account && account.active
+    && account.scope === 'programme' && state.semester && account.scopeSemester;
+  if (!applies) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const browsed = String(state.semester);
+  const scoped = String(account.scopeSemester);
+  if (browsed === scoped) {
+    el.innerHTML = `<strong>Semester ${esc(browsed)} is in your pass ✓</strong><span>Everything on this shelf opens with your current plan.</span>`;
+    el.hidden = false;
+    return;
+  }
+  el.innerHTML = `<strong>You’re browsing Semester ${esc(browsed)} — your pass covers Semester ${esc(scoped)}.</strong>`
+    + `<span>Lessons outside your semester open with the Semester ${esc(browsed)} pass.</span>`
+    + `<button class="btn btn-primary btn-sm" type="button" onclick="scrollToPlans()">See the Semester ${esc(browsed)} pass</button>`;
+  el.hidden = false;
+}
+
+/**
+ * Preselect the shelf's semester dropdown from the semester the learner gave
+ * at signup — but never override a choice they already made by hand.
+ */
+function applyProfileSemester(profile) {
+  const semester = Number(profile && profile.semester);
+  if (!Number.isInteger(semester) || semester < 1 || semester > 8) return;
+  if (state.semesterTouched) return;
+  state.semesterTouched = true;
+  state.semester = String(semester);
+  const select = $('semesterSelect');
+  if (select) select.value = state.semester;
   state.cursor = null;
   state.lessons = [];
   loadCatalogue(true);
@@ -608,6 +701,7 @@ function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query));
+  renderPassBanner();
 
   if (!visible.length) {
     renderCatalogueInfo(0);
@@ -646,13 +740,17 @@ function renderCatalogue() {
    */
   body.innerHTML = `<div class="cards">${visible.map((lesson) => {
     const owned = unlocked.has(lesson.id);
+    const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
+    const locked = badge && badge.cls === 'locked';
     return `
-    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
+    <button class="card${owned ? ' card-owned' : ''}${locked ? ' card-locked' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
           ? '<span class="tag owned">Unlocked</span>'
-          : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
+          : badge
+            ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
+            : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
       </div>
       <h3>${esc(lesson.topic)}</h3>
       <p>${esc(lesson.summary || 'A focused concept explainer.')}</p>
@@ -665,7 +763,7 @@ function renderCatalogue() {
       <div class="card-foot">
         <span class="card-inside">${lesson.sceneCount ? esc(String(lesson.sceneCount)) + ' scenes' : 'Seven scenes'}${
           lesson.practiceCount ? ' · ' + esc(String(lesson.practiceCount)) + ' questions' : ''}</span>
-        <span class="card-go">${owned ? 'Re-watch' : 'Open'} →</span>
+        <span class="card-go">${owned ? 'Re-watch' : locked ? 'Unlock' : 'Open'} →</span>
       </div>
     </button>`;
   }).join('')}</div>`;
@@ -797,7 +895,17 @@ function renderPaywall(data) {
   if (state.scenes.length) renderScene();
   $('practice').hidden = true;
   $('paywall').hidden = false;
-  $('paywallHeadline').textContent = data.paywall?.headline || 'Unlock this lesson';
+  // Semester-aware paywall: a semester-pass holder tapping another semester's
+  // lesson is told exactly which semester they crossed into (the server's
+  // out_of_scope copy is generic; the shelf knows both semesters).
+  let headline = data.paywall?.headline || 'Unlock this lesson';
+  const lessonSemester = data.lesson?.semester ? String(data.lesson.semester) : '';
+  const scopedSemester = state.entitlement && state.entitlement.scopeSemester
+    ? String(state.entitlement.scopeSemester) : '';
+  if (data.reason === 'out_of_scope' && lessonSemester && scopedSemester && lessonSemester !== scopedSemester) {
+    headline = `Semester ${lessonSemester} isn’t in your Semester ${scopedSemester} pass`;
+  }
+  $('paywallHeadline').textContent = headline;
   $('paywallDetail').textContent = data.paywall?.detail || '';
   $('sheetNote').textContent = '';
   const cta = $('paywallCta');
@@ -1238,6 +1346,8 @@ async function submitSignIn(event) {
       try {
         await call('saveLearnerProfile', profile);
       } catch (_) { /* the profile can be captured later */ }
+      // The shelf opens on the semester they signed up for (owner request).
+      applyProfileSemester(profile);
     } else {
       await state.auth.signInWithEmailAndPassword(email, password);
     }
@@ -2147,12 +2257,17 @@ window.VriddhiPrep = {
   renderPlans,
   renderCreditPill,
   renderCatalogue,
+  coversLesson,
+  passBadgeFor,
+  renderPassBanner,
+  applyProfileSemester,
   renderSceneRoadmap,
   matchesQuery,
   applyFind,
   clearFind,
   openTeaser,
   openFirstFreeLesson,
+  openLesson,
   signInWithGoogle,
   toggleAutoPlay,
   restoreDoubt,
