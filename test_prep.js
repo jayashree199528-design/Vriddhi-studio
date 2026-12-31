@@ -74,9 +74,21 @@ function createHarness({
   hostname = 'example.test',
   search = '',
   fetchImpl = null,
+  voices = [],
 } = {}) {
   const elements = new Map();
   const calls = [];
+  // Every SpeechSynthesisUtterance the player constructs is recorded so tests
+  // can assert the language routing (owner: five regional languages).
+  const utterances = [];
+  function RecordedUtterance(text) {
+    this.text = String(text);
+    this.lang = '';
+    this.rate = 1;
+    this.voice = null;
+    this.onend = null;
+    utterances.push(this);
+  }
 
   const document = {
     readyState: 'complete',
@@ -131,13 +143,20 @@ function createHarness({
   const window = {
     firebase,
     FIREBASE_CONFIG: { projectId: 'test' },
-    speechSynthesis: { cancel: () => {}, speak: () => {}, getVoices: () => [] },
-    SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    speechSynthesis: { cancel: () => {}, speak: () => {}, getVoices: () => voices },
+    SpeechSynthesisUtterance: RecordedUtterance,
     devicePixelRatio: 1,
     matchMedia: () => ({ matches: false, addEventListener: () => {} }),
     getComputedStyle: () => ({ fontFamily: 'system-ui' }),
     addEventListener: () => {},
     prompt: () => 'Microeconomics',
+    // A real Map-backed store so the language preference round-trips like a
+    // browser (boot restores it, setLanguage persists it).
+    localStorage: {
+      _map: {},
+      getItem(key) { return Object.prototype.hasOwnProperty.call(this._map, key) ? this._map[key] : null; },
+      setItem(key, value) { this._map[key] = String(value); },
+    },
     location: { href: `https://${hostname}/prep.html${search}`, hostname, search },
   };
 
@@ -147,7 +166,8 @@ function createHarness({
     Image: class { constructor() { this.complete = false; this.naturalWidth = 0; } set src(value) {} },
     // The player constructs utterances as a bare global (browser behaviour),
     // so the sandbox needs it at the top level, not only on window.
-    SpeechSynthesisUtterance: function SpeechSynthesisUtterance(text) { this.text = text; },
+    SpeechSynthesisUtterance: RecordedUtterance,
+    utterances,
     window,
     document,
     console: { log: () => {}, error: (...a) => { if (process.env.DEBUG_PREP) console.error('[sandbox]', ...a); }, warn: () => {} },
@@ -179,7 +199,7 @@ function createHarness({
   const source = fs.readFileSync(path.join(__dirname, 'prep.js'), 'utf8');
   vm.runInContext(source, sandbox, { filename: 'prep.js' });
 
-  return { sandbox, window, document, elements, calls, api: sandbox.window.VriddhiPrep };
+  return { sandbox, window, document, elements, calls, utterances, responses, api: sandbox.window.VriddhiPrep };
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -743,6 +763,11 @@ const tests = [
   testShelfMarksLessonsOutsideASemesterPass,
   testSemesterBannerTellsTheTruthWhileBrowsing,
   testPaywallNamesTheSemesterTheLearnerCrossedInto,
+  testLanguageHandoffSendsSignedOutLearnersToSignIn,
+  testLanguageSwapFetchesTheDeckAndRendersTheTranslatedScene,
+  testKannadaNarrationUsesTheKannadaVoiceAndLangTag,
+  testMissingVoiceFallsBackToEnglishNarrationWithTranslatedCaptions,
+  testTranslationFailureAndDemoFallbackNeverBlankTheScene,
 ];
 
 const autoScenes = [
@@ -1306,4 +1331,121 @@ async function testPaywallNamesTheSemesterTheLearnerCrossedInto() {
   const headline = harness.document.getElementById('paywallHeadline').textContent;
   assert.ok(headline.includes('Semester 2'), 'the paywall names the semester they crossed into');
   assert.ok(headline.includes('Semester 1'), 'the paywall names the semester they own');
+}
+
+// ── lesson languages (owner: Kannada, Hindi, Tamil, Telugu, Malayalam) ──────
+
+const BILINGUAL_SCENES = [
+  { kind: 'intro', kicker: "TODAY'S IDEA", title: 'Loops', body: 'A loop repeats work.', narration: 'Let us begin with loops.', steps: [], visualLabels: ['init · test · update'] },
+  { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Three parts', body: 'Init, test, update.', narration: 'Every loop has three moves.', steps: ['check', 'run'] },
+];
+
+const KN_DECK = {
+  lang: 'kn',
+  cached: true,
+  sourceHash: 'abc123',
+  scenes: [
+    { title: 'ಲೂಪ್‌ಗಳು', body: 'ಒಂದು ಲೂಪ್ ಕೆಲಸವನ್ನು ಪುನರಾವರ್ತಿಸುತ್ತದೆ.', narration: 'ಲೂಪ್‌ಗಳೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸೋಣ. ಇದು ಪುನರಾವರ್ತನೆಯ ಪಾಠ.', steps: [] },
+    { title: 'ಮೂರು ಭಾಗಗಳು', body: 'ಪ್ರಾರಂಭ, ಪರೀಕ್ಷೆ, ನವೀಕರಣ.', narration: 'ಪ್ರತಿ ಲೂಪ್ ಮೂರು ಚಲನೆಗಳನ್ನು ಹೊಂದಿದೆ.', steps: ['ಪರಿಶೀಲಿಸಿ', 'ಚಲಿಸಿ'] },
+  ],
+};
+
+function makeLanguageHarness(extra = {}) {
+  const harness = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    lessonResult: { allowed: true, lesson: { id: 'l1', topic: 'Loops Fundamentals', scenes: BILINGUAL_SCENES }, consumedFreeCredit: false },
+    catalogue: [{ id: 'l1', topic: 'Loops Fundamentals', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1', freePreview: true, previewScenes: BILINGUAL_SCENES.slice(0, 1) }],
+    ...extra,
+  });
+  // The default language harness has a cached Kannada deck ready (the server
+  // caches per lesson + language, so a repeat learner gets exactly this).
+  harness.responses.translateLesson = () => KN_DECK;
+  return harness;
+}
+
+async function testLanguageHandoffSendsSignedOutLearnersToSignIn() {
+  const harness = createHarness();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setLanguage('kn');
+  assert.equal(prep.state.language, 'en', 'a signed-out visitor stays on English');
+  assert.ok(harness.document.getElementById('authDialog').classList.contains('open'), 'the sign-in dialog opens (same handoff as re-explain)');
+  assert.ok(harness.document.getElementById('toast').textContent.length > 0, 'the toast explains why');
+  const select = harness.document.getElementById('langSelect');
+  assert.equal(select.value, 'en', 'the picker reverts to English');
+}
+
+async function testLanguageSwapFetchesTheDeckAndRendersTheTranslatedScene() {
+  const harness = makeLanguageHarness();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openLesson('l1');
+  await flush();
+  assert.ok(harness.document.getElementById('sheetCopy').textContent.includes('A loop repeats work.'), 'English renders first, no spinner');
+  prep.setLanguage('kn');
+  await flush();
+  const translateCalls = harness.calls.filter((call) => call.name === 'translateLesson');
+  assert.equal(translateCalls.length, 1, 'one callable for the WHOLE deck, not one per scene');
+  assert.equal(translateCalls[0].data.lang, 'kn');
+  assert.equal(translateCalls[0].data.lessonId, 'l1');
+  assert.ok(harness.document.getElementById('sheetCopy').textContent.includes('ಪುನರಾವರ್ತಿಸುತ್ತದೆ'), 'the explanation is Kannada');
+  assert.ok(harness.document.getElementById('sheetSceneTitle').textContent.includes('ಲೂಪ್‌ಗಳು'), 'the scene title is Kannada');
+  assert.equal(prep.state.language, 'kn', 'the choice sticks');
+  assert.equal(harness.window.localStorage.getItem('vriddhiLanguage'), 'kn', 'the choice is remembered across visits');
+  prep.setLanguage('en');
+  await flush();
+  assert.ok(harness.document.getElementById('sheetCopy').textContent.includes('A loop repeats work.'), 'switching back restores the verified English deck');
+  assert.equal(harness.calls.filter((call) => call.name === 'translateLesson').length, 1, 'no refetch when returning to English');
+}
+
+async function testKannadaNarrationUsesTheKannadaVoiceAndLangTag() {
+  const harness = makeLanguageHarness({ voices: [{ lang: 'kn-IN', name: 'Kannada' }, { lang: 'en-IN', name: 'English India' }] });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openLesson('l1');
+  await flush();
+  prep.setLanguage('kn');
+  await flush();
+  prep.speakScene();
+  assert.ok(harness.utterances.length > 0, 'narration is spoken');
+  assert.equal(harness.utterances[0].lang, 'kn-IN', 'the utterance carries the Kannada BCP-47 tag');
+  assert.equal(harness.utterances[0].voice && harness.utterances[0].voice.lang, 'kn-IN', 'the Kannada voice is selected');
+  assert.ok(harness.utterances[0].text.includes('ಲೂಪ್'), 'the SPOKEN text is the translated narration');
+}
+
+async function testMissingVoiceFallsBackToEnglishNarrationWithTranslatedCaptions() {
+  const harness = makeLanguageHarness({ voices: [{ lang: 'en-IN', name: 'English India' }] });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.openLesson('l1');
+  await flush();
+  prep.setLanguage('kn');
+  await flush();
+  prep.speakScene();
+  assert.ok(harness.document.getElementById('toast').textContent.includes("isn't installed"), 'the learner is told the device lacks the voice');
+  assert.equal(harness.utterances[0].lang, 'en-IN', 'audio stays English rather than mangling Kannada');
+  assert.ok(harness.document.getElementById('sheetCopy').textContent.includes('ಪುನರಾವರ್ತಿಸುತ್ತದೆ'), 'captions stay Kannada');
+}
+
+async function testTranslationFailureAndDemoFallbackNeverBlankTheScene() {
+  const failing = makeLanguageHarness();
+  failing.window.VriddhiPrep.state.demo = false;
+  failing.responses.translateLesson = () => { throw new Error('provider down'); };
+  await flush();
+  await failing.window.VriddhiPrep.openLesson('l1');
+  await flush();
+  failing.window.VriddhiPrep.setLanguage('kn');
+  await flush();
+  assert.ok(failing.document.getElementById('sheetCopy').textContent.includes('A loop repeats work.'), 'a provider failure keeps the English scene on screen');
+
+  const demo = makeLanguageHarness();
+  await flush();
+  await demo.window.VriddhiPrep.openLesson('l1');
+  await flush();
+  demo.responses.translateLesson = () => ({ unavailable: true, note: 'Translation is being switched on in the demo.' });
+  demo.window.VriddhiPrep.setLanguage('kn');
+  await flush();
+  assert.ok(demo.document.getElementById('sheetCopy').textContent.includes('A loop repeats work.'), 'the demo fallback keeps the English scene');
+  assert.ok(demo.document.getElementById('toast').textContent.includes('switched on'), 'the demo says honestly what is happening');
 }

@@ -263,6 +263,15 @@ def run(base: str) -> None:
     sem_practice = sem.post("/api/getLessonPractice", {"lessonId": "les-diff-equations"})
     check("practice is withheld outside the semester", sem_practice["allowed"] is False)
 
+    print("\n11. translation endpoint is honest in demo mode (5 languages live)")
+    translation = sem.post("/api/translateLesson", {"lessonId": "les-loops-fundamentals", "lang": "kn"})
+    check("demo translation says it is not switched on yet", translation.get("unavailable") is True)
+    check("the note names the launch languages", "Kannada" in translation.get("note", ""))
+    bad_lang = sem.post("/api/getLesson", {"lessonId": "les-loops-fundamentals"})
+    check("the lesson still opens while translation is off", bad_lang["allowed"] is True)
+    anonymous_translation = anonymous.post("/api/translateLesson", {"lessonId": "les-loops-fundamentals", "lang": "kn"}, expect=401)
+    check("translation requires sign-in", "Sign in" in anonymous_translation["error"])
+
 
 def main() -> int:
     spawn = "--spawn" in sys.argv

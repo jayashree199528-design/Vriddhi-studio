@@ -2031,6 +2031,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/createPlanOrder": self.create_order,
             "/api/confirmCheckoutPayment": self.confirm_payment,
             "/api/redeemAccessCode": self.redeem_code,
+            "/api/translateLesson": self.translate_lesson,
         }
         handler = handlers.get(path)
         if not handler:
@@ -2411,6 +2412,19 @@ class Handler(BaseHTTPRequestHandler):
     def redeem_code(self, _data):
         self.send_json(400, {
             "error": "Access codes are disabled in demo mode. Use the sandbox payment instead — it activates the same plan."
+        })
+
+    def translate_lesson(self, data):
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in first."})
+            return
+        # Honest, not fake: the sandbox has no AI keys, so demo mode says so
+        # instead of inventing a translation. The live callable does the real
+        # work and caches it per lesson + language.
+        self.send_json(200, {
+            "unavailable": True,
+            "note": "Translation is being switched on in the demo — the live site reads lessons in Kannada, Hindi, Tamil, Telugu and Malayalam.",
         })
 
 

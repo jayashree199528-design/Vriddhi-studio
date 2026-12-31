@@ -41,6 +41,12 @@ const state = {
   // Recent doubts, so closing the sheet never loses the answer (owner: "why
   // can't I rewatch it once it is closed").
   doubtHistory: [],
+  // Lesson language (owner: Kannada, Hindi, Tamil, Telugu, Malayalam). 'en'
+  // keeps the verified English deck; anything else swaps explanation text and
+  // narration for the AI translation (cached server-side, so repeats are free).
+  language: 'en',
+  // Translated scenes for the open lesson, when loaded: { lang, scenes }.
+  translations: null,
   // practice
   practice: null,
   answers: {},
@@ -802,6 +808,10 @@ async function openLesson(lessonId) {
     state.scenes = data.lesson.scenes || [];
     state.sceneIndex = 0;
     state.activeLessonId = lessonId;
+    // Language preference applies the moment a real lesson opens (teasers
+    // stay English — translation is an account feature).
+    state.translations = null;
+    if (state.language !== 'en' && state.user) loadTranslations(lessonId, state.language);
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
     // The course breadcrumb stays on the card; inside the player the lesson
@@ -939,10 +949,44 @@ function renderSceneRoadmap() {
     .join('');
 }
 
-/** The scene as shown: the AI re-explain rewrite when one is active. */
+// ── lesson languages (owner: Kannada, Hindi, Tamil, Telugu, Malayalam) ──────
+//
+// The server translates the WHOLE approved deck in one callable, caches it by
+// source hash (one learner pays once, every learner after is free), and the
+// browser speaks it with its own voices. English always stays the fallback:
+// every swap below keeps the English field whenever a translation field is
+// missing, and the re-explain (generated in English) deliberately wins over a
+// translation because it is a deliberate per-scene action.
+const LESSON_LANGUAGES = {
+  en: { label: 'English', bcp47: 'en-IN' },
+  kn: { label: 'ಕನ್ನಡ', bcp47: 'kn-IN' },
+  hi: { label: 'हिन्दी', bcp47: 'hi-IN' },
+  ta: { label: 'தமிழ்', bcp47: 'ta-IN' },
+  te: { label: 'తెలుగు', bcp47: 'te-IN' },
+  ml: { label: 'മലയാളം', bcp47: 'ml-IN' },
+};
+
+/** The scene as shown: language translation first, then the AI re-explain. */
 function sceneForDisplay() {
-  const scene = state.scenes[state.sceneIndex];
+  let scene = state.scenes[state.sceneIndex];
   if (!scene) return scene;
+  if (state.language !== 'en' && state.translations
+      && state.translations.lang === state.language
+      && Array.isArray(state.translations.scenes)) {
+    const translated = state.translations.scenes[state.sceneIndex];
+    if (translated) {
+      scene = {
+        ...scene,
+        title: translated.title || scene.title,
+        body: translated.body || scene.body,
+        steps: (Array.isArray(translated.steps) && translated.steps.length) ? translated.steps : (scene.steps || []),
+        narration: translated.narration || scene.narration,
+        // Keep the English wording for the voice fallback when the device has
+        // no installed voice for the chosen language.
+        _english: { narration: scene.narration, body: scene.body },
+      };
+    }
+  }
   const alt = state.reexplain;
   if (!alt) return scene;
   return {
@@ -952,6 +996,57 @@ function sceneForDisplay() {
     steps: (Array.isArray(alt.steps) && alt.steps.length) ? alt.steps : (scene.steps || []),
     narration: alt.narration || scene.narration,
   };
+}
+
+/**
+ * Pick the language for the player. Signed-out learners get the sign-in
+ * handoff (translation is an account feature, like re-explain); the choice is
+ * remembered across visits.
+ */
+function setLanguage(lang) {
+  const code = LESSON_LANGUAGES[lang] ? lang : 'en';
+  if (code !== 'en' && !state.user) {
+    toast('Sign in free to read and hear lessons in your language.');
+    openAuth();
+    const select = $('langSelect');
+    if (select) select.value = state.language;
+    return;
+  }
+  state.language = code;
+  if (window.localStorage) window.localStorage.setItem('vriddhiLanguage', code);
+  const select = $('langSelect');
+  if (select) select.value = code;
+  if (!state.scenes.length) return;
+  if (code === 'en') {
+    state.translations = null;
+    renderScene();
+    return;
+  }
+  loadTranslations(state.activeLessonId, code);
+}
+
+/**
+ * Fetch the translated deck for the open lesson (one callable, cached
+ * server-side). Scenes keep rendering English until the translation lands, so
+ * the learner is never staring at a spinner.
+ */
+async function loadTranslations(lessonId, lang) {
+  if (!lessonId || !lang || lang === 'en') return;
+  const info = LESSON_LANGUAGES[lang];
+  try {
+    const data = await call('translateLesson', { lessonId, lang });
+    if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    if (data && data.unavailable) {
+      toast(data.note || 'Translation is being switched on — showing English for now.');
+      return;
+    }
+    state.translations = { lang: data.lang, scenes: data.scenes || [] };
+    renderScene();
+    toast(`Now showing in ${info ? info.label : lang}.`);
+  } catch (error) {
+    if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    toast(friendlyError(error));
+  }
 }
 
 function renderScene() {
@@ -1189,14 +1284,35 @@ function speakScene() {
     stopSpeaking();
     return;
   }
-  const text = [scene.narration, scene.body, ...(scene.steps || [])]
+
+  // Language: the translated narration when one is loaded, otherwise English.
+  // If the device has no voice for the chosen language, say so once and speak
+  // the English wording instead — captions stay translated either way.
+  let lang = 'en';
+  let text = [scene.narration, scene.body, ...(scene.steps || [])]
     .filter(Boolean).join('. ').trim();
+  if (state.language !== 'en' && state.translations
+      && state.translations.lang === state.language) {
+    const info = LESSON_LANGUAGES[state.language];
+    const voices = window.speechSynthesis.getVoices() || [];
+    const base = state.language;
+    const match = voices.find((voice) => new RegExp(`^${base}[-_]`, 'i').test(voice.lang || ''));
+    if (match) {
+      lang = base;
+    } else {
+      toast(`${info ? info.label : state.language} voice isn't installed on this device — narration stays English, captions are translated.`);
+      const english = scene._english || {};
+      text = [english.narration, english.body, ...(scene.steps || [])]
+        .filter(Boolean).join('. ').trim();
+    }
+  }
   if (!text) return;
 
   // Speak sentence by sentence with a short pause between sentences. One flat
   // utterance reads like a robot; sentence cadence with room to breathe reads
-  // like a person explaining something (owner: "no expression").
-  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  // like a person explaining something (owner: "no expression"). The danda (।)
+  // is a real sentence end in Hindi narration.
+  const sentences = text.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) || [text];
   const session = (state.speechSession || 0) + 1;
   state.speechSession = session;
   const speakNext = (i) => {
@@ -1210,10 +1326,12 @@ function speakScene() {
     }
     const utterance = new SpeechSynthesisUtterance(sentences[i].trim());
     utterance.rate = SPEECH_RATES[Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1] || 1;
-    utterance.lang = 'en-IN';
+    utterance.lang = LESSON_LANGUAGES[lang] ? LESSON_LANGUAGES[lang].bcp47 : 'en-IN';
     const voices = window.speechSynthesis.getVoices() || [];
-    const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
-    if (indian) utterance.voice = indian;
+    const base = lang === 'en' ? 'en' : lang;
+    const match = voices.find((voice) => new RegExp(`^${base}[-_]`, 'i').test(voice.lang || ''))
+      || (lang === 'en' ? voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || '')) : null);
+    if (match) utterance.voice = match;
     utterance.onend = () => {
       if (session !== state.speechSession) return;
       setTimeout(() => speakNext(i + 1), 140);
@@ -2098,6 +2216,14 @@ function boot() {
   } catch (_) { /* private mode */ }
   const autoButton = $('autoPlayToggle');
   if (autoButton) autoButton.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
+  // Remembered lesson language (owner: five regional languages). Signed-out
+  // learners keep the preference but translations start after sign-in.
+  try {
+    const savedLang = window.localStorage ? window.localStorage.getItem('vriddhiLanguage') : '';
+    if (savedLang && LESSON_LANGUAGES[savedLang]) state.language = savedLang;
+  } catch (_) { /* private mode */ }
+  const langSelect = $('langSelect');
+  if (langSelect) langSelect.value = state.language;
   try {
     if (window.localStorage) {
       const saved = JSON.parse(window.localStorage.getItem('vriddhiDoubts') || '[]');
@@ -2268,12 +2394,16 @@ window.VriddhiPrep = {
   openTeaser,
   openFirstFreeLesson,
   openLesson,
+  speakScene,
   signInWithGoogle,
   toggleAutoPlay,
   restoreDoubt,
   readProfileFields,
   setSemester,
   setFilter,
+  setLanguage,
+  loadTranslations,
+  LESSON_LANGUAGES,
   startPurchase,
   closePurchase,
   confirmPurchaseScope,
