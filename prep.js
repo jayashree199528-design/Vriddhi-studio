@@ -540,7 +540,10 @@ function friendlyError(error) {
 }
 
 // ── catalogue ───────────────────────────────────────────────────────────────
-const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'B.E. / B.Tech'];
+const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
+// Placement aptitude applies to every programme, so it is a shelf of its own
+// beside the programme chips. It is not a programme: signup never offers it.
+const APTITUDE_SHELF = 'Placement Aptitude';
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 // Engineering is one programme with five branches. Their lessons share module
 // titles and differ only in the course code, so the shelf must pick one branch
@@ -666,18 +669,22 @@ function renderBranchChips() {
 
 function renderFilters() {
   const el = $('filters');
+  const aptitudeChip = `<button class="chip" type="button" aria-pressed="${state.filter === APTITUDE_SHELF}" title="Quantitative, reasoning and verbal aptitude. Open to every programme." onclick="setFilter(${esc(JSON.stringify(APTITUDE_SHELF))})">${esc(APTITUDE_SHELF)}</button>`;
   // Programme scoping (owner request): a student mapped to a programme at
   // signup sees only their programme — other programmes' chips are hidden.
+  // Placement aptitude stays reachable from the scoped shelf.
   if (state.myProgramme && PROGRAMS.includes(state.myProgramme)) {
-    el.innerHTML = `<button class="chip" type="button" aria-pressed="true" title="Your programme, captured at signup">${esc(state.myProgramme)}</button>`
-      + '<span class="scope-note">Showing your programme only</span>'
-      + (state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
+    const onAptitude = state.filter === APTITUDE_SHELF;
+    el.innerHTML = `<button class="chip" type="button" aria-pressed="${!onAptitude}" title="Your programme, captured at signup" onclick="setFilter(${esc(JSON.stringify(state.myProgramme))})">${esc(state.myProgramme)}</button>`
+      + aptitudeChip
+      + `<span class="scope-note">${onAptitude ? 'Open to every programme' : 'Showing your programme only'}</span>`
+      + (!onAptitude && state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
     return;
   }
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
     return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
-  }).join('') + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
+  }).join('') + aptitudeChip + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
 }
 
 /**
@@ -1343,14 +1350,48 @@ function showSheet(title, sub) {
  * already ships previewScenes), with one sign-in CTA below the stage. When the
  * visitor signs in, the auth-state observer re-opens the full lesson.
  */
-function openTeaser(lessonId) {
+/**
+ * A signed-out visitor gets ONE free teaser, on this device (the copy says "open
+ * one free"). The first lesson they open is remembered; any other lesson asks
+ * for sign-in. This is a device limit, not a server limit: clearing storage
+ * resets it. The server cannot count anonymous visitors without App Check.
+ */
+const TEASER_LESSON_KEY = 'vriddhiTeaserLesson';
+
+function rememberedTeaserLesson() {
+  try {
+    return window.localStorage ? window.localStorage.getItem(TEASER_LESSON_KEY) || '' : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+async function openTeaser(lessonId) {
   const lesson = state.lessons.find((item) => item.id === lessonId);
-  const previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  const remembered = rememberedTeaserLesson();
+  if (remembered && remembered !== lessonId) {
+    state.pendingLessonId = lessonId;
+    openAuth('Your free lesson is used up on this device. Sign in free to keep watching — you get three new lessons every month.');
+    return;
+  }
+  // The catalogue list no longer carries teaser text; fetch this one lesson's.
+  let previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  if (!previews.length && lesson && lesson.slug) {
+    try {
+      const data = await call('getLessonPreview', { slug: lesson.slug });
+      previews = Array.isArray(data.previewScenes) ? data.previewScenes : [];
+    } catch (_) {
+      previews = [];
+    }
+  }
   if (!previews.length) {
     state.pendingLessonId = lessonId;
     openAuth('Create a free account to watch this lesson — it takes a moment.');
     return;
   }
+  try {
+    if (window.localStorage) window.localStorage.setItem(TEASER_LESSON_KEY, lessonId);
+  } catch (_) { /* private mode: the limit lives for this session */ }
   state.pendingLessonId = lessonId;
   state.scenes = previews;
   state.sceneIndex = 0;
@@ -1391,9 +1432,7 @@ function continueLastLesson() {
 }
 
 function openFirstFreeLesson() {
-  const lesson = state.lessons.find((item) => item.freePreview !== false
-    && Array.isArray(item.previewScenes) && item.previewScenes.length)
-    || state.lessons[0];
+  const lesson = state.lessons.find((item) => item.freePreview !== false) || state.lessons[0];
   if (!lesson) {
     scrollToCatalogue();
     return;

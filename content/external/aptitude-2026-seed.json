@@ -1,0 +1,2403 @@
+{
+  "provenance": {
+    "sourceRepo": "smanoj1813-collab/Vriddhi-engineering",
+    "sourceFile": "functions/src/data/aptitudeSeedData.ts (quant, reasoning, verbal)",
+    "sourceCommit": "ce4cc1da17d19b0e87e026c51d1b802e4a5f2c2d",
+    "extractedOn": "2026-12-31",
+    "status": "candidate — curator-authored placement aptitude content (quantitative aptitude, logical reasoning, verbal ability). Applies to every programme. Not tied to a company or exam pattern. Faculty review required before a class uses it.",
+    "programme": "Placement Aptitude",
+    "omitted": []
+  },
+  "semesters": [
+    {
+      "id": "apt-quantitative-aptitude",
+      "name": "Quantitative Aptitude",
+      "semester": null,
+      "order": 1,
+      "courseCode": null,
+      "description": "Numbers, percentages and commercial arithmetic, time-speed-work, algebra and progressions, counting and probability, geometry, clocks-calendars and data interpretation — every quant area that appears in campus placement papers, with formulas, shortcuts and step-by-step methods.",
+      "modules": [
+        {
+          "id": "qa-number-system",
+          "title": "Number System, Divisibility & Remainders",
+          "overview": "Roughly one in five quant questions in TCS NQT, Infosys and Wipro papers is a pure number-system question, and many other topics (HCF-LCM, simplification, P&C) quietly depend on it. The good news: almost every question reduces to a handful of rules you can apply in under 30 seconds. Natural numbers start at 1; whole numbers add 0; integers add the negatives.",
+          "subtopics": [
+            [
+              "Classification of numbers",
+              "Roughly one in five quant questions in TCS NQT, Infosys and Wipro papers is a pure number-system question, and many other topics (HCF-LCM, simplification, P&C) quietly depend on it. The good news: almost every question reduces to a handful of rules you can apply in under 30 seconds."
+            ],
+            [
+              "Divisibility rules 2 to 11",
+              "Natural numbers start at 1; whole numbers add 0; integers add the negatives. Rational numbers can be written as p/q (q ≠ 0) — every terminating or recurring decimal is rational. Irrational numbers (√2, √3, π, e) never terminate or repeat. Prime numbers have exactly two factors. There are 25 primes below 100; memorise them. Co-prime numbers share no factor except 1 (e.g. 8 and 15)."
+            ],
+            [
+              "Unit digit of large powers (cyclicity)",
+              "Divisibility rules let you reject options instantly. The 3/9 rule (digit sum) and the 11 rule (alternate-sum difference) are the most tested. Cyclicity turns \"unit digit of 3^47\" into a 10-second job: 3 cycles as 3, 9, 7, 1; 47 ÷ 4 leaves remainder 3, so the answer is the 3rd entry, 7. Remainder algebra: break a big number into pieces, take each remainder, then combine. Whenever the base is one more or one less than the divisor, powers collapse to 1 or ±1."
+            ],
+            [
+              "Remainders and the remainder theorem",
+              "Write the number in prime-power form and add one to each exponent. 72 = 2³ × 3² gives (3+1)(2+1) = 12 factors. If the question asks for even factors, drop the 2⁰ option: 3 × 3 = 9 even factors and therefore 3 odd ones."
+            ],
+            [
+              "Number of factors and sum of factors",
+              "1 is not prime; 2 is prime and even. \"Divisible by 6\" needs both 2 and 3 — checking just one is the classic wrong answer. Remainder 0 in a cyclicity problem means \"last position in the cycle\", not \"first\"."
+            ]
+          ],
+          "keyModel": "If N = a^p × b^q × c^r (a, b, c prime), factors of N = (p + 1)(q + 1)(r + 1)",
+          "workedExample": "Step 1: Identify the question type. Classify it as (a) divisibility/option elimination, (b) unit digit, (c) remainder, or (d) factor counting. Each has a fixed 2-3 step recipe — do not start with brute-force multiplication.",
+          "examTip": "Any \"unit digit of a^b\" or \"last digit of a product of powers\" question.",
+          "question": {
+            "question": "What is the unit digit of 7^95?",
+            "answer": "3",
+            "distractors": [
+              "1",
+              "7",
+              "9"
+            ],
+            "explanation": "7 cycles as 7, 9, 3, 1 (length 4). 95 ÷ 4 leaves remainder 3, so pick the 3rd entry: 3."
+          }
+        },
+        {
+          "id": "qa-hcf-lcm",
+          "title": "HCF and LCM",
+          "overview": "HCF (GCD) is the largest number that divides every number in the set — think \"biggest common measuring stick\". LCM is the smallest number every number in the set divides into — think \"first moment everything lines up again\". Every word problem is a disguise for one of these.",
+          "subtopics": [
+            [
+              "HCF and LCM by prime factorisation",
+              "HCF (GCD) is the largest number that divides every number in the set — think \"biggest common measuring stick\". LCM is the smallest number every number in the set divides into — think \"first moment everything lines up again\". Every word problem is a disguise for one of these. Traffic lights blinking together, bells ringing together, runners meeting at the start line, the smallest number divisible by 8, 12 and 15 — all LCM. Largest square tile for a floor, longest rod to measure three lengths exactly, maximum students per equal row — all HCF."
+            ],
+            [
+              "Division (Euclidean) method",
+              "Prime factorisation — most reliable for numbers under 1000. Division method — repeated division; ideal when factorising is slow (e.g. 1001 and 385). Product rule — for two numbers, HCF × LCM = product of the numbers. Use it to find the missing partner in one line."
+            ],
+            [
+              "HCF and LCM of fractions and decimals",
+              "Placement papers love this one because students invert it: HCF of fractions uses HCF of numerators over LCM of denominators; LCM does the opposite."
+            ],
+            [
+              "Word problems: bells, lights, tiles and ropes",
+              "\"Greatest number that divides 62, 132 and 237 leaving remainder 2 in each case\" → HCF(60, 130, 235) = 5. \"Least number which when divided by 6, 8, 12 leaves remainder 3\" → LCM(6, 8, 12) + 3 = 27. \"Least number which when divided by 5, 6, 7 leaves remainders 3, 4, 5\" → each remainder is 2 less than the divisor, so LCM(5, 6, 7) − 2 = 208."
+            ],
+            [
+              "Remainder-type HCF/LCM problems",
+              "HCF can never exceed the smallest number; LCM can never be smaller than the largest number. Use this to eliminate options instantly. The product rule (HCF × LCM = product) works for exactly two numbers, not three."
+            ]
+          ],
+          "keyModel": "HCF × LCM = a × b",
+          "workedExample": "Step 1: Translate the story into HCF or LCM. Underline the keyword (\"together\", \"largest\", \"exactly divisible\", \"leaves remainder\"). Write \"LCM of ...\" or \"HCF of ...\" explicitly before computing.",
+          "examTip": "Any word problem — decide LCM vs HCF before touching the numbers.",
+          "question": {
+            "question": "Three bells ring at intervals of 6, 8 and 12 seconds. If they ring together at 9:00:00 AM, when will they next ring together?",
+            "answer": "9:00:24 AM",
+            "distractors": [
+              "9:00:12 AM",
+              "9:00:36 AM",
+              "9:00:48 AM"
+            ],
+            "explanation": "\"Together again\" means LCM. LCM(6, 8, 12) = 24 seconds → 9:00:24 AM."
+          }
+        },
+        {
+          "id": "qa-simplification",
+          "title": "Simplification, Decimals & Fractions",
+          "overview": "Speed and discipline. Simplification questions are rarely hard; they are there to see whether you can do 30 seconds of arithmetic without slipping. Most mistakes come from (a) breaking the order of operations and (b) careless decimal placement. Work Brackets first, then Orders (indices and roots), then Division/Multiplication left to right, then Addition/Subtraction left to right.",
+          "subtopics": [
+            [
+              "BODMAS / order of operations",
+              "Speed and discipline. Simplification questions are rarely hard; they are there to see whether you can do 30 seconds of arithmetic without slipping. Most mistakes come from (a) breaking the order of operations and (b) careless decimal placement. Work Brackets first, then Orders (indices and roots), then Division/Multiplication left to right, then Addition/Subtraction left to right."
+            ],
+            [
+              "Fraction arithmetic and comparison",
+              "The \"left to right\" part matters: 20 ÷ 5 × 2 = 8, and 10 − 4 + 2 = 8. Same-denominator sums are trivial; otherwise take the LCM once and add numerators. Comparing fractions: cross-multiply, or convert to percentages using the equivalents table."
+            ],
+            [
+              "Recurring decimals to fractions",
+              "Mixed numbers: convert to improper before multiplying or dividing. Any decimal that repeats is rational, and the conversion is mechanical: the repeating block sits over 9s. A single non-repeating digit before the block adds a 0 to the denominator."
+            ],
+            [
+              "Percentage-fraction equivalents and approximation",
+              "Placement papers ask this directly (\"express 0.4545... as a fraction\") and indirectly (\"which of these is irrational?\"). Bank and IT papers give expressions like 24.98% of 1199 + √627 ≈ ? Round: 25% of 1200 = 300, √625 = 25, total ≈ 325."
+            ],
+            [
+              "Squares, cubes and roots",
+              "Choose the closest option — do not compute exactly. (a + b)² = a² + 2ab + b², (a − b)² = a² − 2ab + b², a² − b² = (a + b)(a − b), a³ ± b³ = (a ± b)(a² ∓ ab + b²). They turn 102² or 48 × 52 into mental arithmetic."
+            ]
+          ],
+          "keyModel": "0.ab ab ab... = ab/99;  0.a bc bc... = (abc − a)/990",
+          "workedExample": "Step 1: Rewrite the expression clearly. Copy it in one line, convert mixed numbers to improper fractions and decimals like 0.25 to 1/4 where helpful. Half of all errors happen before any arithmetic starts.",
+          "examTip": "Ordering fractions or checking which option is closest.",
+          "question": {
+            "question": "Express 0.363636... as a fraction in lowest terms.",
+            "answer": "4/11",
+            "distractors": [
+              "9/25",
+              "36/100",
+              "11/30"
+            ],
+            "explanation": "A two-digit repeating block sits over 99: 36/99 = 4/11."
+          }
+        },
+        {
+          "id": "qa-surds-indices-logs",
+          "title": "Surds, Indices & Logarithms",
+          "overview": "Every index question is solved by making the bases equal. 8^x = 32 becomes 2^(3x) = 2^5, so x = 5/3. When bases cannot be equalised, take logs. Watch the difference between (a^m)^n = a^(mn) and a^(m^n), which is a tower. Fractional and negative powers: a^(1/2) is the square root, a^(−1) is the reciprocal. 16^(−3/4) = 1 / (16^(1/4))³ = 1/8. A surd is a root that stays irrational.",
+          "subtopics": [
+            [
+              "Laws of indices",
+              "Every index question is solved by making the bases equal. 8^x = 32 becomes 2^(3x) = 2^5, so x = 5/3. When bases cannot be equalised, take logs."
+            ],
+            [
+              "Surds: simplifying and rationalising",
+              "Watch the difference between (a^m)^n = a^(mn) and a^(m^n), which is a tower. Fractional and negative powers: a^(1/2) is the square root, a^(−1) is the reciprocal. 16^(−3/4) = 1 / (16^(1/4))³ = 1/8."
+            ],
+            [
+              "Comparing surds",
+              "A surd is a root that stays irrational. Simplify by pulling out square factors (√72 = 6√2). To remove a surd from a denominator, multiply numerator and denominator by the conjugate — the same expression with the middle sign flipped."
+            ],
+            [
+              "Laws of logarithms",
+              "Placement questions often chain this: \"find the value of 1/(√2 + 1) + 1/(√3 + √2) +...\" and every term telescopes. To compare surds of different orders, raise them to the LCM of the orders and compare the results. A logarithm is just an exponent asked backwards: log2 8 = 3 because 2³ = 8."
+            ],
+            [
+              "Characteristic, mantissa and number of digits",
+              "Three laws (product, quotient, power) plus base change cover all MCQs. Two standard values — log 2 ≈ 0.3010, log 3 ≈ 0.4771 — generate almost every other value you need (log 5 = 1 − log 2, log 6 = log 2 + log 3). The number of digits trick is a placement staple: digits in N = floor(log10 N) + 1. log(a + b) is not log a + log b. log of a negative number or of zero does not exist; the base must be positive and not 1. a^0 = 1 for any non-zero a, but 0^0 is undefined."
+            ]
+          ],
+          "keyModel": "a^m × a^n = a^(m+n);  (a^m)^n = a^(mn);  a^(−n) = 1/a^n;  a^(p/q) = (q-th root of a)^p",
+          "workedExample": "Step 1: Convert everything to the same form. Same base for indices, same root order for surds, same log base for logs. Do this before any simplification.",
+          "examTip": "Solving exponential equations like 9^(x−1) = 27^(x−3).",
+          "question": {
+            "question": "The value of (256)^0.16 × (256)^0.09 is:",
+            "answer": "4",
+            "distractors": [
+              "2",
+              "8",
+              "16"
+            ],
+            "explanation": "Add the exponents: 256^0.25 = fourth root of 256 = 4."
+          }
+        },
+        {
+          "id": "qa-percentages",
+          "title": "Percentages",
+          "overview": "Percentages feed profit & loss, interest, data interpretation, mixtures and growth problems. Master this and a third of quant becomes arithmetic you already know. 37.5% is 3/8, 62.5% is 5/8, 83.33% is 5/6, 14.28% is 1/7. A question like \"16.67% of 1080\" becomes 1080/6 = 180. Placement papers pick these numbers deliberately. Always divide by the original value.",
+          "subtopics": [
+            [
+              "Fraction ↔ percentage conversions",
+              "Percentages feed profit & loss, interest, data interpretation, mixtures and growth problems. Master this and a third of quant becomes arithmetic you already know. 37.5% is 3/8, 62.5% is 5/8, 83.33% is 5/6, 14.28% is 1/7. A question like \"16.67% of 1080\" becomes 1080/6 = 180."
+            ],
+            [
+              "Percentage change and successive change",
+              "Placement papers pick these numbers deliberately. Always divide by the original value. A rise from 80 to 100 is +25%; the fall from 100 to 80 is −20%. This asymmetry is the source of the \"A is 25% more than B, so B is 20% less than A\" family."
+            ],
+            [
+              "Growth, depreciation and population",
+              "Two changes of a% then b% give a net change of a + b + ab/100. Use signs: +20 then −20 gives 20 − 20 − 4 = −4%. Three changes: apply it twice."
+            ],
+            [
+              "Comparing two quantities (A vs B)",
+              "The same formula gives the area change of a rectangle when length and breadth change, and the equivalent single discount for successive discounts. When price rises by x% and you want to spend the same amount, reduce consumption by x/(100 + x). Sugar up 25% → cut consumption by 25/125 = 20%."
+            ],
+            [
+              "Price–consumption–expenditure",
+              "Notice this is the same \"reverse percentage\" idea as A vs B comparisons. Write \"increase by 15%\" as × 1.15 and \"decrease by 30%\" as × 0.70. Chains of changes become one multiplication, and reversing a change becomes a division."
+            ],
+            [
+              "Exam and election questions",
+              "Percentage points versus percent: moving from 10% to 15% is a 5-point rise but a 50% increase. Averages of percentages are only valid when the bases are equal. \"Increased to 150%\" is different from \"increased by 150%\"."
+            ]
+          ],
+          "keyModel": "Net % = a + b + (a × b)/100   (use negative values for decreases)",
+          "workedExample": "Step 1: Fix the base. Ask \"percent of what?\". Write the base quantity explicitly. Nearly every wrong answer in percentages comes from dividing by the new value instead of the original.",
+          "examTip": "Whenever one of the two numbers is a \"nice\" percentage like 25, 50 or 12.5.",
+          "question": {
+            "question": "The price of sugar rises by 25%. By what percent must a family cut its consumption to keep expenditure unchanged?",
+            "answer": "20%",
+            "distractors": [
+              "25%",
+              "30%",
+              "15%"
+            ],
+            "explanation": "Reduction = 25/(100 + 25) × 100 = 20%."
+          }
+        },
+        {
+          "id": "qa-profit-loss-discount",
+          "title": "Profit, Loss & Discount",
+          "overview": "Cost price (CP) — what the seller paid. Marked price (MP) — the label price. Selling price (SP) — what the buyer finally pays. Profit or loss is measured against CP; discount is measured against MP. Mixing these two bases is the most common error in the topic. Write every step as a factor: 25% profit → × 1.25, 10% discount → × 0.9.",
+          "subtopics": [
+            [
+              "Cost price, selling price and profit percent",
+              "Cost price (CP) — what the seller paid. Marked price (MP) — the label price. Selling price (SP) — what the buyer finally pays. Profit or loss is measured against CP; discount is measured against MP."
+            ],
+            [
+              "Marked price and discount",
+              "Mixing these two bases is the most common error in the topic. Write every step as a factor: 25% profit → × 1.25, 10% discount → × 0.9. A dealer who marks up 50% and offers 20% off sells at CP × 1.5 × 0.8 = CP × 1.2, a 20% profit. To reverse (find CP from SP), divide."
+            ],
+            [
+              "Successive discounts",
+              "Equal gain and loss percentage at the same SP — always a loss of (x/10)² %. Two items sold at Rs 1200 each, 20% gain and 20% loss → net 4% loss. Successive discounts — combine with a + b − ab/100."
+            ],
+            [
+              "Same SP, equal % gain and loss",
+              "20% and 10% → 28%, never 30%. \"CP of m articles = SP of n articles\" — profit % = (m − n)/n × 100. False weights — gain % = error/(true weight − error) × 100."
+            ],
+            [
+              "Dishonest dealer and false weights",
+              "Percent on SP — if profit is given as a percentage of SP, convert: profit 20% of SP means SP = CP × 1.25 (profit is 25% of CP). \"Gains 20% on selling price\" and \"gains 20%\" are different questions. \"Marked 30% above cost\" and \"sold at 30% profit\" are different prices."
+            ],
+            [
+              "Selling to gain a target percent",
+              "Underline which price each percentage refers to before writing anything. If a shopkeeper discounts more than he marked up, he must be in loss; if the discount is smaller than the markup the profit is less than the difference (because of the −ab/100 term). Use this to sanity-check options."
+            ]
+          ],
+          "keyModel": "Profit % = (SP − CP)/CP × 100;   SP = CP × (100 ± P%)/100",
+          "workedExample": "Step 1: Label each price and each percentage base. Write CP, MP, SP on separate lines. Next to each percentage note whether it is \"of CP\", \"of MP\" or \"of SP\".",
+          "examTip": "Questions that state the gain or loss \"on the selling price\".",
+          "question": {
+            "question": "Successive discounts of 20% and 10% are equivalent to a single discount of:",
+            "answer": "28%",
+            "distractors": [
+              "30%",
+              "25%",
+              "32%"
+            ],
+            "explanation": "a + b − ab/100 = 20 + 10 − 2 = 28%."
+          }
+        },
+        {
+          "id": "qa-simple-compound-interest",
+          "title": "Simple & Compound Interest",
+          "overview": "Simple interest is earned only on the original principal; compound interest is earned on the principal plus all interest accumulated so far. In year one they are identical; from year two compound pulls ahead. SI = PRT/100. Because it is linear, ratios work directly: if SI for 3 years is 900, SI for 5 years is 1500. \"Sum becomes 3 times in 10 years\" means interest = 2P in 10 years, so R = 20%. A = P(1 + R/100)^n.",
+          "subtopics": [
+            [
+              "Simple interest and amount",
+              "Simple interest is earned only on the original principal; compound interest is earned on the principal plus all interest accumulated so far. In year one they are identical; from year two compound pulls ahead. SI = PRT/100. Because it is linear, ratios work directly: if SI for 3 years is 900, SI for 5 years is 1500."
+            ],
+            [
+              "Compound interest: annual compounding",
+              "\"Sum becomes 3 times in 10 years\" means interest = 2P in 10 years, so R = 20%. A = P(1 + R/100)^n. Memorise the factors: 1.1² = 1.21, 1.1³ = 1.331, 1.2² = 1.44, 1.05² = 1.1025, 1.25² = 1.5625. A question like \"CI on 8000 at 10% for 3 years\" is 8000 × 0.331 = 2648 without a calculator."
+            ],
+            [
+              "Half-yearly, quarterly and mixed rates",
+              "Compounding frequency: halve the rate and double the periods for half-yearly; quarter the rate and quadruple the periods for quarterly. More frequent compounding means slightly more interest. 2 years: P(R/100)² 3 years: P(R/100)²(3 + R/100) These let you back out the principal or rate instantly. \"Difference between CI and SI for 2 years at 5% is Rs 25\" → P × 0.0025 = 25 → P = 10,000."
+            ],
+            [
+              "Difference between CI and SI",
+              "CI is just successive percentage increase. Two years at 10% = 10 + 10 + 1 = 21% total, which is exactly the a + b + ab/100 formula from percentages. Seeing the connection saves memorising anything new."
+            ],
+            [
+              "Instalments and depreciation",
+              "\"Per annum compounded half-yearly\" — the rate given is annual; halve it. CI questions asking for interest versus amount — subtract P when they ask for interest. Depreciation uses (1 − R/100); do not simply subtract R% × n."
+            ]
+          ],
+          "keyModel": "SI = P × R × T / 100;   Amount = P + SI",
+          "workedExample": "Step 1: Extract P, R, T and the compounding frequency. Write them on one line. Convert months to years (SI) and adjust R and n for half-yearly or quarterly compounding (CI) before anything else.",
+          "examTip": "Any 2- or 3-year CI question at a standard rate.",
+          "question": {
+            "question": "Compound interest on Rs 10,000 at 10% per annum for 2 years is:",
+            "answer": "Rs 2100",
+            "distractors": [
+              "Rs 2000",
+              "Rs 2200",
+              "Rs 2050"
+            ],
+            "explanation": "Amount = 10,000 × 1.21 = 12,100. CI = 2100."
+          }
+        },
+        {
+          "id": "qa-ratio-proportion-partnership",
+          "title": "Ratio, Proportion & Partnership",
+          "overview": "\"Boys: girls = 3: 5\" tells you the shape of the split, not the numbers. The moment you write boys = 3k and girls = 5k, every sentence in the question becomes an equation in k. This k-method is the single technique that solves most ratio questions. When two ratios share a term, scale both so the shared term matches. A: B = 3: 4 and B: C = 6: 7 → make B = 12 → A: B: C = 9: 12: 14. Multiply through, never add.",
+          "subtopics": [
+            [
+              "Ratio basics and the k-method",
+              "\"Boys: girls = 3: 5\" tells you the shape of the split, not the numbers. The moment you write boys = 3k and girls = 5k, every sentence in the question becomes an equation in k. This k-method is the single technique that solves most ratio questions."
+            ],
+            [
+              "Combining ratios",
+              "When two ratios share a term, scale both so the shared term matches. A: B = 3: 4 and B: C = 6: 7 → make B = 12 → A: B: C = 9: 12: 14. Multiply through, never add."
+            ],
+            [
+              "Proportion: mean, third and fourth proportional",
+              "Four numbers are in proportion when the product of extremes equals the product of means (ad = bc). The special cases — mean proportional √(ab), third proportional b²/a — appear as one-liners in Infosys and Accenture papers. Componendo-dividendo is a time saver: from (x + y)/(x − y) = 7/3 you can jump straight to x/y = (7 + 3)/(7 − 3) = 5/2."
+            ],
+            [
+              "Direct and inverse variation",
+              "Direct variation keeps the ratio constant; inverse variation keeps the product constant. Most work-and-time and speed questions are variation in disguise."
+            ],
+            [
+              "Partnership: capital × time",
+              "Each partner's share is proportional to capital × time. A invests 20,000 for 12 months and B invests 30,000 for 8 months → 240,000: 240,000 → equal shares. When a partner joins late or withdraws early, only the months actually invested count."
+            ],
+            [
+              "Coins and mixtures by ratio",
+              "Ratios have no units; make sure both quantities are in the same unit before comparing (km vs m, rupees vs paise). \"Increased in the ratio 4: 5\" means multiply by 5/4. In partnership, a sleeping partner gets no salary but still shares profit by capital-time."
+            ]
+          ],
+          "keyModel": "a : b :: c : d  ⇔  a × d = b × c;   mean proportional of a, b = √(a × b)",
+          "workedExample": "Step 1: Write quantities as multiples of k. Assign 3k, 5k, etc. Convert any absolute statement (\"girls are 20 more than boys\", \"total is 480\") into an equation and solve for k.",
+          "examTip": "Three-quantity ratio questions and \"find A : C\".",
+          "question": {
+            "question": "A invests Rs 20,000 for 12 months and B invests Rs 30,000 for 8 months. From a profit of Rs 9000, A's share is:",
+            "answer": "Rs 4500",
+            "distractors": [
+              "Rs 5000",
+              "Rs 6000",
+              "Rs 3600"
+            ],
+            "explanation": "Capital × time: 240,000: 240,000 = 1: 1. A gets half, Rs 4500."
+          }
+        },
+        {
+          "id": "qa-averages",
+          "title": "Averages",
+          "overview": "The average is just the total shared out equally. Every average question is faster when you switch to the total: find it, adjust it for whatever changed, and divide again. Writing \"sum = n × average\" as the first line solves half the topic. Numbers in arithmetic progression have their average at the exact middle. So the average of 11 consecutive integers starting at 30 is the 6th one, 35 — no addition needed.",
+          "subtopics": [
+            [
+              "Average as an equaliser",
+              "The average is just the total shared out equally. Every average question is faster when you switch to the total: find it, adjust it for whatever changed, and divide again. Writing \"sum = n × average\" as the first line solves half the topic."
+            ],
+            [
+              "Averages of sequences",
+              "Numbers in arithmetic progression have their average at the exact middle. So the average of 11 consecutive integers starting at 30 is the 6th one, 35 — no addition needed. Average of first n natural numbers is (n + 1)/2, first n evens is n + 1, first n odds is n."
+            ],
+            [
+              "Adding, removing or replacing a member",
+              "When someone joins, leaves or is replaced, only the change matters: New member raises average of n by d → the new member is (old average) + (n + 1) d. Replacement raises average of n by d → new person = person replaced + n × d. Example: replacing a 65 kg student in a class of 30 raises the average by 0.5 kg → newcomer = 65 + 30 × 0.5 = 80 kg."
+            ],
+            [
+              "Weighted average",
+              "Combining groups of unequal size needs weights. The combined mean sits closer to the bigger group. The alligation cross (see Mixtures) gives the ratio of group sizes from the three averages."
+            ],
+            [
+              "Average speed",
+              "The famous trap. Going at 60 km/h and returning at 40 km/h is not 50 km/h; it is 2 × 60 × 40 / 100 = 48 km/h, because more time is spent at the slower speed. Only when times are equal is the plain mean correct."
+            ],
+            [
+              "Cricket, age and misread-value problems",
+              "\"Average of the remaining\" after removing members — subtract the removed sum and the removed count. Ages: everyone's age increases by the same amount over time, so the average rises by exactly that amount. Misread-value questions only need the difference between the wrong and right value."
+            ]
+          ],
+          "keyModel": "Average = Sum / n;   Weighted average = (n1 a1 + n2 a2) / (n1 + n2)",
+          "workedExample": "Step 1: Convert every average to a total. Write sum = average × count for each group or time point mentioned. Do not manipulate averages directly.",
+          "examTip": "Averaging a list of similar-sized numbers under time pressure.",
+          "question": {
+            "question": "The average of 5 numbers is 20. When a sixth number is added the average becomes 22. The sixth number is:",
+            "answer": "32",
+            "distractors": [
+              "30",
+              "34",
+              "28"
+            ],
+            "explanation": "New total 6 × 22 = 132; old total 5 × 20 = 100; sixth = 32."
+          }
+        },
+        {
+          "id": "qa-mixtures-alligation",
+          "title": "Mixtures & Alligation",
+          "overview": "Alligation is weighted averages drawn as a cross. Put the cheaper value top-left, the dearer top-right, the mean in the middle; subtract along the diagonals.",
+          "subtopics": [
+            [
+              "The alligation cross",
+              "Alligation is weighted averages drawn as a cross. Put the cheaper value top-left, the dearer top-right, the mean in the middle; subtract along the diagonals. The two results, read horizontally, give the ratio of quantities: quantity of cheaper: quantity of dearer = (dearer − mean): (mean − cheaper) The intuition: the mean sits closer to whichever ingredient there is more of, so the far difference belongs to the larger quantity."
+            ],
+            [
+              "Mixing two solutions of different strength",
+              "Prices, concentrations, average marks of two sections, average speed across two legs, profit percentages of two batches, even the ratio of boys to girls from three averages. Whenever a question says \"in what ratio should... be mixed\" or gives a combined average, reach for the cross."
+            ],
+            [
+              "Weighted average in reverse",
+              "All three values must refer to the same quantity (all costs per kg, all percentage of milk). The mean must lie between the two extremes; if it does not, you have used inconsistent measures (e.g. milk % against water %). If the selling price is given with a profit, convert to cost price first."
+            ],
+            [
+              "Removal and replacement",
+              "Drawing x litres from V and topping up with water, n times, leaves V(1 − x/V)^n of the original liquid. With 40 L of milk, 4 L replaced twice → 40 × 0.9² = 32.4 L of milk. When the amount removed differs each time, multiply the individual fractions."
+            ],
+            [
+              "Mixing to earn a profit",
+              "Mixing a liquid with pure water: water's concentration is 0%; with pure liquid it is 100%. Do not allegate quantities directly when the question gives total amounts; allegate the rates, then scale to the total. In replacement questions the total volume stays constant; only composition changes."
+            ]
+          ],
+          "keyModel": "Cheaper : Dearer = (D − M) : (M − C)",
+          "workedExample": "Step 1: Pick one ingredient to measure and get all three values. Choose \"price per kg\" or \"percentage of milk\" and express the cheaper, dearer and mean in that measure. Convert SP to CP if profit is mentioned.",
+          "examTip": "Two-batch profit questions in Capgemini / Cognizant papers.",
+          "question": {
+            "question": "In what ratio must rice at Rs 20/kg be mixed with rice at Rs 30/kg so that the mixture costs Rs 24/kg?",
+            "answer": "3 : 2",
+            "distractors": [
+              "2 : 3",
+              "1 : 2",
+              "4 : 3"
+            ],
+            "explanation": "Cheaper: dearer = (30 − 24): (24 − 20) = 6: 4 = 3: 2."
+          }
+        },
+        {
+          "id": "qa-ages",
+          "title": "Problems on Ages",
+          "overview": "Age problems are linear equations disguised as stories. The only skill is careful translation: choose a variable for the present age and shift it for the past or future. The difference between two people's ages never changes. A father 24 years older than his son stays 24 years older forever. So \"father is 3 times the son now and will be twice in 12 years\" gives: 3s − s = 2(s + 12) − (s + 12) → 2s = s + 12 → s = 12.",
+          "subtopics": [
+            [
+              "Translating sentences into equations",
+              "Age problems are linear equations disguised as stories. The only skill is careful translation: choose a variable for the present age and shift it for the past or future. The difference between two people's ages never changes."
+            ],
+            [
+              "The age difference is constant",
+              "A father 24 years older than his son stays 24 years older forever. So \"father is 3 times the son now and will be twice in 12 years\" gives: 3s − s = 2(s + 12) − (s + 12) → 2s = s + 12 → s = 12. Set the present ages as 4k and 5k (say)."
+            ],
+            [
+              "Ratio at two points in time",
+              "Move both by the same number of years, form the new ratio, cross-multiply. Never apply the years to only one person. When an average age is given for a group at a past time, the present total is the old total plus (number of people × years elapsed)."
+            ],
+            [
+              "Sum of ages of a group",
+              "If a baby was born in between, add the baby as a new member with age = years since birth. Because ages are small whole numbers, plugging in the options is often faster than algebra. Start with the middle option and check both conditions; adjust up or down."
+            ],
+            [
+              "Classic patterns",
+              "\"Twice as old as he was 10 years ago\" means x = 2(x − 10), not 2x − 10. \"After 5 years the father's age will be...\" — remember the son also ages 5 years. Do not confuse \"the ratio of their ages was\" with \"will be\"."
+            ]
+          ],
+          "keyModel": "Age_A − Age_B = constant at every point in time",
+          "workedExample": "Step 1: Set present ages as variables (or k-multiples). Use x for one person and express the other via the given relation or ratio. Avoid introducing more variables than sentences.",
+          "examTip": "Ratio-plus-difference questions.",
+          "question": {
+            "question": "A father is three times as old as his son. In 12 years he will be twice as old. The father's present age is:",
+            "answer": "36",
+            "distractors": [
+              "30",
+              "40",
+              "42"
+            ],
+            "explanation": "3s + 12 = 2(s + 12) → s = 12 → father = 36."
+          }
+        },
+        {
+          "id": "qa-speed-time-distance",
+          "title": "Speed, Time & Distance (incl. Trains)",
+          "overview": "Distance = Speed × Time. Every question either gives two of these and asks for the third, or compares two journeys where one quantity is fixed. Placement papers mix km/h with metres and seconds on purpose. Convert before anything else: × 5/18 for km/h → m/s. The four anchors (36 → 10, 54 → 15, 72 → 20, 90 → 25) cover most train questions. If the distance is the same, a faster speed means proportionally less time.",
+          "subtopics": [
+            [
+              "The core relation and unit conversion",
+              "Distance = Speed × Time. Every question either gives two of these and asks for the third, or compares two journeys where one quantity is fixed. Placement papers mix km/h with metres and seconds on purpose."
+            ],
+            [
+              "Proportionality shortcuts",
+              "Convert before anything else: × 5/18 for km/h → m/s. The four anchors (36 → 10, 54 → 15, 72 → 20, 90 → 25) cover most train questions. If the distance is the same, a faster speed means proportionally less time."
+            ],
+            [
+              "Relative speed",
+              "Speeds 4: 5 mean times 5: 4. This turns \"late by 6 minutes vs early by 4 minutes\" questions into a 10-minute time difference across a known speed ratio. Two objects moving towards each other close the gap at the sum of their speeds; in the same direction at the difference."
+            ],
+            [
+              "Trains crossing objects",
+              "Overtaking time = length to be covered / relative speed. The distance a train must cover to \"cross\" something is: a pole, a signal, a standing man → its own length a platform, a bridge, a tunnel → its length + the object's length another train → sum of both lengths, at relative speed A 150 m train at 54 km/h (15 m/s) crossing a 250 m platform covers 400 m in 400/15 ≈ 26.7 s. Total distance over total time — never the mean of two speeds."
+            ],
+            [
+              "Average speed and early/late problems",
+              "For equal legs use 2xy/(x + y). Time given in minutes with speed in km/h — convert minutes to hours."
+            ],
+            [
+              "Circular tracks and meeting points",
+              "\"Crosses a man walking\" — the man's speed matters (relative speed). Circular-track meetings: the first meeting is at relative-speed time, but returning to the start together needs the LCM of lap times."
+            ]
+          ],
+          "keyModel": "D = S × T;   km/h × 5/18 = m/s",
+          "workedExample": "Step 1: Convert all units to one system. Pick m/s with metres and seconds for trains, km/h with km and hours for journeys. Do this before writing any equation.",
+          "examTip": "\"Increasing speed by x saves y minutes\" questions.",
+          "question": {
+            "question": "A 150 m long train running at 54 km/h crosses a 250 m platform in approximately:",
+            "answer": "26.7 s",
+            "distractors": [
+              "20 s",
+              "24 s",
+              "30 s"
+            ],
+            "explanation": "54 km/h = 15 m/s. Distance = 400 m. Time = 400/15 ≈ 26.7 s."
+          }
+        },
+        {
+          "id": "qa-time-work",
+          "title": "Time & Work",
+          "overview": "Instead of fractions like 1/12 + 1/18, set the total work = LCM of the individual times. With A in 12 days and B in 18 days, total work = 36 units, A does 3 per day, B does 2 per day, together 5 per day → 36/5 = 7.2 days. Every question in this topic becomes integer bookkeeping. Two people working together add their daily outputs. Never average their days.",
+          "subtopics": [
+            [
+              "Unitary method and the LCM method",
+              "Instead of fractions like 1/12 + 1/18, set the total work = LCM of the individual times. With A in 12 days and B in 18 days, total work = 36 units, A does 3 per day, B does 2 per day, together 5 per day → 36/5 = 7.2 days. Every question in this topic becomes integer bookkeeping. Two people working together add their daily outputs."
+            ],
+            [
+              "Combined work and leaving midway",
+              "Never average their days. Together time for two people = ab/(a + b); for three, use the LCM method. Efficiency is work per day. \"A is 25% more efficient than B\" → efficiencies 5: 4 → times 4: 5."
+            ],
+            [
+              "Efficiency and ratio of times",
+              "Once you have the efficiency ratio, wages, shares and completion times all follow from it. Compute work done in each phase separately. \"A and B start together; A leaves after 4 days\" → phase 1: (A + B) × 4 units; phase 2: remaining units / B's rate. Total work in man-hours stays constant: M1 D1 H1 = M2 D2 H2 (scale by W if the work amount changes)."
+            ],
+            [
+              "Men, days, hours (chain rule)",
+              "More men → fewer days (inverse); more work → more days (direct). If A and B work on alternate days starting with A, one cycle of 2 days produces (A + B) units. Count whole cycles, then finish the leftover with A first, then B if needed — watch for the work finishing in the middle of a day."
+            ],
+            [
+              "Wages and alternate-day work",
+              "\"A can do the work in 10 days, B in 15 days; both work but A rests every third day\" — build a 3-day cycle. Negative work (a leak, a person destroying) is subtracted from the rate, exactly like an outlet pipe. Wages are paid for work done, not for days present, when efficiencies differ."
+            ]
+          ],
+          "keyModel": "T = ab / (a + b)",
+          "workedExample": "Step 1: Fix total work as the LCM and write each rate. List every worker with units per day. Treat destructive agents (leaks, eaters) as negative rates.",
+          "examTip": "Every time-and-work question with two or more people.",
+          "question": {
+            "question": "A can do a piece of work in 12 days and B in 18 days. Working together they finish it in:",
+            "answer": "7.2 days",
+            "distractors": [
+              "6 days",
+              "8 days",
+              "9 days"
+            ],
+            "explanation": "Work = 36 units; A = 3/day, B = 2/day; together 5/day → 36/5 = 7.2 days."
+          }
+        },
+        {
+          "id": "qa-pipes-cisterns",
+          "title": "Pipes & Cisterns",
+          "overview": "A pipe that fills the tank is a worker doing positive work; a pipe that drains it is a worker doing negative work. Everything else — LCM units, phases, rates — carries over unchanged. Let capacity = LCM of the times given. A fills in 10 h (12 units/h with capacity 120), B fills in 15 h (8 units/h), C empties in 30 h (−4 units/h). All three open: 12 + 8 − 4 = 16 units/h → 120/16 = 7.5 h.",
+          "subtopics": [
+            [
+              "Inlets as positive work, outlets as negative",
+              "A pipe that fills the tank is a worker doing positive work; a pipe that drains it is a worker doing negative work. Everything else — LCM units, phases, rates — carries over unchanged. Let capacity = LCM of the times given."
+            ],
+            [
+              "Leak problems",
+              "A fills in 10 h (12 units/h with capacity 120), B fills in 15 h (8 units/h), C empties in 30 h (−4 units/h). All three open: 12 + 8 − 4 = 16 units/h → 120/16 = 7.5 h. A leak is an outlet whose time you do not know."
+            ],
+            [
+              "Pipes opened or closed midway",
+              "Compare the fill time with and without it: leak rate = (rate without leak) − (rate with leak). The leak then empties a full tank in 1/(leak rate) hours. \"A and B opened together; B closed after 3 hours\" — phase 1 fills (A + B) × 3 units; A finishes the remainder alone."
+            ],
+            [
+              "Capacity from rate difference",
+              "\"After how long should B be shut so the tank is full in T hours?\" — let B run t hours: A × T + B × t = capacity, solve for t. When a rate in litres per minute is given for one pipe, first solve for that pipe's rate in units, then equate: (units per minute) ↔ (litres per minute). One proportion gives the capacity."
+            ],
+            [
+              "Alternate operation and partial fills",
+              "Net rate negative means the tank empties, not fills — the question might ask \"how long to empty a full tank\". \"Both pipes opened, then after 2 hours the outlet is shut\" — the outlet was working against the fill for those 2 hours. Check whether the tank starts empty, full, or partially filled."
+            ]
+          ],
+          "keyModel": "Net rate = Σ(1/inlet time) − Σ(1/outlet time);   Time to fill = 1 / net rate",
+          "workedExample": "Step 1: List each pipe with a signed rate in LCM units. Inlets positive, outlets and leaks negative. Note the starting level of the tank.",
+          "examTip": "Every pipes question.",
+          "question": {
+            "question": "Pipe A fills a tank in 10 h, pipe B in 15 h, and pipe C empties it in 30 h. With all three open, the empty tank fills in:",
+            "answer": "7.5 h",
+            "distractors": [
+              "6 h",
+              "8 h",
+              "9 h"
+            ],
+            "explanation": "1/10 + 1/15 − 1/30 = 4/30 per hour → 7.5 hours."
+          }
+        },
+        {
+          "id": "qa-boats-streams",
+          "title": "Boats & Streams",
+          "overview": "The current either helps or hinders: Downstream (with the current): b + s Upstream (against the current): b − s where b is the boat's speed in still water and s is the stream's speed. Everything else is Speed-Time-Distance. Add and halve for the boat, subtract and halve for the stream. Downstream 12 km/h and upstream 8 km/h → b = 10, s = 2. A trip out and back over distance d takes d/(b + s) + d/(b − s).",
+          "subtopics": [
+            [
+              "Downstream and upstream speeds",
+              "The current either helps or hinders: Downstream (with the current): b + s Upstream (against the current): b − s where b is the boat's speed in still water and s is the stream's speed. Everything else is Speed-Time-Distance. Add and halve for the boat, subtract and halve for the stream."
+            ],
+            [
+              "Recovering b and s",
+              "Downstream 12 km/h and upstream 8 km/h → b = 10, s = 2. A trip out and back over distance d takes d/(b + s) + d/(b − s). At b = 10, s = 2, d = 24: 24/12 + 24/8 = 2 + 3 = 5 hours."
+            ],
+            [
+              "Round trips and total time",
+              "The average speed of the round trip is (b² − s²)/b, which is always less than b — another instance of the average-speed trap. If going upstream takes k times as long as coming downstream over the same distance, then b: s = (k + 1): (k − 1). This lets you skip the algebra in \"twice as long\" or \"three times as long\" questions."
+            ],
+            [
+              "Time ratio for the same distance",
+              "Aeroplanes with tailwind/headwind, cyclists with wind, and people on escalators all use b ± s. Recognise the pattern and reuse the formulas. \"Speed of the boat\" without qualification means still-water speed."
+            ],
+            [
+              "Escalators and moving walkways",
+              "A question giving the time for each leg and the distance wants you to find speeds first, then b and s. If the stream speed equals or exceeds the boat speed, upstream travel is impossible — check that options make physical sense."
+            ]
+          ],
+          "keyModel": "Down = b + s;   Up = b − s;   b = (Down + Up)/2;   s = (Down − Up)/2",
+          "workedExample": "Step 1: Write down b, s, Down and Up — fill in what is known. Two of the four determine the other two. Convert any time in minutes to hours first.",
+          "examTip": "Questions that give travel times rather than speeds.",
+          "question": {
+            "question": "A boat travels at 12 km/h downstream and 8 km/h upstream. The speed of the stream is:",
+            "answer": "2 km/h",
+            "distractors": [
+              "4 km/h",
+              "10 km/h",
+              "6 km/h"
+            ],
+            "explanation": "Stream speed = (downstream − upstream)/2 = (12 − 8)/2 = 2 km/h; boat speed = (12 + 8)/2 = 10 km/h."
+          }
+        },
+        {
+          "id": "qa-linear-quadratic-equations",
+          "title": "Linear & Quadratic Equations",
+          "overview": "The mechanics are school-level; the placement skill is fast translation. \"A number is 5 more than twice another and their sum is 26\" → x = 2y + 5, x + y = 26. Two sentences, two equations, done. For two-variable systems, elimination (scale one equation and subtract) is faster than substitution under time pressure. Consistency check: compare the coefficient ratios.",
+          "subtopics": [
+            [
+              "Linear equations in one and two variables",
+              "The mechanics are school-level; the placement skill is fast translation. \"A number is 5 more than twice another and their sum is 26\" → x = 2y + 5, x + y = 26. Two sentences, two equations, done. For two-variable systems, elimination (scale one equation and subtract) is faster than substitution under time pressure. Consistency check: compare the coefficient ratios. Equal a- and b-ratios but a different c-ratio means parallel lines — no solution."
+            ],
+            [
+              "Word problems → equations",
+              "Factorise when the roots are rational. Split the middle term: find two numbers whose product is a × c and whose sum is b. Formula when factorising stalls: x = [−b ± √(b² − 4ac)]/2a. Vieta's relations when the question asks about the roots without needing them: α + β = −b/a, αβ = c/a."
+            ],
+            [
+              "Solving quadratics",
+              "\"If α and β are roots of x² − 5x + 6 = 0, find α² + β²\" → (α + β)² − 2αβ = 25 − 12 = 13. No solving needed. Likewise \"form the quadratic whose roots are 2 more than those of...\" → new sum = old sum + 4, new product = old product + 2 × old sum + 4."
+            ],
+            [
+              "Sum and product of roots",
+              "D = b² − 4ac decides the nature of the roots. \"For what value of k does kx² + 4x + 1 = 0 have equal roots?\" → 16 − 4k = 0 → k = 4."
+            ],
+            [
+              "Nature of roots and the discriminant",
+              "ax² + bx + c has its extreme value at x = −b/2a, equal to c − b²/4a. Minimum if a 0, maximum if a < 0. This appears as \"the minimum value of x² − 6x + 13 is...\" → at x = 3, value = 4."
+            ],
+            [
+              "Inequalities and quadratic inequalities (bank pattern)",
+              "Forgetting the ± when taking a square root. Roots can be negative; check whether the context (length, age, count) rules one out. In the bank-style \"compare x and y\" questions, \"x = y or cannot be determined\" is a legitimate answer when roots interleave."
+            ]
+          ],
+          "keyModel": "x = [−b ± √(b² − 4ac)] / 2a;   D = b² − 4ac",
+          "workedExample": "Step 1: Define variables and write one equation per fact. Name the unknowns clearly (tens digit t, units digit u). Each sentence of the problem should become exactly one equation.",
+          "examTip": "Word problems with integer answer choices.",
+          "question": {
+            "question": "If α and β are the roots of x² − 5x + 6 = 0, the value of α² + β² is:",
+            "answer": "13",
+            "distractors": [
+              "11",
+              "25",
+              "37"
+            ],
+            "explanation": "α + β = 5, αβ = 6. α² + β² = 25 − 12 = 13."
+          }
+        },
+        {
+          "id": "qa-progressions",
+          "title": "Progressions: AP, GP & HP",
+          "overview": "Each term differs from the previous by a fixed d. Two formulas do all the work: Tn = a + (n − 1)d Sn = n/2 × (first term + last term) The middle-term trick: the average of an AP is its middle term, so the sum of 15 terms whose 8th term is 20 is 15 × 20 = 300, without knowing a or d.",
+          "subtopics": [
+            [
+              "Arithmetic progression: nth term and sum",
+              "Each term differs from the previous by a fixed d. Two formulas do all the work: Tn = a + (n − 1)d Sn = n/2 × (first term + last term) The middle-term trick: the average of an AP is its middle term, so the sum of 15 terms whose 8th term is 20 is 15 × 20 = 300, without knowing a or d. Common questions: \"how many terms are there between 100 and 500 divisible by 7?\" (first 105, last 497, n = (497 − 105)/7 + 1 = 57); \"the 5th term is 11 and the 9th is 19, find the 20th\" (d = 2, a = 3, T20 = 41)."
+            ],
+            [
+              "Geometric progression: nth term and sum",
+              "Each term is the previous times a fixed r. Tn = a r^(n−1). Sums grow fast: 1 + 2 + 4 +... + 2^(n−1) = 2^n − 1. When |r| < 1 the infinite series converges to a/(1 − r), which is how 0.999... = 1 and how \"a ball rebounds to half its height\" problems are summed. Compound interest is a GP (ratio 1 + R/100); simple interest is an AP (difference PR/100). Population growth, depreciation and bacterial doubling are GPs."
+            ],
+            [
+              "Harmonic progression",
+              "Take reciprocals and you get an AP. Almost every HP question is \"find the nth term\" — convert, solve the AP, convert back. The harmonic mean 2ab/(a + b) is the average speed for equal distances, linking HP to Speed-Time-Distance."
+            ],
+            [
+              "Means: AM, GM, HM",
+              "AM ≥ GM ≥ HM for positive numbers, with equality only when the numbers are equal, and GM² = AM × HM. \"If the AM of two numbers is 10 and the GM is 8, find the HM\" → 64/10 = 6.4, and the numbers themselves are 16 and 4."
+            ],
+            [
+              "Counting terms and special sums",
+              "n counts terms, not gaps: from the 3rd to the 10th term there are 8 terms, 7 gaps. In a GP with negative r the signs alternate; the sum formula still works. The sum of an infinite GP exists only when |r| < 1."
+            ]
+          ],
+          "keyModel": "T_n = a + (n − 1)d;   S_n = n/2 [2a + (n − 1)d] = n/2 (a + l)",
+          "workedExample": "Step 1: Identify the type by checking differences or ratios. Constant difference → AP. Constant ratio → GP. Reciprocals with constant difference → HP.",
+          "examTip": "Sum questions where a middle term is given or easy to find.",
+          "question": {
+            "question": "The sum of the first 20 terms of the AP 3, 7, 11, ... is:",
+            "answer": "820",
+            "distractors": [
+              "780",
+              "800",
+              "840"
+            ],
+            "explanation": "S = 20/2 × [2 × 3 + 19 × 4] = 10 × 82 = 820."
+          }
+        },
+        {
+          "id": "qa-permutations-combinations",
+          "title": "Permutations & Combinations",
+          "overview": "Arranging people in a row, forming numbers, making words → order matters → permutation. Choosing a committee, a team, a hand of cards → order does not matter → combination. A selection followed by an arrangement is nCr × r! = nPr, which is why the two formulas differ only by the r!. Multiply for \"and\" (each stage independently chosen), add for \"or\" (mutually exclusive cases).",
+          "subtopics": [
+            [
+              "Fundamental principle of counting",
+              "Arranging people in a row, forming numbers, making words → order matters → permutation. Choosing a committee, a team, a hand of cards → order does not matter → combination. A selection followed by an arrangement is nCr × r! = nPr, which is why the two formulas differ only by the r!."
+            ],
+            [
+              "Permutations: order matters",
+              "Multiply for \"and\" (each stage independently chosen), add for \"or\" (mutually exclusive cases). Almost every hard question is solved by splitting into cases you can add, and within each case multiplying stage counts."
+            ],
+            [
+              "Combinations: order does not matter",
+              "All n distinct: n! With repeated letters (e.g. BANANA): 6!/(3! 2!) = 60 Keep certain items together: bundle them → (n − k + 1)! × k! Keep certain items apart: total − together Fill restricted positions first (vowels at even places, no zero at the front) Circle: (n − 1)!; necklace: (n − 1)!/2"
+            ],
+            [
+              "Restrictions: together, never together, fixed positions",
+              "Committee of 3 men and 2 women from 6 men and 5 women: 6C3 × 5C2 = 20 × 10 = 200. \"At least one\" → total − none. Handshakes among n people: nC2. Diagonals of a polygon: nC2 − n. Non-negative integer solutions of x1 + x2 +... + xr = n: (n + r − 1)C(r − 1)."
+            ],
+            [
+              "Circular arrangements",
+              "Count digits by position with restrictions handled first. Five-digit numbers from 0-9 without repetition: 9 × 9 × 8 × 7 × 6 (first digit cannot be 0). Divisible by 5: last digit must be 0 or 5 — handle 0 and 5 as separate cases because 0 also affects the first position."
+            ],
+            [
+              "Distribution and selection with identical items",
+              "nPr counts ordered picks; using it for a committee overcounts by r!. \"At least\" almost always wants the complement. In circular arrangements, fix one person to remove rotational duplicates."
+            ]
+          ],
+          "keyModel": "nPr = n!/(n − r)!;   nCr = n!/[r!(n − r)!];   nCr = nC(n−r)",
+          "workedExample": "Step 1: Decide permutation or combination. If swapping two chosen items produces a different outcome, it is a permutation. If not, a combination.",
+          "examTip": "Any \"at least\" or \"not all\" selection question.",
+          "question": {
+            "question": "In how many ways can the letters of the word BANANA be arranged?",
+            "answer": "60",
+            "distractors": [
+              "720",
+              "120",
+              "360"
+            ],
+            "explanation": "6!/(3! × 2!) = 720/12 = 60 (three A's and two N's)."
+          }
+        },
+        {
+          "id": "qa-probability",
+          "title": "Probability",
+          "overview": "P(event) = (ways the event can happen) / (ways anything can happen), provided every outcome is equally likely. Counting the two numbers is where P&C comes in. One die: 6 outcomes. Two dice: 36. Sum of 7 is the most likely (6 ways); sums 2 and 12 are rarest (1 way each). Coins: 2^n outcomes for n coins. Exactly k heads in n tosses: nCk / 2^n.",
+          "subtopics": [
+            [
+              "Classical probability and sample spaces",
+              "P(event) = (ways the event can happen) / (ways anything can happen), provided every outcome is equally likely. Counting the two numbers is where P&C comes in. One die: 6 outcomes. Two dice: 36. Sum of 7 is the most likely (6 ways); sums 2 and 12 are rarest (1 way each)."
+            ],
+            [
+              "Complement, union and mutually exclusive events",
+              "Coins: 2^n outcomes for n coins. Exactly k heads in n tosses: nCk / 2^n. Cards: 52 = 4 suits × 13 ranks; 26 red, 26 black; 12 face cards (J, Q, K); 4 of each rank. Complement: P(not E) = 1 − P(E)."
+            ],
+            [
+              "Independent events and multiplication",
+              "Use for \"at least one\". Addition: P(A or B) = P(A) + P(B) − P(both). Subtract the overlap; for exclusive events it is zero. Multiplication: P(A and B) = P(A) × P(B | A)."
+            ],
+            [
+              "Conditional probability",
+              "For independent events P(B | A) = P(B). Drawing two balls with replacement keeps the denominator fixed; without replacement it shrinks by one each time and the numerator adjusts. Combinations handle the \"without\" case in one step: P(2 red from 5R, 3B) = 5C2 / 8C2 = 10/28. \"Given that...\" shrinks the universe."
+            ],
+            [
+              "Dice, cards and balls — the standard sets",
+              "P(second card is an ace | first was an ace) = 3/51. Set up a tree when there are two stages with different branches (e.g. two factories with different defect rates). Leap year has 53 Sundays: 2/7 (the 2 extra days). At least one head in 3 tosses: 1 − 1/8 = 7/8."
+            ],
+            [
+              "Odds and expected value",
+              "Two people speak truth 75% and 80% of the time; they contradict each other with probability 0.75 × 0.2 + 0.25 × 0.8 = 0.35. Probability is never greater than 1 or negative — any such option is wrong. \"Or\" with overlapping events needs the subtraction. \"Exactly one\" of A and B is P(A)(1 − P(B)) + (1 − P(A))P(B), not P(A) + P(B)."
+            ]
+          ],
+          "keyModel": "P = favourable/total;   P(not E) = 1 − P(E);   P(A ∪ B) = P(A) + P(B) − P(A ∩ B)",
+          "workedExample": "Step 1: Write the sample space size. Before reading the event, fix the total number of equally likely outcomes (36 for two dice, 52C2 for two cards, 8C2 for two balls from 8).",
+          "examTip": "Any two-dice sum question.",
+          "question": {
+            "question": "Two dice are thrown. The probability that the sum is 7 is:",
+            "answer": "1/6",
+            "distractors": [
+              "1/9",
+              "5/36",
+              "7/36"
+            ],
+            "explanation": "Six pairs (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) out of 36 → 1/6."
+          }
+        },
+        {
+          "id": "qa-mensuration",
+          "title": "Mensuration: Area, Perimeter & Volume",
+          "overview": "There is no way around memorising the standard areas and volumes, but there are fewer than twenty and they group naturally: Flat shapes: rectangle lb, square s², triangle ½bh, circle πr², trapezium ½(a + b)h, parallelogram bh, rhombus ½ d1 d2. Solids: prisms and cylinders are \"base area × height\"; cones and pyramids are one-third of that; a sphere is 4/3 πr³ and its surface is 4πr² (exactly four great circles).",
+          "subtopics": [
+            [
+              "2-D figures: rectangle, square, triangle, parallelogram, trapezium",
+              "There is no way around memorising the standard areas and volumes, but there are fewer than twenty and they group naturally: Flat shapes: rectangle lb, square s², triangle ½bh, circle πr², trapezium ½(a + b)h, parallelogram bh, rhombus ½ d1 d2. Solids: prisms and cylinders are \"base area × height\"; cones and pyramids are one-third of that; a sphere is 4/3 πr³ and its surface is 4πr² (exactly four great circles)."
+            ],
+            [
+              "Circles, sectors and rings",
+              "If all lengths multiply by k, areas multiply by k² and volumes by k³. This answers a whole family of questions without a single area formula: \"the radius of a sphere is increased by 50%, by what percent does the volume increase?\" → 1.5³ = 3.375 → 237.5%. For two dimensions changing differently, multiply the factors: length +10%, breadth +20% → area × 1.1 × 1.2 = 1.32 → +32%. This is exactly the successive-percentage formula."
+            ],
+            [
+              "3-D solids: cuboid, cube, cylinder",
+              "Melting/recasting: volume before = volume after. A sphere of radius 6 recast into small spheres of radius 2 gives (6/2)³ = 27 spheres. Wire reshaping: perimeter is constant. A wire forming a square of side 22 reshaped into a circle has circumference 88 → r = 14. Water rising in a tank: volume of the immersed object = rise × base area."
+            ],
+            [
+              "Cone, sphere and hemisphere",
+              "A path of width w outside a rectangle l × b has area (l + 2w)(b + 2w) − lb. Inside: lb − (l − 2w)(b − 2w). Do the subtraction; do not try to add strips."
+            ],
+            [
+              "Percentage change in dimensions",
+              "Equilateral area (√3/4)a², height (√3/2)a. Right triangle: legs 3-4-5, 5-12-13, 8-15-17, 7-24-25. Heron's formula for three sides."
+            ],
+            [
+              "Melting, recasting and paths",
+              "CSA vs TSA — \"painted from outside\" usually means TSA; \"label around a can\" means CSA. Cone slant height l ≠ height h; compute l = √(r² + h²). Units: cm³ to litres divide by 1000; m² to cm² multiply by 10,000."
+            ]
+          ],
+          "keyModel": "Circle: A = πr², C = 2πr;   Triangle: ½bh or √[s(s−a)(s−b)(s−c)];   Trapezium: ½(a + b)h",
+          "workedExample": "Step 1: Sketch and label the figure. A five-second sketch with dimensions marked prevents mixing radius with diameter and height with slant height.",
+          "examTip": "Any \"dimensions are changed by x%\" question.",
+          "question": {
+            "question": "The length of a rectangle is increased by 20% and the breadth decreased by 20%. The area:",
+            "answer": "decreases by 4%",
+            "distractors": [
+              "stays the same",
+              "increases by 4%",
+              "decreases by 2%"
+            ],
+            "explanation": "1.2 × 0.8 = 0.96 → 4% decrease."
+          }
+        },
+        {
+          "id": "qa-geometry-trigonometry",
+          "title": "Geometry, Coordinate Geometry & Heights-Distances",
+          "overview": "Engineering-pattern papers (TCS Advanced, Capgemini, Cognizant GenC) and MBA-style tests ask 2-4 geometry questions; non-tech UG papers rarely do. If you are in the tech or PG audience, this module is worth the time. Angle sum of an n-sided polygon is (n − 2) × 180°. Each exterior angle of a regular polygon is 360°/n — so a regular polygon with exterior angle 40° has 9 sides.",
+          "subtopics": [
+            [
+              "Lines and angles",
+              "Engineering-pattern papers (TCS Advanced, Capgemini, Cognizant GenC) and MBA-style tests ask 2-4 geometry questions; non-tech UG papers rarely do. If you are in the tech or PG audience, this module is worth the time. Angle sum of an n-sided polygon is (n − 2) × 180°. Each exterior angle of a regular polygon is 360°/n — so a regular polygon with exterior angle 40° has 9 sides."
+            ],
+            [
+              "Triangles: properties and similarity",
+              "Parallel lines with a transversal give equal alternate and corresponding angles. Similarity is the workhorse: sides in proportion, areas in the square of the ratio. Pythagorean triples (3-4-5, 5-12-13, 8-15-17, 7-24-25) save square roots. 30-60-90 sides are 1: √3: 2; 45-45-90 sides are 1: 1: √2."
+            ],
+            [
+              "Circles: chords, tangents and angles",
+              "The centroid divides each median 2: 1; the inradius of a right triangle is (a + b − c)/2. Angle at the centre is double the angle at the circumference on the same arc; the angle in a semicircle is a right angle; opposite angles of a cyclic quadrilateral add to 180°. Tangent–radius is 90°, and two tangents from one external point are equal. Four formulas — distance, midpoint, slope, section formula — cover most MCQs."
+            ],
+            [
+              "Coordinate geometry essentials",
+              "Parallel: equal slopes. Perpendicular: product of slopes −1. Collinear points: equal slopes between pairs (or zero triangle area). Every problem is a right triangle with the vertical object as one leg."
+            ],
+            [
+              "Trigonometric ratios and standard values",
+              "Elevation looks up, depression looks down (and equals the elevation from the other end, by alternate angles). Use tan when you know or want the horizontal distance and the height. Two angles from two points on the same line: write h = d1 tan θ1 and h = d2 tan θ2, and subtract or divide. Standard values make the arithmetic clean: tan 30° = 1/√3, tan 45° = 1, tan 60° = √3."
+            ],
+            [
+              "Heights and distances",
+              "Angle of depression from the top is measured from the horizontal at the top, not from the vertical. Similar triangles: match corresponding vertices before writing ratios. Perpendicular slopes: a horizontal line (slope 0) is perpendicular to a vertical line (undefined slope) — the product rule does not apply there."
+            ]
+          ],
+          "keyModel": "Interior sum = (n − 2) × 180°;   each exterior of regular n-gon = 360°/n",
+          "workedExample": "Step 1: Draw the figure and mark every given angle and length. For heights and distances, draw the vertical object, the ground and the line of sight; mark the angle at the observer.",
+          "examTip": "Shadow and moving-observer questions.",
+          "question": {
+            "question": "From a point 30 m from the foot of a tower, the angle of elevation of the top is 60°. The height of the tower is:",
+            "answer": "30√3 m",
+            "distractors": [
+              "30 m",
+              "10√3 m",
+              "60 m"
+            ],
+            "explanation": "h = 30 × tan 60° = 30√3 m."
+          }
+        },
+        {
+          "id": "qa-clocks",
+          "title": "Clocks",
+          "overview": "The minute hand moves at 6°/min, the hour hand at 0.5°/min, so the minute hand gains 5.5° per minute. Every clock puzzle is \"how long until the gap between the hands equals some angle\", which is gap ÷ 5.5. At H hours and M minutes, the angle between the hands is |30H − 5.5M|; if that is more than 180°, use 360° minus it. Check: 3:00 → 90°; 6:00 → 180°; 3:30 → |90 − 165| = 75°.",
+          "subtopics": [
+            [
+              "Speeds of the hands",
+              "The minute hand moves at 6°/min, the hour hand at 0.5°/min, so the minute hand gains 5.5° per minute. Every clock puzzle is \"how long until the gap between the hands equals some angle\", which is gap ÷ 5.5. At H hours and M minutes, the angle between the hands is |30H − 5.5M|; if that is more than 180°, use 360° minus it. Check: 3:00 → 90°; 6:00 → 180°; 3:30 → |90 − 165| = 75°."
+            ],
+            [
+              "Angle between the hands",
+              "Coincide: 11 times (not 12 — the 12 o'clock coincidence is shared). Interval: 65 5/11 minutes. Opposite (180°): 11 times. Right angles: 22 times."
+            ],
+            [
+              "Coincidence, opposition and right angles",
+              "In 24 hours double all of these. Between H and H + 1 o'clock the hands overlap at 60H/11 minutes past H: between 4 and 5 that is 240/11 = 21 9/11 minutes past 4. Set up 30H − 5.5M = ±angle and solve for M — the ± gives the two moments within the hour (before and after the minute hand passes the hour hand)."
+            ],
+            [
+              "Finding the time from a required angle",
+              "Discard any M outside 0-60. A clock whose hands meet every 64 minutes is running fast: true interval is 65 5/11, so it gains 1 5/11 minutes every 64 minutes. In 24 hours (1440 minutes) it gains (16/11) × (1440/64) = 32 8/11 minutes."
+            ],
+            [
+              "Gaining and losing clocks",
+              "Turn everything into a proportion of true time to clock time. Mirror: subtract from 11:60 (if the given time is under 11:00) or 23:60. Water image (clock lying flat, seen from below): subtract from 18:30."
+            ],
+            [
+              "Mirror images and reflections",
+              "Angle over 180° must be replaced by its reflex complement. \"Between 5 and 6, hands coincide\" happens once, not twice. Convert 5/11-type fractions correctly: 65 5/11 minutes is 65 min 27 3/11 s."
+            ]
+          ],
+          "keyModel": "θ = |30H − 5.5M|   (take 360 − θ if θ > 180)",
+          "workedExample": "Step 1: Fix the hour and the target angle. Identify H (the hour just passed) and what is asked: coincidence (0°), opposition (180°), right angle (90°) or a specific angle.",
+          "examTip": "Any \"at what time between...\" question.",
+          "question": {
+            "question": "The angle between the hands of a clock at 3:40 is:",
+            "answer": "130°",
+            "distractors": [
+              "120°",
+              "140°",
+              "150°"
+            ],
+            "explanation": ""
+          }
+        },
+        {
+          "id": "qa-calendars",
+          "title": "Calendars",
+          "overview": "Weekdays repeat every 7 days, so all that matters about a stretch of time is its remainder mod 7 — the odd days. An ordinary year has 1 odd day, a leap year 2. That single fact answers \"if 15 August 2023 was a Tuesday, what day was 15 August 2024?\" → 2024 is a leap year and 29 Feb lies between the dates, so +2 → Thursday. Every 4th year, except century years, which need divisibility by 400.",
+          "subtopics": [
+            [
+              "Odd days",
+              "Weekdays repeat every 7 days, so all that matters about a stretch of time is its remainder mod 7 — the odd days. An ordinary year has 1 odd day, a leap year 2. That single fact answers \"if 15 August 2023 was a Tuesday, what day was 15 August 2024?\" → 2024 is a leap year and 29 Feb lies between the dates, so +2 → Thursday."
+            ],
+            [
+              "Leap year rule",
+              "Every 4th year, except century years, which need divisibility by 400. 2000 yes, 1900 no, 2100 no. When counting leap years in a span, count multiples of 4 and remove the non-400 centuries."
+            ],
+            [
+              "Odd days in centuries",
+              "400 years contain exactly 0 odd days (5 + 5 + 5 + 6 = 21 ≡ 0), so the calendar repeats every 400 years. Memorise: 100 years → 5 odd days, 200 → 3, 300 → 1, 400 → 0. The reference is that the calendar era begins on a Monday (day code 1)."
+            ],
+            [
+              "Month codes",
+              "Odd days from completed centuries (0, 5, 3, 1 pattern). Odd days from completed years in the current century: (ordinary years × 1 + leap years × 2) mod 7. Odd days from completed months (month codes). Days elapsed in the current month. Add, take mod 7, and read off: 0 Sun, 1 Mon, 2 Tue, 3 Wed, 4 Thu, 5 Fri, 6 Sat."
+            ],
+            [
+              "Finding the day for any date",
+              "Same weekday pairs in any year: 4 Apr, 6 Jun, 8 Aug, 10 Oct, 12 Dec, and 9 May, 5 Sep, 7 Nov, 11 Jul (\"Doomsday\" dates). A given date advances 1 weekday per ordinary year and 2 per leap year. Calendar of an ordinary year repeats after 6 or 11 years (whichever brings the odd-day total to 7); a leap year's repeats after 28 years."
+            ],
+            [
+              "Same-calendar years and repeated days",
+              "29 February must lie between your two dates for the +2 to apply. Century years are the usual leap-year error. Odd days for \"first 100 years\" is 5, not 0 — only 400 gives 0."
+            ]
+          ],
+          "keyModel": "Ordinary year: 1;  Leap year: 2;  100 yrs: 5;  200 yrs: 3;  300 yrs: 1;  400 yrs: 0",
+          "workedExample": "Step 1: Decide whether you are shifting from a known date or computing from scratch. If a reference date is given, count odd days between the two dates. If not, use the century-year-month-day recipe.",
+          "examTip": "Day-of-date questions within a known year.",
+          "question": {
+            "question": "If 26 January 2023 was a Thursday, what day was 26 January 2025?",
+            "answer": "Sunday",
+            "distractors": [
+              "Saturday",
+              "Monday",
+              "Friday"
+            ],
+            "explanation": "2023→2024: +1; 2024→2025: +2 (2024 is leap). Thursday + 3 = Sunday."
+          }
+        },
+        {
+          "id": "qa-data-interpretation",
+          "title": "Data Interpretation: Tables, Bar, Line, Pie & Caselets",
+          "overview": "Not maths — reading discipline and approximation. The arithmetic is percentages, ratios and averages you already know. Marks are lost by misreading a unit, picking the wrong row, or computing exactly when an estimate would do. Read the title and every axis label / column header. Note the units (lakh, thousand, %, per capita).",
+          "subtopics": [
+            [
+              "Reading tables and bar charts",
+              "Not maths — reading discipline and approximation. The arithmetic is percentages, ratios and averages you already know. Marks are lost by misreading a unit, picking the wrong row, or computing exactly when an estimate would do."
+            ],
+            [
+              "Line graphs and trends",
+              "Read the title and every axis label / column header. Note the units (lakh, thousand, %, per capita). Note whether values are absolutes or percentages of some total — and whether that total is given. Glance at the questions to see which rows or years matter; ignore the rest."
+            ],
+            [
+              "Pie charts and degree–percent conversion",
+              "Table: the most direct. Watch for totals rows and footnotes. Bar: compare heights; for stacked bars subtract to get segments. Line: trends over time. Percentage change uses the earlier value as base. Pie: 1% = 3.6°. Convert angles to values using the given total before comparing two pies. Caselet: tabulate the paragraph first. Venn caselets use inclusion–exclusion."
+            ],
+            [
+              "Caselets and mixed sets",
+              "Value of a cell or a sector. Difference or sum across cells. Ratio of two values (compare cross-products). Percentage change between years (divide by the earlier value). Average over a range (sum first). \"How many years / categories satisfy...\" (count carefully, include boundaries as stated)."
+            ],
+            [
+              "Approximation and option elimination",
+              "When options are far apart, round aggressively: 4,873 ÷ 1,212 ≈ 4,900 ÷ 1,200 ≈ 4.08. When two options are close, compute one more digit only for those two."
+            ],
+            [
+              "Percentage and ratio reasoning across sets",
+              "Percentage share vs percentage change — different questions, different bases. Percentages from two different totals cannot be added or compared directly. \"Increase from 2022 to 2023\" uses 2022 as the base; \"decrease from 2023 to 2022\" is a different number. Reading the wrong year column is the single most common DI error; use a finger or a ruler."
+            ]
+          ],
+          "keyModel": "% change = (new − old)/old × 100;   share % = part/total × 100",
+          "workedExample": "Step 1: Decode the chart before the questions. Units, totals, whether values are percentages, and the time axis. Write the total beside a pie chart. Tabulate a caselet.",
+          "examTip": "\"Which year had the highest ratio of X to Y?\" questions.",
+          "question": {
+            "question": "In a pie chart representing a total budget of Rs 2,40,000, the sector for \"Rent\" measures 54°. The amount spent on rent is:",
+            "answer": "Rs 36,000",
+            "distractors": [
+              "Rs 30,000",
+              "Rs 40,000",
+              "Rs 45,000"
+            ],
+            "explanation": "54/360 = 15%; 15% of 2,40,000 = 36,000."
+          }
+        }
+      ]
+    },
+    {
+      "id": "apt-logical-reasoning",
+      "name": "Logical Reasoning",
+      "semester": null,
+      "order": 2,
+      "courseCode": null,
+      "description": "Series and analogies, coding-decoding, blood relations, directions, ordering and seating arrangements, puzzles, syllogisms, statement-based reasoning, data sufficiency, cubes-dice and non-verbal reasoning — the complete logical section of campus placement tests, with methods, shortcuts and practice.",
+      "modules": [
+        {
+          "id": "lr-number-series",
+          "title": "Number Series",
+          "overview": "Nine out of ten series yield to this order: First differences. Constant → arithmetic. Growing by a constant → second-order (take differences again). Growing by squares/primes → note it. Ratios. Roughly doubling or tripling → geometric or ×k ± c. Recognise the number. 1, 8, 27, 64 are cubes; 2, 6, 12, 20, 30 are n(n+1); 1, 2, 6, 24, 120 are factorials; 1, 1, 2, 3, 5, 8 is Fibonacci.",
+          "subtopics": [
+            [
+              "Difference-based series",
+              "Nine out of ten series yield to this order: First differences. Constant → arithmetic. Growing by a constant → second-order (take differences again). Growing by squares/primes → note it. Ratios. Roughly doubling or tripling → geometric or ×k ± c. Recognise the number. 1, 8, 27, 64 are cubes; 2, 6, 12, 20, 30 are n(n+1); 1, 2, 6, 24, 120 are factorials; 1, 1, 2, 3, 5, 8 is Fibonacci."
+            ],
+            [
+              "Ratio and multiplication series",
+              "AP / second-order AP: 5, 9, 13, 17 (+4); 3, 6, 11, 18, 27 (+3, +5, +7, +9). GP / mixed multipliers: 4, 12, 36, 108 (×3); 5, 11, 23, 47 (×2 + 1). Squares & cubes: 4, 9, 16, 25; 0, 7, 26, 63 (n³ − 1). Primes: 3, 5, 7, 11, 13, 17. Alternating: two independent series woven together — split odd and even positions. Factorials & Fibonacci: 1, 2, 6, 24; 2, 3, 5, 8, 13."
+            ],
+            [
+              "Squares, cubes and prime series",
+              "The pattern is defined by most of the terms; one term has been altered. Compute the differences, spot where the pattern breaks, and identify the culprit — usually the term where two consecutive differences are both \"off\"."
+            ],
+            [
+              "Alternating and mixed series",
+              "Assign A = 1... Z = 26. Then AZ, BY, CX is (1, 26), (2, 25), (3, 24) — one series rising, one falling. Skip-letter patterns (A, C, F, J: +2, +3, +4) are just difference series on letter positions."
+            ],
+            [
+              "Wrong-term and missing-term questions",
+              "Spend at most 45 seconds testing differences and ratios. If nothing fits, check the alternating split, then move on — one stubborn series is not worth three easy questions."
+            ]
+          ],
+          "keyModel": "If first differences form an AP with difference d, the nth term is quadratic in n",
+          "workedExample": "Step 1: Write the first differences under the series. Constant → AP; regular growth → second-order; huge growth → move to ratios.",
+          "examTip": "Whenever the terms grow faster than linearly.",
+          "question": {
+            "question": "Find the next term: 2, 5, 10, 17, 26, ?",
+            "answer": "37",
+            "distractors": [
+              "35",
+              "36",
+              "38"
+            ],
+            "explanation": "Differences are 3, 5, 7, 9 → next difference 11 → 37. (Series is n² + 1.)"
+          }
+        },
+        {
+          "id": "lr-letter-alphanumeric-series",
+          "title": "Letter, Alphanumeric & Word Series",
+          "overview": "Every letter series is a number series in disguise. Use the EJOTY anchors (E 5, J 10, O 15, T 20, Y 25) to find a letter's position in a second, and remember that mirror letters add to 27 (A↔Z, B↔Y, M↔N). Single skip: B, E, H, K (+3). Growing skip: A, B, D, G, K (+1, +2, +3, +4). Mirror: AZ, BY, CX — one letter forward, the other backward. Group series: ABD, BCE, CDF — each position advances independently.",
+          "subtopics": [
+            [
+              "Letter positions and the EJOTY anchor",
+              "Every letter series is a number series in disguise. Use the EJOTY anchors (E 5, J 10, O 15, T 20, Y 25) to find a letter's position in a second, and remember that mirror letters add to 27 (A↔Z, B↔Y, M↔N)."
+            ],
+            [
+              "Skip patterns and opposite letters",
+              "Single skip: B, E, H, K (+3). Growing skip: A, B, D, G, K (+1, +2, +3, +4). Mirror: AZ, BY, CX — one letter forward, the other backward. Group series: ABD, BCE, CDF — each position advances independently. Read groups vertically: first letters A, B, C; second letters B, C, D; third letters D, E, F."
+            ],
+            [
+              "Letter-group series",
+              "A long mixed sequence of letters, digits and symbols is followed by three to five questions. They test only position discipline: \"n-th to the left of m-th from the right\" = (m + n)-th from the right. \"n-th to the right of m-th from the left\" = (m + n)-th from the left. \"How many X are immediately preceded by Y and followed by Z\" — scan once, mark hits. Write the string with indexes if the question set is long; it is faster than re-counting five times."
+            ],
+            [
+              "Alphanumeric sequences (bank/IT pattern)",
+              "Compare letter by letter. Shorter word comes first when it is a prefix of a longer one (CAT before CATCH). The question usually asks for the third or fourth word after sorting — sort only as far as needed."
+            ],
+            [
+              "Word and dictionary-order questions",
+              "\"Using the 1st, 3rd, 5th and 8th letters of DEVELOPMENT, how many meaningful words can be formed?\" — extract the letters, look for vowels, try common patterns. If more than one word is possible, the answer is usually \"more than one\" or \"X\" as per options."
+            ]
+          ],
+          "keyModel": "Reverse position = 27 − position;   n-th left of m-th from right = (m + n)-th from right",
+          "workedExample": "Step 1: Write positions under each letter. Use EJOTY to speed this up. For groups, write one row per letter position.",
+          "examTip": "Converting letters to positions quickly.",
+          "question": {
+            "question": "Complete the series: AZ, CX, EV, ?",
+            "answer": "GT",
+            "distractors": [
+              "FU",
+              "GU",
+              "HT"
+            ],
+            "explanation": "First letters +2 (A, C, E, G); second letters are mirrors (Z, X, V, T) → GT."
+          }
+        },
+        {
+          "id": "lr-analogy-classification",
+          "title": "Analogy & Odd One Out (Classification)",
+          "overview": "\"Doctor is to hospital as teacher is to ?\" — the relation is works in. Write it down mentally as a full sentence, then apply the same sentence to the options. Answers that fit a looser relation (teacher: student) are distractors.",
+          "subtopics": [
+            [
+              "Word analogies and relationship types",
+              "\"Doctor is to hospital as teacher is to ?\" — the relation is works in. Write it down mentally as a full sentence, then apply the same sentence to the options. Answers that fit a looser relation (teacher: student) are distractors."
+            ],
+            [
+              "Number analogies",
+              "Part–whole, tool–worker, product–raw material Synonym, antonym, degree (warm: hot) Unit–quantity, instrument–measure (barometer: pressure) Study–subject, animal–home, animal–young, group nouns Country–capital/currency Given a: b, find the operation and apply it to c. Prefer simple rules: n² ± k, n³ ± k, n × k ± m, sum/product of digits 6: 42 → n(n + 1); 9: 80 → n² − 1; 8: 512 → n³ If two rules fit the given pair, check which one gives an answer in the options."
+            ],
+            [
+              "Letter analogies",
+              "Convert to numbers and look at the shift pattern for each position. ABC: ZYX is a mirror; HOME: IPNF is +1 on every letter; DOG: GRJ is +3 on every letter."
+            ],
+            [
+              "Odd one out: words and numbers",
+              "Find the property shared by exactly three items. Work from specific to general: Category (fruit vs vegetable, mammal vs bird) Numeric property (prime, square, even, divisible by 3, digit sum) Structural property (letter count, vowel positions, palindrome) For numbers, test prime/square/cube first; for words, test category first, then letter patterns."
+            ],
+            [
+              "Elimination discipline",
+              "Two items may look odd; choose the one that violates the most specific rule shared by the other three. In word analogies keep the direction consistent (whole: part must map to whole: part, not part: whole)."
+            ]
+          ],
+          "keyModel": "n², n² ± 1, n³, n³ ± 1, n(n + 1), n × k, sum of digits, reversal",
+          "workedExample": "Step 1: Define the exact relation from the given pair. Words: a sentence. Numbers: an operation. Letters: a shift pattern.",
+          "examTip": "Word analogies.",
+          "question": {
+            "question": "7 : 50 :: 9 : ?",
+            "answer": "82",
+            "distractors": [
+              "80",
+              "81",
+              "90"
+            ],
+            "explanation": "7² + 1 = 50, so 9² + 1 = 82."
+          }
+        },
+        {
+          "id": "lr-coding-decoding",
+          "title": "Coding-Decoding",
+          "overview": "Every coding question gives you at least one word and its code. Write the letter positions of both, look at the differences, and the rule almost always appears within ten seconds. Fixed shift: every letter +k or −k (DELHI → EFMIJ is +1). Growing shift: +1, +2, +3,... or alternating +1, −1. Reverse: the word written backwards, sometimes then shifted. Mirror: each letter replaced by 27 − position (A↔Z).",
+          "subtopics": [
+            [
+              "Letter shifting",
+              "Every coding question gives you at least one word and its code. Write the letter positions of both, look at the differences, and the rule almost always appears within ten seconds."
+            ],
+            [
+              "Reversal and mirror coding",
+              "Fixed shift: every letter +k or −k (DELHI → EFMIJ is +1). Growing shift: +1, +2, +3,... or alternating +1, −1. Reverse: the word written backwards, sometimes then shifted. Mirror: each letter replaced by 27 − position (A↔Z). Pairwise swap: adjacent letters exchanged. Number code: sum of positions, product, or each letter as its position."
+            ],
+            [
+              "Number and symbol coding",
+              "Two or three coded sentences share words. Line them up: \"sky is blue\" → \"ka pa lo\" \"sea is deep\" → \"ta pa mo\" The common word is and common code pa pair up. Continue until the asked word is isolated. Sometimes the answer is \"cannot be determined\" when a word appears only once."
+            ],
+            [
+              "Substitution and sentence coding",
+              "A grid or a list of rules maps letters to symbols. Read the rules once, check each word for the triggering condition (vowel at both ends, consonant first, etc.), and apply only the matching rule. Otherwise use the default mapping."
+            ],
+            [
+              "Conditional and matrix coding",
+              "\"If + means ÷, − means ×, × means +, ÷ means −, then 8 + 4 − 2 × 6 ÷ 3 = ?\" Substitute: 8 ÷ 4 × 2 + 6 − 3 = 2 × 2 + 6 − 3 = 7. BODMAS still applies after substitution."
+            ],
+            [
+              "Operator and word-meaning coding",
+              "Shifts can cross Z → wrap to A. In sentence coding the order of code words is scrambled; never assume position matches. Check whether the rule is applied to the whole word or to each half separately."
+            ]
+          ],
+          "keyModel": "Shift = position(code letter) − position(word letter), for each letter",
+          "workedExample": "Step 1: Write positions of word and code letters side by side. Compute the shift for each position; look for constant, growing or alternating values.",
+          "examTip": "Any code that looks like an anagram of the word.",
+          "question": {
+            "question": "If COMPUTER is written as DPNQVUFS, how is SCIENCE written in that code?",
+            "answer": "TDJFODF",
+            "distractors": [
+              "TDJFOEF",
+              "RBHDMBD",
+              "TDIFODF"
+            ],
+            "explanation": "Each letter is shifted +1: S→T, C→D, I→J, E→F, N→O, C→D, E→F."
+          }
+        },
+        {
+          "id": "lr-blood-relations",
+          "title": "Blood Relations",
+          "overview": "Beyond two links, mental tracking fails. Use a fixed notation: Horizontal levels = generations. Vertical line = parent to child. \"=\" between two people = married. \"—\" on the same level = siblings. Mark gender (+ for male, − for female) the moment it is known. Decode from the end of the sentence.",
+          "subtopics": [
+            [
+              "Relationship vocabulary",
+              "Beyond two links, mental tracking fails. Use a fixed notation: Horizontal levels = generations. Vertical line = parent to child. \"=\" between two people = married. \"—\" on the same level = siblings."
+            ],
+            [
+              "Family tree notation",
+              "Mark gender (+ for male, − for female) the moment it is known. Decode from the end of the sentence. In \"She is the daughter of the only son of my grandfather\", start with \"my grandfather\" → \"his only son\" (my father or my uncle — but only son, so my father) → \"his daughter\" → my sister. Record gender only when stated."
+            ],
+            [
+              "Pointing / statement puzzles",
+              "\"Child of\", \"parent of\", \"sibling of\" and \"spouse of\" do not reveal gender. Questions built on this ambiguity have the answer \"cannot be determined\". Symbols stand for relations (A × B = A is the mother of B). Expand one symbol at a time into the diagram."
+            ],
+            [
+              "Coded relations",
+              "The final question (\"how is P related to S?\") is read off the drawing — usually two levels apart, so think grandparent, uncle/aunt, cousin. Counting generations quickly resolves vocabulary: same level → sibling, cousin, spouse; one up → parent, uncle/aunt; two up → grandparent; one down → child, niece/nephew; two down → grandchild. Six to eight family members with statements in random order. Place the definite facts (married couples, \"only child\", \"grandfather\") first, then use elimination for the rest."
+            ],
+            [
+              "Puzzle-style families (6-8 members)",
+              "Check: number of males/females, number of couples, and number of generations against the statements. \"Only son\" ≠ \"only child\": the son may have sisters. A father-in-law is the spouse's father, not a parent's. In \"A is the brother of B\", A is male but B's gender is unknown."
+            ]
+          ],
+          "keyModel": "Start from the last phrase and move backwards, resolving one relation at a time",
+          "workedExample": "Step 1: Draw the tree as you read. One glyph per person, generations on levels, gender marked when known. Do not proceed to the next sentence until the current one is drawn.",
+          "examTip": "Pointing / photograph statements.",
+          "question": {
+            "question": "Pointing to a man, Meena said, \"His mother is the only daughter of my mother.\" How is the man related to Meena?",
+            "answer": "Son",
+            "distractors": [
+              "Brother",
+              "Nephew",
+              "Cousin"
+            ],
+            "explanation": "The only daughter of Meena's mother is Meena herself, so Meena is the man's mother."
+          }
+        },
+        {
+          "id": "lr-direction-sense",
+          "title": "Direction Sense & Distance",
+          "overview": "Put a small compass rose on rough paper (N up, E right). Trace the path with arrows and write the length beside each arrow. Two things are asked repeatedly: how far from the start and in which direction from the start. A drawing answers both in seconds. Right = 90° clockwise, left = 90° anticlockwise. Facing N: right → E, left → W. Facing S: right → W, left → E. Facing E: right → S. Facing W: right → N.",
+          "subtopics": [
+            [
+              "The compass and turns",
+              "Put a small compass rose on rough paper (N up, E right). Trace the path with arrows and write the length beside each arrow. Two things are asked repeatedly: how far from the start and in which direction from the start. A drawing answers both in seconds."
+            ],
+            [
+              "Plotting a path on a grid",
+              "Right = 90° clockwise, left = 90° anticlockwise. Facing N: right → E, left → W. Facing S: right → W, left → E. Facing E: right → S."
+            ],
+            [
+              "Shortest distance (Pythagoras)",
+              "Facing W: right → N. \"Turns around / turns back\" = 180°. \"Turns 45° right from North\" → North-East. Add movements along the two axes with signs."
+            ],
+            [
+              "Final direction from start",
+              "East 6, North 4, West 3, South 8 → net East 3, net South 4 → distance 5 (a 3-4-5 triangle), direction South-East. \"How far and in which direction is he from the starting point?\" → use net displacement. \"Which direction is he facing now?\" → track turns only; distances are irrelevant. Morning sun in the East, shadows to the West; evening sun in the West, shadows to the East."
+            ],
+            [
+              "Shadows, sunrise and sunset",
+              "A person facing North in the morning has their shadow to the left; facing South, to the right. Noon shadows are very short and point North. \"A is to the North of B, C is to the East of A\" — plot on the grid. Then \"in which direction is C from B?\" → North-East."
+            ],
+            [
+              "Clock-based directions",
+              "For angular answers use the eight compass points only unless the question says otherwise. \"Turned to his right\" depends on the direction currently faced, not on the page. Distances given in different units (m, km) — convert. \"Shortest distance\" means the straight line, not the path walked."
+            ]
+          ],
+          "keyModel": "d = √[(net East–West)² + (net North–South)²]",
+          "workedExample": "Step 1: Fix the initial facing direction and draw a compass. If the starting direction is not given and only turns matter, assume North and check whether the answer depends on it.",
+          "examTip": "Shortest-distance questions.",
+          "question": {
+            "question": "A man walks 5 km North, then turns right and walks 12 km. How far is he from his starting point?",
+            "answer": "13 km",
+            "distractors": [
+              "7 km",
+              "17 km",
+              "12 km"
+            ],
+            "explanation": "√(5² + 12²) = 13 km (a 5-12-13 triangle)."
+          }
+        },
+        {
+          "id": "lr-order-ranking",
+          "title": "Order & Ranking",
+          "overview": "Total = left rank + right rank − 1. Everything else in this topic is a rearrangement of it: Right rank = total − left rank + 1 People between two positions = |position difference| − 1 When two people swap, the new position of one tells you the old position of the other \"P is 8th from the left and Q is 12th from the right.",
+          "subtopics": [
+            [
+              "Rank from both ends",
+              "Total = left rank + right rank − 1. Everything else in this topic is a rearrangement of it: Right rank = total − left rank + 1 People between two positions = |position difference| − 1 When two people swap, the new position of one tells you the old position of the other"
+            ],
+            [
+              "Overlapping and gap questions",
+              "\"P is 8th from the left and Q is 12th from the right. After swapping, P is 20th from the left.\" P now occupies Q's old seat, so Q was 20th from the left. Total = 20 + 12 − 1 = 31. Q's new position = P's old = 8th from the left = 24th from the right."
+            ],
+            [
+              "Interchange of positions",
+              "If left rank + right rank exceeds total + 1, the same people are counted twice from both ends — the difference is the overlap. If it is less, there are people between the two counts. Minimum possible total (with overlap allowed) is the larger of the two ranks; maximum (no overlap) is left + right − 1 plus anyone outside both counts."
+            ],
+            [
+              "Comparison-based ordering (taller, heavier, older)",
+              "Translate each statement into an inequality and merge them into one chain where possible: \"A is heavier than B, C is lighter than B, D is heavier than A\" → D A B C. If a person cannot be placed relative to the others, questions about them are \"cannot be determined\". Questions like \"who is second lightest?\" are read straight off the chain."
+            ],
+            [
+              "Minimum and maximum totals",
+              "\"Between A and B\" excludes A and B themselves. After an interchange, ranks from the other end also change for both people. \"From the top\" and \"from the bottom\" are the two ends in exam-rank questions; \"from the left/right\" in row questions — same arithmetic."
+            ]
+          ],
+          "keyModel": "Total = Left + Right − 1;   People between = |L1 − L2| − 1",
+          "workedExample": "Step 1: Identify what is known — total, ranks, or swaps. Write L, R and T explicitly. If only comparisons are given, switch to the inequality-chain method.",
+          "examTip": "Single-person rank questions.",
+          "question": {
+            "question": "In a row, Asha is 14th from the left and 9th from the right. How many people are in the row?",
+            "answer": "22",
+            "distractors": [
+              "21",
+              "23",
+              "24"
+            ],
+            "explanation": "Total = left position + right position − 1 (Asha is counted twice) = 14 + 9 − 1 = 22."
+          }
+        },
+        {
+          "id": "lr-seating-arrangement",
+          "title": "Seating Arrangement: Linear & Circular",
+          "overview": "Draw the shape (row of boxes, circle with n ticks, two rows). Read all clues once; mark the definite ones (fixed positions, \"sits at the end\", \"opposite to\"). Place relative clues that connect to already placed people. Use negative clues (\"not adjacent\", \"not at an end\") to eliminate. Split into two diagrams when a clue has two possibilities; kill the one that contradicts.",
+          "subtopics": [
+            [
+              "Linear arrangements (single row)",
+              "Draw the shape (row of boxes, circle with n ticks, two rows). Read all clues once; mark the definite ones (fixed positions, \"sits at the end\", \"opposite to\"). Place relative clues that connect to already placed people. Use negative clues (\"not adjacent\", \"not at an end\") to eliminate. Split into two diagrams when a clue has two possibilities; kill the one that contradicts."
+            ],
+            [
+              "Two-row and facing arrangements",
+              "In a row facing North: right and left are as on the page. Facing South: swapped. In a circle facing the centre: right = anticlockwise, left = clockwise. Facing outward: right = clockwise."
+            ],
+            [
+              "Circular arrangements: facing centre",
+              "Write the rule at the top of the diagram before placing anyone. Most wrong answers in this topic are left/right flips. \"Second to the right of A\" means skip one seat. \"Immediately right\" means adjacent."
+            ],
+            [
+              "Circular: facing outside and mixed facing",
+              "\"Between B and C\" means exactly one person if it says \"one person sits between\". Row 1 faces South and Row 2 faces North, so their left/right are opposite. \"A faces B\" places them in the same column. Solve each row partially, then use the facing clues to link them."
+            ],
+            [
+              "Square and rectangular tables",
+              "Anchor one person at the top, then place others by counting seats anticlockwise for \"right of\" (when facing the centre). For \"opposite\", count n/2 seats away. The clue that mentions two already-placed people is the next one to use. Clues about an unplaced person can wait."
+            ],
+            [
+              "Negative information and case splitting",
+              "Re-reading a clue three times is faster than drawing a wrong arrangement. \"Right of\" vs \"immediate right of\". In circles with mixed facing, apply the rule per person. A clue like \"A sits third to the left of B\" in a circle of 8 also means B sits fifth to the left of A — sometimes the easier direction."
+            ]
+          ],
+          "keyModel": "Facing centre: right = anticlockwise;   facing outward: right = clockwise;   facing South in a row: right = page-left",
+          "workedExample": "Step 1: Draw the layout and write the left/right rule on it. Boxes for rows, a circle with numbered seats, two rows with facing directions. Note \"R = anticlockwise\" or similar.",
+          "examTip": "Every arrangement puzzle.",
+          "question": {
+            "question": "Eight friends sit around a circular table facing the centre. B is second to the right of A. In which direction from A is B, going around the table?",
+            "answer": "Two seats anticlockwise",
+            "distractors": [
+              "Two seats clockwise",
+              "Directly opposite",
+              "Adjacent"
+            ],
+            "explanation": "Facing the centre, a person's right is anticlockwise, so \"second to the right\" is two seats anticlockwise."
+          }
+        },
+        {
+          "id": "lr-puzzles",
+          "title": "Puzzles: Floors, Scheduling, Boxes & Tabular",
+          "overview": "Floors / stacks → a vertical list numbered from the bottom. Days / months / years → a horizontal timeline. People × attributes → a grid with ✓ / ✗. Boxes with colours → a vertical list plus one extra column. Draw first, read second. A puzzle attempted without a diagram takes twice as long and is usually wrong. Absolutes: \"A lives on the top floor\", \"the meeting is on Wednesday\".",
+          "subtopics": [
+            [
+              "Floor puzzles",
+              "Floors / stacks → a vertical list numbered from the bottom. Days / months / years → a horizontal timeline. People × attributes → a grid with ✓ / ✗. Boxes with colours → a vertical list plus one extra column."
+            ],
+            [
+              "Scheduling puzzles (days, months)",
+              "Draw first, read second. A puzzle attempted without a diagram takes twice as long and is usually wrong. Absolutes: \"A lives on the top floor\", \"the meeting is on Wednesday\". Numeric gaps: \"three people live between B and C\" → positions differ by 4."
+            ],
+            [
+              "Box and stack puzzles",
+              "Relative: \"D lives immediately below E\". Negatives: \"F does not live on an even floor\" — use to eliminate cases. A clue like \"two people sit between P and Q\" with P unplaced gives several positions. Do not pick one; write the possible pairs (1-4, 2-5, 3-6, 4-7, 5-8) and cross out those that violate other clues."
+            ],
+            [
+              "Tabular (grid) puzzles",
+              "Usually only one or two survive, and the next clue decides. For five people, five cities and five professions, draw a 5 × 5 grid for people vs cities and another for people vs professions (or one combined table). Each clue gives a ✓ or ✗. Whenever a row has four ✗, the fifth cell is ✓; whenever a ✓ is placed, ✗ everything else in its row and column."
+            ],
+            [
+              "Case splitting and contradiction",
+              "Most sets have 3-5 questions. A fully solved diagram answers them in seconds. If the puzzle has two valid final arrangements, questions will be phrased so the answer is the same in both (or the answer is \"cannot be determined\"). Budget 6-8 minutes per puzzle set in a placement test."
+            ],
+            [
+              "Reading clues efficiently",
+              "If after 3 minutes you have fewer than half the placements, mark the set for later and move to shorter questions. \"Above\" on floors means higher number, but \"before\" on a timeline means smaller day. \"Between\" excludes the two endpoints. Even/odd floor clues: ground floor is 1 (odd) unless the puzzle says ground = 0."
+            ]
+          ],
+          "keyModel": "\"k people between A and B\" ⇒ |pos(A) − pos(B)| = k + 1",
+          "workedExample": "Step 1: Draw the structure and list the entities. Floors, days or a grid. Write all names/attributes beside it so you can tick them off as they are placed.",
+          "examTip": "Start of every puzzle.",
+          "question": {
+            "question": "In an 8-floor building (ground floor = 1), three people live between A and B. If A lives on floor 2, on which floor does B live?",
+            "answer": "6",
+            "distractors": [
+              "5",
+              "7",
+              "8"
+            ],
+            "explanation": "Three people between means a gap of 4 floors: 2 + 4 = 6 (2 − 4 is impossible)."
+          }
+        },
+        {
+          "id": "lr-syllogism",
+          "title": "Syllogisms",
+          "overview": "A conclusion follows only if it is true in every arrangement consistent with the statements. \"Possible\" is not \"follows\". Draw the standard diagram, then ask \"can I redraw this so the conclusion becomes false while the statements stay true?\" If yes, it does not follow. All A are B: circle A inside circle B (A may equal B). No A is B: two separate circles.",
+          "subtopics": [
+            [
+              "The four statement types",
+              "A conclusion follows only if it is true in every arrangement consistent with the statements. \"Possible\" is not \"follows\". Draw the standard diagram, then ask \"can I redraw this so the conclusion becomes false while the statements stay true?\" If yes, it does not follow. All A are B: circle A inside circle B (A may equal B)."
+            ],
+            [
+              "Venn-diagram method",
+              "No A is B: two separate circles. Some A are B: overlapping circles (this includes the case where all A are B). Some A are not B: part of A outside B (says nothing about the rest). All A are B ⇒ Some B are A. ✓ No A is B ⇒ No B is A. ✓ Some A are B ⇒ Some B are A. ✓ All A are B ⇒ All B are A. ✗ (classic trap) Some A are not B ⇒ Some B are not A. ✗ All A are B + All B are C ⇒ All A are C."
+            ],
+            [
+              "Conversions that are always valid",
+              "All A are B + No B is C ⇒ No A is C. Some A are B + All B are C ⇒ Some A are C. But Some A are B + Some B are C ⇒ nothing about A and C."
+            ],
+            [
+              "Either–or (complementary) pairs",
+              "When two conclusions are individually invalid but exhaust the possibilities and share subject and predicate, mark \"either I or II follows\". The standard pairs: (Some, No) and (All, Some-not). \"Some C being A is a possibility\" is true unless the premises forbid it."
+            ],
+            [
+              "Possibility questions",
+              "If the statements give \"No A is C\" definitely, the possibility fails. \"Only A are B\" = \"All B are A\". \"Only a few A are B\" = \"Some A are B\" and \"Some A are not B\" both definitely true."
+            ],
+            [
+              "Reversed and coded syllogisms",
+              "Reversing \"All\". Treating \"some\" as \"some but not all\" — in logic, \"some\" includes \"all\". Forgetting to test the alternative diagram."
+            ]
+          ],
+          "keyModel": "All A→B, All B→C ⇒ All A→C;   All A→B, No B–C ⇒ No A–C;   Some A–B, All B→C ⇒ Some A–C",
+          "workedExample": "Step 1: Draw the minimal Venn diagram for all statements. Use circles inside circles for \"All\", separate for \"No\", overlapping for \"Some\".",
+          "examTip": "Every syllogism question.",
+          "question": {
+            "question": "Statements: All pens are books. No book is a chair. Conclusions: I. No pen is a chair. II. Some books are pens.",
+            "answer": "Both follow",
+            "distractors": [
+              "Only I follows",
+              "Only II follows",
+              "Neither follows"
+            ],
+            "explanation": "All + No gives No pen is a chair (I). \"All pens are books\" converts to \"Some books are pens\" (II)."
+          }
+        },
+        {
+          "id": "lr-statement-reasoning",
+          "title": "Statements: Assumptions, Conclusions, Arguments & Courses of Action",
+          "overview": "Use only what the statement says. Outside knowledge, personal opinion and \"common sense\" beyond the text are the distractors. Most wrong answers come from bringing in facts the passage never mentions. An assumption is the unstated belief that makes the statement meaningful. The negation test works: negate the candidate; if the statement collapses, the assumption is implicit.",
+          "subtopics": [
+            [
+              "Statement and assumption",
+              "Use only what the statement says. Outside knowledge, personal opinion and \"common sense\" beyond the text are the distractors. Most wrong answers come from bringing in facts the passage never mentions. An assumption is the unstated belief that makes the statement meaningful. The negation test works: negate the candidate; if the statement collapses, the assumption is implicit."
+            ],
+            [
+              "Statement and conclusion",
+              "Statement: \"Use brand X toothpaste for whiter teeth.\" Assumption: people want whiter teeth. Negate: people do not want whiter teeth → the advertisement is pointless → implicit. Assumptions with \"only\", \"all\", \"must\" are usually too strong. A conclusion is what can be inferred with certainty. Reject anything that goes beyond the scope, introduces a cause, or predicts the future without basis."
+            ],
+            [
+              "Statement and argument (strong vs weak)",
+              "\"Some\" and \"may\" conclusions are safer than \"all\" and \"will\". Judge whether an argument is strong (relevant, realistic, substantial) or weak (vague, emotional, assumes facts, addresses a side issue). Both a \"yes\" and a \"no\" argument can be strong. A strong argument usually cites a concrete consequence."
+            ],
+            [
+              "Course of action",
+              "Accept an action if it is feasible and tackles the problem described. Reject if it is extreme, unrelated, punitive without basis, or already standard practice. Two actions can both be valid. Check timing (cause precedes effect) and plausibility."
+            ],
+            [
+              "Cause and effect",
+              "If both statements are consequences of a bigger event (e.g. heavy rain → floods and → crop damage), the answer is \"both are effects of a common cause\". Definitely true: explicitly stated or arithmetically certain. Probably true: supported by the trend but not stated. Data inadequate: the passage says nothing relevant."
+            ],
+            [
+              "Inference and degree of truth",
+              "Probably / definitely false: contradicts the trend / the text. Agreeing with an argument is not the same as it being strong. \"Only\" in an assumption is almost always a give-away for \"not implicit\". Courses of action must be realistic for the authority in the statement."
+            ]
+          ],
+          "keyModel": "Negate the assumption; if the statement no longer makes sense, the assumption is implicit",
+          "workedExample": "Step 1: Identify the sub-type and its test. Assumption → negation test. Conclusion → certainty. Argument → strength checklist. Course of action → feasibility + relevance.",
+          "examTip": "Conclusions and inferences.",
+          "question": {
+            "question": "Statement: \"Register by Friday to attend the workshop.\" Which assumption is implicit? I. Registration is required to attend. II. Everyone wants to attend the workshop.",
+            "answer": "Only I",
+            "distractors": [
+              "Only II",
+              "Both",
+              "Neither"
+            ],
+            "explanation": "Negating I makes the instruction pointless, so I is implicit. II is too strong (\"everyone\")."
+          }
+        },
+        {
+          "id": "lr-data-sufficiency",
+          "title": "Data Sufficiency",
+          "overview": "You are not asked for the answer — only whether the information is enough to find a unique answer. Candidates lose time by solving fully; you should stop the moment sufficiency is decided. A: I alone. B: II alone. C: both together, neither alone. D: either alone. E: not even together. Read the exact wording once at the start of the section; the letters differ across tests. Test I alone (forget II exists).",
+          "subtopics": [
+            [
+              "The five standard options",
+              "You are not asked for the answer — only whether the information is enough to find a unique answer. Candidates lose time by solving fully; you should stop the moment sufficiency is decided."
+            ],
+            [
+              "Do not solve, decide",
+              "A: I alone. B: II alone. C: both together, neither alone. D: either alone. E: not even together. Read the exact wording once at the start of the section; the letters differ across tests."
+            ],
+            [
+              "The AD / BCE tree",
+              "Test I alone (forget II exists). Sufficient → the answer is A or D. Test II alone: sufficient → D; not → A. Not sufficient → the answer is B, C or E. Test II alone: sufficient → B. Not → test both together: sufficient → C; not → E. Never test II while still holding information from I in your head; that is the main source of error."
+            ],
+            [
+              "Arithmetic and algebra DS",
+              "For a value question: exactly one value results. For a yes/no question: the answer is definitely yes or definitely no. \"Sometimes yes, sometimes no\" is insufficient."
+            ],
+            [
+              "Reasoning DS (blood relations, directions, ranking)",
+              "Two unknowns → usually need two equations; but integer or positivity constraints can make one statement enough. Ratios alone give no absolute values. Averages: knowing the average and count gives the sum, not individual values. Blood relations: gender must be stated; direction problems need a fixed reference."
+            ],
+            [
+              "Common traps",
+              "A statement that restates the question is useless. \"Combined sufficient\" is C only if neither alone works; if I alone works, the answer is A or D even though both together also work. Do not assume numbers are integers unless told."
+            ]
+          ],
+          "keyModel": "I alone? yes → (II alone? D : A);  no → (II alone? B : (both? C : E))",
+          "workedExample": "Step 1: Restate what the question needs. A value? A yes/no? A relationship? Write the unknown explicitly.",
+          "examTip": "Numeric DS.",
+          "question": {
+            "question": "What is the value of x? I. 2x + 3 = 11. II. x is a positive integer less than 5.",
+            "answer": "I alone is sufficient",
+            "distractors": [
+              "II alone is sufficient",
+              "Both together are needed",
+              "Either alone is sufficient"
+            ],
+            "explanation": "I gives x = 4 uniquely. II allows 1, 2, 3, 4."
+          }
+        },
+        {
+          "id": "lr-coded-inequalities",
+          "title": "Coded Inequalities & Mathematical Operations",
+          "overview": "Write the symbol table as real signs: @ → ≥, # → <, and so on. Then rewrite every statement. Only after that look at conclusions. Trying to reason with the raw symbols is where errors come from. Same direction through a common variable: A B, B C ⇒ A C. Include ≥ carefully: A ≥ B, B C ⇒ A C (the strict sign survives if it appears at least once and there is no equality-only path); A ≥ B, B ≥ C ⇒ A ≥ C only.",
+          "subtopics": [
+            [
+              "Decoding symbol definitions",
+              "Write the symbol table as real signs: @ → ≥, # → <, and so on. Then rewrite every statement. Only after that look at conclusions. Trying to reason with the raw symbols is where errors come from."
+            ],
+            [
+              "Combining inequalities",
+              "Same direction through a common variable: A B, B C ⇒ A C. Include ≥ carefully: A ≥ B, B C ⇒ A C (the strict sign survives if it appears at least once and there is no equality-only path); A ≥ B, B ≥ C ⇒ A ≥ C only. Opposite directions: A B, C B ⇒ no relation between A and C. Equality is transparent: A = B, B C ⇒ A C."
+            ],
+            [
+              "Priority of signs",
+              "For each conclusion, find a path between its two variables through the chain. If the path has consistent direction, read off the derived sign. If any link points the other way, the conclusion does not follow. When the chain gives A ≥ B and the conclusions are \"A B\" and \"A = B\", neither is definite but they cover all cases → either–or."
+            ],
+            [
+              "Either–or in inequalities",
+              "This also applies to \"A ≤ B\" with conclusions \"A < B\" and \"A = B\". Substitute the true operators, then evaluate strictly by BODMAS. For \"interchange two signs\" questions, test options by substituting; usually only one produces a true equation. For \"interchange two numbers\" questions, the same."
+            ],
+            [
+              "Mathematical operations substitution",
+              "\"Not greater than\" = ≤ (includes equal). \"Neither smaller nor equal\" =. Do not derive a relation across a direction change. After substituting operators, division is still done before addition."
+            ]
+          ],
+          "keyModel": "A > B ≥ C ⇒ A > C;   A ≥ B ≥ C ⇒ A ≥ C;   A > B < C ⇒ no relation A–C",
+          "workedExample": "Step 1: Translate every symbol into a standard sign. Write the mapping at the top of your rough work; rewrite the statements.",
+          "examTip": "Decoding symbol definitions quickly.",
+          "question": {
+            "question": "Given P > Q ≥ R = S, which conclusion definitely follows? I. P > S. II. Q > S.",
+            "answer": "Only I",
+            "distractors": [
+              "Only II",
+              "Both",
+              "Neither"
+            ],
+            "explanation": "P Q ≥ R = S gives P S. Q ≥ S only, so Q S is not definite."
+          }
+        },
+        {
+          "id": "lr-cubes-dice",
+          "title": "Cubes & Dice",
+          "overview": "A cube of side n (in unit cubes), painted on all six faces, then cut: 3 faces painted: 8 (the corners, always) 2 faces: 12(n − 2) (the edges, minus corners) 1 face: 6(n − 2)² (the face interiors) 0 faces: (n − 2)³ (the hidden core) For n = 4: 8, 24, 24, 8 → total 64. The check \"does it sum to n³?\" catches arithmetic slips. Variants: \"at least two faces\" = 8 + 12(n − 2); \"at most one face\" = 6(n − 2)² + (n − 2)³.",
+          "subtopics": [
+            [
+              "Painted cube cut into smaller cubes",
+              "A cube of side n (in unit cubes), painted on all six faces, then cut: 3 faces painted: 8 (the corners, always) 2 faces: 12(n − 2) (the edges, minus corners) 1 face: 6(n − 2)² (the face interiors) 0 faces: (n − 2)³ (the hidden core) For n = 4: 8, 24, 24, 8 → total 64. The check \"does it sum to n³?\" catches arithmetic slips. Variants: \"at least two faces\" = 8 + 12(n − 2); \"at most one face\" = 6(n − 2)² + (n − 2)³."
+            ],
+            [
+              "Partial painting and different colours",
+              "If the cube is a cuboid a × b × c, use the same logic per edge length. Draw the cube, label opposite pairs (top/bottom red, front/back blue, left/right green). Count cubes with, say, red and green: those along the 4 edges where a red face meets a green face, each with (n − 2) non-corner cubes."
+            ],
+            [
+              "Standard vs ordinary dice",
+              "Two views of the same die: Find a number common to both views. The other two numbers in view 1 and the other two in view 2 — the ones in the same relative position — are opposite. In practice: rotate about the common face; the faces that disappear and appear are opposite."
+            ],
+            [
+              "Finding the opposite face from two views",
+              "If a number is seen adjacent to four different numbers across views, it is opposite the remaining one. Standard die: opposite faces sum to 7. Only use this if the question says \"standard\"."
+            ],
+            [
+              "Open dice (nets)",
+              "In an open (unfolded) cube, two squares are opposite when they lie in the same row or column with exactly one square between them. Adjacent squares in the net are adjacent on the cube (across an edge). Corners are 8 regardless of n (for n ≥ 2)."
+            ],
+            [
+              "Cube counting in stacks",
+              "\"Painted on two opposite faces only\" — then no cube has 3 painted faces, and 2-painted cubes are 0. Do not assume the standard 7-rule for puzzle dice."
+            ]
+          ],
+          "keyModel": "3 faces: 8;   2 faces: 12(n − 2);   1 face: 6(n − 2)²;   0 faces: (n − 2)³",
+          "workedExample": "Step 1: Sketch the cube or die and label what is given. For painted cubes mark which faces are painted and with what colour. For dice write each view as (top, front, right).",
+          "examTip": "Painted-cube questions.",
+          "question": {
+            "question": "A 5 cm cube painted on all faces is cut into 1 cm cubes. How many small cubes have exactly two painted faces?",
+            "answer": "36",
+            "distractors": [
+              "24",
+              "54",
+              "27"
+            ],
+            "explanation": "Two-face cubes lie along the 12 edges, excluding the corner cubes: 12 × (n − 2) = 12 × 3 = 36."
+          }
+        },
+        {
+          "id": "lr-non-verbal-reasoning",
+          "title": "Non-Verbal Reasoning: Figure Series, Mirror & Water Images, Paper Folding",
+          "overview": "Complex figures change in several ways at once. Pick the most obvious element (the arrow, the shaded part), track only it across the figures, write its rule (rotates 90° clockwise, moves one corner anticlockwise, toggles shading). Then the next element. Combine the rules to predict the next figure. Eliminate options as soon as one element mismatches.",
+          "subtopics": [
+            [
+              "Figure series and figure analogy",
+              "Complex figures change in several ways at once. Pick the most obvious element (the arrow, the shaded part), track only it across the figures, write its rule (rotates 90° clockwise, moves one corner anticlockwise, toggles shading). Then the next element. Combine the rules to predict the next figure. Eliminate options as soon as one element mismatches."
+            ],
+            [
+              "Mirror images",
+              "Typical rules: rotation by a constant angle, alternation between two states, increasing line count, shapes moving around the frame, elements swapping positions. Mirror on the side → left–right flip. Vertical strokes stay vertical, but anything pointing left now points right. For words: reverse the letter order and flip each letter."
+            ],
+            [
+              "Water images",
+              "Letters symmetric about a vertical axis are unchanged: A H I M O T U V W X Y. Mirror below → top–bottom flip. Letter order stays; each letter is flipped vertically. Unchanged letters: B C D E H I K O X; unchanged digits: 0, 3, 8."
+            ],
+            [
+              "Paper folding and cutting",
+              "Quick tell: in a mirror image the word reads backwards; in a water image it reads forwards but upside down. Work backwards. Take the final punched shape, unfold the last fold — holes reflect across that fold line — then the previous fold, and so on. Every fold doubles the number of holes."
+            ],
+            [
+              "Embedded figures and figure counting",
+              "Options with the wrong hole count are eliminated first. Triangles in a figure: count by size, then check each vertex for triangles using it. Squares in an n × n grid: 1² + 2² +... + n². Rectangles in an m × n grid: (m + 1)C2 × (n + 1)C2."
+            ],
+            [
+              "Classification and completion of patterns",
+              "Find the most distinctive feature of the target (an acute angle, a specific curve) and search for it in the complex figure; then verify the rest. Mirror vs water confusion — decide which flip first. In paper folding, the fold direction (over vs under) does not change the hole pattern after unfolding. Rotation direction: clockwise on the page, regardless of the figure's \"front\"."
+            ]
+          ],
+          "keyModel": "Mirror-invariant: A H I M O T U V W X Y;   Water-invariant: B C D E H I K O X",
+          "workedExample": "Step 1: Identify the transformation type. Series (rule per element), mirror (LR flip), water (TB flip), folding (reverse unfold), counting (by size).",
+          "examTip": "Paper folding and cutting.",
+          "question": {
+            "question": "A square sheet is folded in half twice and a single hole is punched. How many holes appear when it is unfolded?",
+            "answer": "4",
+            "distractors": [
+              "2",
+              "3",
+              "8"
+            ],
+            "explanation": "Each fold doubles the holes: 1 → 2 → 4."
+          }
+        },
+        {
+          "id": "lr-logical-venn-diagrams",
+          "title": "Logical Venn Diagrams & Set-Based Reasoning",
+          "overview": "Which diagram represents the relation? (doctors, humans, men) — a picture-choice question about categories. How many are in region X? — a counting question with numbers in the regions or in the text. Ask, for each pair of classes: is one entirely inside the other, are they completely separate, or do they partially overlap?",
+          "subtopics": [
+            [
+              "Representing relationships between three classes",
+              "Which diagram represents the relation? (doctors, humans, men) — a picture-choice question about categories. How many are in region X? — a counting question with numbers in the regions or in the text. Ask, for each pair of classes: is one entirely inside the other, are they completely separate, or do they partially overlap?"
+            ],
+            [
+              "Region reading in a three-circle diagram",
+              "Humans ⊃ Doctors; Doctors and Men overlap; Men ⊂ Humans → a big circle with two overlapping circles inside. Cats, Dogs, Animals → two separate circles inside one big circle. Teachers, Women, Indians → three mutually overlapping circles. With three circles you have seven regions."
+            ],
+            [
+              "Two-set counting (inclusion–exclusion)",
+              "Label them: only A, only B, only C, A∩B only, B∩C only, C∩A only, all three. A question like \"how many are teachers and women but not Indian?\" points at exactly one region. Two sets: |A ∪ B| = |A| + |B| − |A ∩ B|. Three sets: add the three singles, subtract the three pairs, add back the triple."
+            ],
+            [
+              "Three-set counting",
+              "Fill from the inside out: centre first, then pairwise-only regions (pair minus centre), then only-regions (single minus its two pairs plus centre). Within a total of T, the overlap of A and B is at least |A| + |B| − T (if positive) and at most the smaller of |A| and |B|. \"In a class of 50, 35 play cricket and 30 play football; at least how many play both?\" → 35 + 30 − 50 = 15."
+            ],
+            [
+              "Maximum and minimum overlap",
+              "\"Only A\" is not the same as \"A\". Numbers given for A ∩ B usually include those in all three; subtract the centre to get \"A and B only\". Total may include people in none of the sets — do not assume everyone is somewhere."
+            ]
+          ],
+          "keyModel": "|A ∪ B| = |A| + |B| − |A ∩ B|;   |A ∪ B ∪ C| = Σ singles − Σ pairs + triple",
+          "workedExample": "Step 1: Draw the circles and label the seven regions. Even for two-set problems, draw the picture; write given numbers directly into regions when possible.",
+          "examTip": "Three-set counting.",
+          "question": {
+            "question": "In a group of 60 people, 30 like tea, 25 like coffee and 10 like both. How many like neither?",
+            "answer": "15",
+            "distractors": [
+              "5",
+              "10",
+              "20"
+            ],
+            "explanation": "Either = 30 + 25 − 10 = 45; neither = 60 − 45 = 15."
+          }
+        },
+        {
+          "id": "lr-input-output",
+          "title": "Input-Output (Machine) Reasoning",
+          "overview": "A \"machine\" takes a line of words and/or numbers and rearranges it step by step according to a hidden rule. You are shown an example (input plus several steps) and must apply the same rule to a new input. Compare consecutive lines: What moved? One word, one number, or both? Where did it go? Left end, right end, or a specific position? Why that element?",
+          "subtopics": [
+            [
+              "Identifying the rearrangement rule",
+              "A \"machine\" takes a line of words and/or numbers and rearranges it step by step according to a hidden rule. You are shown an example (input plus several steps) and must apply the same rule to a new input. Compare consecutive lines: What moved? One word, one number, or both? Where did it go?"
+            ],
+            [
+              "Shifting patterns",
+              "Left end, right end, or a specific position? Why that element? Smallest / largest number, alphabetically first / last word, longest word, odd numbers first... Common patterns: Words arranged alphabetically from the left, one per step. Numbers arranged ascending from the right (or descending from the left), one per step."
+            ],
+            [
+              "Counting steps to the final output",
+              "Alternating: step I moves a word left, step II moves a number right, and so on. Both at once: a word to the left and a number to the right in each step. Write the input, then each step on its own line, marking the elements that have been placed (they do not move again). Stop when the requested step is reached or the arrangement is complete. Number of steps to reach the final output."
+            ],
+            [
+              "Questions about a specific step or position",
+              "Element at a given position in a given step. Which step is a given arrangement. The input from a given step → almost always \"cannot be determined\". Circle the already-sorted prefix/suffix so you only look at the unsorted part."
+            ],
+            [
+              "Backward questions",
+              "If words are sorted alphabetically, write their first letters as positions (A = 1) to compare faster. Ties: two equal numbers — check the example for tie-breaking order. Alternating rules can start with a word or a number; confirm from step I. Do not assume elements already at the correct end are counted as \"moved\"."
+            ]
+          ],
+          "keyModel": "Diff(Input, Step I) and Diff(Step I, Step II) reveal which element moves and to which end",
+          "workedExample": "Step 1: Derive the rule from the sample input and steps. Identify the moving element, its destination and the selection criterion. Confirm it on at least two consecutive steps.",
+          "examTip": "Every input-output simulation.",
+          "question": {
+            "question": "A machine moves the alphabetically first remaining word to the left end in each step. Input: rose mango apple kite. In which step does \"kite\" reach its final position?",
+            "answer": "Step II",
+            "distractors": [
+              "Step I",
+              "Step III",
+              "Step IV"
+            ],
+            "explanation": "Step I: apple rose mango kite. Step II: apple kite rose mango — kite is now in position 2, its final place."
+          }
+        },
+        {
+          "id": "lr-cryptarithmetic-decision-tables",
+          "title": "Cryptarithmetic & Decision Tables",
+          "overview": "A letter-arithmetic puzzle where each letter is a distinct digit. These appear in Infosys, eLitmus and Capgemini-style papers and reward a systematic approach rather than guessing. Where to start Leading digits: if the sum has more digits than the addends, its first letter is 1. Repeated-letter columns: A + B = A tells you B = 0 (with no carry) or B = 9 with a carry in.",
+          "subtopics": [
+            [
+              "Cryptarithmetic basics",
+              "A letter-arithmetic puzzle where each letter is a distinct digit. These appear in Infosys, eLitmus and Capgemini-style papers and reward a systematic approach rather than guessing. Where to start Leading digits: if the sum has more digits than the addends, its first letter is 1. Repeated-letter columns: A + B = A tells you B = 0 (with no carry) or B = 9 with a carry in."
+            ],
+            [
+              "Carry analysis",
+              "Carry chain: work right to left recording carries as 0/1; then left to right using the leading-digit facts. The two directions meet in the middle and pin down most letters. Parity and range: the units column limits which pairs are possible; a column with a carry-out of 1 needs a sum ≥ 10. Keep a strip of digits 0-9 and cross off each as it is assigned."
+            ],
+            [
+              "Trial with constraints",
+              "When a contradiction appears, undo to the last choice point. Multiplication puzzles give extra help: each partial product is a separate mini-equation, and the units digit of each is determined by the units digits multiplied. A candidate is evaluated against numbered conditions with \"if X but not Y, refer to Z\" exceptions. Method: List the conditions as columns; mark ✓/✗ for the candidate."
+            ],
+            [
+              "Multiplication cryptarithms",
+              "Follow the rule text top to bottom; the first rule whose pattern matches gives the outcome. Exceptions replace one condition with an alternative — check the alternative only when the primary fails. If data for a condition is missing, the answer is \"data inadequate\"."
+            ],
+            [
+              "Decision tables (eligibility rules)",
+              "Cryptarithms: two letters cannot share a digit; a leading letter cannot be 0. Decision tables: \"and\" versus \"or\" in conditions; the exception applies only to the condition named. Read the outcome list exactly — \"selected\", \"referred to GM\", \"rejected\", \"data inadequate\" are distinct answers."
+            ]
+          ],
+          "keyModel": "In X + Y = Z where Z has one more digit than X and Y, the leading digit of Z is 1",
+          "workedExample": "Step 1: Write the puzzle in columns and mark carries. Align units under units. Put a small c0/c1 above each column as you deduce carries.",
+          "examTip": "Every cryptarithm.",
+          "question": {
+            "question": "In the cryptarithm SEND + MORE = MONEY, the value of M is:",
+            "answer": "1",
+            "distractors": [
+              "0",
+              "2",
+              "9"
+            ],
+            "explanation": "The sum has one more digit than the addends, so its leading digit is the carry 1."
+          }
+        }
+      ]
+    },
+    {
+      "id": "apt-verbal-ability",
+      "name": "Verbal Ability & Reading Skills",
+      "semester": null,
+      "order": 3,
+      "courseCode": null,
+      "description": "Grammar essentials, error spotting, sentence correction and improvement, fill in the blanks, vocabulary (synonyms, antonyms, idioms, one-word substitutes), para-jumbles, sentence completion, reading comprehension, cloze tests and written communication — the full verbal section of campus placement tests.",
+      "modules": [
+        {
+          "id": "va-parts-of-speech-articles-prepositions",
+          "title": "Parts of Speech, Articles & Prepositions",
+          "overview": "Error-spotting and sentence-correction questions are mostly about articles, prepositions and agreement. Knowing what role each word plays tells you which rule to check. A / an: a non-specific singular countable noun. Choose by sound: an hour, an MBA, a European, a one-time offer.",
+          "subtopics": [
+            [
+              "The eight parts of speech",
+              "Error-spotting and sentence-correction questions are mostly about articles, prepositions and agreement. Knowing what role each word plays tells you which rule to check. A / an: a non-specific singular countable noun."
+            ],
+            [
+              "Articles: a, an, the",
+              "Choose by sound: an hour, an MBA, a European, a one-time offer. The: something specific or already mentioned; superlatives (the best); ordinals (the first); unique objects (the moon); rivers, seas, mountain ranges, deserts, newspapers (the Ganga, the Himalayas, the Hindu). No article: languages, most countries, meals, abstract nouns in general (Honesty is the best policy), and plural nouns used generally (Dogs are loyal)."
+            ],
+            [
+              "Prepositions of time and place",
+              "Since + point (since 2019); for + duration (for five years). Between two; among three or more. By = not later than; until = up to that time, continuing. agree with (person) / to (plan); angry with (person) / at (thing); good at; consist of; depend on; interested in; married to; prefer X to Y; senior/junior/superior/inferior to; different from; congratulate on; accused of; charged with. discuss (not discuss about), comprise (not comprise of), enter a room (not enter into), reach a place (not reach to), order food (not order for), attack, resemble, emphasise."
+            ],
+            [
+              "Prepositions with verbs, adjectives and nouns",
+              "\"An university\" ✗ (u sounds like \"yu\"). \"A hour\" ✗ (silent h)."
+            ],
+            [
+              "Common confusions",
+              "\"Between you and I\" ✗ — prepositions take the object form: between you and me. \"Prefer X than Y\" ✗ → prefer X to Y."
+            ]
+          ],
+          "keyModel": "Use \"an\" before a vowel SOUND, \"a\" before a consonant SOUND",
+          "workedExample": "Step 1: Identify the word class of the blank or underlined word. Noun → check article; relation word → check preposition; describing word → adjective vs adverb.",
+          "examTip": "Error spotting.",
+          "question": {
+            "question": "Choose the correct article: \"She is ___ MBA graduate from ___ university in Bengaluru.\"",
+            "answer": "an, a",
+            "distractors": [
+              "a, a",
+              "an, an",
+              "a, an"
+            ],
+            "explanation": "\"MBA\" starts with a vowel sound (em), so \"an\"; \"university\" starts with a consonant sound (yu), so \"a\"."
+          }
+        },
+        {
+          "id": "va-tenses-verbs",
+          "title": "Tenses, Verb Forms & Modals",
+          "overview": "Placement questions almost always plant a clue word: yesterday, last week, in 2010, ago → simple past since, for, already, yet, just, so far, ever → present perfect by the time, before, after, when + another past action → past perfect for the earlier action now, at the moment, look! → present continuous by next year, by 2030 → future perfect Present perfect connects past to now: I have lived here since 2015.",
+          "subtopics": [
+            [
+              "The twelve tenses at a glance",
+              "Placement questions almost always plant a clue word: yesterday, last week, in 2010, ago → simple past since, for, already, yet, just, so far, ever → present perfect by the time, before, after, when + another past action → past perfect for the earlier action now, at the moment, look! → present continuous by next year, by 2030 → future perfect Present perfect connects past to now: I have lived here since 2015. Past perfect orders two past events: She had finished before he arrived. Future perfect looks back from a future point: By June she will have graduated."
+            ],
+            [
+              "Sequence of tenses",
+              "A past reporting verb pulls the reported clause into the past: He said he was busy. Exception: universal truths keep the present (The teacher said that water boils at 100 °C). If + present, will: If it rains, we will stay in."
+            ],
+            [
+              "Perfect tenses and time markers",
+              "If + past, would: If I had time, I would help. (If I were you...) If + past perfect, would have: If she had studied, she would have passed. Never put will/would inside the if-clause."
+            ],
+            [
+              "Conditionals",
+              "Modals are followed by the base form and do not take -s. He can swim; she must leave; they should have called. Used to expresses a past habit that has stopped; be used to + -ing means \"accustomed to\"."
+            ],
+            [
+              "Modals and their nuances",
+              "To-infinitive after: want, hope, decide, plan, promise, refuse, agree, manage. Gerund after: enjoy, avoid, mind, finish, suggest, consider, admit, deny, practise, and after every preposition (interested in learning, looking forward to meeting). Bare infinitive after: let, make, had better, would rather (She made him wait)."
+            ],
+            [
+              "Non-finite verbs: infinitive vs gerund",
+              "Have you gone to Delhi last year? ✗ → Did you go... If he will come, I will go. ✗ → If he comes... I am looking forward to meet you. ✗ → to meeting He is knowing the answer. ✗ — stative verbs (know, believe, own, love) avoid continuous forms."
+            ]
+          ],
+          "keyModel": "Type 1: if + present → will;   Type 2: if + past → would;   Type 3: if + past perfect → would have + V3",
+          "workedExample": "Step 1: Find the time marker or the other verb in the sentence. Underline words like since, ago, by, when, before, already. Note the tense of any other verb for sequence rules.",
+          "examTip": "Conditional sentences.",
+          "question": {
+            "question": "Choose the correct sentence.",
+            "answer": "If it rains, we will cancel the match.",
+            "distractors": [
+              "If it will rain, we will cancel the match.",
+              "If it rained, we will cancel the match.",
+              "If it rains, we would cancel the match."
+            ],
+            "explanation": "Type-1 conditional: if + present simple, main clause with \"will\"."
+          }
+        },
+        {
+          "id": "va-subject-verb-agreement-pronouns",
+          "title": "Subject-Verb Agreement & Pronouns",
+          "overview": "The most common trick is to put a plural noun between a singular subject and its verb: The list of items is long. Strike out prepositional phrases (of items) and interrupting phrases (along with, as well as, together with, in addition to) — they never change the number of the subject. and → plural: Ravi and Sita are here.",
+          "subtopics": [
+            [
+              "Basic agreement and intervening phrases",
+              "The most common trick is to put a plural noun between a singular subject and its verb: The list of items is long. Strike out prepositional phrases (of items) and interrupting phrases (along with, as well as, together with, in addition to) — they never change the number of the subject. and → plural: Ravi and Sita are here."
+            ],
+            [
+              "Compound subjects: and, or, nor",
+              "None can be singular or plural; prefer plural with plural nouns in modern usage. The committee has decided (unit) / The committee are divided (members). Singular despite the -s: news, physics, mathematics, economics, athletics, measles, billiards."
+            ],
+            [
+              "Indefinite pronouns and quantity words",
+              "Plural without -s: police, cattle, people. Always plural: scissors, trousers, jeans, spectacles, goods. Case: after prepositions and verbs use object forms — between you and me, invite him and me."
+            ],
+            [
+              "Collective nouns and plural-looking singulars",
+              "After \"than/as\" in formal usage keep the subject form if a verb is implied — taller than I (am). Who vs whom: substitute he/him. If him fits, use whom (Whom did you meet? → I met him)."
+            ],
+            [
+              "Pronoun case and agreement",
+              "Agreement: a pronoun matches its antecedent in number — Each student must submit his or her form (or their, now widely accepted). Reflexives only when subject = object. I hurt myself ✓; Send it to myself ✗."
+            ],
+            [
+              "Relative pronouns and reflexives",
+              "Each of the boys have ✗ → has. One of the students who is late — check what who refers to: students → are. The Prime Minister, with his cabinet, are ✗ → is."
+            ]
+          ],
+          "keyModel": "With or / nor / either…or / neither…nor, the verb agrees with the subject closest to it",
+          "workedExample": "Step 1: Locate the verb and ask \"who or what does this?\". That is the subject. Ignore nouns inside prepositional or parenthetical phrases.",
+          "examTip": "Every agreement question.",
+          "question": {
+            "question": "Choose the correct verb: \"The quality of these mangoes ___ excellent.\"",
+            "answer": "is",
+            "distractors": [
+              "are",
+              "were",
+              "have been"
+            ],
+            "explanation": "The subject is \"quality\" (singular); \"of these mangoes\" is an intervening phrase."
+          }
+        },
+        {
+          "id": "va-sentence-structure-voice-speech",
+          "title": "Sentence Structure, Active-Passive Voice & Reported Speech",
+          "overview": "Whatever grammatical shape the first item in a series has, the rest must match. The job requires planning, coordinating and to report. ✗ → reporting. This also applies across correlatives: not only in India but also abroad. either…or · neither…nor · both…and · not only…but also · whether…or · hardly/scarcely…when · no sooner…than · the same…as · such…as/that · so…that · as…as (positive) · so…as (negative).",
+          "subtopics": [
+            [
+              "Clauses, conjunctions and parallelism",
+              "Whatever grammatical shape the first item in a series has, the rest must match. The job requires planning, coordinating and to report. ✗ → reporting. This also applies across correlatives: not only in India but also abroad."
+            ],
+            [
+              "Correlative conjunctions",
+              "either…or · neither…nor · both…and · not only…but also · whether…or · hardly/scarcely…when · no sooner…than · the same…as · such…as/that · so…that · as…as (positive) · so…as (negative)."
+            ],
+            [
+              "Modifiers and their placement",
+              "Put limiting words (only, even, just, almost, nearly) right before what they limit. And make sure an opening participle phrase describes the subject that follows: Having finished the report, the manager left (not the report was submitted)."
+            ],
+            [
+              "Active to passive voice",
+              "Object → subject. Verb → be (in the same tense) + past participle. Subject → by + object (or omitted if unimportant). Verbs with two objects give two passives; imperatives use let … be or you are requested to; questions keep the question form (Was the letter written by him?)."
+            ],
+            [
+              "Passive in special cases",
+              "When the reporting verb is in the past, backshift: am/is/are → was/were; was/were → had been present perfect → past perfect; simple past → past perfect will → would; can → could; may → might; must → had to now → then, today → that day, yesterday → the previous day, tomorrow → the next day, here → there, this → that, ago → before Sentence types: statements → said that; yes/no questions → asked if/whether + statement order; wh-questions → asked what/where + statement order (no do/did); commands → told/ordered … to; requests → requested … to; exclamations → exclaimed with joy/sorrow that."
+            ],
+            [
+              "Direct to indirect (reported) speech",
+              "No sooner had he left when ✗ → than. He asked me where was I going ✗ → where I was going. Passive of has been writing does not exist in normal English; sentence-correction options that try it are wrong."
+            ]
+          ],
+          "keyModel": "Object + be (same tense) + past participle + (by + subject)",
+          "workedExample": "Step 1: Identify the transformation or the structure being tested. Voice change, speech change, parallel list, correlative pair, or modifier placement.",
+          "examTip": "Parallelism questions.",
+          "question": {
+            "question": "Change to passive voice: \"The committee will announce the results tomorrow.\"",
+            "answer": "The results will be announced by the committee tomorrow.",
+            "distractors": [
+              "The results will announce by the committee tomorrow.",
+              "The results are announced by the committee tomorrow.",
+              "The results would be announced by the committee tomorrow."
+            ],
+            "explanation": "Future simple passive: will + be + past participle."
+          }
+        },
+        {
+          "id": "va-error-spotting",
+          "title": "Error Spotting",
+          "overview": "Reading a sentence and waiting for something to \"sound wrong\" works only for obvious errors. Placement questions plant subtle ones, so run a checklist on every part: Agreement — find the subject, check the verb. Tense — look for time markers and sequence. Pronouns — case (I/me, who/whom) and number. Articles — a/an/the present, missing or extra? Prepositions — the fixed pair with the verb/adjective.",
+          "subtopics": [
+            [
+              "Format and approach",
+              "Reading a sentence and waiting for something to \"sound wrong\" works only for obvious errors. Placement questions plant subtle ones, so run a checklist on every part: Agreement — find the subject, check the verb. Tense — look for time markers and sequence. Pronouns — case (I/me, who/whom) and number. Articles — a/an/the present, missing or extra? Prepositions — the fixed pair with the verb/adjective. Adjective/adverb — after linking verbs, adjectives. Comparison — two vs many, than vs to, no double comparatives. Parallelism — lists and correlatives. Redundancy — return back, repeat again."
+            ],
+            [
+              "The error checklist",
+              "Ravi is taller than any other boy in the class (exclude himself). Ravi is taller than all other boys; superlative: the tallest of all the boys. This is the most unique design ✗ — unique has no degree. Senior to, prefer to, superior to — not than. Elder/eldest for family members and without than; older takes than."
+            ],
+            [
+              "Comparatives and superlatives",
+              "She looks beautiful (adjective after a linking verb) but She sings beautifully (adverb modifying the verb). He works hard (hard is both adjective and adverb); He hardly works means he barely works."
+            ],
+            [
+              "Adjectives vs adverbs",
+              "fewer / number / many with countables (fewer students); less / amount / much with uncountables (less time). Advice, information, furniture, luggage, news, equipment, homework are uncountable — no plural -s, no an."
+            ],
+            [
+              "Redundancy and wordiness",
+              "Only choose \"no error\" after running the full checklist on every part. Conversely, if a part passes all ten checks, do not invent an error because it reads awkwardly."
+            ],
+            [
+              "Commonly confused words",
+              "One of my friend ✗ → friends. The two first chapters ✗ → the first two chapters. Discuss about ✗; comprises of ✗; cope up with ✗ → cope with. He is one of the best player ✗ → players."
+            ]
+          ],
+          "keyModel": "Two items → comparative + than;   three or more → the + superlative + of/in;   senior/junior/superior/prefer + to",
+          "workedExample": "Step 1: Read the entire sentence for meaning. Know who did what, when. Many tense and pronoun errors only show when the whole sentence is understood.",
+          "examTip": "Every error-spotting question.",
+          "question": {
+            "question": "Spot the error: \"Of the two proposals (A) / submitted last week, (B) / the second is the best. (C) / No error (D)\"",
+            "answer": "C",
+            "distractors": [
+              "A",
+              "B",
+              "D"
+            ],
+            "explanation": "Only two items are compared, so the comparative \"better\" is required, not \"best\"."
+          }
+        },
+        {
+          "id": "va-sentence-correction-improvement",
+          "title": "Sentence Correction & Improvement",
+          "overview": "Do not stare at the sentence; compare the options. If they differ only in has / have, the question is about agreement. If in since / for, about prepositions of time. Once you know the rule, eliminate in one pass. Grammar — remove options with a clear error (agreement, tense, pronoun, idiom). Meaning — remove options that change the intent or logic.",
+          "subtopics": [
+            [
+              "Format and the \"no improvement\" option",
+              "Do not stare at the sentence; compare the options. If they differ only in has / have, the question is about agreement. If in since / for, about prepositions of time."
+            ],
+            [
+              "Split the options by the difference",
+              "Once you know the rule, eliminate in one pass. Grammar — remove options with a clear error (agreement, tense, pronoun, idiom). Meaning — remove options that change the intent or logic."
+            ],
+            [
+              "Concision and clarity",
+              "Concision — among the survivors prefer the shortest, most direct one. despite + noun (no of); in spite of + noun so + adjective + that; too + adjective + to; adjective + enough + to would rather + base verb + than; had better + base verb used to + base verb (past habit); be used to + -ing (accustomed) not only … but also; hardly … when; no sooner … than as … as (equal); not so/as … as (unequal) In the event that → if; due to the fact that → because; at this point in time → now; has the ability to → can."
+            ],
+            [
+              "Idiomatic usage",
+              "Statistically it is correct about one time in five — neither ignore nor overuse it. Options that fix one error but introduce another (right tense, wrong preposition)."
+            ],
+            [
+              "Meaning preservation",
+              "Pronoun ambiguity: When Ravi met Arjun, he was late — who was late? Changing will to may alters certainty; changing because to although reverses logic."
+            ]
+          ],
+          "keyModel": "Grammar → Meaning → Concision",
+          "workedExample": "Step 1: Compare options to find the tested rule. Spot the differing words (tense, number, preposition, idiom). Write the rule in two words.",
+          "examTip": "Every sentence-correction question.",
+          "question": {
+            "question": "Improve the underlined part: \"He is one of the student who has topped the exam.\"",
+            "answer": "students who have",
+            "distractors": [
+              "students who has",
+              "student who have",
+              "No improvement"
+            ],
+            "explanation": "\"One of the\" takes a plural noun, and \"who\" refers to \"students\", so the verb is \"have\"."
+          }
+        },
+        {
+          "id": "va-fill-in-the-blanks-cloze",
+          "title": "Fill in the Blanks & Cloze Test",
+          "overview": "Read the sentence with the blank as a hum. Decide what kind of word is missing (verb? preposition? adjective?) and roughly what it should mean (positive? negative? cause? contrast?). Only then look at the options. This stops attractive-but-wrong options from anchoring you.",
+          "subtopics": [
+            [
+              "Grammar-based blanks",
+              "Read the sentence with the blank as a hum. Decide what kind of word is missing (verb? preposition? adjective?) and roughly what it should mean (positive? negative? cause? contrast?). Only then look at the options."
+            ],
+            [
+              "Vocabulary-based blanks",
+              "This stops attractive-but-wrong options from anchoring you. The neighbours tell you the class: after the/an → noun or adjective + noun after a preposition → noun or -ing form before a noun → adjective or article after a subject → verb (check tense markers) between two clauses → conjunction / connector Use context clues: Definition or restatement nearby (the, or lack of interest, was obvious). Contrast markers (although, but, unlike) → the blank is the opposite of the other idea."
+            ],
+            [
+              "Double blanks",
+              "Cause markers (because, so, therefore) → the blank agrees with the cause. Tone words elsewhere in the sentence (praised, criticised) → match the polarity. Check the relationship between the ideas, then choose the connector class, then the exact word that fits the grammar (although + clause; despite + noun)."
+            ],
+            [
+              "Connectors and logic words",
+              "Fix the surer blank first, cut the pairs that fail it, then test the remainder on the second blank. Both words must also make sense together — a pair that fits each blank separately can still be illogical as a whole. Skim the whole passage; note the topic and the author's attitude."
+            ],
+            [
+              "Cloze test strategy",
+              "Fill the blanks you are certain of. Return to the hard ones, now with more context. Re-read the finished paragraph once for flow."
+            ],
+            [
+              "Elimination cues",
+              "The option that is grammatically possible but tonally wrong (formal passage, casual word). Options that are near-synonyms — pick by collocation (heavy rain, not strong rain; make a decision, not do a decision). Connectors: despite of ✗, although … but ✗ (use one)."
+            ]
+          ],
+          "keyModel": "contrast marker → opposite meaning;   cause marker → same-direction meaning;   restatement → synonym",
+          "workedExample": "Step 1: Read the whole sentence (or passage) and predict the blank. Decide word class and polarity. Note any connector that signals contrast or cause.",
+          "examTip": "Vocabulary blanks.",
+          "question": {
+            "question": "Fill in: \"___ the heavy rain, the match continued without interruption.\"",
+            "answer": "Despite",
+            "distractors": [
+              "Although",
+              "Because of",
+              "Even"
+            ],
+            "explanation": "A contrast is needed before a noun phrase: \"Despite\" + noun. \"Although\" needs a clause."
+          }
+        },
+        {
+          "id": "va-synonyms-antonyms",
+          "title": "Synonyms & Antonyms",
+          "overview": "Polarity + degree first. Decide if the word is good, bad or neutral, and how strong. Meticulous is positive-strong (very careful); negligent is negative. For an antonym, flip polarity but keep roughly the same strength. Break the word. Prefix + root + suffix. In-cred-ulous = not + believe + full of → \"unwilling to believe\" → antonym gullible.",
+          "subtopics": [
+            [
+              "Roots, prefixes and suffixes",
+              "Polarity + degree first. Decide if the word is good, bad or neutral, and how strong. Meticulous is positive-strong (very careful); negligent is negative. For an antonym, flip polarity but keep roughly the same strength. Break the word. Prefix + root + suffix. In-cred-ulous = not + believe + full of → \"unwilling to believe\" → antonym gullible."
+            ],
+            [
+              "Polarity and degree",
+              "Prefixes: un-, in-/im-/il-/ir-, dis-, non-, a- (negation); anti-, contra-, counter- (against); pro- (for); hyper- (over); hypo- (under)."
+            ],
+            [
+              "Context-based synonym questions",
+              "If the word appears in a sentence, the sentence overrides the dictionary. Grave can mean a burial place or serious; novel can be a book or new. Read the sentence, decide the sense, then match."
+            ],
+            [
+              "High-frequency placement words",
+              "abundant–scarce · candid–evasive · concise–verbose · diligent–lazy · feasible–impractical · frugal–extravagant · hostile–friendly · lucid–obscure · obsolete–modern · pragmatic–idealistic · prudent–reckless · resilient–fragile · tedious–exciting · trivial–significant · vigilant–careless · benevolent–malevolent · apathy–enthusiasm · alleviate–aggravate · mitigate–intensify · deteriorate–improve"
+            ],
+            [
+              "Elimination technique",
+              "Options that are related but not synonyms (doctor for hospital). The wrong part of speech (bravery offered for the adjective brave). Antonym questions where one option is a synonym — read the instruction twice. \"Same-degree\" rule: the antonym of ecstatic is miserable, not sad."
+            ]
+          ],
+          "keyModel": "Prefix (negation / direction) + Root (core meaning) + Suffix (part of speech)",
+          "workedExample": "Step 1: Fix the sense of the word (context if given, roots if not). Decide polarity and degree; identify the part of speech.",
+          "examTip": "Every synonym / antonym question.",
+          "question": {
+            "question": "Choose the word closest in meaning to METICULOUS.",
+            "answer": "thorough",
+            "distractors": [
+              "careless",
+              "hasty",
+              "generous"
+            ],
+            "explanation": "Meticulous means showing great attention to detail — thorough."
+          }
+        },
+        {
+          "id": "va-idioms-phrases-one-word",
+          "title": "Idioms, Phrasal Verbs & One-Word Substitutes",
+          "overview": "An idiom's meaning is conventional. Kick the bucket has nothing to do with buckets. Learn them as complete units with a short gloss, and when one is unfamiliar in the exam, lean on the sentence: is the outcome good or bad? Is the speaker praising or complaining?",
+          "subtopics": [
+            [
+              "High-frequency idioms",
+              "An idiom's meaning is conventional. Kick the bucket has nothing to do with buckets."
+            ],
+            [
+              "Idioms with body parts and colours",
+              "Learn them as complete units with a short gloss, and when one is unfamiliar in the exam, lean on the sentence: is the outcome good or bad? Is the speaker praising or complaining?"
+            ],
+            [
+              "Phrasal verbs",
+              "Must-know set (with glosses) a blessing in disguise — a hidden benefit beat around the bush — avoid the main point bite the bullet — face something unpleasant bravely break the ice — ease initial awkwardness burn the midnight oil — work very late cut corners — do something cheaply or carelessly hit the nail on the head — be exactly right in hot water — in trouble let the cat out of the bag — reveal a secret once in a blue moon — very rarely pull someone's leg — tease the ball is in your court — it is your decision turn a blind eye — deliberately ignore under the weather — unwell a piece of cake — very easy red tape — bureaucratic delay white elephant — expensive and useless possession black sheep — the disreputable member of a group out of the blue — unexpectedly at the eleventh hour — at the last moment Verb + particle, often with several meanings."
+            ],
+            [
+              "One-word substitutes: people",
+              "Places: aviary, apiary, aquarium, orphanage, sanatorium, archive, granary, hangar, kennel, stable, monastery, mint (coins). Phrasal verbs with opposite meanings: put off (postpone) vs put on (wear); look up (search) vs look down on (despise)."
+            ],
+            [
+              "One-word substitutes: things, places, fields",
+              "Near-idioms in options that change one word (hit the nail on the thumb)."
+            ],
+            [
+              "Approach to meaning questions",
+              "One-word substitutes with the same root but different suffix (misanthrope – person; misanthropy – attitude)."
+            ]
+          ],
+          "keyModel": "omni = all; phil = love; mis = hate; -cide = kill; -logy = study; -phobia = fear; -ist = person",
+          "workedExample": "Step 1: Identify the type — idiom, phrasal verb or substitute. Idioms: whole-phrase meaning. Phrasal verbs: verb + particle. Substitutes: decode the definition into roots.",
+          "examTip": "Revising phrasal verbs.",
+          "question": {
+            "question": "What does the idiom \"a blessing in disguise\" mean?",
+            "answer": "A misfortune that turns out to be beneficial",
+            "distractors": [
+              "A hidden danger",
+              "A gift that is not wanted",
+              "A secret plan"
+            ],
+            "explanation": "Something that seemed bad at first but proved to be good."
+          }
+        },
+        {
+          "id": "va-spelling-confusables-collocations",
+          "title": "Spelling, Confusable Words & Collocations",
+          "overview": "i before e except after c — believe, achieve, receive, deceive. Exceptions to know: weird, seize, either, neither, height, foreign, leisure. Double the consonant when the last syllable is stressed and ends consonant-vowel-consonant: begin → beginning, occur → occurred, refer → referred; but open → opening, offer → offered (stress on the first syllable).",
+          "subtopics": [
+            [
+              "Frequently misspelt words",
+              "i before e except after c — believe, achieve, receive, deceive. Exceptions to know: weird, seize, either, neither, height, foreign, leisure. Double the consonant when the last syllable is stressed and ends consonant-vowel-consonant: begin → beginning, occur → occurred, refer → referred; but open → opening, offer → offered (stress on the first syllable)."
+            ],
+            [
+              "Spelling rules and exceptions",
+              "Silent e: drop before a vowel suffix (hope → hoping, write → writing), keep before a consonant suffix (hope → hopeful, care → careful)."
+            ],
+            [
+              "Homophones and near-homophones",
+              "Make a decision, do homework, take a photo, heavy rain, strong tea, fast food, quick look, pay attention, catch a cold, commit a crime, keep a promise, break a record, run a business, raise a question. Sentence-improvement options often swap one verb of a collocation for a near-synonym that does not collocate."
+            ],
+            [
+              "Commonly confused pairs",
+              "Its (possessive) vs it's (it is) — the apostrophe is the contraction. Loose (not tight) vs lose (misplace)."
+            ],
+            [
+              "Collocations",
+              "Alot is not a word; a lot is. Then (time) vs than (comparison)."
+            ]
+          ],
+          "keyModel": "Double the final consonant before -ing/-ed if the word ends CVC and the last syllable is stressed",
+          "workedExample": "Step 1: Decide whether the question is spelling, meaning or pairing. Spelling → apply the rule (ie/ei, doubling, silent e). Meaning → part of speech and definition. Pairing → recall the collocation set.",
+          "examTip": "Apostrophe confusables.",
+          "question": {
+            "question": "Choose the correctly spelt word.",
+            "answer": "Accommodate",
+            "distractors": [
+              "Accomodate",
+              "Acommodate",
+              "Accomoddate"
+            ],
+            "explanation": "Double c and double m: accommodate."
+          }
+        },
+        {
+          "id": "va-para-jumbles",
+          "title": "Para-Jumbles (Sentence Rearrangement)",
+          "overview": "Find one certain link and use it against the options. Most questions collapse after a single mandatory pair.",
+          "subtopics": [
+            [
+              "Finding the opening sentence",
+              "Find one certain link and use it against the options. Most questions collapse after a single mandatory pair. Look for the sentence that: introduces the topic with a full noun phrase (The Indian IT industry…), not a pronoun makes a general statement or gives a definition or setting does not begin with however, but, therefore, also, this, these, he, they, such Pronoun → antecedent: It was founded in 1968 must follow a sentence naming the company. Connector logic: However follows a contrasting idea; therefore follows a cause; for instance follows a claim; moreover follows a point it adds to."
+            ],
+            [
+              "Mandatory pairs via pronouns and connectors",
+              "Full name → short name: Dr. A. P. J. Abdul Kalam precedes Kalam."
+            ],
+            [
+              "Chronology and cause-effect ordering",
+              "General → specific: a device before the smartphone. Dates and sequence words (initially, later, eventually) fix order. Arguments go claim → evidence → conclusion; narratives go setting → event → outcome. Often a summary (Thus…, In short…), a consequence, or a forward-looking remark."
+            ],
+            [
+              "Article and noun-phrase clues",
+              "If two options share the same first four sentences and differ only in the last, check which sentence sounds like an ending. Decide the opener (or a mandatory pair). Strike out every option that contradicts it. For the survivors, test the next link."
+            ],
+            [
+              "Working with the options",
+              "Read the winning order once, quickly, for flow. A sentence starting with The can still be the opener if the refers to something universal (The sun…). Two sentences may both look like openers; the more general one wins. Do not spend more than 90 seconds; the options make the answer, not a full reconstruction."
+            ]
+          ],
+          "keyModel": "Pronoun follows its noun;   a → the;   general → specific;   full name → short name;   claim → example → conclusion",
+          "workedExample": "Step 1: Read all sentences once; mark pronouns, connectors and time words. Circle he/it/this/these/however/therefore/first/later. These are the links.",
+          "examTip": "Every para-jumble.",
+          "question": {
+            "question": "Arrange: (P) It employs over 300,000 people worldwide. (Q) Infosys was founded in 1981 by seven engineers. (R) Today it is one of India's best-known global brands.",
+            "answer": "QPR",
+            "distractors": [
+              "PQR",
+              "RQP",
+              "QRP"
+            ],
+            "explanation": "Q names the company (opener), P uses \"it\" (follows Q), R concludes with \"today\"."
+          }
+        },
+        {
+          "id": "va-sentence-completion-para-completion",
+          "title": "Sentence Completion & Paragraph Completion",
+          "overview": "The stem hands you two things: grammar (what structure must follow) and logic (which direction the thought goes). Read the stem, predict the shape of the ending, then compare options. Although the results were promising, … → expect a reservation (the sample was too small). Because the roads were flooded, … → expect a consequence (the match was postponed).",
+          "subtopics": [
+            [
+              "Sentence completion",
+              "The stem hands you two things: grammar (what structure must follow) and logic (which direction the thought goes). Read the stem, predict the shape of the ending, then compare options. Although the results were promising, … → expect a reservation (the sample was too small). Because the roads were flooded, … → expect a consequence (the match was postponed)."
+            ],
+            [
+              "Paragraph completion (missing sentence)",
+              "Not only did she win the debate, … → expect but she also… Unless we act now, … → expect a negative outcome. Eliminate options that (a) break grammar, (b) go the wrong logical direction, (c) shift the topic. Locate the blank: Start: needs a topic sentence that the rest elaborates. It should be general and introduce the key noun."
+            ],
+            [
+              "Scope and tone consistency",
+              "Middle: needs a bridge that refers back to the sentence before and sets up the one after. Look for a pronoun or connector that fits both sides. End: needs a conclusion, consequence or forward look. It should not introduce brand-new information."
+            ],
+            [
+              "Grammatical fit",
+              "Scope — same subject as the paragraph; no new characters or themes. Tone — a critical paragraph does not end with unearned praise. Strength — the claim should be as strong as the evidence given, no stronger. Grammar — pronouns must have antecedents; tense should match."
+            ],
+            [
+              "Elimination by extremity",
+              "The option that repeats a phrase from the paragraph is attractive but often merely restates; check whether it advances the paragraph. Extreme words (always, completely, never) rarely appear in the correct option. For end-blanks, an option that opens a new question (\"But what about…?\") is usually wrong unless the paragraph is clearly leading there."
+            ]
+          ],
+          "keyModel": "although / despite → reservation;   because / since → consequence;   unless → negative outcome;   not only … → but also …",
+          "workedExample": "Step 1: Read the stem or paragraph and mark the logical direction. Underline connectors and the main claim. Decide whether the blank continues, contrasts, causes or concludes.",
+          "examTip": "Both sentence and paragraph completion.",
+          "question": {
+            "question": "Complete: \"Although the product was priced higher than its rivals, ___.\"",
+            "answer": "it outsold them within a year",
+            "distractors": [
+              "it failed to attract buyers",
+              "it was cheaper to manufacture",
+              "the company reduced its price"
+            ],
+            "explanation": "\"Although\" sets up a contrast with the high price — an unexpectedly positive outcome."
+          }
+        },
+        {
+          "id": "va-reading-comprehension",
+          "title": "Reading Comprehension",
+          "overview": "Placement passages are 300-600 words with 4-6 questions. The efficient method: Skim the first sentence of every paragraph and the last sentence of the passage. You now know the topic, the stance, and where each sub-point lives. Read the questions. Note which are main-idea, which are detail, which are inference.",
+          "subtopics": [
+            [
+              "Reading strategy: skim, map, then answer",
+              "Placement passages are 300-600 words with 4-6 questions. The efficient method: Skim the first sentence of every paragraph and the last sentence of the passage. You now know the topic, the stance, and where each sub-point lives. Read the questions. Note which are main-idea, which are detail, which are inference."
+            ],
+            [
+              "Main idea and title questions",
+              "Return to the passage for each detail question; answer main-idea and tone questions from your map plus one quick full read if needed. Main idea / title — must cover the whole passage. Reject options that describe only one paragraph (too narrow) or the entire subject area (too broad). The title should reflect both topic and attitude. Detail — find the line; the right option is a paraphrase."
+            ],
+            [
+              "Detail and fact questions",
+              "Wrong options reuse the passage's words with a twist: a reversed cause, a changed quantity, an added \"only\" or \"always\". Inference — what must be true given the text. Correct inferences are small steps; if an option requires a leap or outside knowledge, drop it. Vocabulary in context — plug each option into the sentence. A common word may be used in an uncommon sense (sanction as approval vs penalty)."
+            ],
+            [
+              "Inference questions",
+              "Tone / attitude — look at the author's evaluative language: unfortunately, remarkably, merely, so-called signal attitude. Common answers: analytical, critical, sceptical, appreciative, neutral/objective, cautionary. Purpose / function — why a paragraph exists: to give an example, to counter an objection, to define a term, to transition. Answer in terms of the argument's needs. Cross out options with extreme words unless the passage is equally extreme."
+            ],
+            [
+              "Vocabulary in context and tone",
+              "Cross out options that are true but not in the passage. Cross out options that answer a different question (e.g. give a cause when an effect is asked). Budget about 1.5 minutes per question including reading. If a passage is dense, answer the detail questions (fast, locatable) before the inference ones."
+            ],
+            [
+              "Author's purpose and structure",
+              "\"According to the passage\" means stated; \"it can be inferred\" means implied. Do not mix them. The first option that \"sounds right\" is often the too-narrow one. Negative questions (Which of the following is NOT mentioned?) — verify three options are present, the fourth is the answer."
+            ]
+          ],
+          "keyModel": "Correct option = covers every paragraph, matches the author's stance, not just one example",
+          "workedExample": "Step 1: Skim for the passage map. First sentence of each paragraph + last sentence overall. Write a 3-word label per paragraph in the margin.",
+          "examTip": "Detail questions.",
+          "question": {
+            "question": "A passage gives three reasons remote work raises productivity and notes one drawback. The best statement of its main idea is:",
+            "answer": "Remote work largely boosts productivity despite a limitation.",
+            "distractors": [
+              "Remote work has one drawback.",
+              "Technology has changed offices.",
+              "Employees prefer working from home."
+            ],
+            "explanation": "It covers all the reasons and the caveat; the others are too narrow, too broad or unstated."
+          }
+        },
+        {
+          "id": "va-email-essay-writing",
+          "title": "Email Writing & Essay / Situational Writing",
+          "overview": "TCS NQT includes an email-writing task; Infosys, Wipro and AMCAT include a short essay. Both are usually machine-scored on structure, keyword use, grammar and length — which means a disciplined template scores well. Rules: Subject line if asked (Request for Leave – 12 to 14 March).",
+          "subtopics": [
+            [
+              "Email format for placement tests",
+              "TCS NQT includes an email-writing task; Infosys, Wipro and AMCAT include a short essay. Both are usually machine-scored on structure, keyword use, grammar and length — which means a disciplined template scores well."
+            ],
+            [
+              "Tone and register",
+              "Rules: Subject line if asked (Request for Leave – 12 to 14 March). First sentence states the purpose: I am writing to inform you that… / I would like to request… / Please accept my apologies for… One idea per paragraph, 2-3 sentences each. Polite verbs: would, could, kindly, please, appreciate. No contractions or slang in formal tests. Close with a clear action (Kindly confirm by Friday.). Use all mandatory keywords exactly as given, in the sequence provided."
+            ],
+            [
+              "Common email scenarios",
+              "Leave: I am writing to request leave from … to … on account of … Apology: Please accept my sincere apologies for the delay in … Follow-up: I am writing to follow up on my application for … submitted on … Problem report: I would like to bring to your attention an issue with … Thanks: Thank you for taking the time to interview me for the … role on …"
+            ],
+            [
+              "Essay structure (Infosys / Wipro / AMCAT WriteX style)",
+              "Introduction (2-3 lines): define the topic, state your stand. Body 1: first reason + example. Body 2: second reason + example (or the counter-view and why it is weaker). Conclusion (2-3 lines): restate the stand, suggest a way forward. Connectors to show coherence: firstly, secondly, moreover, however, for instance, as a result, in conclusion."
+            ],
+            [
+              "Grammar and mechanics under time pressure",
+              "Every sentence has a subject and a verb and ends with a full stop. Tense is consistent (present for general essays, past for narratives). Capital I; capitalised names and sentence starts. Keywords spelled exactly as in the prompt. Word count within range."
+            ],
+            [
+              "Automated scoring cues",
+              "Writing the whole email as one paragraph. Skipping the salutation or sign-off (automated checkers penalise this). Using Respected Sir with Yours faithfully mismatches — Dear Sir/Madam pairs with Yours faithfully; Dear Mr Sharma pairs with Yours sincerely; Regards works for both in most tests."
+            ]
+          ],
+          "keyModel": "Salutation → Purpose (1 line) → Details (2-3 lines) → Request/next step → Thanks → Sign-off + name",
+          "workedExample": "Step 1: Read the prompt twice; list the scenario, recipient, keywords and word limit. Decide the salutation and sign-off pair, and the purpose sentence, before typing anything.",
+          "examTip": "TCS-style email tasks with mandatory phrases.",
+          "question": {
+            "question": "Which is the most appropriate opening line for a formal email requesting leave?",
+            "answer": "I am writing to request leave on 21 and 22 March to attend a family function.",
+            "distractors": [
+              "Hey, I need a couple of days off next week.",
+              "Gimme leave on 21st and 22nd pls.",
+              "As you know I never take leave, so I want two days now."
+            ],
+            "explanation": "Formal, states the purpose in the first line, specific dates, no slang or contractions."
+          }
+        }
+      ]
+    }
+  ]
+}

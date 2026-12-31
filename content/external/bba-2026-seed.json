@@ -1,0 +1,1443 @@
+{
+  "provenance": {
+    "sourceRepo": "smanoj1813-collab/Vriddhi-engineering",
+    "sourceFile": "functions/src/data/bbaSeedData.ts",
+    "sourceCommit": "ce4cc1da17d19b0e87e026c51d1b802e4a5f2c2d",
+    "extractedOn": "2026-12-31",
+    "status": "candidate — curator-authored BBA study pack from the companion repo. Not an official university scheme; no course codes asserted. Faculty review required before a class uses it.",
+    "programme": "BBA",
+    "omitted": []
+  },
+  "semesters": [
+    {
+      "id": "bba-mpa",
+      "name": "Management Principles & Applications",
+      "semester": 1,
+      "order": 1,
+      "courseCode": null,
+      "description": "Evolution of management thought, Fayol principles, Taylor scientific management, planning, MBO, organizing structures, leadership, and control techniques.",
+      "modules": [
+        {
+          "id": "mpa-mod1-fayol-taylor",
+          "title": "Evolution of Management Thought: Fayol & Taylor",
+          "overview": "In the Karnataka State Higher Education Council (KSHEC) syllabus, Module 1 establishes the foundations of organizational theory. Henri Fayol analyzed management from the executive suite down (administrative management), whereas Frederick Winslow Taylor examined work from the factory shop floor up (scientific management).",
+          "subtopics": [
+            [
+              "Concept, Nature and Operational Scope of Management",
+              "In the Karnataka State Higher Education Council (KSHEC) syllabus, Module 1 establishes the foundations of organizational theory. Henri Fayol analyzed management from the executive suite down (administrative management), whereas Frederick Winslow Taylor examined work from the factory shop floor up (scientific management)."
+            ],
+            [
+              "Henri Fayol's 14 Administrative Principles",
+              "Discipline: Respect for organizational agreements, obedience, and professional conduct. Unity of Command: A subordinate must receive direct orders from one and only one superior to prevent role conflict. Unity of Direction: One leader and one coordinated plan for activities sharing the same objective. Subordination of Individual Interest to General Interest: Enterprise goals supersede personal employee agendas. Remuneration: Fair and equitable compensation yielding satisfaction to both staff and employer."
+            ],
+            [
+              "F.W. Taylor's Scientific Management (Time, Motion & Fatigue Studies)",
+              "Centralization vs. Decentralization: Striking an optimal balance between top-level authority and lower-level autonomy. Scalar Chain & The Gang Plank: The formal hierarchy of authority from top executive to operative level. Fayol's Gang Plank permits direct horizontal cross-communication between colleagues of equal rank during urgent operational emergencies without violating protocol, provided immediate superiors are informed. Order: \"A place for everything (everyone) and everything (everyone) in its place\" (Material and Social order)."
+            ],
+            [
+              "Hawthorne Studies & Elton Mayo Human Relations Approach",
+              "Equity: Justice and kindliness exhibited by managers toward all subordinates. Stability of Tenure: Avoiding excessive employee turnover through sensible retention policies. Initiative: Inspiring staff to conceptualize and execute plans with enthusiasm. Esprit de Corps: Cultivating harmony, team cohesion, and mutual trust across the organization. Science, Not Rule of Thumb: Scientific investigation replaces trial-and-error methods."
+            ],
+            [
+              "Contingency and Systems Approaches in Modern Indian Industry",
+              "Harmony, Not Discord: Mental revolution between workers and management. Cooperation, Not Individualism: Mutual accountability and shared responsibility. Development of Each Worker: Scientific selection, training, and placement according to individual capability. Techniques: Time study (stopwatch timing), Motion study (Therbligs), Fatigue study, and Differential Piece Rate System."
+            ]
+          ],
+          "keyModel": "Management Function = Planning + Organizing + Commanding (Directing) + Coordinating + Controlling",
+          "workedExample": "Step 1: Identify Principle Violations in Case Scenarios. If an employee receives contradictory directives from two different team leads, identify a violation of Unity of Command. If multiple marketing departments run divergent campaigns, cite Unity of Direction.",
+          "examTip": "Enables rapid listing of all 14 principles in 10-mark Karnataka university subjective questions.",
+          "question": {
+            "question": "Under Henri Fayol's administrative management principles, what does the 'Gang Plank' signify?",
+            "answer": "An authorized direct horizontal communication bridge between colleagues of equal rank in an emergency",
+            "distractors": [
+              "A disciplinary sanction leading to employee dismissal",
+              "The vertical reporting channel from General Manager to supervisor",
+              "The board of directors voting hierarchy"
+            ],
+            "explanation": "The Gang Plank is Fayol's exception to the strict scalar chain, enabling authorized horizontal communication between peers during operational emergencies while keeping superiors informed."
+          }
+        },
+        {
+          "id": "mpa-mod2-planning-mbo",
+          "title": "Planning Process, MBO & Decision Making Models",
+          "overview": "Planning is the fundamental management function that bridges where an organization is today and where it wants to be tomorrow. Under the KSHEC syllabus, students are examined on the step-by-step planning sequence, Peter Drucker's Management by Objectives (MBO), and rational decision-making models. Being Aware of Opportunities: Analyzing external industry trends and internal resource strengths.",
+          "subtopics": [
+            [
+              "Nature, Purpose and Hierarchy of Plans (Strategic, Tactical, Operational)",
+              "Planning is the fundamental management function that bridges where an organization is today and where it wants to be tomorrow. Under the KSHEC syllabus, students are examined on the step-by-step planning sequence, Peter Drucker's Management by Objectives (MBO), and rational decision-making models. Being Aware of Opportunities: Analyzing external industry trends and internal resource strengths."
+            ],
+            [
+              "Systematic Steps in the Planning Process",
+              "Establishing Objectives: Formulating clear, measurable targets for the entire enterprise and individual units. Developing Planning Premises: Establishing forecasting assumptions regarding inflation, market demand, and policy changes. Identifying Alternative Courses of Action: Brainstorming all feasible routes to attain targets."
+            ],
+            [
+              "Management by Objectives (MBO: Peter Drucker Framework & Process)",
+              "Evaluating Alternatives: Assessing each option against costs, risks, capital outlay, and university benchmark standards. Selecting the Best Alternative: Choosing the optimal strategic path. Formulating Derivative Plans: Creating supporting sub-plans (procurement, hiring, IT integration)."
+            ],
+            [
+              "Decision Making Under Certainty, Risk and Uncertainty",
+              "Budgeting & Implementation: Translating plans into numerical budgets and monitoring execution. MBO is a collaborative management system where superiors and subordinates jointly identify shared goals, define individual areas of responsibility in terms of measurable expected results, and use these measures as guides for operating the unit: Joint Goal Setting: Cascading corporate objectives into departmental and individual SMART goals. Action Planning: Subordinates formulate specific milestones."
+            ],
+            [
+              "Decision Tree Analysis and Group Decision-Making Techniques (Delphi, Brainstorming, NGT)",
+              "Periodic Progress Reviews: Regular check-ins to provide constructive feedback. Performance Evaluation: Year-end performance appraised against mutually agreed quantitative criteria."
+            ]
+          ],
+          "keyModel": "Valid Goal = Specific + Measurable + Achievable + Relevant + Time-Bound",
+          "workedExample": "Step 1: Structure the 8 Planning Steps Chronologically. Never mix up the order. Use a vertical flow-chart diagram to secure maximum marks in 10-marker theory questions.",
+          "examTip": "Very common 2-mark and MCQ trick in university exams.",
+          "question": {
+            "question": "In the systematic managerial planning sequence, which step immediately follows \"Developing Planning Premises\"?",
+            "answer": "Identifying alternative courses of action",
+            "distractors": [
+              "Selecting the best alternative",
+              "Formulating derivative budgets",
+              "Evaluating alternatives against costs and risks"
+            ],
+            "explanation": "Once planning premises (forecasting assumptions) are established, management identifies the various alternative courses of action before evaluating them."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-accounting",
+      "name": "Fundamentals of Business Accounting",
+      "semester": 1,
+      "order": 2,
+      "courseCode": null,
+      "description": "Accounting concepts, double-entry mechanics, trial balance, final accounts with adjustments, depreciation accounting (SLM/WDV), and consignment accounts.",
+      "modules": [
+        {
+          "id": "acc-mod1-concepts-rules",
+          "title": "Accounting Principles, Concepts & Double Entry System",
+          "overview": "Financial accounting represents the structured language of commercial enterprise. In Karnataka universities (BU/BCU/BNU/UOM), candidates must demonstrate mastery over the Accounting Equation, the Golden Rules of Accounting, and standard accounting conventions. Every commercial transaction alters at least two accounts such that this balance sheet equilibrium is perpetually preserved.",
+          "subtopics": [
+            [
+              "Meaning, Scope and Users of Accounting Information",
+              "Financial accounting represents the structured language of commercial enterprise. In Karnataka universities (BU/BCU/BNU/UOM), candidates must demonstrate mastery over the Accounting Equation, the Golden Rules of Accounting, and standard accounting conventions."
+            ],
+            [
+              "GAAP, Indian Accounting Standards (AS) vs. Ind AS Overview",
+              "Every commercial transaction alters at least two accounts such that this balance sheet equilibrium is perpetually preserved. Real Accounts (Tangible/Intangible Assets: Cash, Machinery, Land, Patents): Debit: What comes in Credit: What goes out Personal Accounts (Persons, Firms, Companies, Debtors, Creditors, Banks): Debit: The receiver Credit: The giver Nominal Accounts (Expenses, Losses, Incomes, Gains): Debit: All expenses and losses Credit: All incomes and gains Business Entity Concept: Business is treated as a separate legal entity distinct from its proprietor."
+            ],
+            [
+              "Double Entry Mechanics & Traditional Golden Rules of Accounting",
+              "Going Concern Concept: Financial statements assume the business will operate indefinitely. Accrual Concept: Revenue and expenses are recognized when earned or incurred, not when cash changes hands."
+            ],
+            [
+              "Modern Account Classification (DEALER: Assets, Liabilities, Capital, Expenses, Revenue)",
+              "Matching Principle: Period expenses must match against period revenues."
+            ],
+            [
+              "Key Conventions: Going Concern, Matching, Accrual & Conservatism (Prudence)",
+              "Prudence (Conservatism): Anticipate all foreseeable losses; never anticipate unrealized gains."
+            ]
+          ],
+          "keyModel": "Assets = Capital + Liabilities",
+          "workedExample": "Step 1: Identify Both Affected Accounts. Ascertain the two accounts involved in the transaction (e.g. Bank Account and Sales Account).",
+          "examTip": "Eliminates debit/credit mistakes during fast journal entries.",
+          "question": {
+            "question": "Under the modern DEALER classification of accounts, which accounts increase with a DEBIT entry?",
+            "answer": "Drawings, Expenses, and Assets",
+            "distractors": [
+              "Liabilities, Equity, and Revenue",
+              "Capital, Creditors, and Sales",
+              "Reserves, Debentures, and Operating Income"
+            ],
+            "explanation": "Under the DEALER mnemonic: D (Drawings), E (Expenses), and A (Assets) increase on the DEBIT side. L (Liabilities), E (Equity), and R (Revenue) increase on the CREDIT side."
+          }
+        },
+        {
+          "id": "acc-mod3-consignment",
+          "title": "Consignment Accounts: Valuation of Unsold Stock & Abnormal Loss",
+          "overview": "In a consignment transaction, the principal (Consignor) sends goods to an agent (Consignee) for sale on a commission basis. Ownership of goods remains with the consignor until sold to the final customer. Under Karnataka university examinations (BU/BCU/BNU/UOM), calculating the Value of Unsold Consignment Stock and handling Abnormal Loss in Transit is a standard 10-mark problem.",
+          "subtopics": [
+            [
+              "Consignment vs. Sale Differences (Ownership, Risk & Pro-Forma Invoice)",
+              "In a consignment transaction, the principal (Consignor) sends goods to an agent (Consignee) for sale on a commission basis. Ownership of goods remains with the consignor until sold to the final customer."
+            ],
+            [
+              "Ordinary, Del Credere, and Over-Riding Commission",
+              "Under Karnataka university examinations (BU/BCU/BNU/UOM), calculating the Value of Unsold Consignment Stock and handling Abnormal Loss in Transit is a standard 10-mark problem. Non-Recurring Expenses of Consignor: Freight, carriage inward, loading, transit insurance, railway freight."
+            ],
+            [
+              "Valuation of Unsold Consignment Stock (Cost + Proportionate Non-Recurring Expenses)",
+              "Non-Recurring Expenses of Consignee: Custom duty, dock dues, clearing charges, carriage from station to godown. (Note: Recurring expenses like godown rent, godown insurance, advertisement, and salesman salary are strictly excluded from stock valuation)."
+            ],
+            [
+              "Accounting for Normal Loss vs Abnormal Loss in Transit & Insurance Claims",
+              "Normal Loss (Inherent/Evaporation/Leakage): Inflates cost per unit; no separate accounting entry is made."
+            ],
+            [
+              "Consignment Account & Consignee Account Ledgers in Consignor Books",
+              "Abnormal Loss (Accident/Fire/Theft): Treated as an independent business loss credited to Consignment A/c and debited to Abnormal Loss A/c."
+            ]
+          ],
+          "keyModel": "Closing Stock Value = (Cost Price of Unsold Units) + (Consignor Expenses * Unsold / Total) + (Consignee Non-Recurring * Unsold / Good Units Received)",
+          "workedExample": "Step 1: Compute Abnormal Loss in Transit Before Stock Valuation. Abnormal loss takes only Consignor proportionate expenses because goods were lost before reaching the consignee.",
+          "examTip": "Deducted in 90% of consignment numerical mistakes.",
+          "question": {
+            "question": "When valuing unsold closing stock in Consignment Accounts, which of the following expenses of the Consignee should be STRICTLY EXCLUDED?",
+            "answer": "Godown rent and showroom advertising",
+            "distractors": [
+              "Customs duty paid at destination port",
+              "Clearing charges paid at railway station",
+              "Freight from port to godown"
+            ],
+            "explanation": "Only non-recurring (direct) expenses incurred to bring goods up to the godown are included. Recurring post-arrival expenses such as godown rent, storage insurance, and advertising are strictly excluded from stock valuation."
+          }
+        },
+        {
+          "id": "acc-mod4-depreciation-slm-wdv",
+          "title": "Depreciation Accounting: SLM vs. WDV Methods",
+          "overview": "Depreciation is the gradual and permanent reduction in the economic book value of a fixed asset arising from wear and tear, obsolescence, or effluxion of time. Under AS-10 (Property, Plant and Equipment) and university exams, students frequently solve 10-mark problems on asset ledger accounts under SLM and WDV.",
+          "subtopics": [
+            [
+              "Causes and Necessity of Providing Depreciation under AS-10",
+              "Depreciation is the gradual and permanent reduction in the economic book value of a fixed asset arising from wear and tear, obsolescence, or effluxion of time."
+            ],
+            [
+              "Straight Line Method (Fixed Installment Method) Computation & Ledger Accounts",
+              "Under AS-10 (Property, Plant and Equipment) and university exams, students frequently solve 10-mark problems on asset ledger accounts under SLM and WDV."
+            ],
+            [
+              "Written Down Value (Diminishing Balance) Method Computation & Ledger Accounts",
+              "Depreciation remains uniform every fiscal year: Depreciation is calculated on the reducing book value at the beginning of each period: Depreciation amount decreases year after year."
+            ],
+            [
+              "Accounting for Sale and Disposal of Depreciable Assets",
+              "Asset book value never reduces to absolute zero."
+            ],
+            [
+              "Change in Method of Depreciation (Prospective Treatment)",
+              "Accepted by the Indian Income Tax Act 1961 for tax computation."
+            ]
+          ],
+          "keyModel": "Depreciation (₹) = (Cost - Residual Value) / Useful Life",
+          "workedExample": "Step 1: Set Up the Machinery Account in Ledger Format. Debit Bank Account on date of purchase. Credit Depreciation Account on 31st March, balancing to By Balance c/d.",
+          "examTip": "Primary reason students lose marks in practical exam ledgers."
+        }
+      ]
+    },
+    {
+      "id": "bba-marketing",
+      "name": "Principles of Marketing",
+      "semester": 1,
+      "order": 3,
+      "courseCode": null,
+      "description": "Marketing concepts, STP framework (segmentation, targeting, positioning), product life cycle (PLC), pricing methods, and distribution/promotion channels.",
+      "modules": [
+        {
+          "id": "mkt-mod2-stp",
+          "title": "Market Segmentation, Targeting & Positioning (STP)",
+          "overview": "The STP framework is the cornerstone of modern strategic marketing. Instead of treating the marketplace as a homogeneous mass, businesses divide aggregate demand into distinct sub-groups of consumers sharing identifiable needs, characteristics, or buying behaviours.",
+          "subtopics": [
+            [
+              "Concept of Heterogeneous Markets & Need for Segmentation",
+              "The STP framework is the cornerstone of modern strategic marketing. Instead of treating the marketplace as a homogeneous mass, businesses divide aggregate demand into distinct sub-groups of consumers sharing identifiable needs, characteristics, or buying behaviours. In Karnataka, consider how the Karnataka Milk Federation (Nandini) segments consumers: everyday household milk buyers (demographic / volume), health-conscious fitness enthusiasts with Nandini Pro-Milk and curd (psychographic / lifestyle), and sweet consumers during festive seasons (behavioural / occasion-based)."
+            ],
+            [
+              "Bases for Consumer Market Segmentation (Geographic, Demographic, Psychographic, Behavioural)",
+              "Tier-2 Hubballi/Mysuru), urban vs. rural, climate. Demographic: Age, gender, income tier, occupation, education, family life cycle. Psychographic: Social class, lifestyle (aspirational vs. conservative), personality traits."
+            ],
+            [
+              "Target Market Strategies (Undifferentiated, Differentiated, Concentrated / Niche)",
+              "Behavioural: Occasions, benefit sought (quality, economy, convenience), user status, loyalty rate. Undifferentiated (Mass) Marketing: Single offer for the whole market (e.g. basic table salt). Differentiated (Segmented) Marketing: Different products for distinct segments (e.g."
+            ],
+            [
+              "Positioning Strategies, Perceptual Mapping & Unique Selling Proposition (USP)",
+              "Maruti Suzuki: Alto, Swift, Nexa Grand Vitara). Concentrated (Niche) Marketing: Substantial share of one or few narrow sub-markets (e.g. luxury wristwatches). Micromarketing: Local or individual customer customization."
+            ],
+            [
+              "Repositioning Case Studies in Karnataka (Nandini Milk, Fastrack, Tanishq)",
+              "Positioning is the act of designing the company's offering and brand image to occupy a distinct and valued place in the target customer's mind relative to competitors. Perceptual Mapping: Visual 2x2 diagram mapping customer perception of price vs. quality. USP (Unique Selling Proposition): The single compelling benefit no competitor matches."
+            ]
+          ],
+          "keyModel": "Customer Perceived Value = Total Customer Benefit - Total Customer Cost",
+          "workedExample": "Step 1: Identify the 4 Segmentation Criteria for the Given Case. Systematically tabulate Geographic, Demographic, Psychographic, and Behavioural traits of the target group.",
+          "examTip": "Avoids structure errors in 5-mark and 10-mark marketing theory questions.",
+          "question": {
+            "question": "Which of the following is considered a PSYCHOGRAPHIC basis of consumer market segmentation?",
+            "answer": "Lifestyle, social values, and personality traits",
+            "distractors": [
+              "Age and monthly family income",
+              "Metro city vs Tier-2 town residence",
+              "Usage rate and brand loyalty status"
+            ],
+            "explanation": "Psychographic segmentation divides buyers into different groups based on social class, lifestyle, or personality characteristics."
+          }
+        },
+        {
+          "id": "mkt-mod3-plc-pricing",
+          "title": "Product Life Cycle (PLC) & Pricing Strategies",
+          "overview": "The Product Life Cycle (PLC) describes the sales and profit trajectory of a product over time from initial commercialization to eventual obsolescence. University examinations test candidates on matching pricing, advertising, and distribution strategies to each phase. Introduction: Low sales, high promotional costs, negative or negligible profits, heavy informative advertising.",
+          "subtopics": [
+            [
+              "Concept of Product Levels (Core, Actual, Augmented)",
+              "The Product Life Cycle (PLC) describes the sales and profit trajectory of a product over time from initial commercialization to eventual obsolescence. University examinations test candidates on matching pricing, advertising, and distribution strategies to each phase."
+            ],
+            [
+              "Four Stages of Product Life Cycle (Introduction, Growth, Maturity, Decline)",
+              "Introduction: Low sales, high promotional costs, negative or negligible profits, heavy informative advertising. Growth: Rapid sales acceleration, entry of competitors, profit peak, expanding distribution channels."
+            ],
+            [
+              "Marketing Mix Strategies across each PLC Stage",
+              "Maturity: Peak sales volume, intense price competition, saturation, defensive advertising, brand extension. Decline: Falling sales, technological substitution, minimal promotion, product harvesting or discontinuation."
+            ],
+            [
+              "New Product Pricing: Price Skimming vs. Penetration Pricing",
+              "Price Skimming: Setting a high introductory price to recover R&D costs from early adopters before lowering prices (e.g. Apple iPhone launches)."
+            ],
+            [
+              "Cost-Plus, Value-Based, and Psychological Pricing Tactics",
+              "Market Penetration: Setting an aggressively low introductory price to rapidly capture dominant market share and build volume scale (e.g. Reliance Jio 4G launch in India)."
+            ]
+          ],
+          "keyModel": "Selling Price = Total Unit Cost / (1 - Desired Markup on Sales)",
+          "workedExample": "Step 1: Draw the Classic S-Curve Diagram for Sales and Profits. Label Introduction, Growth, Maturity, Decline on the X-axis and Sales/Profits on the Y-axis. Note that profit peaks during the Growth stage!",
+          "examTip": "Key distinction required in university pricing strategy questions.",
+          "question": {
+            "question": "When a company introduces an innovative product with a very high initial price to capture consumer surplus before lowering prices later, what pricing strategy is being used?",
+            "answer": "Price Skimming",
+            "distractors": [
+              "Market Penetration Pricing",
+              "Predatory Pricing",
+              "Psychological Pricing"
+            ],
+            "explanation": "Price Skimming involves setting high introductory prices for technological or innovative products to skim maximum revenues layer-by-layer from early adopters."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-ob",
+      "name": "Organizational Behaviour",
+      "semester": 2,
+      "order": 4,
+      "courseCode": null,
+      "description": "Individual behaviour, perception, Big Five personality, motivation models (Maslow, Herzberg, Vroom), team dynamics, conflict management, and organizational culture.",
+      "modules": [
+        {
+          "id": "ob-mod3-motivation-theories",
+          "title": "Motivation Models: Maslow, Herzberg Two-Factor & Vroom",
+          "overview": "Organizational Behaviour (KSHEC NEP BBA Semester 2) investigates what drives human productivity in enterprises. Motivation is the psychological force that determines the direction, intensity, and persistence of employee effort. Physiological Needs: Basic survival (adequate salary, canteen, basic work environment). Safety/Security Needs: Job tenure security, provident fund, medical insurance.",
+          "subtopics": [
+            [
+              "Concept of Motivation and the Motivation Cycle",
+              "Organizational Behaviour (KSHEC NEP BBA Semester 2) investigates what drives human productivity in enterprises. Motivation is the psychological force that determines the direction, intensity, and persistence of employee effort. Physiological Needs: Basic survival (adequate salary, canteen, basic work environment)."
+            ],
+            [
+              "Maslow's Hierarchy of Needs (Physiological to Self-Actualization)",
+              "Safety/Security Needs: Job tenure security, provident fund, medical insurance. Social / Belongingness Needs: Team camaraderie, supportive peer relationships. Esteem Needs: Job titles, recognition, awards, promotion."
+            ],
+            [
+              "Herzberg's Two-Factor (Motivation-Hygiene) Theory",
+              "Self-Actualization Needs: Creative challenge, achieving full personal potential. Core Premise: A substantially satisfied need ceases to motivate; higher-level needs emerge sequentially. Herzberg proposed that job satisfaction and job dissatisfaction are not opposite ends of the same continuum: Hygiene Factors (Extrinsic): Working conditions, salary, company policies, supervision, interpersonal relations."
+            ],
+            [
+              "McGregor's Theory X and Theory Y Assumptions",
+              "If absent, they cause dissatisfaction; if present, they produce neutral feelings (no dissatisfaction), not high motivation. Motivator Factors (Intrinsic): Achievement, recognition, challenging work, responsibility, advancement."
+            ],
+            [
+              "Vroom's Expectancy Theory (Expectancy x Instrumentality x Valence)",
+              "These directly cause genuine motivation and superior performance. If any single component is zero, total motivational drive collapses to zero!"
+            ]
+          ],
+          "keyModel": "Motivational Force = Expectancy (E -> P) * Instrumentality (P -> R) * Valence (Value of Reward)",
+          "workedExample": "Step 1: Differentiate Content vs. Process Theories of Motivation. Categorize Maslow, Herzberg, and McClelland as Content theories (WHAT motivates); categorize Vroom, Adam Equity, and Locke Goal-setting as Process theories (HOW motivation occurs).",
+          "examTip": "Universal trap in multiple-choice and 2-mark university questions.",
+          "question": {
+            "question": "According to Frederick Herzberg's Two-Factor Motivation-Hygiene theory, which of the following is a HYGIENE factor rather than an intrinsic motivator?",
+            "answer": "Salary and company policies",
+            "distractors": [
+              "Challenging work responsibility",
+              "Recognition for achievement",
+              "Opportunities for career advancement"
+            ],
+            "explanation": "Salary, company policies, supervision, and working conditions are Hygiene factors. Their presence prevents dissatisfaction but does not intrinsically motivate peak effort."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-math",
+      "name": "Business Mathematics & Quantitative Techniques",
+      "semester": 2,
+      "order": 5,
+      "courseCode": null,
+      "description": "Commercial arithmetic, interest compounding, annuities, matrices and determinants, differential calculus optimization, and linear programming (LPP).",
+      "modules": [
+        {
+          "id": "math-mod1-matrices-cramer",
+          "title": "Matrices, Determinants & Cramer's Rule",
+          "overview": "Matrix algebra is essential in commercial analytics for solving multi-variable cost, production, and pricing systems simultaneously. In Semester 2 BBA under KSHEC, solving a 3-variable simultaneous equation system using Cramer's Rule is an almost guaranteed 10-mark examination problem.",
+          "subtopics": [
+            [
+              "Matrix Types (Row, Column, Square, Identity, Transpose)",
+              "Matrix algebra is essential in commercial analytics for solving multi-variable cost, production, and pricing systems simultaneously."
+            ],
+            [
+              "Matrix Addition, Subtraction & Scalar/Matrix Multiplication",
+              "In Semester 2 BBA under KSHEC, solving a 3-variable simultaneous equation system using Cramer's Rule is an almost guaranteed 10-mark examination problem."
+            ],
+            [
+              "Determinant of 2x2 and 3x3 Matrices & Properties",
+              "Consider the system: Calculate the Coefficient Determinant (\\Delta): (Note: The system has a unique solution if and only if \\Delta \\neq 0)."
+            ],
+            [
+              "Adjoint and Inverse of a Square Matrix ($A^{-1} = \\text{adj}(A) / |A|$)",
+              "Calculate Column-Substituted Determinants (\\Deltax, \\Deltay, \\Deltaz): Replace column 1 with constant vector (d1, d2, d3)^T for \\Deltax, column 2 for \\Deltay, and column 3 for \\Deltaz."
+            ],
+            [
+              "Solving Linear Equations using Cramer's Rule and Matrix Inversion Method",
+              "Compute Unknowns:"
+            ]
+          ],
+          "keyModel": "x = Det(Ax) / Det(A), y = Det(Ay) / Det(A), z = Det(Az) / Det(A)",
+          "workedExample": "Step 1: Always Write Equations in Standard Form. Ensure variables appear in the identical order (ax + by + cz = d) on the left and constants on the right.",
+          "examTip": "High-frequency exam verification trick.",
+          "question": {
+            "question": "Under Cramer's Rule for solving linear equations, what condition indicates that the system DOES NOT have a unique solution?",
+            "answer": "The determinant of the coefficient matrix Det(A) equals 0",
+            "distractors": [
+              "The determinant Det(Ax) is negative",
+              "The number of equations equals 3",
+              "All constant terms are positive"
+            ],
+            "explanation": "If Det(A) = 0, division by zero occurs (x = Det(Ax) / 0), meaning Cramer's rule cannot yield a unique solution (the system has either infinite solutions or no solution)."
+          }
+        },
+        {
+          "id": "math-mod5-lpp",
+          "title": "Linear Programming Problems (LPP): Graphical Optimization",
+          "overview": "Linear Programming is an operations research optimization tool used to allocate limited resources (labor hours, machine capacity, raw materials) to achieve an objective (maximizing profit or minimizing cost).",
+          "subtopics": [
+            [
+              "Formulation of Linear Programming Problems (Objective Function & Constraints)",
+              "Linear Programming is an operations research optimization tool used to allocate limited resources (labor hours, machine capacity, raw materials) to achieve an objective (maximizing profit or minimizing cost)."
+            ],
+            [
+              "Feasible Region Identification using Boundary Intercept Lines",
+              "Formulate the LPP: Objective: Maximize Z = c1 x1 + c2 x2 Subject to: a{11} x1 + a{12} x2 \\le b1, x1, x2 \\ge 0 Convert Inequalities to Equalities: Plot intercept points (0, b1/a{12}) and (b1/a{11}, 0) on graph axes."
+            ],
+            [
+              "Corner Point (Extreme Point) Method for Optimal Solution",
+              "Determine the Feasible Region: Test origin (0, 0) to establish the feasible side of each boundary line."
+            ],
+            [
+              "Special Cases: Unbounded Solutions, Infeasibility & Multiple Optima",
+              "Identify Corner Points: Calculate coordinates (x1, x2) of all vertices of the bounded convex polygon."
+            ],
+            [
+              "Managerial Applications in Product Mix and Transport Cost Minimization",
+              "Evaluate Objective Function (Z): Substitute each corner point into Z to find the optimal maximum or minimum value."
+            ]
+          ],
+          "keyModel": "Maximize / Minimize Z = c1*x1 + c2*x2 subject to Ax <= b and x1, x2 >= 0",
+          "workedExample": "Step 1: Set Up an Intercepts Table for Each Constraint Line. When x=0 find y; when y=0 find x. Connect both points with a straight line.",
+          "examTip": "Deducted in 100% of LPP formulation questions if omitted.",
+          "question": {
+            "question": "In Graphical Linear Programming (LPP), what geometric property ensures that the optimal value of the objective function occurs at a vertex?",
+            "answer": "The objective function and constraints are both linear and form a convex polygon",
+            "distractors": [
+              "The feasible region is always a non-convex curved area",
+              "Variables can take negative coordinates in Quadrant IV",
+              "The number of constraints must equal the number of decision variables"
+            ],
+            "explanation": "Because both the objective function and linear inequalities form a convex polygonal feasible set, the Fundamental Theorem of Linear Programming guarantees that the maximum or minimum always occurs at an extreme corner point."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-economics",
+      "name": "Managerial Economics",
+      "semester": 2,
+      "order": 6,
+      "courseCode": null,
+      "description": "Demand analysis, elasticity of demand, production functions, returns to scale, short/long-run cost curves, market structures, and managerial pricing.",
+      "modules": [
+        {
+          "id": "eco-mod1-elasticity-demand",
+          "title": "Elasticity of Demand & Revenue Implications",
+          "overview": "Managerial economics bridges economic theory and business decision-making. Price Elasticity of Demand (Ep) measures the responsiveness of quantity demanded to a percentage change in the product's price. Ep = 0 (Perfectely Inelastic): Vertical demand curve (life-saving medicines). Ep < 1 (Inelastic): Quantity changes proportionally less than price (electricity, petrol).",
+          "subtopics": [
+            [
+              "Law of Demand and Demand Schedules",
+              "Managerial economics bridges economic theory and business decision-making. Price Elasticity of Demand (Ep) measures the responsiveness of quantity demanded to a percentage change in the product's price."
+            ],
+            [
+              "Price Elasticity of Demand (Degrees: Perfectly Inelastic to Perfectly Elastic)",
+              "Ep = 0 (Perfectely Inelastic): Vertical demand curve (life-saving medicines). Ep < 1 (Inelastic): Quantity changes proportionally less than price (electricity, petrol)."
+            ],
+            [
+              "Income Elasticity of Demand (Normal, Inferior & Giffen Goods)",
+              "Ep = 1 (Unitary Elastic): Percentage change in quantity exactly equals percentage change in price. Ep 1 (Elastic): Quantity changes proportionally more than price (consumer electronics, restaurant meals)."
+            ],
+            [
+              "Cross Elasticity of Demand (Substitutes vs. Complementary Goods)",
+              "Ep = \\infty (Perfectely Elastic): Horizontal demand curve under pure competition. When demand is Elastic (Ep 1): Lowering price increases Total Revenue; raising price decreases TR."
+            ],
+            [
+              "Relationship between Price Elasticity, Marginal Revenue (MR), and Total Revenue (TR)",
+              "When demand is Inelastic (Ep < 1): Raising price increases Total Revenue; lowering price decreases TR. When demand is Unitary (Ep = 1): Total Revenue is maximized; price changes do not alter TR."
+            ]
+          ],
+          "keyModel": "Marginal Revenue (MR) = Price * (1 - 1 / Ep)",
+          "workedExample": "Step 1: Compute Percentage Changes Using Base Values. Apply (% change in Q) / (% change in P). Disregard the negative sign when stating magnitude of price elasticity.",
+          "examTip": "Quick identification in exam MCQs and 2-mark definitions.",
+          "question": {
+            "question": "If the Price Elasticity of Demand for a brand is 2.5 (Elastic), what managerial action will INCREASE Total Sales Revenue?",
+            "answer": "Decreasing the selling price",
+            "distractors": [
+              "Increasing the selling price",
+              "Keeping price unchanged while reducing production",
+              "Increasing fixed costs"
+            ],
+            "explanation": "When demand is price elastic (Ep 1), a price reduction leads to a proportionally larger increase in quantity demanded, thereby increasing Total Revenue."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-cost-accounting",
+      "name": "Cost Accounting",
+      "semester": 3,
+      "order": 7,
+      "courseCode": null,
+      "description": "Cost sheets, material cost control (EOQ, stock levels, pricing issues), labour cost and incentive schemes (Halsey, Rowan), overhead allocation (MHR), and cost reconciliation.",
+      "modules": [
+        {
+          "id": "cost-mod1-cost-sheet",
+          "title": "Cost Sheet Preparation & Classification of Costs",
+          "overview": "A Cost Sheet is a statement prepared at regular intervals that presents the detailed breakdown of the total cost of production and shows prime cost, factory cost, cost of goods produced, total cost of sales, and resulting profit. Raw Materials Consumed: Prime Cost: Works / Factory Cost: Cost of Production (COP): Cost of Goods Sold (COGS): Total Cost of Sales: Profit:",
+          "subtopics": [
+            [
+              "Costing, Cost Accounting & Cost Accountancy Scope",
+              "A Cost Sheet is a statement prepared at regular intervals that presents the detailed breakdown of the total cost of production and shows prime cost, factory cost, cost of goods produced, total cost of sales, and resulting profit."
+            ],
+            [
+              "Elements of Cost: Direct Material, Direct Labour, Direct Expenses, Overheads",
+              "Raw Materials Consumed: Prime Cost: Works / Factory Cost: Cost of Production (COP): Cost of Goods Sold (COGS): Total Cost of Sales: Profit:"
+            ],
+            [
+              "Classification of Costs (Fixed, Variable, Semi-Variable, Sunk, Opportunity)",
+              "A Cost Sheet is a statement prepared at regular intervals that presents the detailed breakdown of the total cost of production and shows prime cost, factory cost, cost of goods produced, total cost of sales, and resulting profit. Raw Materials Consumed: Prime Cost: Works / Factory Cost: Cost of Production (COP): Cost of Goods Sold (COGS): Total Cost of Sales: Profit:"
+            ],
+            [
+              "Structure and Preparation of a Manufacturing Cost Sheet",
+              "A Cost Sheet is a statement prepared at regular intervals that presents the detailed breakdown of the total cost of production and shows prime cost, factory cost, cost of goods produced, total cost of sales, and resulting profit. Raw Materials Consumed: Prime Cost: Works / Factory Cost: Cost of Production (COP): Cost of Goods Sold (COGS): Total Cost of Sales: Profit:"
+            ],
+            [
+              "Tender and Quotation Price Estimation",
+              "A Cost Sheet is a statement prepared at regular intervals that presents the detailed breakdown of the total cost of production and shows prime cost, factory cost, cost of goods produced, total cost of sales, and resulting profit. Raw Materials Consumed: Prime Cost: Works / Factory Cost: Cost of Production (COP): Cost of Goods Sold (COGS): Total Cost of Sales: Profit:"
+            ]
+          ],
+          "keyModel": "Prime Cost = Direct Materials Consumed + Direct Labour + Direct Expenses",
+          "workedExample": "Step 1: Calculate Direct Materials Consumed First. Opening Stock RM + Purchases + Carriage Inward - Closing Stock RM.",
+          "examTip": "Guarantees 100% correct cost sheet calculations in university exams.",
+          "question": {
+            "question": "Which of the following items must be STRICTLY EXCLUDED when preparing a manufacturing Cost Sheet?",
+            "answer": "Income Tax and Proposed Dividend",
+            "distractors": [
+              "Direct factory electricity expenses",
+              "Carriage inward on raw materials",
+              "Primary packing material expenses"
+            ],
+            "explanation": "Income Tax, dividends, debenture interest, and capital donations are purely financial charges and appropriation of profits; they are never included in cost sheets."
+          }
+        },
+        {
+          "id": "cost-mod2-eoq-stock-levels",
+          "title": "Material Cost Control: EOQ & Stock Levels",
+          "overview": "Materials constitute 50% to 70% of total manufacturing costs in Indian industry. Effective material inventory control prevents capital over-investment while safeguarding continuous production flow.",
+          "subtopics": [
+            [
+              "Stores Ledger vs. Bin Card Differences",
+              "Materials constitute 50% to 70% of total manufacturing costs in Indian industry. Effective material inventory control prevents capital over-investment while safeguarding continuous production flow."
+            ],
+            [
+              "Economic Order Quantity (EOQ) Formula & Graphical Model",
+              "The order size that minimizes total inventory costs (Carrying Costs + Ordering Costs): Where: A = Annual Consumption / Demand in units O = Cost of placing one order C = Carrying cost per unit per annum (often given as percentage of unit purchase price)"
+            ],
+            [
+              "Stock Levels: Re-order Level (ROL), Minimum Level, Maximum Level, Danger Level",
+              "Re-Order Level (ROL): Minimum Stock Level: Maximum Stock Level: Average Stock Level:"
+            ],
+            [
+              "Material Issue Pricing: FIFO, LIFO, Weighted Average Price Methods",
+              "Materials constitute 50% to 70% of total manufacturing costs in Indian industry. Effective material inventory control prevents capital over-investment while safeguarding continuous production flow. The order size that minimizes total inventory costs (Carrying Costs + Ordering Costs): Where: A = Annual Consumption / Demand in units O = Cost of placing one order C = Carrying cost per unit per annum (often given as percentage of unit purchase price) Re-Order Level (ROL): Minimum Stock Level: Maximum Stock Level: Average Stock Level:"
+            ],
+            [
+              "Accounting for Normal and Abnormal Material Wastage",
+              "Materials constitute 50% to 70% of total manufacturing costs in Indian industry. Effective material inventory control prevents capital over-investment while safeguarding continuous production flow. The order size that minimizes total inventory costs (Carrying Costs + Ordering Costs): Where: A = Annual Consumption / Demand in units O = Cost of placing one order C = Carrying cost per unit per annum (often given as percentage of unit purchase price) Re-Order Level (ROL): Minimum Stock Level: Maximum Stock Level: Average Stock Level:"
+            ]
+          ],
+          "keyModel": "EOQ = sqrt((2 * A * O) / C)",
+          "workedExample": "Step 1: Compute ROL Before Any Other Stock Level. Both Minimum and Maximum Stock Levels depend on ROL. Always calculate ROL first.",
+          "examTip": "Appears in 90% of university quantitative inventory questions.",
+          "question": {
+            "question": "If annual consumption is 8,000 units, ordering cost is ₹100 per order, and carrying cost is ₹4 per unit/year, what is the Economic Order Quantity (EOQ)?",
+            "answer": "632 units",
+            "distractors": [
+              "400 units",
+              "800 units",
+              "1,200 units"
+            ],
+            "explanation": "EOQ = sqrt((2 8,000 100) / 4) = sqrt(1,600,000 / 4) = sqrt(400,000) = 632.45 ≈ 632 units."
+          }
+        },
+        {
+          "id": "cost-mod4-mhr-overheads",
+          "title": "Overhead Allocation & Machine Hour Rate (MHR)",
+          "overview": "In mechanized industrial settings (e.g. Peenya and Bommasandra industrial zones in Bengaluru), production overheads are predominantly absorbed on the basis of Machine Hour Rate (MHR)—the cost of running a machine for one operating hour. Under Karnataka State Higher Education Council (KSHEC) NEP Sem-3 examinations, calculating Machine Hour Rate is a recurring 10-mark practical problem.",
+          "subtopics": [
+            [
+              "Overhead Classification: Production, Administration, Selling & Distribution",
+              "In mechanized industrial settings (e.g. Peenya and Bommasandra industrial zones in Bengaluru), production overheads are predominantly absorbed on the basis of Machine Hour Rate (MHR)—the cost of running a machine for one operating hour."
+            ],
+            [
+              "Primary and Secondary Overhead Distribution (Repeated Distribution & Simultaneous Equations)",
+              "Under Karnataka State Higher Education Council (KSHEC) NEP Sem-3 examinations, calculating Machine Hour Rate is a recurring 10-mark practical problem. Standing (Fixed) Charges: Rent & Rates (allocated on floor area occupied by machine)."
+            ],
+            [
+              "Concept of Machine Hour Rate (MHR): Comprehensive vs Simple Rate",
+              "Heating and Lighting (allocated on light points or floor area). Insurance of machine and supervision salaries."
+            ],
+            [
+              "Standing (Fixed) Charges vs Machine (Variable) Expenses",
+              "Lubricating oil, consumable stores, and attendant wages."
+            ],
+            [
+              "Treatment of Setting-Up Time, Power, Depreciation and Repairs",
+              "Machine (Variable) Expenses: Depreciation Per Hour: Repairs & Maintenance Per Hour: Power Charges Per Hour:"
+            ]
+          ],
+          "keyModel": "MHR = (Total Standing Charges / Effective Hours) + Depreciation/Hr + Repairs/Hr + Power/Hr",
+          "workedExample": "Step 1: Calculate Effective Machine Operating Hours First. Total Annual Hours minus Unproductive Idle Time and Routine Maintenance Time.",
+          "examTip": "Tested in 95% of 10-mark university numericals.",
+          "question": {
+            "question": "In calculating Machine Hour Rate (MHR), how should unproductive setting-up time be treated when determining effective machine hours?",
+            "answer": "Deducted from gross machine hours to arrive at net productive machine hours",
+            "distractors": [
+              "Added to total operating hours",
+              "Ignored and treated as a direct administrative cost",
+              "Multiplied by power charges per unit"
+            ],
+            "explanation": "Unproductive setting-up time represents idle hours and must be deducted from gross machine hours so that overheads are absorbed over actual productive running time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-statistics",
+      "name": "Business Statistics",
+      "semester": 3,
+      "order": 8,
+      "courseCode": null,
+      "description": "Measures of central tendency, dispersion, standard deviation, Karl Pearson correlation, Spearman rank, regression equations, and time series trend projection.",
+      "modules": [
+        {
+          "id": "stat-mod2-dispersion",
+          "title": "Measures of Dispersion: Standard Deviation & Coefficient of Variation (CV)",
+          "overview": "While central tendency (mean, median) indicates the central location of data, dispersion measures the extent of scatter or variation around the average. In university exams, Coefficient of Variation (CV) is used to compare the stability and consistency of two business entities (e.g. comparing share price stability or sales consistency).",
+          "subtopics": [
+            [
+              "Absolute vs. Relative Measures of Dispersion",
+              "While central tendency (mean, median) indicates the central location of data, dispersion measures the extent of scatter or variation around the average. In university exams, Coefficient of Variation (CV) is used to compare the stability and consistency of two business entities (e.g. comparing share price stability or sales consistency)."
+            ],
+            [
+              "Standard Deviation ($\\sigma$) for Discrete & Continuous Series",
+              "For grouped frequency distributions:"
+            ],
+            [
+              "Variance ($\\sigma^2$) and Mathematical Properties",
+              "Managerial Decision Rule: The series with the LOWER CV is more consistent, uniform, and stable. The series with the HIGHER CV is more variable, erratic, or risky."
+            ],
+            [
+              "Coefficient of Variation (CV) for Consistency & Stability Comparisons",
+              "While central tendency (mean, median) indicates the central location of data, dispersion measures the extent of scatter or variation around the average. In university exams, Coefficient of Variation (CV) is used to compare the stability and consistency of two business entities (e.g. comparing share price stability or sales consistency). For grouped frequency distributions: Managerial Decision Rule: The series with the LOWER CV is more consistent, uniform, and stable. The series with the HIGHER CV is more variable, erratic, or risky."
+            ],
+            [
+              "Combined Standard Deviation of Two Groups",
+              "While central tendency (mean, median) indicates the central location of data, dispersion measures the extent of scatter or variation around the average. In university exams, Coefficient of Variation (CV) is used to compare the stability and consistency of two business entities (e.g. comparing share price stability or sales consistency). For grouped frequency distributions: Managerial Decision Rule: The series with the LOWER CV is more consistent, uniform, and stable. The series with the HIGHER CV is more variable, erratic, or risky."
+            ]
+          ],
+          "keyModel": "CV (%) = (Standard Deviation / Mean) * 100",
+          "workedExample": "Step 1: Compute Mean and SD for Both Series Separately. Construct calculation tables for Series A and Series B, calculate CV for each, and state the concluding interpretation.",
+          "examTip": "High-frequency exam mistake in comparative analysis.",
+          "question": {
+            "question": "When comparing two industrial firms, which statistical metric demonstrates greater stability and consistency in worker daily output?",
+            "answer": "Lower Coefficient of Variation (CV)",
+            "distractors": [
+              "Higher Standard Deviation",
+              "Higher Mean output",
+              "Higher Range of output"
+            ],
+            "explanation": "The Coefficient of Variation (CV = (SD / Mean) 100) measures relative dispersion. A lower CV indicates greater stability, consistency, and uniformity."
+          }
+        },
+        {
+          "id": "stat-mod3-correlation-regression",
+          "title": "Correlation & Linear Regression Equations",
+          "overview": "Business Statistics in Karnataka BBA evaluates quantitative associations between commercial variables (e.g. Advertising Expenditure vs. Sales Revenue). Ranges strictly between -1 \\le r \\le +1. +1: Perfect positive linear correlation; -1: Perfect negative correlation; 0: No linear relationship.",
+          "subtopics": [
+            [
+              "Types of Correlation (Positive, Negative, Linear, Non-Linear)",
+              "Business Statistics in Karnataka BBA evaluates quantitative associations between commercial variables (e.g."
+            ],
+            [
+              "Karl Pearson Coefficient of Correlation ($r$) Computation",
+              "Advertising Expenditure vs."
+            ],
+            [
+              "Spearman Rank Correlation (With & Without Ties)",
+              "Sales Revenue)."
+            ],
+            [
+              "Regression Equations ($Y$ on $X$ and $X$ on $Y$)",
+              "Ranges strictly between -1 \\le r \\le +1. +1: Perfect positive linear correlation; -1: Perfect negative correlation; 0: No linear relationship."
+            ],
+            [
+              "Properties of Regression Coefficients ($b_{yx} \\times b_{xy} = r^2$)",
+              "Regression Line of Y on X: Where b{yx} = r \\frac{\\sigmay}{\\sigmax} Regression Line of X on Y: Where b{xy} = r \\frac{\\sigmax}{\\sigmay} Key Property: (Both regression coefficients and r must always share the identical algebraic sign!)"
+            ]
+          ],
+          "keyModel": "r = sqrt(byx * bxy)",
+          "workedExample": "Step 1: Set Up 5 Summary Columns in Tabular Format. Columns: X, Y, X^2, Y^2, XY. Sum each column before substituting into Karl Pearson formula.",
+          "examTip": "Common exam trap in 2-mark viva and MCQ questions.",
+          "question": {
+            "question": "If the two linear regression coefficients are byx = -0.8 and bxy = -0.45, what is Karl Pearson correlation coefficient r?",
+            "answer": "-0.60",
+            "distractors": [
+              "+0.60",
+              "+0.36",
+              "-0.36"
+            ],
+            "explanation": "r = -sqrt((-0.8) (-0.45)) = -sqrt(0.36) = -0.60. Both regression coefficients and the correlation coefficient must always carry the same algebraic sign."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-fin-markets",
+      "name": "Financial Markets & Services",
+      "semester": 3,
+      "order": 9,
+      "courseCode": null,
+      "description": "Indian financial system, RBI monetary tools, money market instruments (T-Bills, CPs, CDs), primary market IPOs, secondary stock exchange trading, mutual funds, and venture capital.",
+      "modules": [
+        {
+          "id": "fm-mod2-money-market",
+          "title": "Money Market Instruments: T-Bills, CPs & CDs",
+          "overview": "The Money Market deals in short-term debt instruments having a maturity period of up to one year. Regulated by the Reserve Bank of India (RBI), it enables corporations and financial institutions to manage liquidity deficits and surpluses efficiently. Treasury Bills (T-Bills): Issued by the RBI on behalf of the Central Government to fund short-term fiscal deficits.",
+          "subtopics": [
+            [
+              "Structure and Functions of the Indian Money Market",
+              "The Money Market deals in short-term debt instruments having a maturity period of up to one year. Regulated by the Reserve Bank of India (RBI), it enables corporations and financial institutions to manage liquidity deficits and surpluses efficiently. Treasury Bills (T-Bills): Issued by the RBI on behalf of the Central Government to fund short-term fiscal deficits."
+            ],
+            [
+              "Treasury Bills (91-day, 182-day, 364-day T-Bills issued by RBI)",
+              "Zero-coupon securities issued at a discount and redeemed at par (face value). Standard maturities: 91 days, 182 days, and 364 days."
+            ],
+            [
+              "Commercial Papers (CP) Eligibility, Tenor & Corporate Working Capital",
+              "Minimum denomination: ₹25,000 and multiples thereof. Commercial Paper (CP): Unsecured promissory note issued by highly-rated corporations (credit rating A2 or higher)."
+            ],
+            [
+              "Certificates of Deposit (CD) Issued by Commercial Banks",
+              "Maturity: Minimum 7 days to maximum 1 year. Denomination: ₹5 lakhs and multiples thereof."
+            ],
+            [
+              "Call & Notice Money Market and Repo / Reverse Repo Operations",
+              "Certificates of Deposit (CD): Negotiable money market receipt issued by commercial banks against term deposits. Maturity for banks: 7 days to 1 year; for financial institutions: 1 to 3 years."
+            ]
+          ],
+          "keyModel": "Yield (%) = ((Face Value - Issue Price) / Issue Price) * (365 / Tenor) * 100",
+          "workedExample": "Step 1: Compare Instruments Across 4 Dimensions. Tabulate Issuer, Minimum Denomination, Maturity Tenor, and Regulatory Guidelines for full marks.",
+          "examTip": "Enables instant accuracy in viva and 2-mark definitions.",
+          "question": {
+            "question": "What is the minimum maturity period for Commercial Paper (CP) issued in the Indian Money Market?",
+            "answer": "7 days",
+            "distractors": [
+              "1 day",
+              "14 days",
+              "30 days"
+            ],
+            "explanation": "Under RBI guidelines, Commercial Papers can be issued for maturities ranging from a minimum of 7 days up to a maximum of 1 year."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-business-law",
+      "name": "Business Law & Commercial Regulations",
+      "semester": 4,
+      "order": 10,
+      "courseCode": null,
+      "description": "Indian Contract Act 1872 essentials, consideration, free consent, breach remedies, indemnity & guarantee, bailment & pledge, Sale of Goods Act, and Consumer Protection Act 2019.",
+      "modules": [
+        {
+          "id": "law-mod1-contract-essentials",
+          "title": "Indian Contract Act 1872: Essentials of a Valid Contract",
+          "overview": "Section 2(h) of the Indian Contract Act 1872 defines a contract as: All contracts are agreements, but all agreements are not contracts (e.g. social or domestic agreements lack intention to create legal relations, as held in Balfour v. Balfour). Proper Offer and Acceptance: Definite offer matched by unconditional acceptance. Intention to Create Legal Relations: Commercial presumption of legal obligation.",
+          "subtopics": [
+            [
+              "Definition of Agreement vs. Contract (Section 2(h))",
+              "Section 2(h) of the Indian Contract Act 1872 defines a contract as: All contracts are agreements, but all agreements are not contracts (e.g. social or domestic agreements lack intention to create legal relations, as held in Balfour v. Balfour). Proper Offer and Acceptance: Definite offer matched by unconditional acceptance."
+            ],
+            [
+              "Essentials of a Valid Contract under Section 10",
+              "Intention to Create Legal Relations: Commercial presumption of legal obligation. Lawful Consideration: Price paid for the promise (Quid Pro Quo), whether in cash, goods, or forbearance."
+            ],
+            [
+              "Offer & Acceptance Rules and Revocation Timelines",
+              "Capacity of Parties: Competent age of majority (18+), sound mind, not disqualified by law. An agreement with a minor is void ab initio (Mohori Bibee v."
+            ],
+            [
+              "Consideration (\"Quid Pro Quo\") & Exceptions to \"No Consideration, No Contract\"",
+              "Dharmodas Ghose). Free Consent (Section 14): Consent must not be induced by Coercion (Sec 15), Undue Influence (Sec 16), Fraud (Sec 17), Misrepresentation (Sec 18), or Bilateral Mistake of Fact (Sec 20)."
+            ],
+            [
+              "Flaws in Free Consent: Coercion, Undue Influence, Fraud, Misrepresentation, Mistake",
+              "Lawful Object & Consideration: Not prohibited by law, immoral, or opposed to public policy. Certainty and Possibility of Performance: Terms must be clear, not vague or impossible."
+            ]
+          ],
+          "keyModel": "Valid Contract = Offer + Acceptance + Lawful Consideration + Free Consent + Competence + Legal Object",
+          "workedExample": "Step 1: Cite the Relevant Section and Landmark Case Precedent. Start legal answers with: \"Under Section X of the Indian Contract Act 1872, as affirmed in [Case Name]...\"",
+          "examTip": "Universal legal case study question in every Karnataka university exam.",
+          "question": {
+            "question": "In Indian contract law, what is the legal effect of an agreement entered into with a minor (under Mohori Bibee v. Dharmodas Ghose)?",
+            "answer": "Void ab initio (completely void from the beginning)",
+            "distractors": [
+              "Voidable at the option of the minor",
+              "Enforceable if ratified upon attaining majority",
+              "Valid if consideration is paid in cash"
+            ],
+            "explanation": "Under the landmark Privy Council ruling in Mohori Bibee v. Dharmodas Ghose (1903), a minor has no legal capacity to contract and any such agreement is void ab initio."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-fin-mgmt",
+      "name": "Corporate Financial Management",
+      "semester": 4,
+      "order": 11,
+      "courseCode": null,
+      "description": "Time value of money, specific & weighted average cost of capital (WACC), capital budgeting (NPV, IRR, PI), capital structure theories, leverage analysis, and working capital cycles.",
+      "modules": [
+        {
+          "id": "fin-mod2-wacc-cost-of-capital",
+          "title": "Cost of Capital & WACC Computation",
+          "overview": "Cost of capital is the minimum required rate of return that a firm must earn on its investments to maintain its market valuation. It serves as the discount hurdle rate in capital budgeting decisions. Cost of Debt (Kd) After Tax: Where I = Annual interest, NP = Net proceeds, t = Corporate tax rate. Cost of Preference Capital (Kp): Where Dp = Annual preference dividend.",
+          "subtopics": [
+            [
+              "Significance of Cost of Capital as Project Hurdle Rate",
+              "Cost of capital is the minimum required rate of return that a firm must earn on its investments to maintain its market valuation. It serves as the discount hurdle rate in capital budgeting decisions."
+            ],
+            [
+              "Cost of Debt (Kd) - Irredeemable and Redeemable with Tax Shield",
+              "Cost of Debt (Kd) After Tax: Where I = Annual interest, NP = Net proceeds, t = Corporate tax rate."
+            ],
+            [
+              "Cost of Preference Shares (Kp) and Cost of Equity (Ke) via Dividend & CAPM Models",
+              "Cost of Preference Capital (Kp): Where Dp = Annual preference dividend."
+            ],
+            [
+              "Cost of Retained Earnings (Kr)",
+              "Cost of Equity (Ke) — Dividend Growth Model: Where D1 = Expected dividend next year, P0 = Current market price, g = Constant growth rate."
+            ],
+            [
+              "Weighted Average Cost of Capital (WACC) using Book Value vs. Market Value Weights",
+              "Weighted Average Cost of Capital (WACC / Ko):"
+            ]
+          ],
+          "keyModel": "WACC = (Wd * Kd) + (Wp * Kp) + (We * Ke) + (Wr * Kr)",
+          "workedExample": "Step 1: Compute Specific Component Costs (Kd, Kp, Ke). Calculate each component percentage cost after tax.",
+          "examTip": "High-frequency exam mistake in finance numericals.",
+          "question": {
+            "question": "Why is the specific cost of debt (Kd) multiplied by (1 - t) when calculating WACC?",
+            "answer": "Because debt interest is tax-deductible, creating an interest tax shield",
+            "distractors": [
+              "Because debt is riskier than equity capital",
+              "Because the Reserve Bank of India mandates it",
+              "Because debenture holders receive fixed dividends"
+            ],
+            "explanation": "Under corporate income tax laws, interest paid on debt capital is a tax-deductible expense. The effective net cost to the firm is Kd (1 - tax rate)."
+          }
+        },
+        {
+          "id": "fin-mod3-capital-budgeting",
+          "title": "Capital Budgeting: Net Present Value (NPV), Payback & Profitability Index (PI)",
+          "overview": "Capital Budgeting involves planning and evaluating long-term capital investments whose returns extend beyond one fiscal year. In KSHEC NEP BBA Semester 4 examinations, calculating project feasibility using NPV, IRR, and Payback Period is a recurring 10-mark problem. Net Present Value (NPV): Decision Rule: Accept if NPV 0; Reject if NPV < 0. If mutually exclusive, choose highest positive NPV.",
+          "subtopics": [
+            [
+              "Nature and Significance of Capital Budgeting Evaluation",
+              "Capital Budgeting involves planning and evaluating long-term capital investments whose returns extend beyond one fiscal year. In KSHEC NEP BBA Semester 4 examinations, calculating project feasibility using NPV, IRR, and Payback Period is a recurring 10-mark problem."
+            ],
+            [
+              "Discounted Cash Flow (DCF) vs Non-Discounted Methods",
+              "Net Present Value (NPV): Decision Rule: Accept if NPV 0; Reject if NPV < 0."
+            ],
+            [
+              "Payback Period (PBP) and Accounting Rate of Return (ARR)",
+              "If mutually exclusive, choose highest positive NPV."
+            ],
+            [
+              "Net Present Value (NPV) Decision Rule and Discounting Mechanics",
+              "Profitability Index (PI / Benefit-Cost Ratio): Decision Rule: Accept if PI 1.0."
+            ],
+            [
+              "Internal Rate of Return (IRR) & Profitability Index (PI / Benefit-Cost Ratio)",
+              "Payback Period (PBP): Time required for cumulative cash inflows to equal the initial capital outlay:"
+            ]
+          ],
+          "keyModel": "NPV = (PV of Inflows) - (Initial Outlay)",
+          "workedExample": "Step 1: Convert Net Profit to CFAT First. Add back non-cash depreciation to Net Profit after Tax: CFAT = NPAT + Dep.",
+          "examTip": "Most frequent deduction trap in 10-mark university numericals.",
+          "question": {
+            "question": "A capital investment proposal costs ₹3,00,000 and has a Present Value of future cash inflows of ₹3,75,000. What is its Profitability Index (PI)?",
+            "answer": "1.25",
+            "distractors": [
+              "0.80",
+              "1.75",
+              "0.75"
+            ],
+            "explanation": "Profitability Index (PI) = Present Value of Inflows / Initial Outlay = ₹3,75,000 / ₹3,00,000 = 1.25. Since PI 1.0, the investment is financially acceptable."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-hrm",
+      "name": "Human Resource Management",
+      "semester": 4,
+      "order": 12,
+      "courseCode": null,
+      "description": "Strategic HRM, human resource planning, job analysis (JD/JS), recruitment & selection pipelines, training evaluation (Kirkpatrick), 360-degree appraisal, and industrial disputes resolution.",
+      "modules": [
+        {
+          "id": "hrm-mod2-job-analysis",
+          "title": "Job Analysis: Job Description (JD) & Job Specification (JS)",
+          "overview": "Job Analysis is the systematic procedure of collecting, analyzing, and recording comprehensive information about the operations, responsibilities, and required human qualifications of a specific job role. Job Description (JD — Role Centric): A written statement of what the job holder actually does, how it is done, and under what conditions.",
+          "subtopics": [
+            [
+              "Concept, Process and Purpose of Job Analysis",
+              "Job Analysis is the systematic procedure of collecting, analyzing, and recording comprehensive information about the operations, responsibilities, and required human qualifications of a specific job role."
+            ],
+            [
+              "Job Description (JD: Duties, Tasks, Responsibilities & Working Conditions)",
+              "Job Description (JD — Role Centric): A written statement of what the job holder actually does, how it is done, and under what conditions."
+            ],
+            [
+              "Job Specification (JS: Human Qualifications, Skills, Experience & Traits)",
+              "Includes: Job title, department, duties, responsibilities, reporting relationships, machine equipment used, working hazards."
+            ],
+            [
+              "Job Design Approaches: Job Enlargement, Job Enrichment, Job Rotation",
+              "Job Specification (JS — Person Centric): A statement of the minimum acceptable human qualities and credentials required to perform the job successfully."
+            ],
+            [
+              "Methods of Collecting Job Analysis Data (Observation, Interview, PAQ)",
+              "Includes: Educational degrees, technical certifications, prior years of experience, cognitive abilities, emotional temperament."
+            ]
+          ],
+          "keyModel": "Job Analysis = Job Description (Role Focus) + Job Specification (Person Focus)",
+          "workedExample": "Step 1: Draft a Comparative Two-Column Table. Compare Meaning, Focus, Contents, and Purpose side by side for maximum university credit.",
+          "examTip": "Differentiates the two components in 5-mark university answers.",
+          "question": {
+            "question": "Which document derived from Job Analysis details the educational degrees, technical certifications, and prior work experience required of an applicant?",
+            "answer": "Job Specification (JS)",
+            "distractors": [
+              "Job Description (JD)",
+              "Job Evaluation Matrix",
+              "Key Performance Indicator (KPI)"
+            ],
+            "explanation": "Job Specification (JS) defines the human qualities, qualifications, skills, and experience necessary for an individual to perform the role."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-mgmt-accounting",
+      "name": "Management Accounting",
+      "semester": 5,
+      "order": 13,
+      "courseCode": null,
+      "description": "Financial statement ratio analysis, cash flow statement (AS-3 direct/indirect), marginal costing, break-even point decision models, and cash/flexible budgeting.",
+      "modules": [
+        {
+          "id": "mgmtacc-mod3-marginal-costing",
+          "title": "Marginal Costing: P/V Ratio, BEP & Margin of Safety",
+          "overview": "Marginal Costing is a managerial technique that distinguishes between fixed costs and variable costs. Fixed costs are treated as period costs charged against contribution, making it indispensable for short-term pricing, volume planning, and make-or-buy decisions. Marginal Cost Equation: Profit-Volume Ratio (P/V Ratio): Break-Even Point (BEP): Margin of Safety (MOS):",
+          "subtopics": [
+            [
+              "Concept of Marginal Cost and Marginal Cost Equation ($S - V = F + P$)",
+              "Marginal Costing is a managerial technique that distinguishes between fixed costs and variable costs. Fixed costs are treated as period costs charged against contribution, making it indispensable for short-term pricing, volume planning, and make-or-buy decisions."
+            ],
+            [
+              "Profit-Volume (P/V) Ratio Computation and Significance",
+              "Marginal Cost Equation: Profit-Volume Ratio (P/V Ratio): Break-Even Point (BEP): Margin of Safety (MOS):"
+            ],
+            [
+              "Break-Even Point (BEP in Units and Value)",
+              "Marginal Costing is a managerial technique that distinguishes between fixed costs and variable costs. Fixed costs are treated as period costs charged against contribution, making it indispensable for short-term pricing, volume planning, and make-or-buy decisions. Marginal Cost Equation: Profit-Volume Ratio (P/V Ratio): Break-Even Point (BEP): Margin of Safety (MOS):"
+            ],
+            [
+              "Margin of Safety (MOS in Units and Value)",
+              "Marginal Costing is a managerial technique that distinguishes between fixed costs and variable costs. Fixed costs are treated as period costs charged against contribution, making it indispensable for short-term pricing, volume planning, and make-or-buy decisions. Marginal Cost Equation: Profit-Volume Ratio (P/V Ratio): Break-Even Point (BEP): Margin of Safety (MOS):"
+            ],
+            [
+              "Managerial Decision Scenarios: Make or Buy, Product Mix Optimization",
+              "Marginal Costing is a managerial technique that distinguishes between fixed costs and variable costs. Fixed costs are treated as period costs charged against contribution, making it indispensable for short-term pricing, volume planning, and make-or-buy decisions. Marginal Cost Equation: Profit-Volume Ratio (P/V Ratio): Break-Even Point (BEP): Margin of Safety (MOS):"
+            ]
+          ],
+          "keyModel": "P/V Ratio = (Change in Profit / Change in Sales) * 100",
+          "workedExample": "Step 1: Compute P/V Ratio as the First Calculation. P/V Ratio unlocks BEP, Required Sales for Desired Profit, and MOS in seconds.",
+          "examTip": "Enables 10-second solutions in university exams.",
+          "question": {
+            "question": "If a company has Actual Sales of ₹5,00,000 and Break-Even Sales of ₹3,50,000, what is its Margin of Safety (MOS)?",
+            "answer": "₹1,50,000",
+            "distractors": [
+              "₹8,50,000",
+              "30%",
+              "₹3,50,000"
+            ],
+            "explanation": "Margin of Safety = Actual Sales - Break-Even Sales = ₹5,00,000 - ₹3,50,000 = ₹1,50,000."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-income-tax-1",
+      "name": "Income Tax - I (Direct Taxation)",
+      "semester": 5,
+      "order": 14,
+      "courseCode": null,
+      "description": "Income Tax Act 1961 fundamentals, residential status & tax incidence, exempted incomes (Sec 10), income from salaries (HRA, perquisites, deductions u/s 16), and income from house property.",
+      "modules": [
+        {
+          "id": "tax1-mod2-residential-status",
+          "title": "Residential Status & Scope of Total Income (Section 6)",
+          "overview": "Under the Indian Income Tax Act 1961, tax incidence depends upon the residential status of an assessee during the relevant Previous Year, regardless of their nationality or citizenship.",
+          "subtopics": [
+            [
+              "Assessment Year (AY) vs. Previous Year (PY) Definitions",
+              "Under the Indian Income Tax Act 1961, tax incidence depends upon the residential status of an assessee during the relevant Previous Year, regardless of their nationality or citizenship."
+            ],
+            [
+              "Basic Conditions for Determining Resident Status (Sec 6(1))",
+              "An individual is a Resident in India if they satisfy ANY ONE of the following basic conditions: Condition A: Stay in India for 182 days or more during the relevant Previous Year, OR Condition B: Stay in India for 60 days or more in the relevant Previous Year AND 365 days or more during the 4 preceding Previous Years."
+            ],
+            [
+              "Additional Conditions for Resident & Ordinarily Resident (ROR vs. RNOR)",
+              "(Note: The 60-day threshold is expanded to 182 days for Indian citizens leaving India for employment abroad)."
+            ],
+            [
+              "Residential Status of Hindu Undivided Family (HUF) and Companies",
+              "A resident individual is Resident & Ordinarily Resident (ROR) if they satisfy BOTH: Resident in India in at least 2 out of 10 preceding Previous Years, AND Present in India for at least 730 days in the 7 preceding Previous Years."
+            ],
+            [
+              "Incidence of Tax: Global vs. Indian Income Scope Matrix",
+              "If either condition fails, the assessee is Resident but Not Ordinarily Resident (RNOR)."
+            ]
+          ],
+          "keyModel": "ROR Status = Basic Condition (182 days or 60+365) AND Both Additional (2 of 10 yrs + 730 days in 7 yrs)",
+          "workedExample": "Step 1: Test Basic Condition A (182 Days) First. If stay >= 182 days, immediately conclude Resident, then proceed to test the two additional conditions.",
+          "examTip": "Avoids conceptual confusion in direct tax viva questions.",
+          "question": {
+            "question": "Under Section 6(1) of the Indian Income Tax Act 1961, an individual is treated as a Resident in India if their physical stay during the relevant Previous Year is at least:",
+            "answer": "182 days",
+            "distractors": [
+              "60 days",
+              "90 days",
+              "365 days"
+            ],
+            "explanation": "The primary basic condition under Section 6(1)(a) requires physical presence in India for a minimum of 182 days in the relevant financial previous year."
+          }
+        },
+        {
+          "id": "tax1-mod3-salary-hra",
+          "title": "Income from Salaries: HRA Exemption (Sec 10(13A)) & Standard Deduction",
+          "overview": "Under Section 10(13A) of the Income Tax Act 1961 read with Rule 2A, House Rent Allowance (HRA) granted to an employee to meet rent expenditure for residential accommodation is exempt up to a statutory ceiling limit. The amount of HRA exempt from income tax is the LEAST of the following three amounts: Actual HRA received from employer during the financial year.",
+          "subtopics": [
+            [
+              "Definition of Salary and Employer-Employee Relationship",
+              "Under Section 10(13A) of the Income Tax Act 1961 read with Rule 2A, House Rent Allowance (HRA) granted to an employee to meet rent expenditure for residential accommodation is exempt up to a statutory ceiling limit. The amount of HRA exempt from income tax is the LEAST of the following three amounts: Actual HRA received from employer during the financial year."
+            ],
+            [
+              "House Rent Allowance (HRA) Exemption Formula under Section 10(13A) & Rule 2A",
+              "Rent paid minus 10% of Salary for the relevant accommodation period: Statutory Location Percentage: 50% of Salary if accommodation is situated in the 4 Metro Cities: Mumbai, Kolkata, Delhi, Chennai. 40% of Salary in any other city (including Bengaluru, Mysuru, Mangaluru, Hubballi)."
+            ],
+            [
+              "Salary Definition for HRA (Basic Salary + DA forming part + Fixed % Turnover Commission)",
+              "Standard Deduction (Sec 16(ia)): Flat ₹50,000 (or actual salary, whichever is less)."
+            ],
+            [
+              "Standard Deduction under Section 16(ia) & Professional Tax u/s 16(iii)",
+              "Entertainment Allowance (Sec 16(ii)): Available to government employees only."
+            ],
+            [
+              "Computation of Net Taxable Income from Salaries (Old vs New Regime)",
+              "Professional Tax (Sec 16(iii)): Actual amount paid under Karnataka Tax on Professions Act (max ₹2,400/yr)."
+            ]
+          ],
+          "keyModel": "Exempt HRA = Min(Actual HRA, Rent Paid - 10% Salary, 40% or 50% Salary)",
+          "workedExample": "Step 1: Check DA Terms Before Calculating Salary for HRA. Only add DA if the question explicitly states \"forming part of salary for retirement benefits\" or \"considered for PF\".",
+          "examTip": "Tested in every single Karnataka university direct tax paper.",
+          "question": {
+            "question": "For an employee employed and residing in Bengaluru, what statutory percentage of salary applies when computing HRA exemption under Section 10(13A)?",
+            "answer": "40% of Salary",
+            "distractors": [
+              "50% of Salary",
+              "30% of Salary",
+              "60% of Salary"
+            ],
+            "explanation": "Under Income Tax Rule 2A, the 50% limit applies exclusively to the four designated metro cities: Mumbai, Delhi, Kolkata, and Chennai. For all other cities in India, including Bengaluru, the statutory ceiling is 40% of Salary."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-operations-mgmt",
+      "name": "Production & Operations Management",
+      "semester": 5,
+      "order": 15,
+      "courseCode": null,
+      "description": "Production systems, facility location & plant layout types, line balancing, inventory control (EOQ, ABC, VED, JIT), Total Quality Management (TQM), Six Sigma, and work study.",
+      "modules": [
+        {
+          "id": "ops-mod2-plant-layout",
+          "title": "Plant Layout Types & Line Balancing",
+          "overview": "Plant layout involves configuring departments, workstations, machines, and material handling pathways within a facility to maximize operational throughput while minimizing total handling costs. Product (Line) Layout: Machines arranged in sequential order of manufacturing operations. Ideal for standardized mass production (e.g. automotive assembly lines at Toyota Kirloskar Bidadi).",
+          "subtopics": [
+            [
+              "Factors Influencing Facility / Plant Location Selection",
+              "Plant layout involves configuring departments, workstations, machines, and material handling pathways within a facility to maximize operational throughput while minimizing total handling costs. Product (Line) Layout: Machines arranged in sequential order of manufacturing operations."
+            ],
+            [
+              "Product (Line) Layout Characteristics, Pros & Cons",
+              "Ideal for standardized mass production (e.g. automotive assembly lines at Toyota Kirloskar Bidadi). Process (Functional) Layout: Similar machines and specialist operations grouped into dedicated departments (e.g. lathe section, drilling section)."
+            ],
+            [
+              "Process (Functional) Layout Characteristics, Pros & Cons",
+              "Ideal for high-variety, low-volume job production."
+            ],
+            [
+              "Fixed Position Layout & Cellular (Group Technology) Layout",
+              "Fixed Position Layout: The product remains stationary while workers, tools, and heavy machinery travel to the site (e.g. aircraft building at HAL Bengaluru, ship building)."
+            ],
+            [
+              "Line Balancing: Cycle Time, Theoretical Minimum Workstations & Efficiency",
+              "Cellular Layout: Workstations organized into self-sufficient U-shaped manufacturing cells based on group technology."
+            ]
+          ],
+          "keyModel": "Efficiency (%) = (Sum of Task Times / (Number of Workstations * Cycle Time)) * 100",
+          "workedExample": "Step 1: Calculate Cycle Time from Operating Time and Output Demand. Cycle Time = Available Operating Time per day / Desired Output Units per day.",
+          "examTip": "Quick calculation in operations quantitative numericals.",
+          "question": {
+            "question": "In a manufacturing facility, which plant layout is most optimal when producing a single standardized product in very large mass volumes?",
+            "answer": "Product Layout (Line Layout)",
+            "distractors": [
+              "Process Layout (Functional Layout)",
+              "Fixed Position Layout",
+              "Hybrid Job-Shop Layout"
+            ],
+            "explanation": "A Product (Line) Layout arranges machines in sequential production flow, which is ideal for high-volume, standardized continuous production."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-strategic-mgmt",
+      "name": "Strategic Management & Business Policy",
+      "semester": 6,
+      "order": 16,
+      "courseCode": null,
+      "description": "Strategic management process, strategic intent, external PESTLE & Porter five forces, internal value chain, generic strategies, portfolio BCG/GE matrices, and McKinsey 7S framework.",
+      "modules": [
+        {
+          "id": "strat-mod2-pestle-porter",
+          "title": "Environmental Appraisal: PESTLE & Porter's 5 Forces",
+          "overview": "Module 2 in the 6th Semester Karnataka BBA syllabus tests analytical skills in macro-environmental forecasting and industry structural attractiveness. Political: Stability of government, industrial incentives in Karnataka (Industrial Policy 2020-25). Economic: Inflation rates, interest rates, disposable income, GDP growth. Socio-Cultural: Demographics, changing urban lifestyles in Bengaluru, work-from-home trends.",
+          "subtopics": [
+            [
+              "Macro-Environment Appraisal using PESTLE Framework",
+              "Module 2 in the 6th Semester Karnataka BBA syllabus tests analytical skills in macro-environmental forecasting and industry structural attractiveness. Political: Stability of government, industrial incentives in Karnataka (Industrial Policy 2020-25). Economic: Inflation rates, interest rates, disposable income, GDP growth."
+            ],
+            [
+              "Porter's 5 Forces Model of Industry Attractiveness",
+              "Socio-Cultural: Demographics, changing urban lifestyles in Bengaluru, work-from-home trends. Technological: AI automation, e-commerce penetration, UPI digital payments. Legal: Labor laws, Karnataka Shops & Commercial Establishments Act, Companies Act 2013 compliance."
+            ],
+            [
+              "Strategic Group Mapping & Competitor Profiling",
+              "Environmental: ESG mandates, carbon emission reductions, circular packaging norms. Threat of New Entrants: Determined by entry barriers (economies of scale, capital requirements, switching costs, government licenses)."
+            ],
+            [
+              "Internal Resource Appraisal: VRIO Framework & Porter's Value Chain",
+              "Bargaining Power of Buyers: High when buyer volume is large and switching costs are negligible. Bargaining Power of Suppliers: High when supplier concentration is high and inputs have few substitutes."
+            ],
+            [
+              "SWOT and TOWS Matrix Formulation for Corporate Strategy",
+              "Threat of Substitute Products: Products from outside the industry satisfying the identical consumer need. Rivalry Among Existing Competitors: Driven by exit barriers, competitor parity, and industry growth rates."
+            ]
+          ],
+          "keyModel": "Strategic Position = Low Cost Advantage OR Differentiated Value Proposition",
+          "workedExample": "Step 1: Evaluate Each of the 5 Forces as Low, Moderate, or High. Provide two empirical justifications for each force before concluding overall industry profitability.",
+          "examTip": "Essential for scoring full marks in strategy case study questions.",
+          "question": {
+            "question": "In Michael Porter's Five Forces framework, which of the following is considered an external SUBSTITUTE rather than a direct competitor?",
+            "answer": "Namma Metro substituting an app-based auto rickshaw ride",
+            "distractors": [
+              "Pepsi substituting Coca-Cola",
+              "Indigo Airlines substituting Air India on the Bengaluru-Delhi route",
+              "Infosys competing with Wipro for an IT services contract"
+            ],
+            "explanation": "Substitutes originate from an entirely different industry but satisfy the same consumer need (Metro rail transportation substituting road automotive transit)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-gst",
+      "name": "Goods and Services Tax (GST) & Customs Duty",
+      "semester": 6,
+      "order": 17,
+      "courseCode": null,
+      "description": "101st Constitutional Amendment, dual GST model (CGST, SGST, IGST), concept of supply, reverse charge (RCM), input tax credit (ITC) conditions, e-way bills, returns, and customs valuation.",
+      "modules": [
+        {
+          "id": "gst-mod1-framework-supply",
+          "title": "Dual GST Model & Concept of Supply (Section 7)",
+          "overview": "Introduced on 1st July 2017 via the 101st Constitutional Amendment, the Goods and Services Tax subsumed multiple cascading central and state indirect levies (Excise, VAT, Service Tax, Octroi) into a unified destination-based consumption tax. Intra-State Supply (Within Karnataka): (Apportioned equally: e.g. 18% GST = 9% CGST + 9% SGST).",
+          "subtopics": [
+            [
+              "101st Constitutional Amendment Act 2016 & Article 246A",
+              "Introduced on 1st July 2017 via the 101st Constitutional Amendment, the Goods and Services Tax subsumed multiple cascading central and state indirect levies (Excise, VAT, Service Tax, Octroi) into a unified destination-based consumption tax. Intra-State Supply (Within Karnataka): (Apportioned equally: e.g."
+            ],
+            [
+              "Structure of Dual GST: CGST, SGST/UTGST, and IGST",
+              "18% GST = 9% CGST + 9% SGST). Inter-State Supply (Between Karnataka and another State/UT): (Collected by the Centre and apportioned to the destination consumer state)."
+            ],
+            [
+              "Taxable Event: Meaning and Scope of Supply under Section 7",
+              "Under GST, the taxable event is Supply, replacing manufacture, sale, or provision of service: All forms of supply of goods or services (sale, transfer, barter, exchange, license, rental, lease). Made or agreed to be made for a consideration by a person."
+            ],
+            [
+              "Composite Supply vs. Mixed Supply Distinctions (Sec 8)",
+              "In the course or furtherance of business."
+            ],
+            [
+              "Reverse Charge Mechanism (RCM) under Section 9(3) and 9(4)",
+              "Schedule I exceptions: Specified transactions without consideration (e.g. supplies between related persons or distinct persons in course of business)."
+            ]
+          ],
+          "keyModel": "Composite Supply = Taxed at Principal Supply Rate | Mixed Supply = Taxed at Highest Applicable Rate",
+          "workedExample": "Step 1: Determine Intra-State vs. Inter-State. Compare Location of Supplier against Place of Supply. If same state -> CGST+SGST; if different states -> IGST.",
+          "examTip": "Fundamental concept tested in all university GST examinations.",
+          "question": {
+            "question": "When a transaction is an INTRA-STATE supply of goods within the State of Karnataka, how is the GST levy collected?",
+            "answer": "Divided equally between CGST and SGST",
+            "distractors": [
+              "Only 100% IGST is collected by the Central Government",
+              "Only SGST is collected by the Karnataka Commercial Taxes Department",
+              "UTGST applies exclusively"
+            ],
+            "explanation": "For intra-state supplies, the dual GST framework mandates that tax is levied concurrently as CGST and SGST, divided equally (e.g. 18% GST = 9% CGST + 9% SGST)."
+          }
+        },
+        {
+          "id": "gst-mod3-itc",
+          "title": "Input Tax Credit (ITC) Mechanics & Blocked Credits (Sec 17(5))",
+          "overview": "Input Tax Credit (ITC) is the backbone of the Goods and Services Tax (GST) system. It prevents the cascading effect (\"tax on tax\") by allowing a registered taxpayer to set off the GST paid on purchases (Input Tax) against the GST collected on sales (Output Tax). A registered person can claim ITC only if ALL FOUR conditions are satisfied: Possession of a valid Tax Invoice or debit note issued by the supplier.",
+          "subtopics": [
+            [
+              "Concept and Purpose of Input Tax Credit (ITC) in Eliminating Cascading Tax",
+              "Input Tax Credit (ITC) is the backbone of the Goods and Services Tax (GST) system. It prevents the cascading effect (\"tax on tax\") by allowing a registered taxpayer to set off the GST paid on purchases (Input Tax) against the GST collected on sales (Output Tax). A registered person can claim ITC only if ALL FOUR conditions are satisfied: Possession of a valid Tax Invoice or debit note issued by the supplier."
+            ],
+            [
+              "Four Mandatory Conditions for Claiming ITC under Section 16(2)",
+              "Actual Receipt of goods or services. Tax charged on the supply has been actually paid to the Government by the supplier (in cash or through ITC). Return under Section 39 (GSTR-3B) has been duly furnished."
+            ],
+            [
+              "Blocked / Ineligible Credits under Section 17(5) (Motor Vehicles, Food, Club Membership)",
+              "Even if used in business, ITC is strictly denied on: Motor Vehicles for passenger transport having seating capacity \\le 13 persons (unless used for driving school or onward supply). Food, beverages, outdoor catering, beauty treatment, and health services. Membership of a club, health, and fitness centre."
+            ],
+            [
+              "Sequential Order of ITC Utilization (IGST, CGST, SGST Matching Rules)",
+              "Goods lost, stolen, destroyed, written off, or disposed of as gifts/free samples. Works contract services for construction of immovable property on own account. IGST Credit must be exhausted completely first against Output IGST, and the remainder against Output CGST and SGST in any proportion."
+            ],
+            [
+              "Computation of Net GST Payable to Government in Cash Ledger",
+              "CGST Credit can be set off only against Output CGST and Output IGST (NEVER against SGST). SGST Credit can be set off only against Output SGST and Output IGST (NEVER against CGST)."
+            ]
+          ],
+          "keyModel": "Net GST Payable = Output GST Liability - Eligible Input Tax Credit (ITC)",
+          "workedExample": "Step 1: Filter Blocked Credits Under Section 17(5) First. Strike out food, motor cars, gifts, and personal club fees before summing eligible input credits.",
+          "examTip": "Fundamental exam rule tested in all GST numerical calculations.",
+          "question": {
+            "question": "Under Section 17(5) of the CGST Act, which of the following input taxes is considered a BLOCKED CREDIT (ineligible for ITC)?",
+            "answer": "GST paid on food, beverages, and outdoor catering for employees",
+            "distractors": [
+              "GST paid on raw material inputs used in manufacturing",
+              "GST paid on industrial plant machinery",
+              "GST paid on transport freight of commercial goods"
+            ],
+            "explanation": "Under Section 17(5)(b)(i), Input Tax Credit is blocked and cannot be claimed on food and beverages, outdoor catering, beauty treatment, and health services unless used as an outward taxable composite supply."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-entrepreneurship",
+      "name": "Entrepreneurship Development & Venture Creation",
+      "semester": 6,
+      "order": 18,
+      "courseCode": null,
+      "description": "Entrepreneurial traits, ideation techniques, Business Model Canvas (BMC), detailed project feasibility reports, startup financing (Angel, VC, Karnataka ELEVATE), and MSME institutional support (KSSIDC, TECSOK).",
+      "modules": [
+        {
+          "id": "ent-mod2-bmc",
+          "title": "Business Model Canvas (BMC) & Project Feasibility",
+          "overview": "Bengaluru is recognized as the startup capital of India. Under the NEP 2020 BBA curriculum, students learn venture creation frameworks including Alexander Osterwalder's Business Model Canvas (BMC). Customer Segments: Who are we creating value for? Value Propositions: Which customer problems do we solve or needs do we satisfy? Channels: Through which touchpoints do customer segments want to be reached?",
+          "subtopics": [
+            [
+              "Sources of New Business Ideas & Environmental Scanning",
+              "Bengaluru is recognized as the startup capital of India. Under the NEP 2020 BBA curriculum, students learn venture creation frameworks including Alexander Osterwalder's Business Model Canvas (BMC). Customer Segments: Who are we creating value for?"
+            ],
+            [
+              "Alexander Osterwalder 9-Building Blocks of Business Model Canvas",
+              "Value Propositions: Which customer problems do we solve or needs do we satisfy? Channels: Through which touchpoints do customer segments want to be reached?"
+            ],
+            [
+              "Preparation of Detailed Project Report (DPR)",
+              "Customer Relationships: What type of relationship does each segment expect? Revenue Streams: For what value are customers really willing to pay?"
+            ],
+            [
+              "Technical, Commercial, Financial, and Legal Feasibility Analysis",
+              "Key Resources: What physical, intellectual, human, or financial assets are indispensable? Key Activities: What critical operational actions must the venture execute?"
+            ],
+            [
+              "Karnataka Startup Policy & Government Incubator Support (ELEVATE)",
+              "Key Partnerships: Who are our key suppliers and strategic allies? Cost Structure: What are the most significant costs inherent in our business model?"
+            ]
+          ],
+          "keyModel": "Viable Model = Customer Lifetime Value (LTV) > 3 * Customer Acquisition Cost (CAC)",
+          "workedExample": "Step 1: Sketch the 9-Box Canvas Grid. Draw the 9 blocks cleanly, grouping Right Side (Value & Customers) and Left Side (Efficiency & Costs).",
+          "examTip": "Sequential logic in project report formulation.",
+          "question": {
+            "question": "In Alexander Osterwalder's 9-block Business Model Canvas (BMC), which component identifies the specific value delivered to solve customer pain points?",
+            "answer": "Value Propositions",
+            "distractors": [
+              "Key Partnerships",
+              "Cost Structure",
+              "Channels"
+            ],
+            "explanation": "The Value Proposition describes the bundle of products and services that create value for a specific customer segment by solving a problem or fulfilling a need."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-company-law",
+      "name": "Company Law & Secretarial Practice",
+      "semester": 6,
+      "order": 19,
+      "courseCode": null,
+      "description": "Companies Act 2013, corporate personality & veil piercing, incorporation under SPICe+, MOA & AOA clauses, doctrine of ultra vires, share capital, directors duties, CSR u/s 135, and AGM/EGM meetings.",
+      "modules": [
+        {
+          "id": "colaw-mod1-corporate-personality",
+          "title": "Corporate Personality & Lifting the Corporate Veil",
+          "overview": "Section 2(20) of the Companies Act 2013 defines a company as a company incorporated under this Act or any previous company law. The hallmark of corporate jurisprudence is that upon incorporation, a company becomes an independent legal entity distinct from its shareholders (Salomon v. Salomon & Co. Ltd. [1897]). Separate Legal Personality: Can own property, sue and be sued in its own corporate name.",
+          "subtopics": [
+            [
+              "Characteristics of a Company under Companies Act 2013",
+              "Section 2(20) of the Companies Act 2013 defines a company as a company incorporated under this Act or any previous company law. The hallmark of corporate jurisprudence is that upon incorporation, a company becomes an independent legal entity distinct from its shareholders (Salomon v. Salomon & Co."
+            ],
+            [
+              "Doctrine of Separate Legal Entity (*Salomon v. Salomon & Co. Ltd.*)",
+              "Ltd. [1897]). Separate Legal Personality: Can own property, sue and be sued in its own corporate name. Limited Liability: Liability of members is limited to the unpaid amount on shares held."
+            ],
+            [
+              "Perpetual Succession, Common Seal, and Limited Liability",
+              "Perpetual Succession: \"Members may come and members may go, but the company goes on forever.\" Artificial Legal Person: Created by a legal process; acts through human agents (Directors). The \"corporate veil\" is the legal curtain separating the personality of the company from its controllers. Courts will disregard corporate personality and hold individuals personally liable under: Tax Evasion: Sir Dinshaw Maneckjee Petit case (company created as an artificial device to evade income tax)."
+            ],
+            [
+              "Statutory Grounds for Lifting the Corporate Veil",
+              "Fraud or Sham: Gilford Motor Co. v. Horne (company formed to evade a restrictive covenant). Determination of Enemy Character: Daimler Co."
+            ],
+            [
+              "Judicial Grounds for Lifting the Veil (Fraud, Tax Evasion, Enemy Character)",
+              "Ltd. v. Continental Tyre & Rubber Co. during wartime. Statutory Grounds: Misstatements in prospectus (Sec 35), fraudulent conduct of business (Sec 339)."
+            ]
+          ],
+          "keyModel": "Company Legal Identity != Shareholders Personal Identity",
+          "workedExample": "Step 1: State the General Rule First, then Explain Exceptions. Start with the separate entity principle, then analyze why the veil should be lifted in the specific scenario.",
+          "examTip": "Essential case citations for scoring 10/10 in company law.",
+          "question": {
+            "question": "Which landmark English judicial case established the fundamental doctrine that an incorporated company has a separate legal personality distinct from its members?",
+            "answer": "Salomon v. Salomon & Co. Ltd. (1897)",
+            "distractors": [
+              "Balfour v. Balfour (1919)",
+              "Carlill v. Carbolic Smoke Ball Co. (1893)",
+              "Donoghue v. Stevenson (1932)"
+            ],
+            "explanation": "Salomon v. Salomon & Co. Ltd. (1897) is the foundational English company law ruling establishing that a legally incorporated company is an independent juristic person."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bba-income-tax-2",
+      "name": "Income Tax - II (Profits, Capital Gains & Deductions)",
+      "semester": 6,
+      "order": 20,
+      "courseCode": null,
+      "description": "Profits and Gains of Business/Profession (PGBP), capital gains (STCG/LTCG, Sec 54 exemptions), income from other sources, Chapter VI-A deductions (80C, 80D, 80G), and total taxable income assessment.",
+      "modules": [
+        {
+          "id": "tax2-mod4-deductions-80c",
+          "title": "Chapter VI-A Deductions: 80C, 80D, 80G & 80TTA",
+          "overview": "In the final year Karnataka BBA direct taxation syllabus, students calculate Net Total Income by subtracting Chapter VI-A deductions from Gross Total Income (GTI). (Note: Deductions cannot exceed Gross Total Income; deductions cannot be claimed against Long-Term Capital Gains or lottery winnings).",
+          "subtopics": [
+            [
+              "Difference between Exemption (Sec 10) and Deduction (Chapter VI-A)",
+              "In the final year Karnataka BBA direct taxation syllabus, students calculate Net Total Income by subtracting Chapter VI-A deductions from Gross Total Income (GTI). (Note: Deductions cannot exceed Gross Total Income; deductions cannot be claimed against Long-Term Capital Gains or lottery winnings)."
+            ],
+            [
+              "Section 80C Eligible Investments (PPF, EPF, ELSS, Life Insurance, Housing Principal)",
+              "Section 80C (Specified Savings & Investments): Eligible: Employee Provident Fund (EPF), Public Provident Fund (PPF), ELSS mutual funds, Life Insurance Premiums, Sukanya Samriddhi Yojana, National Savings Certificates (NSC), Principal repayment of housing loan. Maximum Aggregate Limit: ₹1,50,000 per financial year."
+            ],
+            [
+              "Section 80D Mediclaim Health Insurance Premiums (Individual, Family, Senior Citizens)",
+              "Section 80D (Health Insurance Premiums / Mediclaim): Self, spouse, dependent children: Up to ₹25,000 (₹50,000 if senior citizen). Parents: Additional ₹25,000 (₹50,000 if senior citizen)."
+            ],
+            [
+              "Section 80G Donations to Approved Charitable Institutions & Relief Funds",
+              "Preventive health checkup included up to ₹5,000 within overall cap. Section 80G (Donations for Charity / National Relief): 100% deduction without qualifying limit: PM National Relief Fund, National Defence Fund."
+            ],
+            [
+              "Computation of Total Taxable Income under Old vs. New Tax Regime",
+              "50% deduction subject to 10% adjusted GTI limit: Approved local charitable trusts."
+            ]
+          ],
+          "keyModel": "Total Taxable Income = Gross Total Income (GTI) - Deductions (Chapter VI-A)",
+          "workedExample": "Step 1: Calculate Gross Total Income Across All 5 Heads First. Sum Salary + House Property + PGBP + Capital Gains + Other Sources before applying deductions.",
+          "examTip": "Primary reason students make numerical calculation errors in exam problems.",
+          "question": {
+            "question": "What is the maximum aggregate deduction limit permitted under Section 80C of Chapter VI-A in a financial year?",
+            "answer": "₹1,50,000",
+            "distractors": [
+              "₹1,00,000",
+              "₹2,00,000",
+              "₹2,50,000"
+            ],
+            "explanation": "Under Section 80CCE, the maximum cumulative deduction permissible under Sections 80C, 80CCC, and 80CCD(1) is ₹1,50,000 per financial year."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@
   <!-- SEO: this is the page that has to rank. The catalogue pages are the
        product; anonymous access is what makes them findable. -->
   <title>Vriddhi Prep — Four-minute animated concept explainers for Indian degree courses</title>
-  <meta name="description" content="Every concept you are stuck on, explained in about four minutes, by an animated lesson our team checks before it ships. B.Com, B.Sc, BBA and BA — semester-wise.">
+  <meta name="description" content="Every concept you are stuck on, explained in about four minutes, by an animated lesson our team checks before it ships. B.Com, B.Sc, BBA, BCA and BA — semester-wise.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Vriddhi Prep — the concept you're stuck on, explained in four minutes">
   <meta property="og:description" content="Animated, human-checked concept explainers for Indian undergraduate syllabi. Three free lessons every month.">
@@ -347,7 +347,10 @@
       border: 1px solid var(--line); background: var(--surface); flex: 0 0 auto;
     }
     .sheet-stage { margin: 16px 22px 0; container-type: inline-size; }
-    .sheet-stage .stage { aspect-ratio: 16 / 9; }
+    /* Long lesson text grows the stage instead of spilling past its bottom edge
+       (owner report: text overlapped the footer and the art). 16:9 is the minimum. */
+    .sheet-stage .stage { aspect-ratio: auto; min-height: clamp(260px, 56.25cqi, 620px); }
+    .sheet-stage .stage-body { height: auto; min-height: 100%; }
     .sheet-controls { display: flex; align-items: center; gap: 8px; padding: 12px 22px; flex-wrap: wrap; }
     .sheet-controls .spacer { margin-left: auto; }
     .sheet-note { padding: 0 22px 18px; font-size: 12px; color: var(--muted); }
@@ -831,6 +834,7 @@
             <option value="B.Tech">B.Tech</option>
             <option value="B.Com">B.Com</option>
             <option value="B.Sc">B.Sc</option>
+            <option value="BCA">BCA</option>
             <option value="BBA">BBA</option>
             <option value="BA">BA</option>
           </select>

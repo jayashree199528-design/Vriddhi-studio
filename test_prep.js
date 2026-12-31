@@ -808,6 +808,9 @@ const tests = [
   testProfileCompletionBannersDialogsAndScopes,
   testSignInRestoresTheSavedProfileBranchAndSemester,
   testCseSemesterOneShowsNoOtherBranchLessons,
+  testAnonymousVisitorGetsOneFreeTeaserPerDevice,
+  testBcaIsAProgrammeOfItsOwn,
+  testAptitudeShelfIsOpenToEveryProgramme,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2028,6 +2031,74 @@ async function testCseSemesterOneShowsNoOtherBranchLessons() {
   assert.ok(!html.includes('Diodes'), 'no ECE Semester 1 lesson');
   assert.ok(!html.includes('Mechanics'), 'no MECH Semester 1 lesson');
   assert.ok(html.includes('Matrices Approved'), 'an approved CSE lesson with no semester field still shows in Semester 1');
+}
+
+async function testAnonymousVisitorGetsOneFreeTeaserPerDevice() {
+  // Owner decision: a signed-out visitor gets one free lesson teaser, then sign-in.
+  // Before this, every lesson's teaser was open to anyone with no limit.
+  const previews = (title) => [{ kind: 'intro', kicker: 'TODAY', title, body: `${title} body`, steps: [] }];
+  const catalogue = [
+    { id: 'a', slug: 'a-slug', topic: 'Alpha', program: 'B.Com', summary: 's', freePreview: true, previewScenes: previews('Alpha intro') },
+    { id: 'b', slug: 'b-slug', topic: 'Beta', program: 'B.Com', summary: 's', freePreview: true, previewScenes: previews('Beta intro') },
+  ];
+  const harness = createHarness({ user: null, catalogue, repeatCatalogue: true });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const dialog = () => harness.document.getElementById('authDialog').classList.contains('open');
+
+  await prep.openLesson('a');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the first lesson teaser opens');
+  assert.equal(dialog(), false, 'no sign-in prompt for the first free lesson');
+
+  await prep.openLesson('b');
+  await flush();
+  assert.equal(dialog(), true, 'a second lesson asks for sign-in');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the second lesson does not open');
+
+  await prep.openLesson('a');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the same lesson can be reopened');
+}
+
+async function testBcaIsAProgrammeOfItsOwn() {
+  // BCA is a programme with no branches: its chip requests BCA lessons and
+  // never the engineering branch filter.
+  const catalogue = [
+    { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  harness.window.VriddhiPrep.setFilter('BCA');
+  await flush();
+  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
+  assert.equal(listCall.data.program, 'BCA', 'the BCA chip asks for the BCA programme');
+  assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('>BCA<'), 'the BCA chip is offered');
+}
+
+async function testAptitudeShelfIsOpenToEveryProgramme() {
+  // Placement aptitude is a shelf beside the programme chips, reachable from a
+  // scoped B.Com learner's shelf, and never offered as a degree at signup.
+  const catalogue = [
+    { id: 'apt1', topic: 'Percentages', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', branch: null, semester: '', module: 'Module 1 · Percentages', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.applyProfileProgramme({ programme: 'B.Com' });
+  await flush();
+  const chips = harness.document.getElementById('filters').innerHTML;
+  assert.ok(chips.includes('Placement Aptitude'), 'a scoped learner sees the aptitude shelf');
+  assert.ok(chips.includes('>B.Com<'), 'their own programme chip is still there');
+  prep.setFilter('Placement Aptitude');
+  await flush();
+  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
+  assert.equal(listCall.data.program, 'Placement Aptitude', 'the aptitude shelf asks for the aptitude programme value');
+  assert.ok(harness.document.getElementById('filters').innerHTML.includes('Open to every programme'),
+    'the aptitude shelf says it is open to every programme');
+  const signup = fs.readFileSync(path.join(__dirname, 'prep.html'), 'utf8');
+  assert.ok(!/<option value="Placement Aptitude"/.test(signup), 'aptitude is not offered as a degree at signup');
 }
 
 async function testMobileFieldClampsToTenDigits() {

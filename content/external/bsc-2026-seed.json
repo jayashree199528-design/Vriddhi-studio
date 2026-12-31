@@ -1,0 +1,1693 @@
+{
+  "provenance": {
+    "sourceRepo": "smanoj1813-collab/Vriddhi-engineering",
+    "sourceFile": "functions/src/data/bscSeedData.ts",
+    "sourceCommit": "ce4cc1da17d19b0e87e026c51d1b802e4a5f2c2d",
+    "extractedOn": "2026-12-31",
+    "status": "candidate — curator-authored B.Sc study pack from the companion repo. Not an official university scheme; no course codes asserted. Faculty review required before a class uses it. Covers semesters 1–4 only; the companion source has no semester 5–6 B.Sc subjects.",
+    "programme": "B.Sc",
+    "omitted": []
+  },
+  "semesters": [
+    {
+      "id": "bsc-calculus",
+      "name": "Calculus & Differential Equations",
+      "semester": 1,
+      "order": 1,
+      "courseCode": null,
+      "description": "Successive differentiation and Leibniz theorem, partial differentiation and Jacobians, multiple integrals with change of order, first order and first degree differential equations, and higher order linear equations with constant coefficients.",
+      "modules": [
+        {
+          "id": "cal-mod1-successive-diff",
+          "title": "Successive Differentiation, Leibniz Theorem & Curvature",
+          "overview": "Repeated differentiation of common functions follows closed patterns that must be memorised, because deriving them in an examination wastes time: y = e^(ax) gives yn = a^n e^(ax) y = sin(ax + b) gives yn = a^n sin(ax + b + npi/2) y = 1/(ax + b) gives yn = (-1)^n n! a^n / (ax + b)^(n+1) y = log(ax + b) gives yn = (-1)^(n-1) (n-1)! a^n / (ax + b)^n For the nth derivative of a product uv: (uv)n = sum over r = 0 to n of nCr u(n-r) vr The strategy is to choose as v the factor whose higher derivatives vanish quickly — typically a polynomial — so that most terms of the sum are zero.",
+          "subtopics": [
+            [
+              "nth derivatives of standard functions: e^ax, sin(ax+b), x^m, logarithmic",
+              "Repeated differentiation of common functions follows closed patterns that must be memorised, because deriving them in an examination wastes time: y = e^(ax) gives yn = a^n e^(ax) y = sin(ax + b) gives yn = a^n sin(ax + b + npi/2) y = 1/(ax + b) gives yn = (-1)^n n! a^n / (ax + b)^(n+1) y = log(ax + b) gives yn = (-1)^(n-1) (n-1)! a^n / (ax + b)^n"
+            ],
+            [
+              "Leibniz theorem for the nth derivative of a product",
+              "For the nth derivative of a product uv: (uv)n = sum over r = 0 to n of nCr u(n-r) vr The strategy is to choose as v the factor whose higher derivatives vanish quickly — typically a polynomial — so that most terms of the sum are zero."
+            ],
+            [
+              "Curvature, radius of curvature and evolutes",
+              "Taylor's theorem expands a function about x = a; Maclaurin's is the special case a = 0. Standard expansions for e^x, sin x, cos x, log(1+x) and (1+x)^n are used repeatedly, both for approximation and for evaluating limits."
+            ],
+            [
+              "Taylor's and Maclaurin's series expansions",
+              "Forms such as 0/0 and infinity/infinity are resolved by L'Hospital's rule — differentiating numerator and denominator until the limit resolves — or by series expansion, which is often faster when the expressions involve trigonometric or exponential terms."
+            ],
+            [
+              "Indeterminate forms and L’Hospital’s rule",
+              "The radius of curvature R = [1 + (dy/dx)^2]^(3/2) / |d^2y/dx^2| measures how sharply a curve bends at a point, and is central to problems on osculating circles and evolutes."
+            ]
+          ],
+          "keyModel": "(uv)_n = nCr * u_(n-r) * v_r summed over r = 0 to n",
+          "workedExample": "Step 1: Identify u and v and Write Their Derivatives. Choose u as the function with a simple repeated-derivative pattern and v as the polynomial; tabulate derivatives of both up to order n.",
+          "examTip": "Every Leibniz theorem problem.",
+          "question": {
+            "question": "The nth derivative of sin(ax + b) is:",
+            "answer": "a^n sin(ax + b + n pi/2)",
+            "distractors": [
+              "a^n sin(ax + b)",
+              "a^n cos(ax + b)",
+              "n a^(n-1) sin(ax + b)"
+            ],
+            "explanation": "Each differentiation multiplies by a and advances the phase by pi/2, giving yn = a^n sin(ax + b + n pi/2)."
+          }
+        },
+        {
+          "id": "cal-mod2-partial-diff",
+          "title": "Partial Differentiation, Jacobians & Extrema of Two Variables",
+          "overview": "A partial derivative differentiates with respect to one variable holding the others constant. The total differential dz = (dz/dx)dx + (dz/dy)dy approximates the change in z, and the chain rule extends it to composed functions. If f(x, y) is homogeneous of degree n, then: x (df/dx) + y (df/dy) = n f This gives a fast verification test for homogeneity and appears frequently as a proof question.",
+          "subtopics": [
+            [
+              "Partial derivatives, total differential and the chain rule",
+              "A partial derivative differentiates with respect to one variable holding the others constant. The total differential dz = (dz/dx)dx + (dz/dy)dy approximates the change in z, and the chain rule extends it to composed functions."
+            ],
+            [
+              "Euler's theorem for homogeneous functions",
+              "If f(x, y) is homogeneous of degree n, then: x (df/dx) + y (df/dy) = n f This gives a fast verification test for homogeneity and appears frequently as a proof question."
+            ],
+            [
+              "Jacobians and their properties, including functional dependence",
+              "The Jacobian of the transformation u = u(x, y), v = v(x, y) is: J = |du/dx du/dy; dv/dx dv/dy| Key properties: the Jacobian of the inverse transformation is 1/J; the Jacobian of a composite transformation is the product of the Jacobians; and if the Jacobian vanishes identically the functions are functionally dependent, which is the standard test for dependence."
+            ],
+            [
+              "Taylor expansion for two variables",
+              "For a stationary point where fx = fy = 0, compute r = fxx, s = fxy, t = fyy and evaluate D = rt - s^2: D 0 and r < 0 → local maximum D 0 and r 0 → local minimum D < 0 → saddle point D = 0 → the test is inconclusive"
+            ],
+            [
+              "Maxima, minima and saddle points using the second derivative test",
+              "Constrained optimisation introduces a multiplier lambda through the auxiliary function F = f + lambda g, converting the constraint into an additional stationary condition — the standard method for optimising a function on a curve or surface."
+            ]
+          ],
+          "keyModel": "x f_x + y f_y = n f, where f is homogeneous of degree n",
+          "workedExample": "Step 1: Solve the Simultaneous Stationary Conditions. Set both first partial derivatives to zero and solve the resulting system for all candidate points, including the origin where applicable.",
+          "examTip": "Maxima and minima of functions of two variables.",
+          "question": {
+            "question": "If f(x, y) is homogeneous of degree 3, then x f_x + y f_y equals:",
+            "answer": "3f",
+            "distractors": [
+              "f",
+              "2f",
+              "f/3"
+            ],
+            "explanation": "Euler's theorem for homogeneous functions states x fx + y fy = n f, where n is the degree of homogeneity."
+          }
+        },
+        {
+          "id": "cal-mod3-multiple-integrals",
+          "title": "Multiple Integrals, Change of Order & Beta-Gamma Functions",
+          "overview": "A double integral over a region R is evaluated as an iterated integral. For a rectangular region the limits are constants and the order is irrelevant. For a general region the inner limits are functions of the outer variable, so the order matters and must be chosen to match the region's geometry.",
+          "subtopics": [
+            [
+              "Double integrals over rectangular and general regions",
+              "A double integral over a region R is evaluated as an iterated integral. For a rectangular region the limits are constants and the order is irrelevant. For a general region the inner limits are functions of the outer variable, so the order matters and must be chosen to match the region's geometry."
+            ],
+            [
+              "Change of order of integration and its evaluation advantage",
+              "Changing the order of integration is necessary when the inner integral cannot be evaluated in closed form — the classic case is the integral of e^(-y^2) with respect to y, which has no elementary antiderivative but becomes tractable if x is integrated first. The procedure is: Sketch the region from the given limits."
+            ],
+            [
+              "Transformation of variables and the Jacobian factor",
+              "Re-express the boundary curves to make the other variable the inner one. Rewrite the limits and evaluate."
+            ],
+            [
+              "Triple integrals, volume computation and cylindrical / spherical coordinates",
+              "Under a transformation x = x(u, v), y = y(u, v): integral f(x,y) dx dy = integral f(x(u,v), y(u,v)) |J| du dv where J is the Jacobian. Polar coordinates (J = r), cylindrical (J = r) and spherical (J = rho^2 sin phi) are the standard cases."
+            ],
+            [
+              "Beta and Gamma functions and their interrelation",
+              "The Gamma function Gamma(n) = integral from 0 to infinity of e^(-t) t^(n-1) dt satisfies Gamma(n+1) = n Gamma(n) and Gamma(n) = (n-1)! for positive integers. The Beta function B(m, n) relates through: B(m, n) = Gamma(m) Gamma(n) / Gamma(m + n) Together they evaluate a large family of definite integrals that are otherwise intractable, which is why Karnataka papers set them every year."
+            ]
+          ],
+          "keyModel": "B(m, n) = Gamma(m) Gamma(n) / Gamma(m + n)",
+          "workedExample": "Step 1: Sketch the Region and Read Off the Boundaries. Plot each bounding curve, shade the region of integration, and identify which variable has functional limits.",
+          "examTip": "Every change-of-order problem.",
+          "question": {
+            "question": "The value of the Beta function B(2, 3) is:",
+            "answer": "1/12",
+            "distractors": [
+              "1/6",
+              "1/4",
+              "1/60"
+            ],
+            "explanation": "B(2, 3) = Gamma(2) Gamma(3) / Gamma(5) = (1! x 2!) / 4! = 2 / 24 = 1/12."
+          }
+        },
+        {
+          "id": "cal-mod4-first-order-de",
+          "title": "First Order First Degree Differential Equations",
+          "overview": "The first step in any problem is to classify the equation, because each type has a fixed solution method: Separable: dy/dx = f(x) g(y) — separate and integrate directly. Homogeneous: every term is of the same degree — substitute y = vx so that dy/dx = v + x dv/dx, which reduces it to separable form.",
+          "subtopics": [
+            [
+              "Formation of differential equations from families of curves",
+              "The first step in any problem is to classify the equation, because each type has a fixed solution method: Separable: dy/dx = f(x) g(y) — separate and integrate directly. Homogeneous: every term is of the same degree — substitute y = vx so that dy/dx = v + x dv/dx, which reduces it to separable form."
+            ],
+            [
+              "Variables separable and equations reducible to separable form",
+              "Exact: M dx + N dN = 0 where dM/dy = dN/dx — the solution is the integral of M with respect to x (treating y constant) plus the y-terms of N free of x, equated to a constant. Non-exact: multiply by an integrating factor to make it exact."
+            ],
+            [
+              "Homogeneous equations and the substitution y = vx",
+              "Four standard rules cover the common cases: IF = e^integral P dx when (My - Nx)/N is a function of x alone; IF = 1/x^m y^n type rules; and IF = x^m y^n for homogeneous M and N. Linear: dy/dx + P(x) y = Q(x) — multiply by IF = e^integral P dx and integrate both sides."
+            ],
+            [
+              "Exact equations, integrating factors and the four standard rules",
+              "First order equations model radioactive decay, Newton's law of cooling, RC circuit charging, population growth and orthogonal trajectories. In each the physical law translates directly into a separable or linear equation."
+            ],
+            [
+              "Linear equations of the form dy/dx + Py = Q and applications",
+              "To find curves cutting a given family at right angles, form the differential equation of the family, replace dy/dx with -dx/dy, and solve the resulting equation. This is a standard ten-mark question in Karnataka papers."
+            ]
+          ],
+          "keyModel": "y x IF = integral (Q x IF) dx + C, where IF = e^(integral P dx)",
+          "workedExample": "Step 1: Classify the Equation. Write it in standard form and test in order: separable, homogeneous, exact, then linear. State the classification explicitly — it carries marks.",
+          "examTip": "Every first order equation.",
+          "question": {
+            "question": "The integrating factor of the linear differential equation dy/dx + y cot x = sin x is:",
+            "answer": "sin x",
+            "distractors": [
+              "cos x",
+              "cosec x",
+              "tan x"
+            ],
+            "explanation": "IF = e^(integral cot x dx) = e^(log sin x) = sin x."
+          }
+        },
+        {
+          "id": "cal-mod5-higher-order-de",
+          "title": "Higher Order Linear Equations & Applications",
+          "overview": "The general solution of a linear non-homogeneous equation is: y = Complementary Function (CF) + Particular Integral (PI) The CF solves the homogeneous part and contains as many arbitrary constants as the order of the equation; the PI is any one solution of the full equation. Writing D for d/dx, the auxiliary equation replaces D with m.",
+          "subtopics": [
+            [
+              "Linear equations with constant coefficients and the auxiliary equation",
+              "The general solution of a linear non-homogeneous equation is: y = Complementary Function (CF) + Particular Integral (PI) The CF solves the homogeneous part and contains as many arbitrary constants as the order of the equation; the PI is any one solution of the full equation."
+            ],
+            [
+              "Complementary function for real, repeated and complex roots",
+              "Writing D for d/dx, the auxiliary equation replaces D with m. For a second order equation with roots m1 and m2: Real and distinct: CF = C1 e^(m1 x) + C2 e^(m2 x) Real and repeated (m, m): CF = (C1 + C2 x) e^(m x) Complex (alpha +/- i beta): CF = e^(alpha x) (C1 cos beta x + C2 sin beta x)"
+            ],
+            [
+              "Particular integral using the inverse operator method",
+              "PI = (1 / f(D)) X. Standard results: X = e^(ax): PI = e^(ax) / f(a), provided f(a) is not zero. X = sin(ax) or cos(ax): replace D^2 with -a^2. X = x^n: expand 1/f(D) as a binomial series in ascending powers of D and operate term by term. When f(a) = 0 the standard formula fails; multiply by x and re-evaluate, or use the general rule PI = x^r e^(ax) / f^(r)(a) where r is the multiplicity of the root."
+            ],
+            [
+              "Method of variation of parameters",
+              "For equations where the operator method is awkward, assume y = u1 y1 + u2 y2 with y1, y2 from the CF, and determine u1, u2 from the standard Wronskian formulas."
+            ],
+            [
+              "Applications: simple harmonic motion, LCR circuits and beam deflection",
+              "Second order equations govern simple harmonic motion (mass-spring systems), LCR circuit oscillations and the deflection of beams under load — all standard examination contexts."
+            ]
+          ],
+          "keyModel": "PI = (1 / f(D)) e^(ax) = e^(ax) / f(a), when f(a) is not zero",
+          "workedExample": "Step 1: Solve the Auxiliary Equation for the CF. Form the auxiliary equation, find its roots and write the CF in the correct form for real distinct, repeated or complex roots.",
+          "examTip": "All PI computations with exponential forcing.",
+          "question": {
+            "question": "The complementary function of (D^2 + 4) y = 0 is:",
+            "answer": "C1 cos 2x + C2 sin 2x",
+            "distractors": [
+              "C1 e^(2x) + C2 e^(-2x)",
+              "(C1 + C2 x) e^(2x)",
+              "e^(2x) (C1 cos 2x + C2 sin 2x)"
+            ],
+            "explanation": "The auxiliary equation m^2 + 4 = 0 gives m = +/- 2i, which are complex roots alpha +/- i beta with alpha = 0 and beta = 2, so CF = C1 cos 2x + C2 sin 2x."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-programming",
+      "name": "Programming & Data Structures",
+      "semester": 1,
+      "order": 2,
+      "courseCode": null,
+      "description": "Problem solving and algorithm design, C programming fundamentals and control structures, arrays strings and pointers, stacks queues and linked lists, and algorithm complexity analysis with Big-O notation.",
+      "modules": [
+        {
+          "id": "prog-mod1-algorithms",
+          "title": "Problem Solving, Algorithms & Flowcharting",
+          "overview": "An algorithm must satisfy five properties: Finiteness — it must terminate after a finite number of steps. Definiteness — every step must be unambiguous. Input — zero or more inputs. Output — at least one output. Effectiveness — every operation must be basic enough to be carried out exactly in finite time. Oval (terminal): start or stop. Parallelogram: input or output. Rectangle: processing or computation.",
+          "subtopics": [
+            [
+              "Problem definition, decomposition and abstraction",
+              "An algorithm must satisfy five properties: Finiteness — it must terminate after a finite number of steps. Definiteness — every step must be unambiguous. Input — zero or more inputs. Output — at least one output. Effectiveness — every operation must be basic enough to be carried out exactly in finite time."
+            ],
+            [
+              "Algorithm characteristics: finiteness, definiteness, input, output and effectiveness",
+              "Oval (terminal): start or stop. Parallelogram: input or output. Rectangle: processing or computation. Diamond: decision, with two outgoing branches. Arrow (flowline): direction of control."
+            ],
+            [
+              "Flowchart symbols and structured programming constructs",
+              "Any algorithm can be expressed using only three constructs: sequence, selection (if-then-else) and iteration (loops). This is the content of the structured program theorem, and it is why goto statements are avoided."
+            ],
+            [
+              "Pseudocode conventions and top-down design",
+              "Write source code, preprocess, compile to object code, link with libraries to form an executable, then execute. Errors are classified as syntax (caught by the compiler), runtime (such as division by zero) and logical (the program runs but produces the wrong answer — the hardest to find)."
+            ],
+            [
+              "Debugging, testing and the compile-link-execute cycle",
+              "Complex problems are decomposed into modules, each refined until every step is directly implementable. This modular approach supports testing in isolation and code reuse."
+            ]
+          ],
+          "keyModel": "Valid Algorithm = Finiteness + Definiteness + Input + Output + Effectiveness",
+          "workedExample": "Step 1: Identify Inputs, Outputs and Constraints. State precisely what the program receives, what it must produce, and any boundary conditions such as empty input or zero values.",
+          "examTip": "Output prediction and dry-run questions.",
+          "question": {
+            "question": "Which property requires that an algorithm terminate after a finite number of steps?",
+            "answer": "Finiteness",
+            "distractors": [
+              "Definiteness",
+              "Effectiveness",
+              "Determinism"
+            ],
+            "explanation": "Finiteness requires termination in a finite number of steps. Definiteness requires each step to be unambiguous, and effectiveness requires each operation to be executable exactly."
+          }
+        },
+        {
+          "id": "prog-mod2-c-fundamentals",
+          "title": "C Programming: Operators, Control Structures & Functions",
+          "overview": "Basic types are char, int, float and double, with signed/unsigned and size modifiers. Storage classes determine scope, lifetime and initial value: auto: block scope, garbage initial value. static: block or file scope, lifetime of the program, zero-initialised. extern: declares a variable defined elsewhere. register: hints at CPU register allocation.",
+          "subtopics": [
+            [
+              "Data types, storage classes and type conversion rules",
+              "Basic types are char, int, float and double, with signed/unsigned and size modifiers. Storage classes determine scope, lifetime and initial value: auto: block scope, garbage initial value. static: block or file scope, lifetime of the program, zero-initialised. extern: declares a variable defined elsewhere. register: hints at CPU register allocation."
+            ],
+            [
+              "Operator precedence, associativity and short-circuit evaluation",
+              "Precedence determines grouping; associativity resolves operators of equal precedence, left-to-right for most and right-to-left for assignment and the conditional operator. Short-circuit evaluation means in 'a && b' the second operand is not evaluated if the first is false — this behaviour is frequently tested with increment operators."
+            ],
+            [
+              "Selection (if-else, switch) and iteration (for, while, do-while) constructs",
+              "'switch' requires an integral or character expression; without 'break' execution falls through to the next case, which is a deliberate feature but a common source of bugs."
+            ],
+            [
+              "Functions, parameter passing, scope, recursion and the call stack",
+              "C passes arguments by value — the function receives a copy. To modify the caller's variable, pass its address. Recursion requires a base case and a progression toward it; each call pushes a frame onto the call stack, so unbounded recursion causes a stack overflow."
+            ],
+            [
+              "Preprocessor directives and the compilation model",
+              "Global variables live in the data segment and are zero-initialised; locals live on the stack; string literals live in read-only memory, which is why modifying a string literal through a pointer is undefined behaviour."
+            ]
+          ],
+          "keyModel": "void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }",
+          "workedExample": "Step 1: Identify Types and Apply Conversion Rules. In mixed expressions the narrower type is promoted to the wider one before the operation, which determines the result type and any truncation.",
+          "examTip": "Every output prediction question involving increment operators.",
+          "question": {
+            "question": "In C, which storage class gives a variable block scope but a lifetime extending through the whole program?",
+            "answer": "static",
+            "distractors": [
+              "auto",
+              "register",
+              "extern"
+            ],
+            "explanation": "A static local variable retains its value between function calls because it is allocated for the program lifetime, while remaining invisible outside its block. It is zero-initialised by default."
+          }
+        },
+        {
+          "id": "prog-mod3-arrays-pointers",
+          "title": "Arrays, Strings & Pointer Arithmetic",
+          "overview": "C stores two-dimensional arrays in row-major order. For an array A with L lower bound and U upper bound per row, the address of element A[i][j] is: Address(A[i][j]) = Base + [(i - L1) x N + (j - L2)] x size where N is the number of columns. This formula is a standard examination question. A C string is a character array terminated by the null character '\\0'.",
+          "subtopics": [
+            [
+              "One and two dimensional arrays, row-major storage and address calculation",
+              "C stores two-dimensional arrays in row-major order. For an array A with L lower bound and U upper bound per row, the address of element A[i][j] is: Address(A[i][j]) = Base + [(i - L1) x N + (j - L2)] x size where N is the number of columns. This formula is a standard examination question."
+            ],
+            [
+              "Character arrays, string literals and the null terminator",
+              "A C string is a character array terminated by the null character '\\0'. Its length (from strlen) excludes the terminator but the array size must include it, so a string of n characters needs n + 1 bytes. Forgetting the terminator is the classic cause of buffer overruns."
+            ],
+            [
+              "Pointer arithmetic, pointer to pointer and arrays of pointers",
+              "Adding 1 to a pointer advances it by the size of the pointed-to type, not by one byte. For an int pointer on a 32-bit int, p + 1 advances 4 bytes. Array indexing is defined as pointer arithmetic: a[i] is exactly (a + i)."
+            ],
+            [
+              "Dynamic memory allocation with malloc, calloc, realloc and free",
+              "malloc(n) allocates n bytes, uninitialised. calloc(n, size) allocates n blocks of the given size, zero-initialised. realloc resizes an existing block, possibly relocating it. free releases the block; failing to free causes a memory leak, and using a pointer after free causes undefined behaviour."
+            ],
+            [
+              "Standard string library functions and their safe alternatives",
+              "Returning the address of a local variable, off-by-one errors in loops, and dereferencing an uninitialised pointer are the three errors most often examined."
+            ]
+          ],
+          "keyModel": "Address(A[i][j]) = Base + [(i - L1) x N + (j - L2)] x w",
+          "workedExample": "Step 1: Identify Base Address, Element Size and Row Length. Extract the base address, the width of each element in bytes and the number of columns before substituting into the addressing formula.",
+          "examTip": "String and array declaration questions.",
+          "question": {
+            "question": "A two-dimensional array A[10][8] is stored row-major with base address 2000 and 4 bytes per element. The address of A[4][5] is:",
+            "answer": "2148",
+            "distractors": [
+              "2140",
+              "2160",
+              "2132"
+            ],
+            "explanation": "Address = 2000 + (4 x 8 + 5) x 4 = 2000 + 37 x 4 = 2000 + 148 = 2148."
+          }
+        },
+        {
+          "id": "prog-mod4-stacks-queues",
+          "title": "Stacks, Queues & Linked Lists",
+          "overview": "A stack is a LIFO structure supporting push and pop at a single end. Overflow occurs on pushing to a full stack; underflow on popping from an empty one. Applications include function call management, expression evaluation, backtracking and undo operations. Infix to postfix uses an operator stack with precedence comparison: Operands go directly to the output.",
+          "subtopics": [
+            [
+              "Stack ADT, push / pop, overflow and underflow conditions",
+              "A stack is a LIFO structure supporting push and pop at a single end. Overflow occurs on pushing to a full stack; underflow on popping from an empty one. Applications include function call management, expression evaluation, backtracking and undo operations. Infix to postfix uses an operator stack with precedence comparison: Operands go directly to the output."
+            ],
+            [
+              "Infix to postfix conversion and postfix evaluation",
+              "Operators are pushed after popping any stack operator of equal or higher precedence. A left parenthesis is pushed; a right parenthesis pops until the matching left parenthesis. Postfix evaluation is simpler still: scan left to right, push operands, and on an operator pop two operands, apply and push the result."
+            ],
+            [
+              "Queue ADT, circular queue and the full / empty ambiguity",
+              "A queue is FIFO with insertion at the rear and deletion at the front. In a linear array implementation, space is wasted as elements are dequeued, so the circular queue treats the array as a ring using modulo arithmetic. The full/empty ambiguity is resolved either by keeping one slot unused or by maintaining a separate count."
+            ],
+            [
+              "Singly, doubly and circular linked lists with insertion and deletion",
+              "A linked list stores nodes of data plus a pointer to the next node. Singly linked: one pointer, forward traversal only. Doubly linked: next and previous pointers, bidirectional traversal, more memory per node."
+            ],
+            [
+              "Applications: recursion simulation, expression parsing and scheduling",
+              "Circular: the last node points back to the first, useful for round-robin scheduling. Insertion at the head is O(1); searching is O(n). Linked lists avoid the fixed-size limitation of arrays at the cost of losing random access."
+            ]
+          ],
+          "keyModel": "Empty: front == rear; Full: (rear + 1) mod n == front",
+          "workedExample": "Step 1: Build the Trace Table. For stack or queue problems, draw the structure after every operation and note the top, front and rear pointers at each stage.",
+          "examTip": "Postfix and prefix evaluation questions.",
+          "question": {
+            "question": "A stack operates on which principle?",
+            "answer": "Last In First Out",
+            "distractors": [
+              "First In First Out",
+              "Priority based",
+              "Random access"
+            ],
+            "explanation": "A stack is a LIFO structure: the most recently pushed element is the first to be popped. Queues, by contrast, are FIFO."
+          }
+        },
+        {
+          "id": "prog-mod5-complexity",
+          "title": "Algorithm Complexity, Searching & Sorting",
+          "overview": "Big-O: an upper bound — the algorithm is no worse than this. Omega: a lower bound — the algorithm is at least this. Theta: a tight bound — both simultaneously. Complexity is expressed as a function of input size n, discarding constants and lower-order terms, because these dominate only for small n. Linear search: O(n), works on unsorted data. Binary search: O(log n) but requires a sorted array.",
+          "subtopics": [
+            [
+              "Time and space complexity, Big-O, Omega and Theta notation",
+              "Big-O: an upper bound — the algorithm is no worse than this. Omega: a lower bound — the algorithm is at least this. Theta: a tight bound — both simultaneously."
+            ],
+            [
+              "Linear and binary search with complexity comparison",
+              "Complexity is expressed as a function of input size n, discarding constants and lower-order terms, because these dominate only for small n. Linear search: O(n), works on unsorted data."
+            ],
+            [
+              "Bubble, selection, insertion, merge and quick sort",
+              "Binary search: O(log n) but requires a sorted array. Each comparison halves the search space; for n = 1024 at most 10 comparisons are needed."
+            ],
+            [
+              "Best, average and worst case analysis",
+              "Insertion sort is efficient on nearly sorted data (approaching O(n)) and is therefore used for small partitions inside quicksort implementations. Quicksort degrades to O(n^2) when the pivot choice is poor — for example choosing the first element of an already sorted array."
+            ],
+            [
+              "Stability of sorting algorithms and their practical trade-offs",
+              "A sort is stable if equal elements retain their original relative order. Stability matters when sorting on multiple keys sequentially — sorting by name then by roll number preserves the roll-number ordering within each name only if the sort is stable."
+            ]
+          ],
+          "keyModel": "Max comparisons = floor(log2 n) + 1",
+          "workedExample": "Step 1: Count the Dominant Operation. Identify the basic operation (usually a comparison) and express how many times it executes as a function of n.",
+          "examTip": "Sorting complexity comparison questions.",
+          "question": {
+            "question": "The worst-case time complexity of quicksort is:",
+            "answer": "O(n^2)",
+            "distractors": [
+              "O(n log n)",
+              "O(log n)",
+              "O(n)"
+            ],
+            "explanation": "Quicksort degrades to O(n^2) when the pivot is consistently the smallest or largest element, as happens with already sorted input and a naive pivot choice. Its average case remains O(n log n)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-real-analysis",
+      "name": "Real Analysis",
+      "semester": 2,
+      "order": 3,
+      "courseCode": null,
+      "description": "Real number system, supremum and the completeness axiom, sequences and convergence tests, limits and continuity with the epsilon-delta definition, differentiability and the mean value theorems, and Riemann integration.",
+      "modules": [
+        {
+          "id": "ra-mod1-real-numbers",
+          "title": "The Real Number System, Supremum & Completeness",
+          "overview": "This distinction is the foundation of analysis. A set S is bounded above if some number M satisfies s <= M for all s in S. The supremum (least upper bound) is the smallest such M. Crucially, the supremum need not belong to S: For S = (0, 1), sup S = 1 but 1 is not in S, so S has no maximum. For S = [0, 1], sup S = max S = 1.",
+          "subtopics": [
+            [
+              "Field and order axioms of the real numbers",
+              "This distinction is the foundation of analysis. A set S is bounded above if some number M satisfies s <= M for all s in S. The supremum (least upper bound) is the smallest such M."
+            ],
+            [
+              "Upper and lower bounds, supremum and infimum",
+              "Crucially, the supremum need not belong to S: For S = (0, 1), sup S = 1 but 1 is not in S, so S has no maximum. For S = [0, 1], sup S = max S = 1. A number u is the supremum of S if and only if (i) u is an upper bound, and (ii) for every epsilon 0 there exists s in S with u - epsilon < s."
+            ],
+            [
+              "The completeness axiom and the least upper bound property",
+              "Condition (ii) is what distinguishes the least upper bound and is the form used in every proof. Every non-empty set of real numbers that is bounded above has a least upper bound in R. This is what the rational numbers lack: the set {q in Q: q^2 < 2} is bounded above but has no supremum in Q."
+            ],
+            [
+              "Archimedean property and density of rationals",
+              "Completeness is the property that makes calculus rigorous. From completeness follow the Archimedean property (for any positive x there is a natural number n with n x), the density of the rationals (between any two reals lies a rational), and the nested interval property."
+            ],
+            [
+              "Countable and uncountable sets, and Cantor’s diagonal argument",
+              "A set is countable if its elements can be placed in one-to-one correspondence with the natural numbers; the rationals are countable. Cantor's diagonal argument proves the reals are uncountable, so \"most\" real numbers are irrational."
+            ]
+          ],
+          "keyModel": "u = sup S if and only if (i) s <= u for all s in S, and (ii) for every epsilon > 0 there exists s in S with u - epsilon < s",
+          "workedExample": "Step 1: Verify the Candidate Is an Upper Bound. Show algebraically that the proposed value is greater than or equal to every element of the set.",
+          "examTip": "Supremum and infimum problems.",
+          "question": {
+            "question": "The supremum of the set S = {x in R : 0 < x < 1} is:",
+            "answer": "1",
+            "distractors": [
+              "0",
+              "Does not exist",
+              "1/2"
+            ],
+            "explanation": "sup S = 1 because 1 is an upper bound and no smaller number is. Note that 1 is not an element of S, so S has no maximum."
+          }
+        },
+        {
+          "id": "ra-mod2-sequences",
+          "title": "Sequences, Convergence & Convergence Tests",
+          "overview": "A sequence (an) converges to L if for every epsilon 0 there exists a natural number N such that |an - L| < epsilon for all n N. The order of quantifiers matters: epsilon is given first, then N is chosen in response. A proof therefore always proceeds: \"Let epsilon 0 be given. Choose N =.... Then for n N we have |an - L| =... < epsilon.\" The limit of a convergent sequence is unique.",
+          "subtopics": [
+            [
+              "Definition of convergence using the epsilon-N criterion",
+              "A sequence (an) converges to L if for every epsilon 0 there exists a natural number N such that |an - L| < epsilon for all n N. The order of quantifiers matters: epsilon is given first, then N is chosen in response. A proof therefore always proceeds: \"Let epsilon 0 be given."
+            ],
+            [
+              "Uniqueness of the limit and boundedness of convergent sequences",
+              "Choose N =.... Then for n N we have |an - L| =... < epsilon.\" The limit of a convergent sequence is unique. Every convergent sequence is bounded (the converse is false: (-1)^n is bounded but divergent)."
+            ],
+            [
+              "Monotone sequences and the monotone convergence theorem",
+              "Convergent sequences preserve algebraic operations: limits of sums, products and quotients combine as expected. If an <= bn <= cn for all sufficiently large n, and both an and cn converge to L, then bn also converges to L. This is the standard tool for sequences involving oscillating factors."
+            ],
+            [
+              "Cauchy sequences and the Cauchy criterion",
+              "Every bounded monotone sequence converges. This is a direct consequence of completeness and is often easier to apply than the definition, since it avoids constructing N explicitly. A sequence is Cauchy if its terms eventually become arbitrarily close to each other, without reference to a limit."
+            ],
+            [
+              "Bolzano-Weierstrass theorem and limit points",
+              "In the real numbers, a sequence converges if and only if it is Cauchy — completeness again. Every bounded sequence of real numbers has a convergent subsequence. This underpins many existence proofs in analysis and optimisation."
+            ]
+          ],
+          "keyModel": "a_n → L if and only if: for every epsilon > 0 there exists N such that n > N implies |a_n - L| < epsilon",
+          "workedExample": "Step 1: Conjecture the Limit. Divide numerator and denominator by the dominant power of n, or inspect the first few terms, to identify the candidate limit L.",
+          "examTip": "True/false and counterexample questions.",
+          "question": {
+            "question": "The sequence a_n = (-1)^n is:",
+            "answer": "Divergent but bounded",
+            "distractors": [
+              "Convergent to 1",
+              "Convergent to -1",
+              "Convergent to 0"
+            ],
+            "explanation": "The sequence oscillates between -1 and 1 and is therefore bounded but divergent. This is the standard counterexample showing boundedness does not imply convergence."
+          }
+        },
+        {
+          "id": "ra-mod3-limits-continuity",
+          "title": "Limits, Continuity & the Intermediate Value Theorem",
+          "overview": "lim as x approaches a of f(x) = L means: for every epsilon 0 there exists delta 0 such that 0 < |x - a| < delta implies |f(x) - L| < epsilon. Note the condition 0 < |x - a|: the limit concerns the behaviour near a, not the value at a.",
+          "subtopics": [
+            [
+              "Epsilon-delta definition of the limit of a function",
+              "lim as x approaches a of f(x) = L means: for every epsilon 0 there exists delta 0 such that 0 < |x - a| < delta implies |f(x) - L| < epsilon. Note the condition 0 < |x - a|: the limit concerns the behaviour near a, not the value at a. A function may have a limit at a point where it is undefined or takes a different value."
+            ],
+            [
+              "Left and right hand limits and existence of the limit",
+              "f is continuous at a if three conditions hold simultaneously: f(a) is defined, the limit of f as x approaches a exists, the limit equals f(a). Failure of any one produces a discontinuity: Removable: the limit exists but differs from f(a) or f(a) is undefined — fixable by redefinition. Jump: left and right limits both exist but differ. Infinite: the function diverges to infinity, as 1/x at 0. Oscillatory: the limit fails to exist, as sin(1/x) at 0."
+            ],
+            [
+              "Continuity at a point, on an interval and types of discontinuity",
+              "If f is continuous on [a, b] and k lies between f(a) and f(b), there exists c in (a, b) with f(c) = k. A key application is proving the existence of roots: if f(a) and f(b) have opposite signs, a root lies between them."
+            ],
+            [
+              "Intermediate Value Theorem and its applications",
+              "A function continuous on a closed and bounded interval attains both a maximum and a minimum. The interval must be closed and bounded — f(x) = 1/x on (0, 1) is continuous but unbounded, showing that the hypotheses cannot be weakened."
+            ],
+            [
+              "Extreme Value Theorem and continuity on closed bounded intervals",
+              "A function is uniformly continuous if a single delta works for the whole domain, independent of the point. Every continuous function on a closed bounded interval is uniformly continuous."
+            ]
+          ],
+          "keyModel": "lim x→a f(x) = L if and only if: for every epsilon > 0 there exists delta > 0 with 0 < |x - a| < delta implying |f(x) - L| < epsilon",
+          "workedExample": "Step 1: Test the Three Continuity Conditions. Check that f(a) exists, that the limit exists (comparing left and right limits), and that the two agree.",
+          "examTip": "Every epsilon-delta proof.",
+          "question": {
+            "question": "The function f(x) = |x| at x = 0 has which type of discontinuity in its derivative?",
+            "answer": "Jump",
+            "distractors": [
+              "Removable",
+              "Infinite",
+              "The function itself is discontinuous"
+            ],
+            "explanation": "f itself is continuous at 0, but the left derivative is -1 and the right derivative is +1. The derivative therefore has a jump discontinuity, so f is not differentiable at 0."
+          }
+        },
+        {
+          "id": "ra-mod4-differentiability",
+          "title": "Differentiability & the Mean Value Theorems",
+          "overview": "A function differentiable at a point is necessarily continuous there, but the converse fails. The canonical counterexample is f(x) = |x| at 0: continuous, but the left derivative is -1 and the right derivative is +1, so no derivative exists. Conversely, a discontinuous function can never be differentiable at that point.",
+          "subtopics": [
+            [
+              "Derivative from first principles and the difference quotient",
+              "A function differentiable at a point is necessarily continuous there, but the converse fails. The canonical counterexample is f(x) = |x| at 0: continuous, but the left derivative is -1 and the right derivative is +1, so no derivative exists. Conversely, a discontinuous function can never be differentiable at that point."
+            ],
+            [
+              "Differentiability implies continuity but not conversely",
+              "If f is continuous on [a, b], differentiable on (a, b), and f(a) = f(b), then there exists c in (a, b) with f'(c) = 0. Geometrically: a smooth curve returning to its starting height must have a horizontal tangent somewhere."
+            ],
+            [
+              "Rolle's theorem and its geometric interpretation",
+              "Under the same continuity and differentiability hypotheses (without requiring f(a) = f(b)), there exists c in (a, b) with: f'(c) = [f(b) - f(a)] / (b - a) The derivative at some interior point equals the slope of the chord joining the endpoints. Rolle's theorem is the special case where that chord is horizontal."
+            ],
+            [
+              "Lagrange's and Cauchy's mean value theorems",
+              "For two functions f and g satisfying the hypotheses, with g'(x) never zero: [f(b) - f(a)] / [g(b) - g(a)] = f'(c) / g'(c) This generalises Lagrange and is the engine behind the proof of L'Hospital's rule."
+            ],
+            [
+              "Taylor's theorem with remainder and higher order derivatives",
+              "The mean value theorem yields: a function with zero derivative throughout an interval is constant; a positive derivative implies strictly increasing; and it provides the error term in Taylor's theorem, which underpins numerical approximation."
+            ]
+          ],
+          "keyModel": "f'(c) = [f(b) - f(a)] / (b - a) for some c in (a, b)",
+          "workedExample": "Step 1: Verify the Hypotheses. Confirm continuity on the closed interval and differentiability on the open interval, noting any point where either fails.",
+          "examTip": "All mean value theorem problems.",
+          "question": {
+            "question": "For f(x) = x^3 on [0, 3], the value c guaranteed by Lagrange's mean value theorem is:",
+            "answer": "sqrt(3)",
+            "distractors": [
+              "1",
+              "3",
+              "sqrt(2)"
+            ],
+            "explanation": "Chord slope = (27 - 0)/3 = 9. Setting f'(c) = 3c^2 = 9 gives c^2 = 3, so c = sqrt(3), which lies in (0, 3)."
+          }
+        },
+        {
+          "id": "ra-mod5-riemann-integration",
+          "title": "Riemann Integration & the Fundamental Theorem of Calculus",
+          "overview": "A partition P divides [a, b] into subintervals. For each subinterval take the supremum Mk and infimum mk of f.",
+          "subtopics": [
+            [
+              "Partitions, upper and lower Darboux sums",
+              "A partition P divides [a, b] into subintervals. For each subinterval take the supremum Mk and infimum mk of f."
+            ],
+            [
+              "Riemann integrability and the Darboux criterion",
+              "Then: Upper sum U(P, f) = sum of Mk (xk - x(k-1)) Lower sum L(P, f) = sum of mk (xk - x(k-1)) Refining a partition can only decrease the upper sum and increase the lower sum, so L(P, f) <= U(P, f) always. f is Riemann integrable on [a, b] if and only if for every epsilon 0 there exists a partition P with U(P, f) - L(P, f) < epsilon. Equivalently, the supremum of all lower sums equals the infimum of all upper sums."
+            ],
+            [
+              "Properties of the definite integral and the mean value theorem for integrals",
+              "A useful sufficient condition: every bounded function with only finitely many discontinuities on [a, b] is Riemann integrable. The Dirichlet function — 1 on rationals, 0 on irrationals — is the classic non-integrable example, because every subinterval contains both rationals and irrationals, so U = b - a and L = 0 for every partition."
+            ],
+            [
+              "The Fundamental Theorem of Calculus, both parts",
+              "Part 1: if f is continuous on [a, b] and F(x) = integral from a to x of f(t) dt, then F'(x) = f(x). Integration and differentiation are inverse operations."
+            ],
+            [
+              "Riemann integrable versus Lebesgue integrable functions",
+              "Part 2: if f is continuous on [a, b] and F is any antiderivative of f, then the integral from a to b of f(x) dx = F(b) - F(a). If f is continuous on [a, b], there exists c in [a, b] with: integral from a to b of f(x) dx = f(c) (b - a) The value f(c) is the average value of f on the interval."
+            ]
+          ],
+          "keyModel": "f is Riemann integrable if and only if sup L(P, f) = inf U(P, f)",
+          "workedExample": "Step 1: Construct the Partition and Compute M_k and m_k. Divide the interval, and for each subinterval find the supremum and infimum of f using its monotonicity on that subinterval.",
+          "examTip": "Integrability proof questions.",
+          "question": {
+            "question": "The Dirichlet function on [0, 1] is not Riemann integrable because:",
+            "answer": "The upper and lower sums are 1 and 0 for every partition",
+            "distractors": [
+              "It is unbounded",
+              "It is discontinuous at only one point",
+              "Its integral diverges"
+            ],
+            "explanation": "Every subinterval contains both rational and irrational points, so sup f = 1 and inf f = 0 on every subinterval of every partition. Hence U = 1 and L = 0 for all partitions and no Riemann integral exists."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-probability",
+      "name": "Probability & Statistical Distributions",
+      "semester": 2,
+      "order": 4,
+      "courseCode": null,
+      "description": "Axiomatic probability, conditional probability and Bayes theorem, discrete distributions (binomial, Poisson, geometric), continuous distributions (uniform, exponential, normal), and the central limit theorem.",
+      "modules": [
+        {
+          "id": "prob-mod1-axioms",
+          "title": "Axiomatic Probability, Conditional Probability & Bayes Theorem",
+          "overview": "For a sample space S and events defined on it: P(A) = 0 for every event A. P(S) = 1. For mutually exclusive events A1, A2,..., P(union) = sum of P(Ai). Everything else follows: P(empty set) = 0, P(A') = 1 - P(A), and 0 <= P(A) <= 1. Addition: P(A or B) = P(A) + P(B) - P(A and B). The subtraction removes the double-counted intersection. Multiplication: P(A and B) = P(A) x P(B | A).",
+          "subtopics": [
+            [
+              "Sample space, events, and the classical, relative frequency and axiomatic approaches",
+              "For a sample space S and events defined on it: P(A) = 0 for every event A. P(S) = 1. For mutually exclusive events A1, A2,..., P(union) = sum of P(Ai). Everything else follows: P(empty set) = 0, P(A') = 1 - P(A), and 0 <= P(A) <= 1."
+            ],
+            [
+              "Kolmogorov's three axioms and their immediate consequences",
+              "Addition: P(A or B) = P(A) + P(B) - P(A and B). The subtraction removes the double-counted intersection. Multiplication: P(A and B) = P(A) x P(B | A)."
+            ],
+            [
+              "Addition and multiplication theorems of probability",
+              "A and B are independent if P(A and B) = P(A) P(B), equivalently P(A | B) = P(A). Independence must not be confused with mutual exclusivity: mutually exclusive events with positive probability are maximally dependent, since the occurrence of one guarantees the other does not occur."
+            ],
+            [
+              "Conditional probability and the concept of independence",
+              "Given a partition B1,..., Bn of S and an observed event A: P(Bi | A) = P(A | Bi) P(Bi) / sum over j of P(A | Bj) P(Bj) This converts a prior probability into a posterior one using observed evidence, and is the foundation of Bayesian inference."
+            ],
+            [
+              "Bayes' theorem, prior and posterior probabilities, and base rate neglect",
+              "A medical test 99% accurate for a disease affecting 1 in 10,000 people yields a positive predictive value of only about 1%, because false positives from the far larger healthy population overwhelm true positives. Ignoring the prior (base rate) is the most common probabilistic error in reasoning and a favourite examination question."
+            ]
+          ],
+          "keyModel": "P(Bi | A) = P(A | Bi) P(Bi) / sum over j of [P(A | Bj) P(Bj)]",
+          "workedExample": "Step 1: Identify the Prior, the Likelihood and the Evidence. Write down P(Bi), P(A | Bi) and the complementary false positive rate before substituting anything.",
+          "examTip": "Every conditional probability and Bayes problem.",
+          "question": {
+            "question": "Two events A and B are mutually exclusive with positive probability. They are necessarily:",
+            "answer": "Dependent",
+            "distractors": [
+              "Independent",
+              "Exhaustive",
+              "Equally likely"
+            ],
+            "explanation": "If A occurs then B cannot, so P(B | A) = 0 which differs from P(B). Mutual exclusivity therefore implies dependence, the opposite of the common intuition."
+          }
+        },
+        {
+          "id": "prob-mod2-random-variables",
+          "title": "Random Variables, Expectation & Moment Generating Functions",
+          "overview": "A random variable maps outcomes of a random experiment to real numbers. It is discrete if it takes countably many values, described by a probability mass function p(x); continuous if described by a probability density function f(x). The pmf must satisfy p(x) = 0 and sum of p(x) = 1. The pdf must satisfy f(x) = 0 and the integral over the support equals 1.",
+          "subtopics": [
+            [
+              "Discrete and continuous random variables, pmf, pdf and cdf",
+              "A random variable maps outcomes of a random experiment to real numbers. It is discrete if it takes countably many values, described by a probability mass function p(x); continuous if described by a probability density function f(x). The pmf must satisfy p(x) = 0 and sum of p(x) = 1. The pdf must satisfy f(x) = 0 and the integral over the support equals 1. Note that for a continuous variable P(X = a) = 0; probability is only meaningful over intervals."
+            ],
+            [
+              "Properties of probability mass and density functions",
+              "F(x) = P(X <= x). It is non-decreasing, right-continuous, approaches 0 at negative infinity and 1 at positive infinity. For a continuous variable, f(x) = dF/dx."
+            ],
+            [
+              "Mathematical expectation, variance and standard deviation",
+              "For a discrete variable, E(X) = sum of x p(x); for a continuous one, E(X) = integral of x f(x) dx. E(aX + b) = a E(X) + b (linearity) E(X + Y) = E(X) + E(Y) always, whether or not X and Y are independent Var(X) = E(X^2) - [E(X)]^2 Var(aX + b) = a^2 Var(X) Var(X + Y) = Var(X) + Var(Y) only when X and Y are uncorrelated"
+            ],
+            [
+              "Moments about the origin and the mean, skewness and kurtosis",
+              "The r-th moment about the origin is mu'r = E(X^r); about the mean it is mur = E[(X - mu)^r]. Then: Skewness = mu3 / sigma^3 measures asymmetry. Kurtosis = mu4 / sigma^4 measures tail weight; the normal distribution has kurtosis 3."
+            ],
+            [
+              "Moment generating functions and the uniqueness theorem",
+              "M(t) = E(e^(tX)). Expanding as a power series, the coefficient of t^r / r! is the r-th moment. The uniqueness theorem states that if the MGF exists it uniquely determines the distribution, which makes MGFs the standard tool for proving that sums of independent variables follow a particular distribution."
+            ]
+          ],
+          "keyModel": "Var(X) = E(X^2) - [E(X)]^2",
+          "workedExample": "Step 1: Confirm the Distribution Is Valid. Check non-negativity and that the probabilities sum (or integrate) to 1, solving for any unknown constant if present.",
+          "examTip": "Every discrete random variable problem.",
+          "question": {
+            "question": "For a random variable X with E(X) = 5 and E(X^2) = 29, the variance is:",
+            "answer": "4",
+            "distractors": [
+              "24",
+              "5.39",
+              "29"
+            ],
+            "explanation": "Var(X) = E(X^2) - [E(X)]^2 = 29 - 25 = 4, so the standard deviation is 2."
+          }
+        },
+        {
+          "id": "prob-mod3-discrete-dist",
+          "title": "Discrete Distributions: Binomial, Poisson & Geometric",
+          "overview": "Applies when there are n independent Bernoulli trials, each with constant success probability p. P(X = x) = nCx p^x q^(n-x), where q = 1 - p, for x = 0, 1,..., n Mean = np Variance = npq The distribution is symmetric when p = 0.5, positively skewed when p < 0.5 and negatively skewed when p 0.5.",
+          "subtopics": [
+            [
+              "Bernoulli trials and the binomial distribution with mean and variance",
+              "Applies when there are n independent Bernoulli trials, each with constant success probability p. P(X = x) = nCx p^x q^(n-x), where q = 1 - p, for x = 0, 1,..., n Mean = np Variance = npq The distribution is symmetric when p = 0.5, positively skewed when p < 0.5 and negatively skewed when p 0.5. The four conditions — fixed number of trials, two outcomes only, constant probability, independence — must all be verified before applying the model."
+            ],
+            [
+              "Fitting a binomial distribution to observed data",
+              "Models the number of events in a fixed interval of time or space: P(X = x) = e^(-lambda) lambda^x / x! Mean = variance = lambda."
+            ],
+            [
+              "The Poisson distribution as a limit of the binomial",
+              "It arises as the limit of the binomial when n is large, p is small and np = lambda remains finite — the standard rule of thumb is n = 50 and p <= 0.05. The Poisson process assumes events occur independently, at a constant average rate, and never simultaneously."
+            ],
+            [
+              "Poisson process assumptions and the additive property",
+              "The additive property states that the sum of independent Poisson variables with parameters lambda1 and lambda2 is Poisson with parameter lambda1 + lambda2 — useful for combining arrival streams. The geometric distribution gives the number of trials until the first success: P(X = x) = q^(x-1) p, with mean 1/p."
+            ],
+            [
+              "Geometric and negative binomial distributions",
+              "The negative binomial generalises this to the number of trials until the r-th success. Both are memoryless in the sense that past failures do not change the probability of future success."
+            ]
+          ],
+          "keyModel": "P(X = x) = nCx p^x (1 - p)^(n - x); Mean = np, Variance = np(1 - p)",
+          "workedExample": "Step 1: Identify the Distribution From the Problem Conditions. Check for fixed trials with two outcomes (binomial) or events counted over an interval (Poisson), and extract n, p or lambda accordingly.",
+          "examTip": "Distribution fitting problems.",
+          "question": {
+            "question": "For a binomial distribution with n = 20 and p = 0.3, the mean and variance are:",
+            "answer": "6 and 4.2",
+            "distractors": [
+              "6 and 6",
+              "4.2 and 6",
+              "14 and 4.2"
+            ],
+            "explanation": "Mean = np = 20 x 0.3 = 6. Variance = npq = 20 x 0.3 x 0.7 = 4.2."
+          }
+        },
+        {
+          "id": "prob-mod4-continuous-dist",
+          "title": "Continuous Distributions: Uniform, Exponential & Normal",
+          "overview": "On [a, b] the density is constant: f(x) = 1/(b - a). Mean = (a + b)/2 and variance = (b - a)^2 / 12. The probability of any subinterval depends only on its length, not its position. f(x) = lambda e^(-lambda x) for x = 0, with mean 1/lambda and variance 1/lambda^2. It models waiting times between events in a Poisson process.",
+          "subtopics": [
+            [
+              "Continuous uniform distribution and its properties",
+              "On [a, b] the density is constant: f(x) = 1/(b - a). Mean = (a + b)/2 and variance = (b - a)^2 / 12. The probability of any subinterval depends only on its length, not its position."
+            ],
+            [
+              "Exponential distribution, memoryless property and reliability applications",
+              "f(x) = lambda e^(-lambda x) for x = 0, with mean 1/lambda and variance 1/lambda^2. It models waiting times between events in a Poisson process. Its defining feature is the memoryless property: P(X s + t | X s) = P(X t) Already having waited s units does not change the distribution of the remaining wait. This makes it the natural model for component lifetimes in reliability engineering."
+            ],
+            [
+              "Normal distribution: shape, symmetry and the empirical rule",
+              "f(x) = (1 / (sigma sqrt(2 pi))) e^(-(x - mu)^2 / (2 sigma^2)) The curve is symmetric about mu, bell-shaped, with mean = median = mode = mu. Points of inflection occur at mu +/- sigma. The empirical rule states that approximately 68.27% of values lie within one standard deviation, 95.45% within two, and 99.73% within three."
+            ],
+            [
+              "Standardisation and use of the standard normal table",
+              "Z = (X - mu) / sigma converts any normal variable to the standard normal with mean 0 and variance 1, allowing a single table to serve all normal problems."
+            ],
+            [
+              "Normal approximation to the binomial and Poisson distributions",
+              "To the binomial: valid when np = 5 and nq = 5; apply a continuity correction of 0.5. To the Poisson: valid when lambda = 10 approximately. The continuity correction matters because a continuous distribution is approximating a discrete one, and omitting it introduces noticeable error in the tails."
+            ]
+          ],
+          "keyModel": "Z = (X - mu) / sigma",
+          "workedExample": "Step 1: Standardise the Given Value. Convert X to Z using the mean and standard deviation, keeping track of the direction of the inequality.",
+          "examTip": "Normal approximation problems.",
+          "question": {
+            "question": "Marks are normally distributed with mean 70 and standard deviation 8. The proportion of students scoring between 62 and 78 is approximately:",
+            "answer": "68.27%",
+            "distractors": [
+              "95.45%",
+              "99.73%",
+              "50%"
+            ],
+            "explanation": "The interval 62 to 78 is exactly one standard deviation either side of the mean, which by the empirical rule contains approximately 68.27% of observations."
+          }
+        },
+        {
+          "id": "prob-mod5-clt",
+          "title": "Joint Distributions, Law of Large Numbers & the CLT",
+          "overview": "The joint distribution f(x, y) gives the probability of two variables taking specified values simultaneously. The marginal distribution of X is obtained by summing (or integrating) the joint over all values of Y. X and Y are independent if and only if f(x, y) = fX(x) fY(y) for all x, y.",
+          "subtopics": [
+            [
+              "Joint, marginal and conditional distributions of two random variables",
+              "The joint distribution f(x, y) gives the probability of two variables taking specified values simultaneously. The marginal distribution of X is obtained by summing (or integrating) the joint over all values of Y. X and Y are independent if and only if f(x, y) = fX(x) fY(y) for all x, y."
+            ],
+            [
+              "Independence, covariance and the correlation coefficient",
+              "Cov(X, Y) = E[(X - muX)(Y - muY)] = E(XY) - E(X)E(Y) Correlation rho = Cov(X, Y) / (sigmaX sigmaY), bounded between -1 and 1 Zero covariance implies uncorrelated, which is weaker than independence: two variables can be uncorrelated yet functionally dependent (for example Y = X^2 with X symmetric about zero). For jointly normal variables, however, uncorrelated does imply independent."
+            ],
+            [
+              "Chebyshev’s inequality and the weak law of large numbers",
+              "For any distribution with finite mean and variance: P(|X - mu| = k sigma) <= 1 / k^2 It requires no distributional assumption, which makes it powerful but conservative — for k = 2 it guarantees at least 75% of values within two standard deviations, where the normal distribution actually gives about 95%."
+            ],
+            [
+              "The central limit theorem and its conditions",
+              "The sample mean converges in probability to the population mean as n increases. This justifies using long-run relative frequency as an estimate of probability."
+            ],
+            [
+              "Applications of the CLT to sampling and quality control",
+              "If X1,..., Xn are independent and identically distributed with mean mu and variance sigma^2, then for large n the sample mean is approximately normal: X-bar ~ N(mu, sigma^2 / n) Critically, this holds regardless of the shape of the parent distribution — which is why normal-based methods are so widely applicable. A common rule of thumb is n = 30, though fewer observations suffice for symmetric parent distributions."
+            ]
+          ],
+          "keyModel": "SE = sigma / sqrt(n)",
+          "workedExample": "Step 1: Identify the Sampling Distribution of the Mean. State the mean (mu) and standard error (sigma / sqrt n) of the sample mean, invoking the CLT to justify normality for large n.",
+          "examTip": "Sampling and standard error problems.",
+          "question": {
+            "question": "A population has standard deviation 12. The standard error of the mean for samples of size 36 is:",
+            "answer": "2",
+            "distractors": [
+              "12",
+              "6",
+              "0.33"
+            ],
+            "explanation": "SE = sigma / sqrt(n) = 12 / 6 = 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-linear-algebra",
+      "name": "Linear Algebra",
+      "semester": 3,
+      "order": 5,
+      "courseCode": null,
+      "description": "Determinants and matrices, rank and solution of linear systems, vector spaces and subspaces, linear transformations and change of basis, and eigenvalues, eigenvectors and diagonalisation.",
+      "modules": [
+        {
+          "id": "la-mod1-determinants",
+          "title": "Determinants, Matrices & Their Properties",
+          "overview": "Addition requires identical dimensions; multiplication of A (m x n) by B (n x p) yields an m x p matrix. Matrix multiplication is associative and distributive but not commutative — AB and BA are generally different and may not even both be defined. The transpose (A') interchanges rows and columns, with (AB)' = B'A' — note the reversal of order.",
+          "subtopics": [
+            [
+              "Types of matrices, matrix operations and the transpose",
+              "Addition requires identical dimensions; multiplication of A (m x n) by B (n x p) yields an m x p matrix. Matrix multiplication is associative and distributive but not commutative — AB and BA are generally different and may not even both be defined. The transpose (A') interchanges rows and columns, with (AB)' = B'A' — note the reversal of order."
+            ],
+            [
+              "Determinant evaluation by expansion and by row reduction",
+              "Key properties used to simplify evaluation: The determinant of a matrix equals that of its transpose. Interchanging two rows changes the sign. Multiplying a row by k multiplies the determinant by k."
+            ],
+            [
+              "Properties of determinants under row and column operations",
+              "Adding a multiple of one row to another leaves the determinant unchanged. A determinant with two identical rows or a row of zeros is zero. det(AB) = det(A) det(B). det(A^-1) = 1 / det(A). Property 4 is the workhorse for reducing a matrix to triangular form, after which the determinant is the product of the diagonal entries."
+            ],
+            [
+              "Minors, cofactors, adjoint and inverse of a matrix",
+              "The adjoint of A is the transpose of the cofactor matrix. The inverse is: A^-1 = adj(A) / det(A), valid only when det(A) is not zero. A matrix with zero determinant is singular and has no inverse."
+            ],
+            [
+              "Singular and non-singular matrices and their determinant test",
+              "The identity A adj(A) = det(A) I is the standard starting point for many proofs. Symmetric (A' = A), skew-symmetric (A' = -A, with zero diagonal), orthogonal (A' A = I, so A^-1 = A' and det = +/- 1), and idempotent (A^2 = A) matrices each have characteristic determinant and eigenvalue properties that recur in examinations."
+            ]
+          ],
+          "keyModel": "A^-1 = adj(A) / det(A), provided det(A) is not zero",
+          "workedExample": "Step 1: Create Zeros Using Row Operations. Add suitable multiples of one row to others to introduce zeros in a chosen column, keeping track of any sign changes from row swaps.",
+          "examTip": "Determinant evaluation of order 3 and above.",
+          "question": {
+            "question": "If det(A) = 3 for a 3x3 matrix A, then det(2A) is:",
+            "answer": "24",
+            "distractors": [
+              "6",
+              "12",
+              "3"
+            ],
+            "explanation": "Multiplying every element of an n x n matrix by k multiplies the determinant by k^n. Here k = 2 and n = 3, so det(2A) = 8 x 3 = 24."
+          }
+        },
+        {
+          "id": "la-mod2-linear-systems",
+          "title": "Rank, Consistency & Solution of Linear Systems",
+          "overview": "Elementary row operations — row interchange, scaling a row, and adding a multiple of one row to another — do not change the solution set. Reducing the augmented matrix [A | B] to row echelon form gives leading entries in a staircase pattern; reduced row echelon form additionally makes each leading entry 1 with zeros above and below.",
+          "subtopics": [
+            [
+              "Elementary row operations and echelon / reduced row echelon forms",
+              "Elementary row operations — row interchange, scaling a row, and adding a multiple of one row to another — do not change the solution set. Reducing the augmented matrix [A | B] to row echelon form gives leading entries in a staircase pattern; reduced row echelon form additionally makes each leading entry 1 with zeros above and below."
+            ],
+            [
+              "Rank of a matrix and the Rouché-Capelli consistency theorem",
+              "The rank of a matrix is the number of non-zero rows in its echelon form, equivalently the order of the largest non-vanishing minor. Row rank always equals column rank."
+            ],
+            [
+              "Unique, infinite and no solution conditions",
+              "The system AX = B is consistent if and only if: rank(A) = rank([A | B]) Given consistency: If rank(A) = number of unknowns → a unique solution. If rank(A) < number of unknowns → infinitely many solutions, with (n - rank) free parameters. If rank(A) is not equal to rank([A | B]) → no solution (inconsistent)."
+            ],
+            [
+              "Gauss elimination and Gauss-Jordan methods",
+              "For AX = 0 the system is always consistent, since X = 0 (the trivial solution) always satisfies it. Non-trivial solutions exist if and only if rank(A) < n, equivalently det(A) = 0 for a square system."
+            ],
+            [
+              "Homogeneous systems and the trivial solution",
+              "Gauss elimination reduces to echelon form and solves by back substitution. Gauss-Jordan continues to reduced echelon form, giving the solution directly and, as a by-product, the inverse of A when applied to [A | I]."
+            ]
+          ],
+          "keyModel": "AX = B is consistent if and only if rank(A) = rank([A | B])",
+          "workedExample": "Step 1: Form the Augmented Matrix and Reduce. Write [A | B], apply elementary row operations to reach echelon form, and read off both ranks.",
+          "examTip": "Every linear system problem.",
+          "question": {
+            "question": "A system of 4 equations in 4 unknowns has rank(A) = 3 and rank([A|B]) = 3. The system has:",
+            "answer": "Infinitely many solutions",
+            "distractors": [
+              "A unique solution",
+              "No solution",
+              "Exactly two solutions"
+            ],
+            "explanation": "The ranks are equal, so the system is consistent, but the rank (3) is less than the number of unknowns (4), leaving one free parameter and hence infinitely many solutions."
+          }
+        },
+        {
+          "id": "la-mod3-vector-spaces",
+          "title": "Vector Spaces, Subspaces, Basis & Dimension",
+          "overview": "A vector space V over a field F is a set with vector addition and scalar multiplication satisfying eight axioms: closure under both operations, commutativity and associativity of addition, existence of a zero vector and additive inverses, distributivity of scalars over vectors and over field addition, and compatibility of scalar multiplication with field multiplication.",
+          "subtopics": [
+            [
+              "Definition and axioms of a vector space over a field",
+              "A vector space V over a field F is a set with vector addition and scalar multiplication satisfying eight axioms: closure under both operations, commutativity and associativity of addition, existence of a zero vector and additive inverses, distributivity of scalars over vectors and over field addition, and compatibility of scalar multiplication with field multiplication. Common examples: R^n, the space of polynomials of degree at most n, and the space of m x n matrices."
+            ],
+            [
+              "Subspaces and the two-step subspace test",
+              "A non-empty subset W of V is a subspace if and only if for all u, v in W and scalar c: u + v is in W (closure under addition), and c u is in W (closure under scalar multiplication). These two conditions automatically give the zero vector and additive inverses."
+            ],
+            [
+              "Linear dependence, independence and spanning sets",
+              "Vectors v1,..., vk are linearly independent if c1 v1 +... + ck vk = 0 implies all ci = 0. They span V if every vector in V is a linear combination of them."
+            ],
+            [
+              "Basis, dimension and the replacement theorem",
+              "A set that is both is a basis, and all bases of a finite-dimensional space have the same number of elements — the dimension. A useful test: arrange the vectors as rows of a matrix and reduce to echelon form."
+            ],
+            [
+              "Row space, column space, null space and the rank-nullity theorem",
+              "The number of non-zero rows gives the rank, which is the size of a maximal independent subset. For a linear transformation T: V → W, rank(T) + nullity(T) = dim(V) This links the dimension of the image to that of the kernel and is one of the most frequently proved results in the syllabus."
+            ]
+          ],
+          "keyModel": "rank(T) + nullity(T) = dim(V)",
+          "workedExample": "Step 1: Apply the Two-Step Subspace Test. Take general elements u and v of the subset and a general scalar c, then verify both closure conditions explicitly.",
+          "examTip": "Subspace verification questions.",
+          "question": {
+            "question": "The rank-nullity theorem states that rank(T) + nullity(T) equals:",
+            "answer": "dim(V)",
+            "distractors": [
+              "The rank of the matrix",
+              "dim(W)",
+              "Zero"
+            ],
+            "explanation": "For a linear transformation T: V → W, the dimension of the domain equals the sum of the dimensions of the image and the kernel."
+          }
+        },
+        {
+          "id": "la-mod4-linear-transformations",
+          "title": "Linear Transformations & Change of Basis",
+          "overview": "A map T: V → W is linear if for all u, v in V and scalar c: T(u + v) = T(u) + T(v) T(c u) = c T(u) These combine into T(c1 u + c2 v) = c1 T(u) + c2 T(v). Note that T(0) = 0 necessarily, which is a quick disqualification test for maps such as T(x) = x + 1. The kernel (null space) is {v in V: T(v) = 0}. It is a subspace of V. The range (image) is {T(v): v in V}. It is a subspace of W.",
+          "subtopics": [
+            [
+              "Definition, kernel and range of a linear transformation",
+              "A map T: V → W is linear if for all u, v in V and scalar c: T(u + v) = T(u) + T(v) T(c u) = c T(u) These combine into T(c1 u + c2 v) = c1 T(u) + c2 T(v). Note that T(0) = 0 necessarily, which is a quick disqualification test for maps such as T(x) = x + 1."
+            ],
+            [
+              "Matrix representation of a transformation relative to given bases",
+              "The kernel (null space) is {v in V: T(v) = 0}. It is a subspace of V. The range (image) is {T(v): v in V}. It is a subspace of W. T is injective (one-to-one) if and only if the kernel contains only the zero vector. T is surjective (onto) if the range equals W. A bijective linear map is an isomorphism, and then dim(V) = dim(W)."
+            ],
+            [
+              "Composition of transformations and matrix multiplication",
+              "Given bases {v1,..., vn} of V and {w1,..., wm} of W, the matrix of T has as its j-th column the coordinates of T(vj) expressed in the w basis. Changing the basis changes the matrix but not the underlying transformation: if P is the change-of-basis matrix, then the new representation is P^-1 A P."
+            ],
+            [
+              "Similar matrices and invariance of the characteristic polynomial",
+              "Matrices A and B are similar if B = P^-1 A P for some invertible P. Similar matrices represent the same transformation in different bases and therefore share determinant, trace, rank, eigenvalues and characteristic polynomial — though not necessarily eigenvectors."
+            ],
+            [
+              "Geometric transformations: rotation, reflection and scaling",
+              "In R^2, rotation by theta is [[cos, -sin], [sin, cos]] with determinant 1; reflection in the x-axis is [[1, 0], [0, -1]] with determinant -1; scaling by factors a and b is [[a, 0], [0, b]]. The determinant gives the signed area scaling factor."
+            ]
+          ],
+          "keyModel": "B = P^-1 A P, where P is the change-of-basis matrix",
+          "workedExample": "Step 1: Verify Linearity With General Vectors. Test additivity and homogeneity on arbitrary vectors and scalars, not on numerical examples.",
+          "examTip": "Linearity verification questions.",
+          "question": {
+            "question": "A linear transformation T is injective (one-to-one) if and only if:",
+            "answer": "Its kernel contains only the zero vector",
+            "distractors": [
+              "Its range equals the codomain",
+              "It is represented by a square matrix",
+              "Its determinant is positive"
+            ],
+            "explanation": "A trivial kernel guarantees injectivity: if T(u) = T(v) then T(u - v) = 0 so u = v. Surjectivity, by contrast, requires the range to equal the codomain."
+          }
+        },
+        {
+          "id": "la-mod5-eigenvalues",
+          "title": "Eigenvalues, Eigenvectors & Diagonalisation",
+          "overview": "A scalar lambda is an eigenvalue of A with eigenvector v (non-zero) if: A v = lambda v, equivalently (A - lambda I) v = 0 For a non-trivial solution the matrix (A - lambda I) must be singular, so: det(A - lambda I) = 0 This is the characteristic equation, a polynomial of degree n whose roots are the eigenvalues. The sum of the eigenvalues equals the trace of A. The product of the eigenvalues equals det(A).",
+          "subtopics": [
+            [
+              "Eigenvalue equation, characteristic equation and the Cayley-Hamilton theorem",
+              "A scalar lambda is an eigenvalue of A with eigenvector v (non-zero) if: A v = lambda v, equivalently (A - lambda I) v = 0 For a non-trivial solution the matrix (A - lambda I) must be singular, so: det(A - lambda I) = 0 This is the characteristic equation, a polynomial of degree n whose roots are the eigenvalues."
+            ],
+            [
+              "Computing eigenvectors from the null space of (A - lambda I)",
+              "The sum of the eigenvalues equals the trace of A. The product of the eigenvalues equals det(A). A is singular if and only if 0 is an eigenvalue. A and A^T have the same eigenvalues. If A is invertible, the eigenvalues of A^-1 are the reciprocals. The eigenvalues of A^k are the k-th powers of those of A."
+            ],
+            [
+              "Algebraic and geometric multiplicity",
+              "Every square matrix satisfies its own characteristic equation. If p(lambda) = det(A - lambda I), then p(A) = 0. This allows high powers of A to be reduced to low-degree polynomials in A and provides a route to computing A^-1."
+            ],
+            [
+              "Diagonalisation and the modal matrix",
+              "For each eigenvalue, solve (A - lambda I) v = 0 to obtain the eigenspace. Its dimension is the geometric multiplicity; the number of times lambda appears as a root of the characteristic polynomial is the algebraic multiplicity. Geometric multiplicity never exceeds algebraic multiplicity."
+            ],
+            [
+              "Orthogonal diagonalisation of symmetric matrices and quadratic forms",
+              "A is diagonalisable if and only if it has n linearly independent eigenvectors — guaranteed when all eigenvalues are distinct, but possible with repeated eigenvalues if the geometric multiplicities suffice. Then: D = P^-1 A P where P is the modal matrix whose columns are the eigenvectors and D is diagonal with the eigenvalues. A real symmetric matrix is always orthogonally diagonalisable, which is the basis of principal component analysis and the classification of quadratic forms."
+            ]
+          ],
+          "keyModel": "det(A - lambda I) = 0",
+          "workedExample": "Step 1: Form and Solve the Characteristic Equation. Compute det(A - lambda I), expand and factorise to find all eigenvalues, then verify against the trace and determinant.",
+          "examTip": "Every eigenvalue computation.",
+          "question": {
+            "question": "The eigenvalues of the matrix [[3, 0], [0, 5]] are:",
+            "answer": "3 and 5",
+            "distractors": [
+              "0 and 8",
+              "8 and 15",
+              "1 and 15"
+            ],
+            "explanation": "For a diagonal matrix the eigenvalues are the diagonal entries. Verification: trace = 8 = 3 + 5 and determinant = 15 = 3 x 5."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-numerical-methods",
+      "name": "Numerical Methods",
+      "semester": 3,
+      "order": 6,
+      "courseCode": null,
+      "description": "Errors and floating point arithmetic, algebraic and transcendental equation solvers, interpolation and numerical differentiation, numerical integration (trapezoidal and Simpson rules), and numerical solution of ordinary differential equations.",
+      "modules": [
+        {
+          "id": "nm-mod1-errors",
+          "title": "Errors, Floating Point Arithmetic & Iterative Convergence",
+          "overview": "Absolute error = |true value - approximate value| Relative error = absolute error / |true value| Percentage error = relative error x 100 If an approximation is correct to n significant digits, the relative error is at most 0.5 x 10^(-n+1). This link between significant figures and relative error is a standard question. Inherent error: present in the input data itself, such as measurement uncertainty.",
+          "subtopics": [
+            [
+              "Absolute, relative and percentage errors",
+              "Absolute error = |true value - approximate value| Relative error = absolute error / |true value| Percentage error = relative error x 100 If an approximation is correct to n significant digits, the relative error is at most 0.5 x 10^(-n+1). This link between significant figures and relative error is a standard question. Inherent error: present in the input data itself, such as measurement uncertainty."
+            ],
+            [
+              "Inherent, rounding and truncation errors and their sources",
+              "Rounding error: caused by representing numbers with finitely many digits. Truncation error: caused by replacing an infinite process with a finite one — cutting off a Taylor series after a few terms, for example."
+            ],
+            [
+              "Significant digits and the propagation of errors",
+              "Catastrophic cancellation occurs when two nearly equal numbers are subtracted: the leading digits cancel and the remaining significant digits are dominated by rounding error. The remedy is algebraic reformulation, such as rationalising a difference of square roots."
+            ],
+            [
+              "Order of convergence: linear, quadratic and superlinear",
+              "An iterative scheme x(n+1) = g(xn) has order p if: for a constant C. Linear convergence (p = 1) reduces the error by a constant factor; quadratic convergence (p = 2) roughly doubles the number of correct digits each iteration — which is why Newton-Raphson is so much faster than bisection, at the cost of needing a derivative and a good starting value."
+            ],
+            [
+              "Floating point representation, machine epsilon and catastrophic cancellation",
+              "Machine epsilon is the smallest number that, added to 1, produces a value different from 1. It sets the floor on achievable relative precision and determines when an iterative process should be stopped."
+            ]
+          ],
+          "keyModel": "Relative error = |true - approximate| / |true|; Percentage error = relative error x 100",
+          "workedExample": "Step 1: Identify the True and Approximate Values. State both values explicitly with their units or precision, noting which is exact and which is rounded.",
+          "examTip": "Significant digit and error analysis questions.",
+          "question": {
+            "question": "The relative error when the true value is 20 and the approximate value is 19.5 is:",
+            "answer": "0.025",
+            "distractors": [
+              "0.5",
+              "2.5%",
+              "0.25"
+            ],
+            "explanation": "Absolute error = 0.5. Relative error = 0.5 / 20 = 0.025, which is a percentage error of 2.5%."
+          }
+        },
+        {
+          "id": "nm-mod2-root-finding",
+          "title": "Solution of Algebraic & Transcendental Equations",
+          "overview": "Requires an interval [a, b] with f(a) and f(b) of opposite signs. Repeatedly halve the interval, retaining the subinterval with a sign change. After n iterations the error is at most (b - a) / 2^n, so the number of iterations to achieve accuracy epsilon is: n = log2((b - a) / epsilon) Bisection is guaranteed to converge but is slow — only linear, gaining roughly one binary digit per iteration.",
+          "subtopics": [
+            [
+              "Bisection method, its algorithm and error bound",
+              "Requires an interval [a, b] with f(a) and f(b) of opposite signs. Repeatedly halve the interval, retaining the subinterval with a sign change."
+            ],
+            [
+              "Regula falsi (false position) and its rate of convergence",
+              "After n iterations the error is at most (b - a) / 2^n, so the number of iterations to achieve accuracy epsilon is: n = log2((b - a) / epsilon) Bisection is guaranteed to converge but is slow — only linear, gaining roughly one binary digit per iteration."
+            ],
+            [
+              "Newton-Raphson method, geometric interpretation and convergence condition",
+              "Convergence is quadratic near a simple root, but the method can fail if f'(x) is near zero, if the starting value is poor, or if the root is repeated (where convergence drops to linear). Rewrite f(x) = 0 as x = g(x) and iterate x(n+1) = g(xn)."
+            ],
+            [
+              "Fixed point iteration and the contraction condition |g’(x)| < 1",
+              "Convergence is guaranteed in an interval where |g'(x)| < 1; the smaller |g'| is, the faster the convergence."
+            ],
+            [
+              "Comparison of methods on convergence rate and computational cost",
+              "Choosing the right rearrangement is therefore crucial — x^3 + x - 1 = 0 can be written as x = 1 - x^3 (divergent) or x = (1 - x)^(1/3) (convergent)."
+            ]
+          ],
+          "keyModel": "x_(n+1) = x_n - f(x_n) / f’(x_n)",
+          "workedExample": "Step 1: Bracket the Root and Verify the Sign Change. Evaluate f at the interval endpoints and confirm the signs differ, which by the intermediate value theorem guarantees a root inside.",
+          "examTip": "Fixed point iteration problems.",
+          "question": {
+            "question": "One Newton-Raphson iteration for f(x) = x^2 - 3 starting from x0 = 2 gives:",
+            "answer": "1.75",
+            "distractors": [
+              "1.5",
+              "1.8",
+              "1.7"
+            ],
+            "explanation": "f(2) = 1 and f'(2) = 4, so x1 = 2 - 1/4 = 1.75. Newton's method converges quadratically, so one more iteration gives 1.7321, correct to four decimal places."
+          }
+        },
+        {
+          "id": "nm-mod3-interpolation",
+          "title": "Interpolation & Numerical Differentiation",
+          "overview": "For equally spaced data with interval h: Forward difference: delta yi = y(i+1) - yi, denoted by the operator capital delta. Backward difference: nabla yi = yi - y(i-1). Central difference: delta y(i+1/2) = y(i+1) - yi.",
+          "subtopics": [
+            [
+              "Newton's forward and backward difference interpolation formulae",
+              "For equally spaced data with interval h: Forward difference: delta yi = y(i+1) - yi, denoted by the operator capital delta. Backward difference: nabla yi = yi - y(i-1). Central difference: delta y(i+1/2) = y(i+1) - yi. The difference table is constructed by repeatedly differencing; for a polynomial of degree n the (n+1)-th differences are zero, which provides a check on arithmetic and reveals the degree of the underlying polynomial."
+            ],
+            [
+              "Choosing the correct formula from the position of the interpolating point",
+              "y = y0 + u (delta y0) + u(u-1)/2! (delta^2 y0) +... where u = (x - x0)/h Use it when x lies near the beginning of the table."
+            ],
+            [
+              "Lagrange's and Newton's divided difference interpolation for unequal intervals",
+              "y = yn + u (nabla yn) + u(u+1)/2! (nabla^2 yn) +... where u = (x - xn)/h Use it when x lies near the end of the table — typically for extrapolation."
+            ],
+            [
+              "Construction of forward, backward and central difference tables",
+              "Lagrange's formula works for any spacing: y(x) = sum over i of [ yi x product over j not equal to i of (x - xj)/(xi - xj) ] Newton's divided difference formula is algebraically equivalent but more efficient when adding data points, since previously computed divided differences remain valid."
+            ],
+            [
+              "Numerical differentiation using difference operators",
+              "Differentiating the interpolating polynomial gives derivative estimates, for example at the tabular point: y'0 = (1/h) [delta y0 - (1/2) delta^2 y0 + (1/3) delta^3 y0 -...] Accuracy improves with more terms but is limited by round-off amplification, since differencing magnifies small data errors."
+            ]
+          ],
+          "keyModel": "y = y_0 + u delta y_0 + u(u-1)/2! delta^2 y_0 + ... with u = (x - x_0)/h",
+          "workedExample": "Step 1: Build the Difference Table. Lay out x and y, then compute successive difference columns, checking that the highest differences trend toward zero as expected.",
+          "examTip": "All interpolation formula selection.",
+          "question": {
+            "question": "Newton's forward difference interpolation formula is preferred when the interpolating point lies:",
+            "answer": "Near the beginning of the table",
+            "distractors": [
+              "Near the end of the table",
+              "At the centre",
+              "Anywhere equally"
+            ],
+            "explanation": "The forward formula uses differences taken from the first entry, so it is most accurate when x is near the start. The backward formula should be used near the end of the table."
+          }
+        },
+        {
+          "id": "nm-mod4-numerical-integration",
+          "title": "Numerical Integration: Trapezoidal, Simpson & Romberg",
+          "overview": "Approximates the area under f(x) on [a, b] by a trapezium: Integral ≈ (h/2) [y0 + 2y1 + 2y2 +... + 2y(n-1) + yn] The error is O(h^2) — halving h reduces the error by a factor of four. It is exact only for linear functions.",
+          "subtopics": [
+            [
+              "Trapezoidal rule, its derivation and error term",
+              "Approximates the area under f(x) on [a, b] by a trapezium: Integral ≈ (h/2) [y0 + 2y1 + 2y2 +... + 2y(n-1) + yn] The error is O(h^2) — halving h reduces the error by a factor of four. It is exact only for linear functions."
+            ],
+            [
+              "Simpson's one-third rule and the requirement of an even number of intervals",
+              "Fits a parabola through each pair of subintervals, requiring an even number of intervals: Integral ≈ (h/3) [(y0 + yn) + 4(y1 + y3 +...) + 2(y2 + y4 +...)] The pattern is: first and last with weight 1, odd-indexed ordinates with weight 4, even-indexed with weight 2. The error is O(h^4), so it is exact for polynomials up to degree three — a degree higher than the quadratic it fits, because the error term's cubic contribution cancels by symmetry."
+            ],
+            [
+              "Simpson's three-eighth rule for multiples of three intervals",
+              "Uses a cubic through each group of three intervals (n a multiple of 3): Integral ≈ (3h/8) [(y0 + yn) + 3(y1 + y2 + y4 + y5 +...) + 2(y3 + y6 +...)]"
+            ],
+            [
+              "Composite rules, Romberg integration and Richardson extrapolation",
+              "Applies Richardson extrapolation to a sequence of trapezoidal estimates with successively halved step sizes, cancelling the leading error terms to produce a much more accurate result from cheap computations. The resulting triangular array converges rapidly."
+            ],
+            [
+              "Comparison of accuracy and the choice of step size",
+              "Accuracy improves as h decreases, but round-off error grows as more function evaluations are summed. There is therefore an optimal step size below which the result actually deteriorates — a key practical insight."
+            ]
+          ],
+          "keyModel": "Integral ≈ (h/3) [(y_0 + y_n) + 4(sum of odd ordinates) + 2(sum of even ordinates)]",
+          "workedExample": "Step 1: Tabulate the Ordinates and Confirm the Interval Count. Compute h = (b - a)/n, tabulate all ordinates, and verify n is even for the one-third rule or a multiple of three for the three-eighth rule.",
+          "examTip": "All Simpson's rule computations.",
+          "question": {
+            "question": "Simpson's one-third rule requires the number of subintervals to be:",
+            "answer": "Even",
+            "distractors": [
+              "Odd",
+              "A multiple of three",
+              "Any integer"
+            ],
+            "explanation": "The rule fits a parabola across each PAIR of subintervals, so the total number of subintervals must be even. For a multiple of three subintervals the three-eighth rule is used."
+          }
+        },
+        {
+          "id": "nm-mod5-ode-numerical",
+          "title": "Numerical Solution of Ordinary Differential Equations",
+          "overview": "Given dy/dx = f(x, y) with y(x0) = y0, find y at successive points. Analytical solution is often impossible, so numerical marching is used. Expand y about xn: y(n+1) = yn + h y'n + h^2/2! y''n + h^3/3! y'''n +... Higher derivatives are obtained by repeated differentiation of f(x, y) using the chain rule.",
+          "subtopics": [
+            [
+              "Taylor series method and its order of accuracy",
+              "Given dy/dx = f(x, y) with y(x0) = y0, find y at successive points. Analytical solution is often impossible, so numerical marching is used. Expand y about xn: y(n+1) = yn + h y'n + h^2/2! y''n + h^3/3! y'''n +..."
+            ],
+            [
+              "Euler’s method, its geometric interpretation and error behaviour",
+              "Higher derivatives are obtained by repeated differentiation of f(x, y) using the chain rule. Accuracy is high but the algebra becomes unwieldy beyond the third or fourth derivative. y(n+1) = yn + h f(xn, yn) Geometrically, it follows the tangent at the current point for one step."
+            ],
+            [
+              "Modified Euler (Heun) method as a predictor-corrector scheme",
+              "The local truncation error is O(h^2) and the global error O(h), so it is first-order accurate. Errors accumulate in the direction of the curvature, making Euler visibly drift for stiff or rapidly curving solutions."
+            ],
+            [
+              "Runge-Kutta fourth order method and its weighting of slopes",
+              "A predictor-corrector scheme: Predict: y = yn + h f(xn, yn) Correct: y(n+1) = yn + (h/2) [f(xn, yn) + f(x(n+1), y)] Averaging the slopes at both ends raises the global error to O(h^2). The standard workhorse, requiring four slope evaluations per step: k1 = h f(xn, yn) k2 = h f(xn + h/2, yn + k1/2) k3 = h f(xn + h/2, yn + k2/2) k4 = h f(xn + h, yn + k3) y(n+1) = yn + (k1 + 2k2 + 2k3 + k4)/6 The global error is O(h^4) — doubling accuracy requires only a modest reduction in h — and no derivatives beyond f are needed, which is why it dominates practice."
+            ],
+            [
+              "Stability, step size selection and comparison of methods",
+              "Smaller h improves accuracy but increases computation and round-off accumulation. For stiff equations, explicit methods require impractically small h for stability, motivating implicit methods in scientific computing."
+            ]
+          ],
+          "keyModel": "y_(n+1) = y_n + h f(x_n, y_n)",
+          "workedExample": "Step 1: Set Up the Iteration Table. Create columns for x, y, f(x, y) and (for RK4) k1 to k4, and confirm the step size and number of steps required.",
+          "examTip": "Runge-Kutta computations.",
+          "question": {
+            "question": "The global error of Euler's method for solving ordinary differential equations is:",
+            "answer": "O(h)",
+            "distractors": [
+              "O(h^2)",
+              "O(h^3)",
+              "O(h^4)"
+            ],
+            "explanation": "The local truncation error is O(h^2) but errors accumulate over 1/h steps, giving a global error of O(h). Runge-Kutta fourth order achieves O(h^4)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-mechanics",
+      "name": "Classical & Quantum Mechanics",
+      "semester": 4,
+      "order": 7,
+      "courseCode": null,
+      "description": "Newtonian mechanics and conservation laws, Lagrangian and Hamiltonian formulation, wave-particle duality and de Broglie hypothesis, the Schrodinger equation with particle in a box, and the uncertainty principle with quantum tunnelling.",
+      "modules": [
+        {
+          "id": "mech-mod1-newtonian",
+          "title": "Newtonian Mechanics, Conservation Laws & Central Forces",
+          "overview": "Newton's laws hold only in inertial frames — frames not accelerating. In an accelerating frame, pseudo forces such as the centrifugal and Coriolis forces must be introduced to preserve the form of the second law. The Coriolis force explains the deflection of winds and ocean currents on the rotating Earth. Linear momentum is conserved when the net external force is zero.",
+          "subtopics": [
+            [
+              "Newton's laws, inertial frames and the concept of pseudo force",
+              "Newton's laws hold only in inertial frames — frames not accelerating. In an accelerating frame, pseudo forces such as the centrifugal and Coriolis forces must be introduced to preserve the form of the second law. The Coriolis force explains the deflection of winds and ocean currents on the rotating Earth."
+            ],
+            [
+              "Conservation of linear momentum and collisions",
+              "Linear momentum is conserved when the net external force is zero. In collisions, momentum is always conserved; kinetic energy is conserved only in elastic collisions."
+            ],
+            [
+              "Work-energy theorem, conservative forces and potential energy",
+              "Energy is conserved for conservative forces, where the work done is path independent and equals the negative change in potential energy. Angular momentum is conserved when the net external torque is zero — the basis of a spinning skater pulling in her arms to spin faster."
+            ],
+            [
+              "Angular momentum, torque and central force motion",
+              "A central force acts along the line joining two bodies and depends only on their separation. Under such a force, angular momentum is conserved, so motion is confined to a plane, and Kepler's second law (equal areas in equal times) follows directly."
+            ],
+            [
+              "Simple harmonic motion and the simple pendulum",
+              "Any system with a restoring force proportional to displacement executes SHM: x = A sin(omega t + phi), with omega = sqrt(k/m) The period of a simple pendulum for small amplitudes is T = 2 pi sqrt(l/g), independent of mass and amplitude. Energy alternates between kinetic (maximum at the mean position) and potential (maximum at the extremes), while the total remains constant."
+            ]
+          ],
+          "keyModel": "T = 2 pi sqrt(l / g)",
+          "workedExample": "Step 1: Draw the Free Body Diagram and Choose the Frame. Identify all forces, state whether the frame is inertial, and add pseudo forces if it is not.",
+          "examTip": "All collision problems.",
+          "question": {
+            "question": "In an inelastic collision, which quantity is always conserved?",
+            "answer": "Linear momentum",
+            "distractors": [
+              "Kinetic energy",
+              "Both",
+              "Neither"
+            ],
+            "explanation": "Momentum is conserved in all collisions provided no external force acts. Kinetic energy is conserved only in elastic collisions; in inelastic collisions part of it is converted to heat or deformation."
+          }
+        },
+        {
+          "id": "mech-mod2-lagrangian",
+          "title": "Lagrangian & Hamiltonian Formulation of Mechanics",
+          "overview": "A system with n particles in three dimensions has 3n coordinates, but constraints reduce these. The number of independent coordinates needed is the number of degrees of freedom. Generalised coordinates q1,..., qn are any independent set that fully specifies the configuration — angles for a pendulum, rather than x and y.",
+          "subtopics": [
+            [
+              "Generalised coordinates and degrees of freedom",
+              "A system with n particles in three dimensions has 3n coordinates, but constraints reduce these. The number of independent coordinates needed is the number of degrees of freedom. Generalised coordinates q1,..., qn are any independent set that fully specifies the configuration — angles for a pendulum, rather than x and y."
+            ],
+            [
+              "D'Alembert's principle and the principle of virtual work",
+              "The total virtual work of the applied forces plus the inertial forces is zero for any virtual displacement consistent with the constraints: sum over i of (Fi - mi ai). delta ri = 0 Virtual displacements are instantaneous and constraint-respecting; the principle eliminates constraint forces from the equations."
+            ],
+            [
+              "Hamilton's principle and the Lagrangian L = T - V",
+              "The actual path taken by a system between two configurations makes the action S = integral L dt stationary, where L = T - V. Applying the calculus of variations yields the Euler-Lagrange equations: d/dt (dL/dqdoti) - dL/dqi = 0 These reproduce Newton's laws but automatically handle constraints and work in any coordinate system."
+            ],
+            [
+              "Hamiltonian formulation, canonical equations and phase space",
+              "Defining generalised momenta pi = dL/dqdoti and performing a Legendre transform gives H = sum pi qdoti - L, which for many systems equals the total energy. Hamilton's canonical equations are: qdoti = dH/dpi and pdoti = -dH/dqi This first-order symmetric form in phase space is the natural framework for statistical mechanics and the direct precursor of quantum mechanics through canonical quantisation."
+            ],
+            [
+              "Advantages of analytical over Newtonian mechanics",
+              "It is coordinate-independent, avoids constraint forces entirely, and exposes conservation laws through symmetries — the content of Noether's theorem, which links time translation symmetry to energy conservation and spatial symmetry to momentum conservation."
+            ]
+          ],
+          "keyModel": "d/dt (dL/dq_dot) - dL/dq = 0, where L = T - V",
+          "workedExample": "Step 1: Choose Generalised Coordinates and Express T and V. Count the degrees of freedom, select convenient generalised coordinates, and write kinetic and potential energy entirely in terms of them.",
+          "examTip": "All Lagrangian derivations.",
+          "question": {
+            "question": "The Lagrangian of a system is defined as:",
+            "answer": "T - V",
+            "distractors": [
+              "T + V",
+              "T x V",
+              "V - T"
+            ],
+            "explanation": "L = T - V, the difference between kinetic and potential energy. Substituting it into the Euler-Lagrange equation yields the equations of motion."
+          }
+        },
+        {
+          "id": "mech-mod3-wave-particle",
+          "title": "Wave-Particle Duality, de Broglie Hypothesis & Blackbody Radiation",
+          "overview": "Classical physics (Rayleigh-Jeans law) predicted that blackbody radiation intensity would grow without bound at short wavelengths, contradicting experiment. Planck resolved this in 1900 by assuming energy is exchanged in discrete quanta E = h nu, which reproduces the observed spectrum exactly and introduces Planck's constant h.",
+          "subtopics": [
+            [
+              "Failure of classical physics: blackbody radiation and the ultraviolet catastrophe",
+              "Classical physics (Rayleigh-Jeans law) predicted that blackbody radiation intensity would grow without bound at short wavelengths, contradicting experiment. Planck resolved this in 1900 by assuming energy is exchanged in discrete quanta E = h nu, which reproduces the observed spectrum exactly and introduces Planck's constant h."
+            ],
+            [
+              "Planck's quantum hypothesis and the photoelectric effect",
+              "Einstein extended the quantum idea: light itself consists of quanta (photons) of energy h nu. Emission occurs only when h nu exceeds the work function phi of the metal, giving: Kmax = h nu - phi This explains why emission depends on frequency, not intensity, and why there is a threshold frequency below which no emission occurs however bright the light — inexplicable classically."
+            ],
+            [
+              "Compton effect and the particle nature of light",
+              "X-rays scattered by electrons show a wavelength increase: delta lambda = (h / me c) (1 - cos theta) The shift depends only on the scattering angle, exactly as expected if photons carry momentum p = h/lambda and collide like particles. This was decisive evidence for the particle nature of light."
+            ],
+            [
+              "de Broglie's matter wave hypothesis and its experimental confirmation",
+              "De Broglie proposed that matter has wave properties, with wavelength: lambda = h / p = h / (m v) For an electron accelerated through a potential V this becomes lambda = 12.27 / sqrt(V) angstrom."
+            ],
+            [
+              "Davisson-Germer experiment and the wave nature of electrons",
+              "The hypothesis was confirmed by the Davisson-Germer experiment, in which electrons diffracted from a nickel crystal produced interference maxima matching the predicted wavelength — establishing wave-particle duality for matter."
+            ]
+          ],
+          "keyModel": "lambda = h / p = h / (m v)",
+          "workedExample": "Step 1: Convert All Quantities to SI Units. Convert electron volts to joules, angstroms to metres and electron mass correctly before substituting; unit errors dominate this topic.",
+          "examTip": "Photoelectric effect questions.",
+          "question": {
+            "question": "In the photoelectric effect, increasing the intensity of incident light (above the threshold frequency) increases:",
+            "answer": "The number of electrons emitted",
+            "distractors": [
+              "The maximum kinetic energy of the emitted electrons",
+              "The work function of the metal",
+              "The threshold frequency"
+            ],
+            "explanation": "Intensity determines the number of incident photons and hence the number of emitted electrons. Maximum kinetic energy depends only on frequency, as Kmax = h nu - phi."
+          }
+        },
+        {
+          "id": "mech-mod4-schrodinger",
+          "title": "The Schrodinger Equation & Particle in a Box",
+          "overview": "The state of a quantum system is described by a wave function psi(x, t). Born's interpretation is that |psi|^2 dx gives the probability of finding the particle between x and x + dx. Since the particle must be somewhere: integral over all space of |psi|^2 dx = 1 This is normalisation. The wave function must be single-valued, continuous, finite and (where the potential is finite) have a continuous first derivative.",
+          "subtopics": [
+            [
+              "Wave function, its statistical interpretation and normalisation",
+              "The state of a quantum system is described by a wave function psi(x, t). Born's interpretation is that |psi|^2 dx gives the probability of finding the particle between x and x + dx."
+            ],
+            [
+              "Time-dependent and time-independent Schrodinger equations",
+              "Since the particle must be somewhere: integral over all space of |psi|^2 dx = 1 This is normalisation. The wave function must be single-valued, continuous, finite and (where the potential is finite) have a continuous first derivative."
+            ],
+            [
+              "Requirements on the wave function: continuity, single-valuedness and finiteness",
+              "The time-dependent Schrodinger equation is: i hbar (d psi / dt) = -(hbar^2 / 2m) (d^2 psi / dx^2) + V psi For time-independent potentials, separation of variables gives the time-independent form: -(hbar^2 / 2m) (d^2 psi / dx^2) + V psi = E psi For an infinite potential well of width L (V = 0 inside, infinite outside), the boundary conditions psi(0) = psi(L) = 0 force: psin(x) = sqrt(2/L) sin(n pi x / L) En = (n^2 pi^2 hbar^2) / (2 m L^2) = n^2 h^2 / (8 m L^2) Three consequences follow directly: Energy is quantised — only discrete values are allowed, because the boundary conditions admit only certain wavelengths."
+            ],
+            [
+              "Particle in a one-dimensional infinite potential well: energy quantisation",
+              "This is a direct consequence of the uncertainty principle. Nodes — psin has (n - 1) interior nodes where the probability density vanishes."
+            ],
+            [
+              "Zero point energy, nodes and the correspondence principle",
+              "For large n the probability distribution approaches the classical uniform distribution, showing that quantum mechanics reproduces classical physics in the macroscopic limit."
+            ]
+          ],
+          "keyModel": "E_n = n^2 h^2 / (8 m L^2)",
+          "workedExample": "Step 1: Write the Schrodinger Equation for the Given Potential. Specify V(x) in each region, write the equation, and state the boundary conditions the wave function must satisfy.",
+          "examTip": "Particle in a box conceptual and numerical questions.",
+          "question": {
+            "question": "For a particle in a one-dimensional box of width L, the ground state energy is proportional to:",
+            "answer": "1/L^2",
+            "distractors": [
+              "L",
+              "L^2",
+              "1/L"
+            ],
+            "explanation": "En = n^2 h^2 / (8 m L^2), so the energy varies inversely with the square of the box width. Halving the width quadruples every energy level."
+          }
+        },
+        {
+          "id": "mech-mod5-uncertainty",
+          "title": "Heisenberg Uncertainty Principle & Quantum Tunnelling",
+          "overview": "Heisenberg's uncertainty principle states that certain pairs of physical quantities cannot both be known with arbitrary precision: delta x delta p = hbar / 2 The limitation is not experimental clumsiness but a fundamental property of wave-like systems: a sharply localised wave packet requires a broad spread of momenta, since position and momentum are Fourier conjugates.",
+          "subtopics": [
+            [
+              "Statement, derivation from wave packets and physical significance",
+              "Heisenberg's uncertainty principle states that certain pairs of physical quantities cannot both be known with arbitrary precision: delta x delta p = hbar / 2 The limitation is not experimental clumsiness but a fundamental property of wave-like systems: a sharply localised wave packet requires a broad spread of momenta, since position and momentum are Fourier conjugates. Other conjugate pairs include energy and time (delta E delta t = hbar / 2) and angular position and angular momentum."
+            ],
+            [
+              "Conjugate variable pairs and the energy-time uncertainty relation",
+              "No stationary electron in the nucleus: confining an electron to nuclear dimensions would give it a momentum uncertainty implying kinetic energy far exceeding nuclear binding. Zero point energy: a particle in a potential well cannot have zero energy, since that would fix both position and momentum exactly."
+            ],
+            [
+              "Estimation of zero point energy and atomic ground state energy",
+              "Estimating atomic size: minimising the total energy of a hydrogen atom subject to the uncertainty relation reproduces the Bohr radius and ground state energy to within a factor. Classically a particle with energy E cannot pass a barrier of height V0 greater than E."
+            ],
+            [
+              "Quantum tunnelling and the transmission coefficient",
+              "Quantum mechanically the wave function decays exponentially inside the barrier but does not vanish, so there is a non-zero probability of transmission: T ≈ e^(-2 k a), where k = sqrt(2m(V0 - E)) / hbar The probability falls exponentially with barrier width a and with the square root of the barrier height — which is why tunnelling is significant only over atomic distances. Alpha decay: Gamow explained how alpha particles escape the nucleus despite insufficient energy, using tunnelling; the exponential dependence accounts for the enormous range of observed half-lives."
+            ],
+            [
+              "Applications: alpha decay, scanning tunnelling microscope and tunnel diodes",
+              "Scanning tunnelling microscope: tunnelling current varies exponentially with tip-sample separation, giving atomic resolution. Tunnel diodes and flash memory both rely on electron tunnelling through thin insulating layers."
+            ]
+          ],
+          "keyModel": "delta x delta p >= h_bar / 2",
+          "workedExample": "Step 1: Identify the Conjugate Pair and the Given Uncertainty. Determine whether the problem concerns position-momentum or energy-time, and note which uncertainty is specified.",
+          "examTip": "Uncertainty principle numerical problems.",
+          "question": {
+            "question": "The Heisenberg uncertainty principle arises fundamentally from:",
+            "answer": "The wave nature of particles",
+            "distractors": [
+              "Imperfect measuring instruments",
+              "Thermal fluctuations",
+              "Relativistic effects"
+            ],
+            "explanation": "Position and momentum are Fourier conjugates: localising a wave packet requires superposing many momenta. The limitation is intrinsic to wave-like systems, not a defect of measurement."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bsc-applied-stats",
+      "name": "Applied Statistics & Statistical Inference",
+      "semester": 4,
+      "order": 8,
+      "courseCode": null,
+      "description": "Sampling distributions and the central limit theorem, point and interval estimation, hypothesis testing with t, chi-square and F tests, correlation and regression analysis, and design of experiments with ANOVA.",
+      "modules": [
+        {
+          "id": "stat-mod1-sampling-dist",
+          "title": "Sampling Distributions & Estimation Theory",
+          "overview": "A sampling distribution is the distribution of a statistic over all possible samples of a given size. For the sample mean from a population with mean mu and standard deviation sigma: Mean of X-bar = mu Standard error = sigma / sqrt(n) By the central limit theorem, X-bar is approximately normal for large n regardless of the parent distribution. For a sample proportion p, the standard error is sqrt(p(1-p)/n).",
+          "subtopics": [
+            [
+              "Sampling distribution of the mean, proportion and variance",
+              "A sampling distribution is the distribution of a statistic over all possible samples of a given size. For the sample mean from a population with mean mu and standard deviation sigma: Mean of X-bar = mu Standard error = sigma / sqrt(n) By the central limit theorem, X-bar is approximately normal for large n regardless of the parent distribution. For a sample proportion p, the standard error is sqrt(p(1-p)/n)."
+            ],
+            [
+              "Standard error and the finite population correction factor",
+              "When sampling without replacement from a finite population of size N and the sampling fraction n/N exceeds 0.05, the standard error is multiplied by sqrt((N - n)/(N - 1))."
+            ],
+            [
+              "Properties of estimators: unbiasedness, efficiency, consistency and sufficiency",
+              "Unbiasedness: E(estimator) = parameter. Efficiency: minimum variance among unbiased estimators. Consistency: the estimator converges to the parameter as n increases. Sufficiency: the estimator uses all the information in the sample about the parameter. Note that the sample variance with denominator (n - 1) is unbiased, while the version with denominator n is biased but consistent — the degrees of freedom correction compensates for estimating the mean from the same data."
+            ],
+            [
+              "Point estimation methods: method of moments and maximum likelihood",
+              "A 100(1 - alpha)% confidence interval for the mean (sigma known) is: X-bar +/- Z(alpha/2) x (sigma / sqrt(n)) Interpretation matters: the interval either contains the parameter or it does not; the confidence level describes the long-run proportion of such intervals that would contain the parameter over repeated sampling."
+            ],
+            [
+              "Confidence intervals for the mean and proportion",
+              "The maximum likelihood estimator chooses the parameter value that makes the observed sample most probable. MLEs are consistent, asymptotically normal and asymptotically efficient, which is why the method dominates modern statistics."
+            ]
+          ],
+          "keyModel": "X-bar +/- Z_(alpha/2) x (sigma / sqrt(n))",
+          "workedExample": "Step 1: Identify the Statistic and Its Standard Error. Determine whether the problem concerns a mean or a proportion, whether sigma is known, and whether the finite population correction applies.",
+          "examTip": "Estimation and variance computation questions.",
+          "question": {
+            "question": "The unbiased estimator of the population variance divides the sum of squared deviations by:",
+            "answer": "n - 1",
+            "distractors": [
+              "n",
+              "n + 1",
+              "2n"
+            ],
+            "explanation": "Dividing by n - 1 (the degrees of freedom) corrects the downward bias that arises because the sample mean, estimated from the same data, is closer to the observations than the population mean."
+          }
+        },
+        {
+          "id": "stat-mod2-hypothesis-testing",
+          "title": "Hypothesis Testing: Z, t, Chi-Square & F Tests",
+          "overview": "State H0 and H1. Choose the significance level alpha (usually 0.05). Select the test statistic and its sampling distribution. Compute the statistic from the data. Compare with the critical value, or compare the p-value with alpha. Conclude in the context of the problem. Type I (alpha): rejecting a true H0 — a false positive. Type II (beta): not rejecting a false H0 — a false negative.",
+          "subtopics": [
+            [
+              "Null and alternative hypotheses, and one-tailed versus two-tailed tests",
+              "State H0 and H1. Choose the significance level alpha (usually 0.05). Select the test statistic and its sampling distribution. Compute the statistic from the data. Compare with the critical value, or compare the p-value with alpha. Conclude in the context of the problem."
+            ],
+            [
+              "Type I and Type II errors, significance level and power",
+              "Type I (alpha): rejecting a true H0 — a false positive. Type II (beta): not rejecting a false H0 — a false negative. The two are inversely related for fixed n; only increasing the sample size reduces both. Power = 1 - beta."
+            ],
+            [
+              "Z and t tests for means, and tests for proportions",
+              "Use the Z test when the population standard deviation is known or the sample is large (n = 30), invoking the central limit theorem. Use the t test when sigma is unknown and estimated from a small sample; the t distribution has heavier tails, and its shape depends on n - 1 degrees of freedom, approaching the normal as n grows."
+            ],
+            [
+              "Chi-square tests of goodness of fit and independence",
+              "Goodness of fit: compares observed frequencies with expected frequencies under a hypothesised distribution, with degrees of freedom (k - 1 - number of estimated parameters). Independence: tests association in an r x c contingency table with degrees of freedom (r - 1)(c - 1). chi-square = sum of (O - E)^2 / E Expected frequencies should ideally be at least 5; otherwise categories are combined."
+            ],
+            [
+              "F test for equality of variances and the choice between Z and t",
+              "The F statistic is the ratio of two independent variance estimates and is used to test equality of variances and in analysis of variance. It is always non-negative and its distribution is skewed right, so critical values are read from the upper tail."
+            ]
+          ],
+          "keyModel": "t = (X-bar - mu) / (s / sqrt(n)), with n - 1 degrees of freedom",
+          "workedExample": "Step 1: State the Hypotheses and the Tail of the Test. Write H0 and H1 formally and identify whether the test is one- or two-tailed from the wording of the alternative.",
+          "examTip": "Test selection questions.",
+          "question": {
+            "question": "A test statistic of t = -2.8 with 10 degrees of freedom against a two-tailed critical value of 2.228 leads to:",
+            "answer": "Rejecting the null hypothesis",
+            "distractors": [
+              "Accepting the null hypothesis",
+              "An inconclusive result",
+              "A Type II error"
+            ],
+            "explanation": "Since |t| = 2.8 exceeds the critical value 2.228, the null hypothesis is rejected at the chosen significance level. Only the magnitude of t matters in a two-tailed test."
+          }
+        },
+        {
+          "id": "stat-mod3-correlation-regression",
+          "title": "Correlation & Regression Analysis",
+          "overview": "Karl Pearson's coefficient measures the strength and direction of linear association: r = Cov(x, y) / (sigmax sigmay) = [n sum(xy) - sum(x) sum(y)] / sqrt{[n sum(x^2) - (sum x)^2][n sum(y^2) - (sum y)^2]} Properties: -1 <= r <= 1; r is unit free and unaffected by change of origin or scale; r = 0 means no linear relationship (a perfect quadratic relation can still give r = 0).",
+          "subtopics": [
+            [
+              "Scatter diagrams and Karl Pearson’s coefficient of correlation",
+              "Karl Pearson's coefficient measures the strength and direction of linear association: r = Cov(x, y) / (sigmax sigmay) = [n sum(xy) - sum(x) sum(y)] / sqrt{[n sum(x^2) - (sum x)^2][n sum(y^2) - (sum y)^2]} Properties: -1 <= r <= 1; r is unit free and unaffected by change of origin or scale; r = 0 means no linear relationship (a perfect quadratic relation can still give r = 0). Spearman's rank correlation uses ranks rather than values: rho = 1 - (6 sum d^2) / (n(n^2 - 1)) It suits ordinal data or data with outliers."
+            ],
+            [
+              "Spearman's rank correlation and the treatment of tied ranks",
+              "With tied ranks, assign the average rank and add the correction term. The regression line of y on x predicts y from x and is fitted by minimising vertical residuals: y - ybar = byx (x - xbar), where byx = r (sigmay / sigmax) The line of x on y minimises horizontal residuals."
+            ],
+            [
+              "Properties and interpretation of the correlation coefficient",
+              "The two lines coincide only when r = +/- 1 and always intersect at (xbar, ybar). Importantly: byx x bxy = r^2 so r is the geometric mean of the two regression coefficients — a frequently examined result. r^2 gives the proportion of variation in y explained by x."
+            ],
+            [
+              "Regression lines of y on x and x on y, and their intersection",
+              "If r = 0.8, then 64% of the variation is explained and 36% is unexplained. The standard error of estimate measures the average scatter of points about the regression line."
+            ],
+            [
+              "Coefficient of determination and the standard error of estimate",
+              "A significant correlation establishes association only. Confounding variables, reverse causation and coincidence must all be ruled out before any causal claim."
+            ]
+          ],
+          "keyModel": "rho = 1 - (6 sum d^2) / (n (n^2 - 1))",
+          "workedExample": "Step 1: Build the Computation Table. Tabulate x, y, x^2, y^2 and xy with their sums — this single table serves both the correlation coefficient and both regression equations.",
+          "examTip": "Regression coefficient problems.",
+          "question": {
+            "question": "If the coefficient of correlation r = 0.6, the coefficient of determination is:",
+            "answer": "0.36",
+            "distractors": [
+              "0.6",
+              "0.775",
+              "1.2"
+            ],
+            "explanation": "The coefficient of determination is r^2 = 0.36, meaning 36% of the variation in the dependent variable is explained by the independent variable."
+          }
+        },
+        {
+          "id": "stat-mod4-doe-anova",
+          "title": "Design of Experiments & Analysis of Variance",
+          "overview": "Replication: repeating an experiment on multiple experimental units to estimate experimental error and improve precision. Randomisation: assigning treatments at random so that uncontrolled factors affect all treatments equally, making the error estimate unbiased. Local control: grouping similar units into blocks so that known nuisance variation is separated from experimental error.",
+          "subtopics": [
+            [
+              "Principles of experimental design: replication, randomisation and local control",
+              "Replication: repeating an experiment on multiple experimental units to estimate experimental error and improve precision. Randomisation: assigning treatments at random so that uncontrolled factors affect all treatments equally, making the error estimate unbiased. Local control: grouping similar units into blocks so that known nuisance variation is separated from experimental error."
+            ],
+            [
+              "Completely randomised design and its analysis",
+              "Treatments are assigned completely at random to homogeneous units. Simple and flexible, with maximum degrees of freedom for error, but inefficient when the material is heterogeneous."
+            ],
+            [
+              "Randomised block design and the removal of nuisance variation",
+              "Units are grouped into homogeneous blocks, and every treatment appears once in each block. Block-to-block variation is removed from the error term, increasing sensitivity. The cost is fewer error degrees of freedom."
+            ],
+            [
+              "Latin square design for controlling two sources of variation",
+              "Controls two sources of nuisance variation by arranging treatments so each appears exactly once in each row and each column. It requires the number of treatments, rows and columns to be equal, which limits its use."
+            ],
+            [
+              "One-way and two-way ANOVA tables and the F test",
+              "ANOVA partitions total variation into components attributable to treatments, blocks and error: Total SS = Treatment SS + Block SS + Error SS The F statistic is the ratio of the treatment mean square to the error mean square. A significant F indicates that not all treatment means are equal. The additive decomposition of degrees of freedom provides a built-in arithmetic check on the whole table."
+            ]
+          ],
+          "keyModel": "F = Mean Square Between / Mean Square Within = MSB / MSW",
+          "workedExample": "Step 1: Compute the Correction Factor and All Sums of Squares. Find the correction factor (grand total)^2 / N, then compute total, treatment, block and error sums of squares, checking that they add correctly.",
+          "examTip": "All ANOVA table construction.",
+          "question": {
+            "question": "Which design principle involves grouping experimental units into homogeneous groups to control a known source of variation?",
+            "answer": "Local control",
+            "distractors": [
+              "Replication",
+              "Randomisation",
+              "Blocking by chance"
+            ],
+            "explanation": "Local control groups similar units into blocks so that block-to-block variation is removed from the experimental error, increasing the sensitivity of the test. Replication estimates error; randomisation removes bias."
+          }
+        },
+        {
+          "id": "stat-mod5-index-time-series",
+          "title": "Index Numbers, Time Series & Statistical Quality Control",
+          "overview": "An index measures the relative change in a variable or group of variables over time. Laspeyres: uses base year quantities as weights — P01 = [sum(p1 q0) / sum(p0 q0)] x 100. It tends to overstate inflation because it ignores substitution away from goods whose prices rise. Paasche: uses current year quantities — P01 = [sum(p1 q1) / sum(p0 q1)] x 100. It tends to understate inflation.",
+          "subtopics": [
+            [
+              "Construction of index numbers: Laspeyres, Paasche and Fisher ideals",
+              "An index measures the relative change in a variable or group of variables over time. Laspeyres: uses base year quantities as weights — P01 = [sum(p1 q0) / sum(p0 q0)] x 100. It tends to overstate inflation because it ignores substitution away from goods whose prices rise. Paasche: uses current year quantities — P01 = [sum(p1 q1) / sum(p0 q1)] x 100."
+            ],
+            [
+              "Tests of adequacy: time reversal and factor reversal",
+              "It tends to understate inflation. Fisher's ideal index: the geometric mean of the two — P01 = sqrt(Laspeyres x Paasche) x 100. Time reversal test: P01 x P10 = 10000 (in index units). Fisher's index satisfies it."
+            ],
+            [
+              "Components of a time series and the method of least squares trend fitting",
+              "Factor reversal test: P01 x Q01 = [sum(p1 q1) / sum(p0 q0)] x 10000. Only Fisher's index satisfies both, which is why it is called ideal. A time series is decomposed into: Trend (T): the long-term direction. Seasonal (S): regular within-year patterns."
+            ],
+            [
+              "Seasonal variation measurement by the ratio-to-trend method",
+              "Cyclical (C): longer economic fluctuations. Irregular (I): random noise. The least squares trend fits Y = a + bt with: a = sum(Y)/n and b = sum(tY) / sum(t^2) when time periods are coded so that sum(t) = 0, which greatly simplifies the arithmetic. Control charts distinguish assignable from chance causes of variation."
+            ],
+            [
+              "Control charts for variables (X-bar and R) and for attributes (p and c charts)",
+              "X-bar chart monitors the process mean; R chart monitors variability. Limits are typically set at +/- 3 sigma. p chart monitors the proportion defective; c chart the number of defects per unit. Points outside the control limits, or systematic patterns within them, indicate an assignable cause requiring investigation. Note that control limits are computed from process data and are not the same as specification limits set by design."
+            ]
+          ],
+          "keyModel": "P01 = sqrt(Laspeyres index x Paasche index)",
+          "workedExample": "Step 1: Tabulate Data With Coded Time Periods. Assign time codes so that they sum to zero, then compute the columns tY and t^2 with their totals.",
+          "examTip": "All least squares trend fitting problems.",
+          "question": {
+            "question": "Which index number satisfies both the time reversal and factor reversal tests?",
+            "answer": "Fisher's ideal",
+            "distractors": [
+              "Laspeyres",
+              "Paasche",
+              "Marshall-Edgeworth"
+            ],
+            "explanation": "Fisher's ideal index, being the geometric mean of the Laspeyres and Paasche indices, is the only common index satisfying both tests, which is the basis of its designation as ideal."
+          }
+        }
+      ]
+    }
+  ]
+}

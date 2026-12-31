@@ -300,6 +300,20 @@ test('semester is parsed out of free-text module names', () => {
   assert.equal(semesterFrom('', 'Sem 5'), '5');
 });
 
+test('a lesson with an explicitly empty semester stays unsemestered (placement aptitude)', () => {
+  // Aptitude module labels read "Module 1 · …". Without the explicit-empty rule
+  // the parser would file them under semester 1. Uses a real generated lesson.
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const seed = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'seed', 'apt-2026-lessons.json'), 'utf8'));
+  const lesson = seed.lessons[0];
+  assert.equal(lesson.semester, '');
+  assert.match(lesson.module, /^Module 1 ·/);
+  const entry = toCatalogEntry(lesson, { requireReview: false });
+  assert.equal(entry.semester, '');
+  assert.equal(semesterFrom('Module 1 · Number System'), '1', 'the label parser itself is unchanged');
+});
+
 test('duration formatting is human, not raw seconds', () => {
   assert.equal(formatDuration(45), '45s');
   assert.equal(formatDuration(252), '4m 12s');
@@ -405,7 +419,7 @@ test('the public view strips the deck down to teaser scenes', () => {
     visualValues: [0.25, 0.75],
   };
   const entry = toCatalogEntry(lesson, { now: NOW });
-  const view = publicCatalogView(entry);
+  const view = publicCatalogView(entry, { includePreviews: true });
   assert.equal(view.previewScenes.length, 3, 'intro, concept and trick are public');
   assert.deepEqual(view.previewScenes.map((s) => s.kind).sort(), ['concept', 'intro', 'trick']);
   const teaserIntro = view.previewScenes.find((scene) => scene.kind === 'intro');
@@ -596,7 +610,7 @@ test('publicCatalogView exposes scene titles as subtopics and nothing else', () 
     body: `body of ${title}`,
     narration: `narration of ${title}`,
   }));
-  const view = publicCatalogView({ id: 'x', scenes, practiceCount: 5 });
+  const view = publicCatalogView({ id: 'x', scenes, practiceCount: 5 }, { includePreviews: true });
   assert.deepEqual(view.subtopics, ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
     'all seven scene titles surface for the drill-down (capped at 7)');
   const serialized = JSON.stringify(view);
@@ -607,3 +621,27 @@ test('publicCatalogView exposes scene titles as subtopics and nothing else', () 
   assert.deepEqual(empty.subtopics, [], 'no scenes means no subtopic claims');
 });
 
+
+test('catalogue text cuts at a word boundary with an ellipsis, never mid-word', () => {
+  const long = 'Laser experiments cover the stimulated emission principle and the practical checks of a laser so that the learner can trace each step. '.repeat(3).trim();
+  const view = publicCatalogView({ id: 'x', summary: long, topic: 'T' });
+  assert.ok(view.summary.length <= 240);
+  assert.ok(view.summary.endsWith('…'), 'a cut summary ends with an ellipsis');
+  assert.ok(long.startsWith(view.summary.slice(0, -1)), 'the kept text is a prefix of the original');
+  const kept = view.summary.slice(0, -1);
+  assert.equal(long[kept.length], ' ', 'the cut falls on a space, so no word is split');
+  const short = publicCatalogView({ id: 'y', summary: 'Short summary.', topic: 'T' });
+  assert.equal(short.summary, 'Short summary.', 'text within the limit is unchanged');
+});
+
+test('the public catalogue list carries no teaser text unless asked', () => {
+  const scenes = [
+    { kind: 'intro', title: 'Intro', body: 'intro body text', narration: 'n' },
+    { kind: 'concept', title: 'Concept', body: 'concept body text', narration: 'n' },
+  ];
+  const list = publicCatalogView({ id: 'x', slug: 'x-slug', scenes, topic: 'T' });
+  assert.equal(list.previewScenes, undefined, 'no previewScenes in the list');
+  assert.ok(!JSON.stringify(list).includes('intro body text'), 'no teaser body in the list');
+  assert.equal(list.slug, 'x-slug', 'the slug stays so the teaser can be fetched by lesson');
+  assert.equal(list.sceneCount, 2, 'the scene count stays');
+});

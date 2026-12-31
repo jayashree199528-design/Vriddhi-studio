@@ -221,7 +221,7 @@ exports.getLessonPreview = callable(async request => {
   const entry = { id: doc.id, ...doc.data() };
   if (entry.status !== 'published') throw new HttpsError('not-found', 'That lesson is not published.');
 
-  return publicCatalogView(entry);
+  return publicCatalogView(entry, { includePreviews: true });
 });
 
 // ── entitlements ─────────────────────────────────────────────────────────────
@@ -326,7 +326,7 @@ exports.getLesson = callable(async request => {
       allowed: false,
       reason: decision.reason,
       paywall: paywallFor(decision.reason, entry, account),
-      lesson: publicCatalogView(entry),
+      lesson: publicCatalogView(entry, { includePreviews: true }),
     };
   }
 
@@ -336,7 +336,7 @@ exports.getLesson = callable(async request => {
     viaPlan: decision.viaPlan,
     consumedFreeCredit: decision.willConsume,
     lesson: {
-      ...publicCatalogView(entry),
+      ...publicCatalogView(entry, { includePreviews: true }),
       scenes: entry.scenes,
       narrationAvailable: entry.scenes.some(scene => text(scene.narration, 1200)),
     },

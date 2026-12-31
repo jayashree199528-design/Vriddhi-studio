@@ -31,6 +31,17 @@ const PACKS = [
   ['eee', 'EEE', 'eee-2026-seed.json'],
   ['me', 'MECH', 'me-2026-seed.json'],
   ['cv', 'CIVIL', 'cv-2026-seed.json'],
+  // BCA: a separate programme with no branches and no university course codes.
+  // Its packs are curator-authored candidates (see content/external/README.md).
+  ['bca', 'BCA', 'bca-2026-seed.json', { program: 'BCA', candidateOnly: true }],
+  // B.Com, BBA and B.Sc: curator-authored candidate packs converted from the
+  // companion repo (tools/convert-companion-packs.js). One lesson per subtopic.
+  ['bcom', 'BCOM', 'bcom-2026-seed.json', { program: 'B.Com', candidateOnly: true }],
+  ['bba', 'BBA', 'bba-2026-seed.json', { program: 'BBA', candidateOnly: true }],
+  ['bsc', 'BSC', 'bsc-2026-seed.json', { program: 'B.Sc', candidateOnly: true }],
+  // Placement aptitude: applies to every programme, so it has no semester and
+  // no branch. Its program value is shown beside each programme's own shelf.
+  ['apt', 'APTITUDE', 'aptitude-2026-seed.json', { program: 'Placement Aptitude', candidateOnly: true }],
 ];
 
 const ROLES = [
@@ -61,6 +72,14 @@ function clean(value, max = 100000) {
 }
 
 /** Trim at a word boundary so labels and options never end mid-word. */
+// A candidate summary that has to be shortened ends with an ellipsis, so a
+// card never shows a sentence that stops at an arbitrary word.
+function summaryWithEllipsis(value, max) {
+  const text = clean(value);
+  if (text.length <= max) return text;
+  return `${clip(text, max - 1).replace(/[,;:\s]+$/, '')}…`;
+}
+
 function clip(value, max) {
   const text = clean(value);
   if (text.length <= max) return text;
@@ -224,7 +243,7 @@ function buildScenes({ title, topic, role, brief, overview, keyModel, workedExam
   }));
 }
 
-function buildPractice({ moduleTitle, subIndex, subName, brief, keyModel, examTip, question, modulePool, courseKeyModelPool, branchKeyModelPool, courseTitlePool, moduleTitlesInCourse }) {
+function buildPractice({ moduleTitle, subIndex, subName, brief, keyModel, examTip, question, modulePool, courseKeyModelPool, branchKeyModelPool, courseTitlePool, moduleTitlesInCourse, courseSubtopicPool = [], packSubtopicPool = [] }) {
   const optionsFor = (correct, distractors, shift) => {
     const choices = uniqueBy([correct, ...distractors].map((item) => clip(item, 195)));
     const answerText = clip(correct, 195);
@@ -318,22 +337,48 @@ function buildPractice({ moduleTitle, subIndex, subName, brief, keyModel, examTi
       });
     }
   }
+  // Topic-name question for small courses (a course with only three modules
+  // cannot supply three other module titles). Distractors are other topics of
+  // the same course, or of the pack when the course is too small.
+  if (banks.length < 3) {
+    const pool = (courseSubtopicPool.length >= 3 ? courseSubtopicPool : packSubtopicPool);
+    const names = uniqueBy(pool.filter((item) => item !== subName)).slice(0, 3);
+    const choice = names.length === 3 ? optionsFor(subName, names, subIndex + 5) : null;
+    if (choice) {
+      banks.push({
+        question: clip(`Which topic is covered in ${moduleTitle}?`, 320),
+        options: choice.options,
+        answerIndex: choice.answerIndex,
+        explanation: clip(`${subName}: ${brief}`, 500),
+        skill: 'recall',
+      });
+    }
+  }
+
   return banks.slice(0, 3);
 }
 
-function buildBranchLessons(branchKey, pack, approvedIds) {
+function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
   const lessons = [];
+  const programName = packOptions.program || 'B.E. / B.Tech';
+  // A curator candidate pack has no outline/detailed split: every lesson is a
+  // candidate and says so, and faculty review is required before class use.
+  const candidatePack = Boolean(packOptions.candidateOnly);
   const allKeyModels = pack.semesters.flatMap((course) => course.modules.map((mod) => mod.keyModel));
+  const allSubtopicNames = pack.semesters.flatMap((course) => course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100))));
 
   for (const course of pack.semesters) {
     const courseTitlePool = course.modules.map((mod) => mod.title);
+    const courseSubtopicNames = course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100)));
     const courseKeyModelPool = course.modules.map((mod) => mod.keyModel);
     const moduleTitlesInCourse = courseTitlePool;
 
     for (let modIndex = 0; modIndex < course.modules.length; modIndex += 1) {
       const mod = course.modules[modIndex];
-      const outlineOnly = moduleQuality(branchKey, course, mod) === 'outline-only';
-      const moduleLabel = `Semester ${course.semester} · Module ${modIndex + 1} · ${labelTitle(mod.title)} (${course.courseCode})`;
+      const outlineOnly = candidatePack ? false : moduleQuality(branchKey, course, mod) === 'outline-only';
+      const codeSuffix = course.courseCode ? ` (${course.courseCode})` : '';
+      const semesterPart = course.semester == null ? '' : `Semester ${course.semester} · `;
+      const moduleLabel = `${semesterPart}Module ${modIndex + 1} · ${labelTitle(mod.title)}${codeSuffix}`;
       const moduleName = clip(mod.title, 140);
       const modulePool = Array.isArray(mod.subtopics) ? mod.subtopics : [];
 
@@ -341,7 +386,8 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
         const [subNameRaw, briefRaw] = modulePool[subIndex];
         const subName = clip(subNameRaw, 100);
         const brief = clean(briefRaw);
-        const id = `${course.courseCode.toLowerCase()}-m${modIndex + 1}-t${subIndex + 1}`;
+        const idStem = course.courseCode ? course.courseCode.toLowerCase() : course.id;
+        const id = `${idStem}-m${modIndex + 1}-t${subIndex + 1}`;
         if (approvedIds.has(id)) continue;
 
         const role = ROLES[subIndex] || ROLES[0];
@@ -370,6 +416,8 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
           branchKeyModelPool: allKeyModels,
           courseTitlePool,
           moduleTitlesInCourse,
+          courseSubtopicPool: courseSubtopicNames,
+          packSubtopicPool: allSubtopicNames,
         });
         if (practice.length < 3) {
           throw new Error(`${id}: could not build 3 valid practice questions from imported material`);
@@ -377,20 +425,24 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
 
         lessons.push({
           id,
-          program: 'B.E. / B.Tech',
-          branch: branchKey,
+          program: programName,
+          branch: packOptions.program ? null : branchKey,
           subject: clip(course.name, 180),
           module: moduleLabel,
-          semester: String(course.semester),
+          semester: course.semester == null ? '' : String(course.semester),
           topic,
-          summary: clip(sentences(slides[1].body)[0] || topic, 220),
+          summary: candidatePack
+            ? summaryWithEllipsis(sentences(slides[1].body)[0] || topic, 220)
+            : clip(sentences(slides[1].body)[0] || topic, 220),
           status: 'candidate',
-          sourceQuality: outlineOnly ? 'outline-only' : 'detailed',
-          reviewNote: outlineOnly
-            ? 'Generated from an outline-only imported module; the college handout and a subject reviewer must supply verified formulas and worked values before student release.'
-            : 'Generated from the imported 2026 branch candidate pack; owner subject review required before student release.',
+          sourceQuality: candidatePack ? 'curator-candidate' : (outlineOnly ? 'outline-only' : 'detailed'),
+          reviewNote: candidatePack
+            ? `Curator-authored ${programName} candidate study pack. No university course code is asserted. Faculty review is required before a class uses it.`
+            : outlineOnly
+              ? 'Generated from an outline-only imported module; the college handout and a subject reviewer must supply verified formulas and worked values before student release.'
+              : 'Generated from the imported 2026 branch candidate pack; owner subject review required before student release.',
           sourceTopic: {
-            sourcePack: path.basename(pack.provenance?.sourceFile || `${branchKey}-2026-seed.json`),
+            sourcePack: candidatePack ? path.basename(String(packOptions.fileName || `${branchKey}-2026-seed.json`)) : path.basename(pack.provenance?.sourceFile || `${branchKey}-2026-seed.json`),
             courseId: course.id,
             courseCode: course.courseCode,
             courseName: course.name,
@@ -398,7 +450,7 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
             moduleName: mod.title,
             topicId: `m${modIndex + 1}-t${subIndex + 1}`,
             subtopicName: subName,
-            semester: course.semester,
+            semester: course.semester ?? null,
           },
           slides,
           practice,
@@ -409,7 +461,17 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
   return lessons;
 }
 
-function seedDocument(branchKey, pack, lessons) {
+function seedDocument(branchKey, pack, lessons, packOptions = {}) {
+  if (packOptions.program) {
+    return {
+      note: `Generated candidate catalog lessons for ${packOptions.program} from the curator-authored study pack. One lesson per subtopic. Faculty review is required before a class uses them. Run tools/seed-real-catalog.js --all to validate and seed.`,
+      provenance: pack.provenance,
+      program: packOptions.program,
+      status: 'candidate',
+      generatedBy: 'tools/build-catalog-seeds.js',
+      lessons,
+    };
+  }
   return {
     note: `Generated candidate catalog lessons for B.E./B.Tech ${branchKey} from the imported 2026 branch pack. One lesson per subtopic; owner-approved lessons in cse-sem1-lessons.json take precedence. Run tools/seed-real-catalog.js --all to validate and seed.`,
     provenance: pack.provenance,
@@ -438,11 +500,11 @@ function main(argv) {
   if (!selected.length) throw new Error(`Unknown branch: ${options.branch}`);
 
   let stale = 0;
-  for (const [fileStem, branchKey, fileName] of selected) {
+  for (const [fileStem, branchKey, fileName, packOptions = {}] of selected) {
     const pack = readJson(path.join(EXTERNAL_DIR, fileName));
-    const lessons = buildBranchLessons(branchKey, pack, approvedIds);
+    const lessons = buildBranchLessons(branchKey, pack, approvedIds, { ...packOptions, fileName });
     const outPath = path.join(SEED_DIR, `${fileStem}-2026-lessons.json`);
-    const text = `${JSON.stringify(seedDocument(branchKey, pack, lessons))}\n`;
+    const text = `${JSON.stringify(seedDocument(branchKey, pack, lessons, packOptions))}\n`;
     const detailed = lessons.filter((l) => l.sourceQuality === 'detailed').length;
 
     if (options.check) {
@@ -455,7 +517,7 @@ function main(argv) {
       }
     } else {
       fs.writeFileSync(outPath, text);
-      console.log(`wrote ${path.relative(ROOT, outPath)}: ${lessons.length} lessons (${detailed} detailed, ${lessons.length - detailed} outline-only)`);
+      console.log(`wrote ${path.relative(ROOT, outPath)}: ${lessons.length} lessons (${detailed} detailed, ${lessons.length - detailed} other candidate)`);
     }
   }
   if (options.check && stale) {
