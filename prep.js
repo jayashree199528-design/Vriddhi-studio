@@ -967,27 +967,61 @@ function parseModuleLabel(moduleStr) {
  * Group the loaded catalogue into the drill-down tree: semesters ascending,
  * modules within a semester by module number, lessons in catalogue order.
  */
+// Placement aptitude has no semester. Its lessons form one group per subject,
+// in this order, and each topic is a module inside its group.
+const APTITUDE_SUBJECT_ORDER = ['Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability & Reading Skills'];
+
+/** "Module 3 · Title (code)" with no semester, as used by the aptitude packs. */
+function parseUnsemesteredModule(moduleStr) {
+  const match = /^Module\s+(\d{1,2})\s*·\s*(.+?)(?:\s*\(([^)]+)\))?$/.exec(String(moduleStr || '').trim());
+  if (!match) return null;
+  return { no: Number(match[1]), title: match[2].trim(), code: match[3] || '' };
+}
+
+function subjectRank(subject) {
+  const index = APTITUDE_SUBJECT_ORDER.indexOf(subject);
+  return index < 0 ? APTITUDE_SUBJECT_ORDER.length : index;
+}
+
+/** Semesters first (ascending), then subject groups in APTITUDE_SUBJECT_ORDER. */
+function compareTreeBlocks(a, b) {
+  if (Boolean(a.subjectGroup) !== Boolean(b.subjectGroup)) return a.subjectGroup ? 1 : -1;
+  if (a.subjectGroup) return (subjectRank(a.label) - subjectRank(b.label)) || String(a.label).localeCompare(String(b.label));
+  return Number(a.semester) - Number(b.semester);
+}
+
 function buildCatalogTree(lessons) {
   const semesters = new Map();
   for (const lesson of Array.isArray(lessons) ? lessons : []) {
     const parsed = parseModuleLabel(lesson && lesson.module);
-    const semesterKey = parsed ? parsed.semester : String((lesson && lesson.semester) || '0');
-    if (!semesters.has(semesterKey)) semesters.set(semesterKey, new Map());
-    const modules = semesters.get(semesterKey);
-    const moduleKey = parsed ? `${parsed.no}·${parsed.code || parsed.title}` : '0·more';
+    const noSemester = !parsed && !String((lesson && lesson.semester) || '').trim();
+    const semesterKey = parsed
+      ? parsed.semester
+      : (noSemester ? `subject:${lesson.subject || lesson.program || 'Other'}` : String((lesson && lesson.semester) || '0'));
+    if (!semesters.has(semesterKey)) {
+      semesters.set(semesterKey, { modules: new Map(), subjectGroup: noSemester, label: noSemester ? (lesson.subject || lesson.program || 'Other') : '' });
+    }
+    const group = semesters.get(semesterKey);
+    const modules = group.modules;
+    const unsemestered = noSemester ? parseUnsemesteredModule(lesson.module) : null;
+    const moduleKey = parsed ? `${parsed.no}·${parsed.code || parsed.title}`
+      : (unsemestered ? `${unsemestered.no}·${unsemestered.code || unsemestered.title}` : '0·more');
     if (!modules.has(moduleKey)) {
-      modules.set(moduleKey, parsed
-        ? { no: parsed.no, title: parsed.title, code: parsed.code, lessons: [] }
+      const info = parsed || unsemestered;
+      modules.set(moduleKey, info
+        ? { no: info.no, title: info.title, code: info.code, lessons: [] }
         : { no: 0, title: 'More lessons', code: '', lessons: [] });
     }
     modules.get(moduleKey).lessons.push(lesson);
   }
   return [...semesters.entries()]
-    .map(([semester, modules]) => ({
+    .map(([semester, group]) => ({
       semester,
-      modules: [...modules.values()].sort((a, b) => (a.no - b.no) || a.title.localeCompare(b.title)),
+      subjectGroup: group.subjectGroup,
+      label: group.label,
+      modules: [...group.modules.values()].sort((a, b) => (a.no - b.no) || a.title.localeCompare(b.title)),
     }))
-    .sort((a, b) => Number(a.semester) - Number(b.semester));
+    .sort(compareTreeBlocks);
 }
 
 function treeSemesterOpen(key, firstKey) {
@@ -1036,6 +1070,9 @@ function syllabusCourseCodes(publishedModules) {
 }
 
 function mergeSyllabusIntoTree(tree) {
+  // A view that holds only placement-aptitude groups has no semester skeleton:
+  // adding production semesters there would bury the subject groups.
+  if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
@@ -1043,7 +1080,7 @@ function mergeSyllabusIntoTree(tree) {
   const syllabus = registry
     ? (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null)
     : legacy;
-  const bySemester = new Map(tree.map((block) => [String(block.semester), block]));
+  const bySemester = new Map(tree.filter((block) => !block.subjectGroup).map((block) => [String(block.semester), block]));
   const merged = [...tree];
   if (!syllabus || !Array.isArray(syllabus.semesters)) return merged;
   for (const entry of syllabus.semesters) {
@@ -1061,7 +1098,7 @@ function mergeSyllabusIntoTree(tree) {
       block.modules.push({ no: 99, title: course.name, code: course.code, lessons: [], production: course });
     }
   }
-  return merged.sort((a, b) => Number(a.semester) - Number(b.semester));
+  return merged.sort(compareTreeBlocks);
 }
 
 function renderCatalogueTree(lessons, unlocked) {
@@ -1135,7 +1172,7 @@ function renderCatalogueTree(lessons, unlocked) {
     return `
     <section class="semester${semesterBlock.syllabusOnlySemester ? ' semester-production' : ''}">
       <button class="semester-head" type="button" onclick="toggleSemester(${esc(JSON.stringify(semKey))})">
-        <span class="semester-title">Semester ${esc(semKey)}</span>
+        <span class="semester-title">${semesterBlock.subjectGroup ? esc(semesterBlock.label) : `Semester ${esc(semKey)}`}</span>
         <span class="semester-count">${lessonTotal ? `${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}` : 'in production'}</span>
         <span class="chev">${semOpen ? '▾' : '▸'}</span>
       </button>
