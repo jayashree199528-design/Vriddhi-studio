@@ -888,7 +888,7 @@ function renderCatalogueInfo(count) {
   const parts = [];
   if (state.filter) parts.push(state.filter);
   if (activeBranch()) parts.push(`${activeBranch()} branch`);
-  if (state.semester) parts.push(`Semester ${state.semester}`);
+  if (state.semester && state.filter !== APTITUDE_SHELF) parts.push(`Semester ${state.semester}`);
   const scope = parts.length ? ` in ${parts.join(' · ')}` : '';
   if (state.query) {
     info.innerHTML = `${count} matching lesson${count === 1 ? '' : 's'} for “${esc(state.query)}” from the lessons loaded${scope}. <button class="btn btn-ghost btn-sm" type="button" onclick="clearFind()" style="min-height:0;padding:0 4px;text-decoration:underline">Clear search</button>`;
@@ -1102,8 +1102,12 @@ function mergeSyllabusIntoTree(tree) {
 }
 
 function renderCatalogueTree(lessons, unlocked) {
-  const tree = mergeSyllabusIntoTree(buildCatalogTree(lessons))
-    .filter((block) => !state.semester || String(block.semester) === state.semester);
+  // Placement aptitude has no semester: its shelf ignores the semester filter
+  // and never gets the engineering semester skeleton.
+  const onAptitude = state.filter === APTITUDE_SHELF;
+  const built = buildCatalogTree(lessons);
+  const tree = (onAptitude ? built : mergeSyllabusIntoTree(built))
+    .filter((block) => onAptitude || !state.semester || String(block.semester) === state.semester);
   if (!tree.length) return '';
   const firstSemester = tree[0].semester;
   return tree.map((semesterBlock) => {
@@ -1209,7 +1213,7 @@ function renderCatalogue() {
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
     && lessonInScope(lesson)
-    && (!state.semester || lessonSemester(lesson) === state.semester));
+    && (!state.semester || state.filter === APTITUDE_SHELF || lessonSemester(lesson) === state.semester));
   renderPassBanner();
 
   if (!visible.length) {
@@ -1711,7 +1715,10 @@ function renderScene() {
   $('sheetKicker').textContent = scene.kicker || '';
   $('sheetKicker').style.color = '#1b1e22';
   $('sheetKicker').style.background = palette.accent;
-  $('sheetSceneTitle').textContent = display.title || '';
+  const sceneTitle = $('sheetSceneTitle');
+  sceneTitle.textContent = display.title || '';
+  // Long topic names would fill most of the card at the default size.
+  sceneTitle.classList.toggle('long-title', (display.title || '').length > 42);
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
   if (Array.isArray(display.steps) && display.steps.length) {
