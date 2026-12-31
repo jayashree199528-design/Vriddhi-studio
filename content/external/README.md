@@ -1,0 +1,53 @@
+# External seed imports (read-only source material)
+
+Extracted from the companion repo **smanoj1813-collab/Vriddhi-engineering**
+(`functions/src/data/*2026Seed.ts`) by `tools/extract-external-seed.mjs`.
+
+Regenerate any time the source repo updates:
+
+```
+node tools/extract-external-seed.mjs [path-to-Vriddhi-engineering-checkout]
+```
+
+(default path: `external/Vriddhi-engineering` — clone the repo there first)
+
+| File | Branch | Courses | Modules (5 topics each) |
+| --- | --- | --- | --- |
+| `cse-2026-seed.json` | B.Tech CSE | 42 | 210 |
+| `ece-2026-seed.json` | B.Tech ECE | 46 | 230 |
+| `eee-2026-seed.json` | B.Tech EEE | 46 | 230 |
+| `me-2026-seed.json` | B.Tech ME | 46 | 230 |
+| `cv-2026-seed.json` | B.Tech CV | 46 | 230 |
+
+## Status of this content
+
+**Candidate outline-level material authored by the owner's team** — course names,
+semesters and module names are verbatim from the college curriculum sheet;
+overviews, subtopic briefs, worked examples, exam tips and practice questions are
+the team's own candidate content. The five subtopics inside each module still use
+the sheet's template placeholder names ("… Fundamentals / Mathematical &
+Analytical Modeling / Design & Implementation / Industry Standard Practices /
+Case Study & Problem Solving") and must be **renamed to concrete topics** during
+lesson authoring, exactly like Module 2 of BCSE104 was.
+
+The studio review gate (`reviewed: false` storyboards → owner review → publish)
+applies to everything generated from these files.
+
+## Per-module record shape (the authoring fuel)
+
+```json
+{
+  "id": "cse2026-bmat101-m1",
+  "title": "Matrices",
+  "overview": "…module overview paragraph…",
+  "subtopics": [["Topic Name", "one-paragraph brief"], … ×5],
+  "keyModel": "the core formula / mental model",
+  "workedExample": "fully worked example",
+  "examTip": "exam-hall tip",
+  "question": { "question": "…", "answer": "…", "distractors": ["…","…","…"], "explanation": "…" },
+  "prerequisites": ["…"]
+}
+```
+
+Course code mapping is 1:1 with our curriculum (`CSE-BMAT101` → BMAT101, …),
+including the labs (`CSE-BPHYL106`, `CSE-BCSEL107`).

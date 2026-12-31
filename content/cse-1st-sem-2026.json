@@ -1,1464 +1,1464 @@
 {
- "note": "Owner-provided CSE 1st-semester scheme (course codes CSE-BMAT101 ... CSE-BCSEL107), imported 2026-12-30. Source of truth for lesson production ordering. Every course is marked unverified until the owner checks it against the college scheme.",
- "taxonomy": {
-  "programs": [],
-  "levels": []
- },
- "curriculum": {
-  "id": "cse-1st-sem-2026-v1",
-  "institutionId": "vriddhi-owner",
-  "programId": "btech",
-  "specializationId": "cse",
-  "versionLabel": "R2026",
-  "schemeYear": 2026,
-  "termType": "semester",
-  "termCount": 1,
-  "effectiveFrom": "2026-12-30",
-  "visibility": "internal"
- },
- "terms": [
-  {
-   "id": "sem-1",
-   "ordinal": 1,
-   "label": "Semester 1",
-   "name": "CSE Semester 1"
-  }
- ],
- "courses": [
-  {
-   "id": "cse-bmat101",
-   "code": "CSE-BMAT101",
-   "name": "Engineering Mathematics - I (Calculus & Linear Algebra)",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Engineering Mathematics - I",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Engineering Mathematics - I (Calculus & Linear Algebra) to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "Matrices",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Matrices Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Differential Calculus",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Differential Calculus Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Partial Derivatives",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Partial Derivatives Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Integral Calculus",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Integral Calculus Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Vector Calculus",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Vector Calculus Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
+  "note": "Owner-provided CSE 1st-semester scheme (course codes CSE-BMAT101 ... CSE-BCSEL107), imported 2026-12-30. Source of truth for lesson production ordering. Every course is marked unverified until the owner checks it against the college scheme.",
+  "taxonomy": {
+    "programs": [],
+    "levels": []
   },
-  {
-   "id": "cse-bphy102",
-   "code": "CSE-BPHY102",
-   "name": "Applied Engineering Physics",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Applied Engineering Physics",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Applied Engineering Physics to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "Quantum Mechanics",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Quantum Mechanics Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Lasers & Fiber Optics",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Lasers & Fiber Optics Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Electrical Conductivity",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Electrical Conductivity Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Semiconductors",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Semiconductors Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Dielectric & Magnetic Materials",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Dielectric & Magnetic Materials Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
+  "curriculum": {
+    "id": "cse-1st-sem-2026-v1",
+    "institutionId": "vriddhi-owner",
+    "programId": "btech",
+    "specializationId": "cse",
+    "versionLabel": "R2026",
+    "schemeYear": 2026,
+    "termType": "semester",
+    "termCount": 1,
+    "effectiveFrom": "2026-12-30",
+    "visibility": "internal"
   },
-  {
-   "id": "cse-bece103",
-   "code": "CSE-BECE103",
-   "name": "Basic Electronics / Basic Electrical Engineering",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Basic Electronics / Basic Electrical",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
+  "terms": [
     {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Basic Electronics / Basic Electrical Engineering to standard exam and lab problems."
+      "id": "sem-1",
+      "ordinal": 1,
+      "label": "Semester 1",
+      "name": "CSE Semester 1"
     }
-   ],
-   "modules": [
+  ],
+  "courses": [
     {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "PN Junction Diodes",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "PN Junction Diodes Fundamentals",
-       "subtopics": []
+      "id": "cse-bmat101",
+      "code": "CSE-BMAT101",
+      "name": "Engineering Mathematics - I (Calculus & Linear Algebra)",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Engineering Mathematics - I",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Engineering Mathematics - I (Calculus & Linear Algebra) to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "Matrices",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Matrices Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Differential Calculus",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Differential Calculus Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Partial Derivatives",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Partial Derivatives Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Integral Calculus",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Integral Calculus Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Vector Calculus",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Vector Calculus Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
     },
     {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "BJT/MOSFET",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "BJT/MOSFET Fundamentals",
-       "subtopics": []
+      "id": "cse-bphy102",
+      "code": "CSE-BPHY102",
+      "name": "Applied Engineering Physics",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Applied Engineering Physics",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Applied Engineering Physics to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "Quantum Mechanics",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Quantum Mechanics Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Lasers & Fiber Optics",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Lasers & Fiber Optics Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Electrical Conductivity",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Electrical Conductivity Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Semiconductors",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Semiconductors Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Dielectric & Magnetic Materials",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Dielectric & Magnetic Materials Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
     },
     {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Op-Amps",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Op-Amps Fundamentals",
-       "subtopics": []
+      "id": "cse-bece103",
+      "code": "CSE-BECE103",
+      "name": "Basic Electronics / Basic Electrical Engineering",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Basic Electronics / Basic Electrical",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Basic Electronics / Basic Electrical Engineering to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "PN Junction Diodes",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "PN Junction Diodes Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "BJT/MOSFET",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "BJT/MOSFET Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Op-Amps",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Op-Amps Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Digital Logic Gates",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Digital Logic Gates Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "DC/AC Single & 3-Phase Circuits",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "DC/AC Single & 3-Phase Circuits Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
     },
     {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Digital Logic Gates",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Digital Logic Gates Fundamentals",
-       "subtopics": []
+      "id": "cse-bcse104",
+      "code": "CSE-BCSE104",
+      "name": "Problem Solving through C Programming",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Problem Solving through C Programming",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 3 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Problem Solving through C Programming to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "Algorithms",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Algorithms Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Flowcharts and pseudocode",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Time complexity and Big-O basics",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Linear search and binary search",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Bubble sort and selection sort",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Loops & Arrays",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Loops Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Loop patterns and trace tables",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Arrays and indexing fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Array traversal patterns",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Marks analysis case study",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Functions & Recursion",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Function anatomy and call flow",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Call by value and return values",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Scope and passing arrays to functions",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Recursion and base cases",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Recursion case study: factorial & Fibonacci",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Pointers",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Pointers Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "& and *: address vs value",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "NULL and dangling pointers",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Pointers and arrays",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Pointers with functions: swap",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Structures & File Handling",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Structures & File Handling Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
     },
     {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "DC/AC Single & 3-Phase Circuits",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "DC/AC Single & 3-Phase Circuits Fundamentals",
-       "subtopics": []
+      "id": "cse-beng105",
+      "code": "CSE-BENG105",
+      "name": "Communicative & Technical English",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Communicative & Technical English",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Communicative & Technical English to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "Phonetics",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Phonetics Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Technical Writing",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Technical Writing Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Presentation Skills",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Presentation Skills Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Group Discussions",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Group Discussions Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Email & Report Etiquette",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Email & Report Etiquette Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cse-bphyl106",
+      "code": "CSE-BPHYL106",
+      "name": "Engineering Physics Lab",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "Engineering Physics Lab",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of Engineering Physics Lab to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "10 Experiments on Lasers",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Lasers Experiments Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Optical Fibers",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Optical Fibers Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Transistor Characteristics",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Transistor Characteristics Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Planck's Constant",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Planck's Constant Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Resonance",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Resonance Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cse-bcsel107",
+      "code": "CSE-BCSEL107",
+      "name": "C Programming Lab",
+      "termId": "sem-1",
+      "credits": 4,
+      "kind": "core",
+      "subjectGroup": "C Programming Lab",
+      "syllabus": {
+        "verified": false,
+        "verifiedBy": "",
+        "verifiedAt": "",
+        "sourceRef": "Owner Google Sheet, imported 2026-12-30",
+        "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
       },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
+      "courseOutcomes": [
+        {
+          "id": "co1",
+          "ordinal": 1,
+          "text": "Apply the core ideas of C Programming Lab to standard exam and lab problems."
+        }
+      ],
+      "modules": [
+        {
+          "id": "m1",
+          "ordinal": 1,
+          "name": "12 Programming Experiments covering Arrays",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m1-t1",
+              "name": "Arrays Experiments Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m1-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m2",
+          "ordinal": 2,
+          "name": "Strings",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m2-t1",
+              "name": "Strings Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m2-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m3",
+          "ordinal": 3,
+          "name": "Pointers",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m3-t1",
+              "name": "Pointers Fundamentals (Lab)",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m3-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m4",
+          "ordinal": 4,
+          "name": "Sorting",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m4-t1",
+              "name": "Sorting Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m4-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        },
+        {
+          "id": "m5",
+          "ordinal": 5,
+          "name": "Searching",
+          "hours": 8,
+          "outcomeIds": [
+            "co1"
+          ],
+          "topics": [
+            {
+              "id": "m5-t1",
+              "name": "Searching Fundamentals",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t2",
+              "name": "Mathematical & Analytical Modeling",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t3",
+              "name": "Design & Implementation",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t4",
+              "name": "Industry Standard Practices",
+              "subtopics": []
+            },
+            {
+              "id": "m5-t5",
+              "name": "Case Study & Problem Solving",
+              "subtopics": []
+            }
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "cse-bcse104",
-   "code": "CSE-BCSE104",
-   "name": "Problem Solving through C Programming",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Problem Solving through C Programming",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Problem Solving through C Programming to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "Algorithms",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Algorithms Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Flowcharts and pseudocode",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Time complexity and Big-O basics",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Linear search and binary search",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Bubble sort and selection sort",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Loops & Arrays",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Loops & Arrays Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Functions & Recursion",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Functions & Recursion Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Pointers",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Pointers Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "& and *: address vs value",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "NULL and dangling pointers",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Pointers and arrays",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Pointers with functions: swap",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Structures & File Handling",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Structures & File Handling Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cse-beng105",
-   "code": "CSE-BENG105",
-   "name": "Communicative & Technical English",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Communicative & Technical English",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Communicative & Technical English to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "Phonetics",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Phonetics Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Technical Writing",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Technical Writing Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Presentation Skills",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Presentation Skills Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Group Discussions",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Group Discussions Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Email & Report Etiquette",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Email & Report Etiquette Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cse-bphyl106",
-   "code": "CSE-BPHYL106",
-   "name": "Engineering Physics Lab",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "Engineering Physics Lab",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of Engineering Physics Lab to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "10 Experiments on Lasers",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Lasers Experiments Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Optical Fibers",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Optical Fibers Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Transistor Characteristics",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Transistor Characteristics Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Planck's Constant",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Planck's Constant Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Resonance",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Resonance Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "cse-bcsel107",
-   "code": "CSE-BCSEL107",
-   "name": "C Programming Lab",
-   "termId": "sem-1",
-   "credits": 4,
-   "kind": "core",
-   "subjectGroup": "C Programming Lab",
-   "syllabus": {
-    "verified": false,
-    "verifiedBy": "",
-    "verifiedAt": "",
-    "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-    "notes": "Topic names beyond module 1 of each course are sheet templates pending refinement."
-   },
-   "courseOutcomes": [
-    {
-     "id": "co1",
-     "ordinal": 1,
-     "text": "Apply the core ideas of C Programming Lab to standard exam and lab problems."
-    }
-   ],
-   "modules": [
-    {
-     "id": "m1",
-     "ordinal": 1,
-     "name": "12 Programming Experiments covering Arrays",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m1-t1",
-       "name": "Arrays Experiments Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m1-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m2",
-     "ordinal": 2,
-     "name": "Strings",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m2-t1",
-       "name": "Strings Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m2-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m3",
-     "ordinal": 3,
-     "name": "Pointers",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m3-t1",
-       "name": "Pointers Fundamentals (Lab)",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m3-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m4",
-     "ordinal": 4,
-     "name": "Sorting",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m4-t1",
-       "name": "Sorting Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m4-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    },
-    {
-     "id": "m5",
-     "ordinal": 5,
-     "name": "Searching",
-     "hours": 8,
-     "outcomeIds": [
-      "co1"
-     ],
-     "topics": [
-      {
-       "id": "m5-t1",
-       "name": "Searching Fundamentals",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t2",
-       "name": "Mathematical & Analytical Modeling",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t3",
-       "name": "Design & Implementation",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t4",
-       "name": "Industry Standard Practices",
-       "subtopics": []
-      },
-      {
-       "id": "m5-t5",
-       "name": "Case Study & Problem Solving",
-       "subtopics": []
-      }
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }

@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "title": "Loops Fundamentals",
+  "subtitle": "Problem Solving through C Programming · Module 2 · Loops & Arrays",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m2",
+    "moduleName": "Loops & Arrays",
+    "topicId": "m2-t1",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "100 lines, or three",
+      "explanation": "Printing the numbers 1 to 100 by hand is a hundred printf lines. A loop writes the plan once — start, check, repeat — and does the boring part for you.",
+      "narration": "Here is the first tool that makes programs feel powerful. You could print one to one hundred by typing a hundred lines — or you could describe the pattern once and let the loop do the repeating. That idea, repetition, is what today is about, and it is on every exam.",
+      "steps": [],
+      "visualLabels": [
+        "100 printf lines?",
+        "one loop instead",
+        "start · check · repeat"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Every loop has three parts",
+      "explanation": "Initialise a counter, test a condition before every turn, and update the counter inside the body. Miss the update and the condition never changes — the loop spins forever.",
+      "narration": "Whatever the loop looks like, it is always the same three moves. You start something, usually a counter. You test a condition to decide whether to go again. And inside the body you update that counter so the test can eventually fail. Forget the update and the condition stays true forever — that is the classic infinite loop.",
+      "steps": [],
+      "visualLabels": [
+        "init: i = 1",
+        "test: i <= 100",
+        "update: i = i + 1"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The while loop, traced",
+      "explanation": "The while loop checks first and runs second. Follow its four beats: check, body, update, back to the check.",
+      "narration": "Watch a while loop walk. First the condition is tested. If it is false you never enter at all. If it is true the body runs, the counter updates, and control jumps straight back to the test. That loop of check-body-update repeats until the test finally says no.",
+      "steps": [
+        "Check i <= 5",
+        "If false, leave the loop",
+        "Run the body",
+        "Add 1 to i",
+        "Back to the check"
+      ],
+      "visualLabels": [
+        "check",
+        "body",
+        "update",
+        "repeat"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Three loops, one job",
+      "explanation": "for(init; cond; update) packs all three parts in one line. while tests first — it may run zero times. do-while runs the body first — it always runs at least once.",
+      "narration": "C gives you three spellings for the same idea. Use for when you know how many times: init, condition and update sit neatly between the semicolons. Use while when you are waiting for something. And remember the odd one out: do-while tests at the bottom, so its body always runs at least once — a favourite exam question.",
+      "steps": [],
+      "visualLabels": [
+        "for: known count",
+        "while: 0 or more runs",
+        "do-while: 1 or more runs"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: sum of 1 to 5",
+      "explanation": "Trace it: sum starts at 0. After i=1 the sum is 1, by i=3 it is 6, and by i=5 it is 15. When i becomes 6 the condition fails and the answer is ready.",
+      "narration": "Let us trace an accumulator loop by hand, because exams love this. sum starts at zero. i is one: sum becomes one. i is two: sum becomes three. By i equal to five the sum is fifteen, and on the next turn i is six, the condition i less than or equal to five fails, and the loop ends with the answer waiting in sum.",
+      "steps": [],
+      "visualLabels": [
+        "i=1 → sum 1",
+        "i=3 → sum 6",
+        "i=5 → sum 15",
+        "ends: i=6"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "do-while runs at least once",
+      "explanation": "Ask of any loop: can the body be skipped completely? while can — a false condition skips everything. do-while cannot — the body has already run by the time the test happens.",
+      "narration": "If you remember one thing from today, make it this. The while loop can run zero times because it tests before entering. The do-while always runs at least once because it tests after. Menu-driven programs are written with do-while precisely because the menu must show at least once.",
+      "steps": [],
+      "visualLabels": [
+        "while: may run 0 times",
+        "do-while: always 1+",
+        "menus love do-while"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Loops are init, test, update. for when the count is known, while to check first, do-when to run first. A missing update means an infinite loop.",
+      "narration": "Carry this away: every loop is init, test, update no matter which keyword you use. for counts for you, while checks first and can skip everything, do-while runs at least once. And when a loop never ends, hunt for the missing update first. Next up: the loop patterns every exam traces.",
+      "steps": [],
+      "visualLabels": [
+        "init · test · update",
+        "for = known count",
+        "do-while = at least once"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+}

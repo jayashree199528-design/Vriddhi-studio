@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Array traversal patterns",
+  "subtitle": "Problem Solving through C Programming · Module 2 · Loops & Arrays",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m2",
+    "moduleName": "Loops & Arrays",
+    "topicId": "m2-t4",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "A cupboard you never open",
+      "explanation": "An array without a loop is a cupboard you never open. Traversal — visiting every box exactly once with for(i=0;i<n;i++) — is where arrays pay off.",
+      "narration": "You now own two tools: loops from the first lesson, arrays from the last. Put them together and you get traversal — one loop that opens every box in the array, exactly once. Almost every array question in the exam is a traversal in disguise: total the marks, find the tallest, reverse the row. One pattern, many costumes.",
+      "steps": [],
+      "visualLabels": [
+        "visit every box once",
+        "the loop is the key",
+        "traversal"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "One pattern visits them all",
+      "explanation": "for(i = 0; i < n; i++) with a[i] inside is the whole trick. Read traversal uses a[i] — print it, add it. Write traversal stores into a[i] — scanf, assignment.",
+      "narration": "Here is the pattern to tattoo on your brain: for i from zero, while i is less than n, do something with a of i. That something decides the flavour. If you read the box — printing it, adding it to a sum — that is a read traversal. If you write into the box — scanf into a of i — that is a write traversal. Same loop, opposite directions of data.",
+      "steps": [],
+      "visualLabels": [
+        "for i = 0..n−1",
+        "read: use a[i]",
+        "write: store into a[i]"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Sum and champion in one walk",
+      "explanation": "Start sum at 0 and max at a[0]. Walk the array once: add each a[i] to sum, and if a[i] beats max, crown a new champion. Both answers wait at the end.",
+      "narration": "The champion pattern trips students, so trace it slowly. Start sum at zero — but start max at a of zero, the first value, not at zero. Now walk the array: add each value into sum, and test each value against the champion. If a of i is bigger, it takes the crown. When the loop ends, sum and max are both finished. One walk, two answers.",
+      "steps": [
+        "sum = 0, max = a[0]",
+        "Visit each a[i]",
+        "sum = sum + a[i]",
+        "If a[i] > max, max = a[i]",
+        "After the loop: answers ready"
+      ],
+      "visualLabels": [
+        "start sum at 0",
+        "champion = a[0]",
+        "update both"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Bounds that never bite",
+      "explanation": "First box: i = 0. Last box: i = n−1. The safe loop: for(i = 0; i < n; i++). Writing i <= n is one turn too many — it visits a[n], which does not exist.",
+      "narration": "Every traversal lives or dies by its bounds. The first index is zero. The last index is n minus one. So the safe loop condition is i strictly less than n. Change that to less than or equal and the loop visits a of n — a box that is not yours — and the program steps into undefined behaviour. Three signs, one habit: zero, n minus one, strictly less.",
+      "steps": [],
+      "visualLabels": [
+        "first: i = 0",
+        "last: i = n−1",
+        "loop: i < n"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Reverse with half the work",
+      "explanation": "Reversing {10,20,30,40,50} swaps a[0]↔a[4], then a[1]↔a[3] — the middle never moves. Two swaps, not five: n/2 is enough.",
+      "narration": "Watch the clever version of reverse. The array is ten, twenty, thirty, forty, fifty. Swap the first with the last — ten and fifty trade places. Swap the second with the second-last — twenty and forty trade. Now the pointers have met in the middle; thirty never moves. Two swaps reversed five boxes, because each swap places two values at once.",
+      "steps": [],
+      "visualLabels": [
+        "swap a[0]↔a[4]",
+        "swap a[1]↔a[3]",
+        "middle stays",
+        "n/2 swaps only"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Two pointers meet in the middle",
+      "explanation": "start = 0, end = n−1: swap, walk both inward, stop when start >= end. Reversing, palindrome checks and pairing questions all use this walk.",
+      "narration": "The reverse walk has a name worth remembering: two pointers. One starts at zero, one at the last index. Swap the pair, walk both pointers inward, and stop the moment they meet or cross. The same skeleton solves palindrome checks and pairing questions. If an exam problem says reverse or mirror, your hand should reach for two pointers.",
+      "steps": [],
+      "visualLabels": [
+        "start = 0, end = n−1",
+        "swap, walk inward",
+        "stop when start >= end"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "for(i=0;i<n;i++) is the universal walk. Sum starts at 0, champion starts at a[0]. Reversal needs only n/2 swaps via two pointers. Bounds: i < n, never i <= n.",
+      "narration": "Carry this away: one loop pattern walks every array. Accumulators start at zero; champions start at the first element — mix those up and the answer is wrong. Two pointers reverse in half the swaps. And the bounds chant: first is zero, last is n minus one, the condition is strictly less than. Next: a full case study that uses every pattern at once.",
+      "steps": [],
+      "visualLabels": [
+        "for i=0..n−1",
+        "n/2 swaps to reverse",
+        "i < n, never i <= n"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+}

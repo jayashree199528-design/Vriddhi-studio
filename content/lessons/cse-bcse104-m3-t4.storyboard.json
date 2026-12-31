@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Recursion and base cases",
+  "subtitle": "Problem Solving through C Programming · Module 3 · Functions & Recursion",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m3",
+    "moduleName": "Functions & Recursion",
+    "topicId": "m3-t4",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "A function that calls itself",
+      "explanation": "Recursion sounds like magic — a function invoking its own name. It is really just two disciplined moves: answer the tiny case directly, shrink the big case toward it.",
+      "narration": "Today is the idea students fear and examiners adore: a function that calls itself. Here is the secret — there is no magic. Every recursive function is a two-line contract: I can answer the smallest case immediately, and for bigger cases I solve a smaller copy of the same problem and build from its answer. Miss either half and the program falls over. Master both and recursion becomes the most elegant tool you own.",
+      "steps": [],
+      "visualLabels": [
+        "calls itself?",
+        "really: two moves",
+        "base + shrink"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Base case + smaller step",
+      "explanation": "The base case answers without calling (fact(0) = 1). The recursive step calls itself on smaller input (n · fact(n−1)). A self-call with the same input never ends.",
+      "narration": "Look at the contract on paper. The base case is the exit door — a condition you can answer outright, like factorial of zero is one. The recursive step is the staircase — call yourself on a strictly smaller input. Both are compulsory. If the input never shrinks, every call is as big as the last and the chain never reaches the door. That failure has a name: infinite recursion.",
+      "steps": [],
+      "visualLabels": [
+        "base case: exit door",
+        "recursive step: staircase",
+        "same input = never ends"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "factorial climbs down",
+      "explanation": "fact(3) asks fact(2), which asks fact(1), which asks fact(0) — the base returns 1, then the answers multiply back up: 1, 2, 6.",
+      "narration": "Watch factorial of three walk. fact of three needs fact of two. fact of two needs fact of one. fact of one needs fact of zero — and fact of zero is the base case: it returns one without calling anyone. Now the tide turns: one times one is one, two times one is two, three times two is six. Calls went down the stairs; answers came back up them.",
+      "steps": [
+        "fact(3) needs fact(2)",
+        "fact(2) needs fact(1)",
+        "fact(1) needs fact(0)",
+        "fact(0) = 1 — BASE, no call",
+        "Multiply back up: 1 · 2 · 6"
+      ],
+      "visualLabels": [
+        "calls go down",
+        "base returns 1",
+        "returns multiply up"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The two-case skeleton",
+      "explanation": "if (n <= 1) return 1; else return n * fact(n - 1); — guard first, then shrink. Every recursive function you will ever write fits this shape.",
+      "narration": "Here is the skeleton you should be able to write asleep. Line one guards: if n is at most one, return one — that is the base case, and it comes first. Line two shrinks: otherwise return n times fact of n minus one — a strictly smaller input on every call. Guard first, shrink second. Examiners award marks for exactly this structure, so keep the if before the call, always.",
+      "steps": [],
+      "visualLabels": [
+        "if: base case first",
+        "else: call on n − 1",
+        "guard before call"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: fact(4) end to end",
+      "explanation": "4 · fact(3) = 4 · 3 · fact(2) = 4 · 3 · 2 · fact(1) = 4 · 3 · 2 · 1 · fact(0) = 4 · 3 · 2 · 1 = 24 — calls descend, then the returns rebuild the product.",
+      "narration": "The full exam-grade trace. fact of four opens: four times fact of three. Three opens three times fact of two, and so on down to fact of zero, which answers one outright. Freeze that moment — the calls have all been made and nothing has multiplied yet. Now the returns climb back: one, then two, then six, then twenty-four. Write the down-chain and the up-chain as two separate lines and the examiner sees you truly understand.",
+      "steps": [],
+      "visualLabels": [
+        "calls: 4→3→2→1→0",
+        "base fact(0) = 1",
+        "returns: 1·2·3·4 = 24"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Trace calls and returns separately",
+      "explanation": "Calls go down with the arguments; returns come up with the contributions. Then verify both: the base case is reachable, and every call strictly shrinks the input.",
+      "narration": "If you remember one thing, make it the tracing discipline. Draw calls going down the page — four, three, two, one, zero — each with its argument. Draw returns coming back up — one, two, six, twenty-four — each with its contribution. Two arrows, two directions. Then run the two safety checks: can the base actually be reached, and does every call get strictly smaller? Any exam recursion question bends to this routine.",
+      "steps": [],
+      "visualLabels": [
+        "down: the arguments",
+        "up: the results",
+        "check: base reachable · input shrinks"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Recursion = base case + strictly shrinking call. fact: guard n ≤ 1 returns 1, else n · fact(n−1). Trace calls down and returns up, then verify reach and shrink.",
+      "narration": "Carry this away: every recursive function is an exit door and a staircase — a base case that answers directly, and a call on strictly smaller input. Factorial is the textbook skeleton: guard first, shrink second. Trace with two arrows, calls down and returns up, and always verify the base is reachable. Next up: factorial’s famous partner Fibonacci — where recursion gets expensive.",
+      "steps": [],
+      "visualLabels": [
+        "base + shrink",
+        "guard before call",
+        "two-arrow trace"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 3: Functions & Recursion). Owner review required before publishing."
+}

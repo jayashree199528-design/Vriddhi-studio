@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Call by value and return values",
+  "subtitle": "Problem Solving through C Programming · Module 3 · Functions & Recursion",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m3",
+    "moduleName": "Functions & Recursion",
+    "topicId": "m3-t2",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The photocopy rule",
+      "explanation": "Hand a function your variable and it receives a photocopy, not the original. Every C argument is passed by value — the single most exam-quoted rule of this module.",
+      "narration": "Today is about one rule with big consequences. When you pass a variable to a function, C makes a photocopy of it, and the function spends its whole life working on that copy. The original back in the caller never moves. Exams love asking why a swap fails or why a counter did not change — and the answer is always this photocopy rule.",
+      "steps": [],
+      "visualLabels": [
+        "pass = photocopy",
+        "callee owns the copy",
+        "original never moves"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Copies, not originals",
+      "explanation": "The caller’s argument is copied into the callee’s parameter. Change the parameter inside the function and only the copy changes — the caller’s variable stays exactly as it was.",
+      "narration": "Arguments and parameters are different people. The argument lives in the caller; the parameter is the function’s own local variable, initialised with a copy of the argument’s value. Assign a new value to the parameter and you have only redecorated the copy. The caller’s variable never hears about it — that is call by value.",
+      "steps": [],
+      "visualLabels": [
+        "argument: caller’s value",
+        "parameter: the copy",
+        "copy changes · original safe"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Trace a failed swap",
+      "explanation": "swap(x, y) with x=1, y=2 copies 1 and 2 into a and b, exchanges the copies, and returns. The originals in main were never touched — it prints 1 2.",
+      "narration": "Watch the classic exam trap. main holds x equal to one and y equal to two. swap receives copies: a is one, b is two. Inside, a and b are exchanged beautifully — but they are photocopies. The function returns, the copies die, and main still prints one and then two. The swap worked perfectly on the wrong paper.",
+      "steps": [
+        "x = 1, y = 2 in main",
+        "swap gets copies a = 1, b = 2",
+        "a and b are exchanged",
+        "Copies die when swap returns",
+        "main still prints: 1 2"
+      ],
+      "visualLabels": [
+        "copies swapped",
+        "originals untouched",
+        "swap fails"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "return = result + exit",
+      "explanation": "return expression computes a value AND ends the call — the only channel from callee back to caller. Multiple returns are allowed; the first one taken wins.",
+      "narration": "If copies cannot carry information back, what can? The return statement — one value, delivered and the call ended in the same breath. A function may have several returns, for example one per branch, but the first one to run takes the prize and the rest are never reached. Void functions simply return nothing.",
+      "steps": [],
+      "visualLabels": [
+        "return: value + exit",
+        "the only channel back",
+        "first return taken wins"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: the copy that doubles",
+      "explanation": "twice(int x) { x = x * 2; return x; } — with n = 4, the call twice(n) returns 8, but n is still 4 afterwards. The copy was doubled, not the original.",
+      "narration": "One trace to make it permanent. n is four in main. The call twice of n copies four into the parameter x. The body doubles x to eight and returns eight — so the call’s value is eight. But n back home was never x; n is still four. If you need the change to stick in n, this module cannot do it — and that is the perfect trailer for pointers in Module 4.",
+      "steps": [],
+      "visualLabels": [
+        "n = 4 stays 4",
+        "twice(n) → 8",
+        "the copy was doubled"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "“Why did my swap fail?”",
+      "explanation": "Because C passes by value: the function swapped its own copies. To change the caller’s variables you must pass their addresses — pointers — which is exactly Module 4.",
+      "narration": "Exams phrase it as a question: this swap function ran, yet nothing changed — why? Write the one-line diagnosis: C passes arguments by value, so the function exchanged its own copies. Then the fix: to touch the caller’s originals, pass their addresses instead of their values. That mechanism is called pointers, and it opens the very next module.",
+      "steps": [],
+      "visualLabels": [
+        "diagnosis: by value",
+        "fix: pass addresses",
+        "pointers → module 4"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Arguments are copied into parameters; parameter changes die at return. return is the only way back, one value, and it ends the call. A by-value swap cannot work.",
+      "narration": "Carry this away: in C every argument is a photocopy, so a callee can compute with your data but never damage it. The return statement is the single channel back — one value, and the call ends the moment it fires. When a swap fails, say call by value in one confident line. Next up: what happens when the thing you pass is a whole array.",
+      "steps": [],
+      "visualLabels": [
+        "by value, always",
+        "return = only channel",
+        "failed swap = by value"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 3: Functions & Recursion). Owner review required before publishing."
+}

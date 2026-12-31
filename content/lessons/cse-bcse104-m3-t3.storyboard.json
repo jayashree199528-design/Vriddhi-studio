@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Scope and passing arrays to functions",
+  "subtitle": "Problem Solving through C Programming · Module 3 · Functions & Recursion",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m3",
+    "moduleName": "Functions & Recursion",
+    "topicId": "m3-t3",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Where do names live?",
+      "explanation": "A total inside one function and a total inside another never collide — scope keeps every block’s names private. And arrays follow a different passing rule you must know cold.",
+      "narration": "Two questions run this lesson. First: where is a name visible? Declare a variable inside a function and it belongs to that function alone — two functions can both have a total and never step on each other. Second: what exactly travels when you pass an array? Not the array. Something much smaller — and much more powerful. Both answers are exam regulars.",
+      "steps": [],
+      "visualLabels": [
+        "scope: where names live",
+        "locals stay private",
+        "arrays pass differently"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Local until proven otherwise",
+      "explanation": "A variable declared inside a block { } is visible only inside that block. Two functions can each declare int total; — separate variables, zero conflict.",
+      "narration": "The rule is simple: braces make homes. A name declared between braces exists only inside those braces — enter the block and it is born, leave and it is gone. That is why both main and a helper can declare their own total without any fight: they are two different variables that happen to share a spelling. Locals are private property.",
+      "steps": [],
+      "visualLabels": [
+        "inside { } = local",
+        "outside: invisible",
+        "same name · no clash"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Passing an array the right way",
+      "explanation": "sum(int a[], int n) receives the address of a[0] — the array itself is never copied — and n carries the length, because the function cannot know where to stop.",
+      "narration": "Pass an array to a function and here is the surprise: nothing is copied. The function receives the address of element zero, so it is looking straight at your real data. And because an address says nothing about size, you pass the length separately — that is why every such helper reads sum of a, n. Two things travel: the address and the count.",
+      "steps": [
+        "int marks[5] lives in main",
+        "Call sum(marks, 5)",
+        "The function sees the SAME array",
+        "Loop i < n walks it",
+        "No copy was ever made"
+      ],
+      "visualLabels": [
+        "array NOT copied",
+        "address of a[0] travels",
+        "pass the length too"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The array parameter rule",
+      "explanation": "int sum(int a[], int n) — a[] is really the address of a[0] and n is where to stop. Forgetting n is the classic one-mark loss.",
+      "narration": "Write the signature until your hand knows it: int sum, open paren, int a square brackets, comma, int n. The a bracket notation says the function gets the starting address, and n says how far to walk. Without n the function has no idea where the array ends — there is no length stored inside a C array. State both facts in the exam and that mark is yours.",
+      "steps": [],
+      "visualLabels": [
+        "a[] = address of a[0]",
+        "n = where to stop",
+        "no length inside an array"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: sum of marks",
+      "explanation": "int total = 0; for (i = 0; i < n; i++) total += a[i]; — marks {45, 78, 32} walks 45 → 123 → 155 and returns 155 to main.",
+      "narration": "Put it together. The helper starts total at zero and walks i from zero to n minus one, adding each element: forty-five makes one-twenty-three, thirty-two finishes at one-fifty-five. Notice the loop bound — i less than n — survives only because n was passed in. The return carries one-fifty-five back to main, while the array itself never moved from home.",
+      "steps": [],
+      "visualLabels": [
+        "45 + 78 = 123",
+        "+ 32 = 155",
+        "bound: i < n"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Changes travel back",
+      "explanation": "Because the helper sees the real array, filling or editing it inside the function changes main’s data too. Powerful — and the reason passing n matters as a guard.",
+      "narration": "Here is the double-edged sword. Since no copy is made, a helper that writes a of i equal to ninety-nine is editing the caller’s actual array — the change is real in main. That is the standard way helpers fill arrays, and it is also why careless bounds are dangerous: n is the guardrail that stops the loop from walking past the end. Say both halves in the exam and you sound like an engineer.",
+      "steps": [],
+      "visualLabels": [
+        "helper edits = real",
+        "no copy protects nothing",
+        "n is the guardrail"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Scope is the braces a name lives in. Array parameters pass the address of element zero — never a copy — so the length n must travel with them, and edits inside helpers are real.",
+      "narration": "Carry this away: names are local to their braces, and two same-named locals are strangers. An array parameter is the address of element zero, never a copy, so pass the length n every time — and know that a helper editing the array is editing the caller’s data. Next up: the headline act of this module, a function that calls itself.",
+      "steps": [],
+      "visualLabels": [
+        "scope = braces",
+        "arrays: address + n",
+        "helper edits are real"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 3: Functions & Recursion). Owner review required before publishing."
+}

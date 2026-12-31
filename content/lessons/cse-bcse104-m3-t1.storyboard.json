@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Function anatomy and call flow",
+  "subtitle": "Problem Solving through C Programming · Module 3 · Functions & Recursion",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m3",
+    "moduleName": "Functions & Recursion",
+    "topicId": "m3-t1",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Write once, call forever",
+      "explanation": "Computing an area ten times means ten copies of the same formula — unless you package it as a function and simply call it ten times.",
+      "narration": "Here is the tool that turns a hundred-line program into a short one. Anything you compute more than once — an area, a maximum, a bill — can be packaged into a function with a name, and from then on one line calls the whole thing. Every C program you will ever write leans on this idea, and the exam tests it every single year.",
+      "steps": [],
+      "visualLabels": [
+        "one body",
+        "many calls",
+        "write once · call forever"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "The four parts of every function",
+      "explanation": "A function has a return type, a name, its parameters, and a body. The prototype is the same header with a semicolon — a promise the compiler can check calls against.",
+      "narration": "Look at any C function and you will see the same skeleton: a return type saying what comes back, a name you will call it by, parameters that carry the inputs in, and a body that does the work. Write that header again with a semicolon and no body, and you have a prototype — a promise that lets you call the function before the compiler has seen its body.",
+      "steps": [],
+      "visualLabels": [
+        "return type · name",
+        "parameters · body",
+        "prototype = promise"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "What happens on a call",
+      "explanation": "A call pauses the caller, copies the arguments in, runs the body, and the return hands one value back at the exact spot the call happened.",
+      "narration": "Follow one call from the inside. The caller reaches the line with the call and freezes right there. The arguments are copied into the parameters, the body runs from top to bottom, and when a return fires, the value flies back to the frozen spot and the caller resumes as if nothing happened. That round trip is the whole story of a function call.",
+      "steps": [
+        "Caller reaches the call and pauses",
+        "Arguments copied into parameters",
+        "Body runs line by line",
+        "return sends one value back",
+        "Caller resumes exactly there"
+      ],
+      "visualLabels": [
+        "pause",
+        "copy in",
+        "run body",
+        "return · resume"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Prototype and definition",
+      "explanation": "int area(int w, int h); promises. int area(int w, int h) { return w * h; } delivers. Prototypes live at the top so every call below is checked.",
+      "narration": "Here is the spelling you must never confuse. The prototype ends in a semicolon — it promises the name, the inputs and the return type without any body. The definition carries the actual braces and code that deliver the promise. Put prototypes at the top of the file and main can call helpers written further down, with the compiler checking every call against the promise.",
+      "steps": [],
+      "visualLabels": [
+        "…; — the promise",
+        "…{ … } — the delivery",
+        "prototypes on top"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: a maximum helper",
+      "explanation": "int maxi(int a, int b) { return a > b ? a : b; } — one call, maxi(7, 4), compares and returns 7; the same helper reused as maxi(3, 9) returns 9.",
+      "narration": "Let us build and use one. maxi takes two integers and returns the bigger: if a is greater than b it returns a, otherwise b. Call maxi of seven and four — seven is bigger, so seven comes back and lands wherever the call was written. Call it again as maxi of three and nine, and nine comes back. One tiny body, unlimited calls — that is the payoff you are exam-tested on.",
+      "steps": [],
+      "visualLabels": [
+        "maxi(7, 4) → 7",
+        "maxi(3, 9) → 9",
+        "one body · many calls"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "return ends the call — immediately",
+      "explanation": "A return hands back its value and ends the function on the spot. Code written after a return never runs, and one call returns at most one value.",
+      "narration": "If you remember one thing, make it this: return is a full stop. The moment it runs, the function is over — any line after it is dead code that never executes. And a C function can hand back at most one value per call. If a paper asks what happens to the printf placed after return, the answer is simply: it never runs.",
+      "steps": [],
+      "visualLabels": [
+        "return = full stop",
+        "one value per call",
+        "code after return: dead"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Four parts: return type, name, parameters, body. Prototype promises, definition delivers. A call pauses the caller, and return ends everything at once.",
+      "narration": "Carry this away: every function is return type, name, parameters, body, and the prototype is that header with a semicolon. A call pauses the caller, runs the body, and return flies one value back — then the caller resumes. Next up: what exactly gets copied in, and why the callee can never change your originals.",
+      "steps": [],
+      "visualLabels": [
+        "4 parts · 1 return",
+        "prototype ≠ definition",
+        "call = pause · run · resume"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 3: Functions & Recursion). Owner review required before publishing."
+}
