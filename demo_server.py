@@ -2615,6 +2615,7 @@ def public_view(entry):
         "durationLabel": entry.get("durationLabel", ""),
         "freePreview": True,
         "sceneCount": entry.get("sceneCount", 0),
+        "subtopics": [s["title"] for s in entry.get("scenes", []) if s.get("title")][:7],
         "practiceCount": entry.get("practiceCount", 0),
         "version": entry.get("version", 1),
         "previewScenes": [

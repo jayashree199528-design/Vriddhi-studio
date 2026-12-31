@@ -605,6 +605,11 @@ function publicCatalogView(entry) {
     durationLabel: text(source.durationLabel, 24),
     freePreview: source.freePreview !== false,
     sceneCount: scenes.length,
+    // The drill-down lists these as subtopics (owner request): the scene titles
+    // of the lesson. Titles only — scene bodies stay behind getLesson's access
+    // check. Derived from the stored deck, so existing catalogue entries need
+    // no backfill. Empty for lessons without scenes.
+    subtopics: scenes.map((scene) => text(scene.title, 140)).filter(Boolean).slice(0, 7),
     // Shown on the catalogue card so a learner can tell two lessons apart before
     // opening either. Stored on the catalogue entry at publish time; 0 means the
     // practice set has not been written yet, and the card then says nothing.
