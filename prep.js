@@ -35,6 +35,8 @@ const state = {
   // skeleton the drill-down merges (owner: every branch, not just CSE).
   myBranchKey: '',
   filter: '',
+  // Branch chip (B.E. / B.Tech only). Empty means the learner's branch.
+  branch: '',
   semester: '',
   // True once the learner picks a semester by hand; before that, the semester
   // they gave at signup preselects the dropdown (owner: the shelf should open
@@ -540,6 +542,16 @@ function friendlyError(error) {
 // ── catalogue ───────────────────────────────────────────────────────────────
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'B.E. / B.Tech'];
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
+// Engineering is one programme with five branches. Their lessons share module
+// titles and differ only in the course code, so the shelf must pick one branch
+// at a time — otherwise a CSE student sees MECH and CIVIL modules as CSE.
+const BRANCH_PROGRAMME = 'B.E. / B.Tech';
+const BRANCHES = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+// Browse loads pages of this size until the whole branch is in memory. A branch
+// has ~1,035 lessons; the old 300 cap stopped partway, so later semesters were
+// missing and showed as "In production".
+const CATALOGUE_PAGE = 50;
+const CATALOGUE_BROWSE_CAP = 1500;
 
 /**
  * Map a free-text branch ("CSE", "cse", "Computer Science", "ECE", "Mechanical")
@@ -627,19 +639,32 @@ function resetAuthDialog() {
   if (error) error.textContent = '';
 }
 
+/** The branch the shelf is showing, or '' outside the engineering programme. */
+function activeBranch() {
+  if (state.filter !== BRANCH_PROGRAMME) return '';
+  return state.branch || state.myBranchKey || 'CSE';
+}
+
+function renderBranchChips() {
+  const current = activeBranch();
+  const chips = BRANCHES.map((branch) => `<button class="chip" type="button" aria-pressed="${current === branch}" onclick="setBranch(${esc(JSON.stringify(branch))})">${esc(branch)}</button>`).join('');
+  return `<span class="scope-note">Branch</span>${chips}`;
+}
+
 function renderFilters() {
   const el = $('filters');
   // Programme scoping (owner request): a student mapped to a programme at
   // signup sees only their programme — other programmes' chips are hidden.
   if (state.myProgramme && PROGRAMS.includes(state.myProgramme)) {
     el.innerHTML = `<button class="chip" type="button" aria-pressed="true" title="Your programme, captured at signup">${esc(state.myProgramme)}</button>`
-      + '<span class="scope-note">Showing your programme only</span>';
+      + '<span class="scope-note">Showing your programme only</span>'
+      + (state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
     return;
   }
   el.innerHTML = PROGRAMS.map((program) => {
     const value = program === 'All' ? '' : program;
     return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
-  }).join('');
+  }).join('') + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
 }
 
 /**
@@ -651,6 +676,7 @@ function applyProfileProgramme(profile) {
   const branchKey = normalizeBranchKey(profile && profile.branch);
   if (branchKey) {
     state.myBranchKey = branchKey;
+    state.branch = branchKey;
     try {
       if (window.localStorage) window.localStorage.setItem('vriddhiBranchKey', branchKey);
     } catch (_) { /* private mode */ }
@@ -675,6 +701,18 @@ function setFilter(value) {
   state.filter = value;
   state.cursor = null;
   state.lessons = [];
+  renderFilters();
+  loadCatalogue(true);
+}
+
+/** Show one branch's modules only (owner: CSE must not show MECH modules). */
+function setBranch(value) {
+  const branch = BRANCHES.includes(value) ? value : '';
+  if (!branch || branch === activeBranch()) return;
+  state.branch = branch;
+  state.cursor = null;
+  state.lessons = [];
+  state.treeOpen = { sems: {}, mods: {}, subs: {} };
   renderFilters();
   loadCatalogue(true);
 }
@@ -804,6 +842,7 @@ function renderCatalogueInfo(count) {
   if (!info) return;
   const parts = [];
   if (state.filter) parts.push(state.filter);
+  if (activeBranch()) parts.push(`${activeBranch()} branch`);
   if (state.semester) parts.push(`Semester ${state.semester}`);
   const scope = parts.length ? ` in ${parts.join(' · ')}` : '';
   if (state.query) {
@@ -820,8 +859,9 @@ async function loadCatalogue(reset = false) {
   }
   try {
     const data = await call('listCatalog', {
-      limit: 12,
+      limit: CATALOGUE_PAGE,
       program: state.filter || undefined,
+      branch: activeBranch() || undefined,
       semester: state.semester || undefined,
       cursor: state.cursor || undefined,
     });
@@ -837,7 +877,7 @@ async function loadCatalogue(reset = false) {
     // The drill-down must show every module (owner report: with pagination the
     // Semester 1 tree stopped mid-way and modules looked missing). While the
     // learner is browsing (not searching), quietly pull the remaining pages.
-    if (!state.query && state.cursor && state.lessons.length < 300) {
+    if (!state.query && state.cursor && state.lessons.length < CATALOGUE_BROWSE_CAP) {
       await loadCatalogue(false);
     }
   } catch (error) {
@@ -925,9 +965,18 @@ function toggleSubtopics(lessonId) {
  * published lessons appear collapsed. Published modules win — the skeleton
  * only ever ADDS, never hides real lessons.
  */
+/**
+ * Compare course codes without the branch prefix: a published module is
+ * "CSE-BCSE301" and a skeleton course may be "BCSE301" — both must match, or
+ * a course that already has lessons is shown again as "In production".
+ */
+function courseKey(code) {
+  return String(code || '').toUpperCase().replace(/^[A-Z]+-/, '').replace(/[\s-]/g, '');
+}
+
 function syllabusCourseCodes(publishedModules) {
   const codes = new Set();
-  for (const mod of publishedModules) if (mod.code) codes.add(String(mod.code).replace(/[\s-]/g, '').toUpperCase());
+  for (const mod of publishedModules) if (mod.code) codes.add(courseKey(mod.code));
   return codes;
 }
 
@@ -937,7 +986,7 @@ function mergeSyllabusIntoTree(tree) {
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
   const legacy = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
   const syllabus = registry
-    ? (registry[state.myBranchKey || 'CSE'] || registry.CSE || null)
+    ? (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null)
     : legacy;
   const bySemester = new Map(tree.map((block) => [String(block.semester), block]));
   const merged = [...tree];
@@ -952,8 +1001,7 @@ function mergeSyllabusIntoTree(tree) {
     }
     const publishedCodes = syllabusCourseCodes(block.modules);
     for (const course of entry.courses || []) {
-      const norm = String(course.code || '').replace(/[\s-]/g, '').toUpperCase();
-      if (publishedCodes.has(norm)) continue;
+      if (publishedCodes.has(courseKey(course.code))) continue;
       // no: 99 keeps production rows BELOW real modules (modules sort by number).
       block.modules.push({ no: 99, title: course.name, code: course.code, lessons: [], production: course });
     }
@@ -2994,6 +3042,7 @@ window.VriddhiPrep = {
   readProfileFields,
   setSemester,
   setFilter,
+  setBranch,
   setLanguage,
   loadTranslations,
   LESSON_LANGUAGES,

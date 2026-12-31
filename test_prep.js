@@ -64,6 +64,8 @@ function createHarness({
   user = null,
   entitlements = null,
   catalogue = [],
+  // Serve the catalogue on every listCatalog call (filter changes re-request it).
+  repeatCatalogue = false,
   lessonResult = null,
   failCalls = false,
   practiceResponse = { allowed: true, questions: [], passMark: 60 },
@@ -115,7 +117,7 @@ function createHarness({
       catalogueCalls += 1;
       const more = catalogue.length && catalogueCalls === 1;
       return {
-        lessons: more ? catalogue : [],
+        lessons: more || (repeatCatalogue && catalogue.length) ? catalogue : [],
         nextCursor: more ? 'cursor-2' : null,
         ...(catalogPlans ? { plans: catalogPlans } : {}),
       };
@@ -800,6 +802,7 @@ const tests = [
   testProgrammeScopingFiltersTheShelfToOneProgramme,
   testPaidLearnersLoseTheLoudPlansButton,
   testSyllabusRegistryPicksTheLearnersBranch,
+  testBranchChipsScopeTheShelfToOneBranch,
   testProfileCompletionBannersDialogsAndScopes,
   testMobileFieldClampsToTenDigits,
 ];
@@ -1841,6 +1844,57 @@ async function testSyllabusRegistryPicksTheLearnersBranch() {
   assert.ok(html.includes('Signals &amp; Systems'), 'an ECE learner sees the ECE skeleton (escaped & in HTML)');
   assert.ok(html.includes('ECE-BEC303'), 'the ECE course code shows');
   assert.ok(html.includes('Pointers and arrays'), 'published lessons still render for any branch');
+}
+
+async function testBranchChipsScopeTheShelfToOneBranch() {
+  // Owner report: MECH and other branches' modules appeared inside CSE. Their
+  // lessons share module titles and differ only by course code, so the shelf
+  // must ask for ONE branch and show that branch's syllabus only.
+  const harness = createHarness({
+    repeatCatalogue: true,
+    catalogue: [
+      { id: 'cse1', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true, sceneCount: 3, subtopics: ['A pointer is an address'] },
+    ],
+  });
+  harness.window.VRIDDHI_SYLLABI = {
+    CSE: { programme: 'B.E. / B.Tech', branch: 'CSE', semesters: [{ semester: 1, courses: [
+      { code: 'BCSE104', name: 'Problem Solving through C', modules: [] },
+      { code: 'CSE-BPHY102', name: 'CSE Applied Physics', modules: [] },
+    ] }] },
+    MECH: { programme: 'B.E. / B.Tech', branch: 'MECH', semesters: [{ semester: 1, courses: [
+      { code: 'MECH-BME101', name: 'Engineering Mechanics', modules: [] },
+    ] }] },
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const listCalls = () => harness.calls.filter((c) => c.name === 'listCatalog');
+
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+  const chips = harness.document.getElementById('filters').innerHTML;
+  for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
+    assert.ok(chips.includes(`>${branch}<`), `the ${branch} branch chip is offered`);
+  }
+  assert.equal(listCalls().slice(-1)[0].data.branch, 'CSE', 'the shelf asks the server for one branch (default CSE)');
+
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Pointers'), 'the CSE lesson shows');
+  assert.ok(!html.includes('Engineering Mechanics'), 'another branch skeleton is not merged into CSE');
+  assert.ok(html.includes('CSE Applied Physics'), 'a CSE course without lessons is still a production row');
+  assert.ok(!html.includes('Problem Solving through C'),
+    'a CSE course that already has lessons is not shown again as in production (BCSE104 matches CSE-BCSE104)');
+
+  prep.setBranch('MECH');
+  await flush();
+  assert.equal(listCalls().slice(-1)[0].data.branch, 'MECH', 'choosing MECH re-requests the MECH branch');
+  const mechHtml = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(mechHtml.includes('Engineering Mechanics'), 'the MECH skeleton shows when MECH is chosen');
+  assert.ok(!mechHtml.includes('CSE Applied Physics'), 'CSE production rows leave the MECH view');
+
+  prep.setFilter('B.Com');
+  await flush();
+  assert.equal(listCalls().slice(-1)[0].data.branch, undefined, 'the branch filter is not sent outside B.E. / B.Tech');
+  assert.ok(!harness.document.getElementById('filters').innerHTML.includes('>MECH<'), 'branch chips hide for other programmes');
 }
 
 async function testProfileCompletionBannersDialogsAndScopes() {
