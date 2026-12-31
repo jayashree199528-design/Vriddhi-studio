@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Arrays and indexing fundamentals",
+  "subtitle": "Problem Solving through C Programming · Module 2 · Loops & Arrays",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m2",
+    "moduleName": "Loops & Arrays",
+    "topicId": "m2-t3",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Sixty marks, one name",
+      "explanation": "Storing 60 marks as m1, m2, m3… means 60 variables and no way to loop over them. An array gives the whole set one name and numbered boxes.",
+      "narration": "Imagine storing every student’s marks with a separate variable — m one, m two, up to m sixty. You could never loop over that. The array fixes it: one name, and inside it a row of numbered boxes. Give me the name and a number, and I can reach any mark. That single idea unlocks everything loops can do.",
+      "steps": [],
+      "visualLabels": [
+        "m1, m2, … m60?",
+        "one array instead",
+        "a name, many boxes"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "A row of numbered boxes",
+      "explanation": "An array holds many values of the same type side by side in memory. Each box has an index, and C starts counting at zero — the first box is a[0], not a[1].",
+      "narration": "An array is a row of boxes in memory, all the same type, sitting side by side — contiguous is the word exams want. Each box is numbered by its index, and here is the part every beginner trips on: the counting starts at zero. The first box is a of zero. The second is a of one. The number in brackets is not position one-two-three; it is the distance from the start.",
+      "steps": [],
+      "visualLabels": [
+        "same type",
+        "contiguous memory",
+        "index starts at 0"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Declaring and using one in C",
+      "explanation": "int a[5] = {10,20,30,40,50}; reads a[0] as 10, writes a[2] = 99, and walks the lot with for(i=0;i<5;i++). The size is fixed when you declare it.",
+      "narration": "In C you declare the array with its size — int a of five, filled with those five values. Reading is a of index: a of zero is ten. Writing is the same on the left side: a of two equals ninety-nine changes just that box. And the loop for i from zero while i less than five touches every box exactly once. Remember the size is fixed at declaration — no growing later.",
+      "steps": [
+        "Declare: int a[5] = {10,20,30,40,50};",
+        "Read: a[0] is the first box",
+        "Write: a[2] = 99;",
+        "Walk it: for(i=0;i<5;i++)",
+        "Never touch a[5]"
+      ],
+      "visualLabels": [
+        "declaration",
+        "index 0..4",
+        "loop to fill"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Where a[i] lives in memory",
+      "explanation": "Address of a[i] = base + i × size. For an int array at base 1000 with 4-byte ints: a[0] is at 1000, a[1] at 1004, a[2] at 1008.",
+      "narration": "Here is the formula examiners love, because it proves you know arrays are real memory. The address of a of i equals the base address plus i times the size of one element. Ints take four bytes, so at base one thousand: a of zero sits at one thousand, a of one at one thousand and four, a of two at one thousand and eight. Multiply, never guess.",
+      "steps": [],
+      "visualLabels": [
+        "a[i] = base + i × size",
+        "int = 4 bytes",
+        "a[2] = 1000 + 8"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "One array, five boxes",
+      "explanation": "int a[5] = {10,20,30,40,50} draws exactly this: five boxes, indices 0 to 4, values 10 to 50. a[0] is the first box; a[4] is the last.",
+      "narration": "Look at this array as the machine sees it. Five boxes, values ten, twenty, thirty, forty, fifty. The labels underneath are the indices — zero, one, two, three, four. Notice they stop one short of the size: five boxes means indices zero to four. Ask for a of five and you have stepped past the row into memory that is not yours.",
+      "steps": [],
+      "visualLabels": [
+        "a[0] = 10",
+        "a[4] = 50",
+        "indices 0 to 4"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "The last index is n−1",
+      "explanation": "For an array of size n the valid indices are 0 to n−1. On int a[5], a[5] is out of bounds — and C does not stop you; it just reads garbage or crashes later.",
+      "narration": "Burn this in: size five, indices zero to four. The last index is always size minus one. Asking for a of five on a five-box array is out of bounds — and here is the dangerous part. C will not warn you. It happily reads whatever sits next door in memory, and the bug shows up somewhere else entirely. Exams call it undefined behaviour.",
+      "steps": [],
+      "visualLabels": [
+        "size 5 → indices 0..4",
+        "a[5] = out of bounds",
+        "C will not warn you"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "One name, many boxes, contiguous memory. Indices run 0 to n−1; a[i] lives at base + i × size. The size is fixed at declaration.",
+      "narration": "Carry this away: an array is one name for a fixed row of same-type boxes in contiguous memory. Counting starts at zero, so the last index is size minus one, and the address formula is base plus i times element size. Next lesson we put loops and arrays together — that is where the real marks are.",
+      "steps": [],
+      "visualLabels": [
+        "one name, numbered boxes",
+        "0 to n−1",
+        "base + i × size"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+}

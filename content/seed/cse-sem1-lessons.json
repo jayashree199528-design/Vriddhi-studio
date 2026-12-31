@@ -1,1481 +1,2524 @@
 {
- "note": "Owner-reviewed CSE Semester 1 lessons ready to seed into the live Firestore catalogue. Seeded by tools/seed-real-catalog.js.",
- "lessons": [
-  {
-   "id": "cse-bcse104-m4-t1",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 4 · Pointers (CSE-BCSE104)",
-   "topic": "Pointers Fundamentals",
-   "summary": "What a pointer really is: a variable that stores a location, and how & and * flip between address and value.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m4",
-    "moduleName": "Pointers",
-    "topicId": "m4-t1",
-    "semester": 1
-   },
-   "slides": [
+  "note": "Owner-reviewed CSE Semester 1 lessons ready to seed into the live Firestore catalogue. Seeded by tools/seed-real-catalog.js.",
+  "lessons": [
     {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "Pointers: the variable that points",
-     "body": "Every variable lives somewhere in memory. A pointer is just a variable whose value is that somewhere — another variable's address.",
-     "narration": "Today we look at the one idea behind pointers: a variable that stores not a value, but a location.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "int x = 25",
-       "&x → its address",
-       "p stores the address"
+      "id": "cse-bcse104-m4-t1",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 4 · Pointers (CSE-BCSE104)",
+      "topic": "Pointers Fundamentals",
+      "summary": "What a pointer really is: a variable that stores a location, and how & and * flip between address and value.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m4",
+        "moduleName": "Pointers",
+        "topicId": "m4-t1",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Pointers: the variable that points",
+          "body": "Every variable lives somewhere in memory. A pointer is just a variable whose value is that somewhere — another variable's address.",
+          "narration": "Today we look at the one idea behind pointers: a variable that stores not a value, but a location.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "int x = 25",
+              "&x → its address",
+              "p stores the address"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "The box, the location, and the arrow",
+          "body": "Think of x as a box holding 25. &x is where that box stands in memory. A pointer p stores that location, and *p means 'whatever is inside the box p points at'.",
+          "narration": "Separate the three ideas: the box and its value, the address of the box, and the pointer that remembers the address.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "x: box with 25",
+              "&x: where it lives",
+              "p: holds &x",
+              "*p: what's inside"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Declare, point, read, write",
+          "body": "Four moves cover almost every pointer question in the exam.",
+          "narration": "Here is the routine.",
+          "steps": [
+            "Declare: int *p;",
+            "Point it: p = &x;",
+            "Read: printf(\"%d\", *p);",
+            "Write: *p = 30; changes x"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "declare",
+              "point",
+              "read",
+              "write"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Two operators, one rule",
+          "body": "& gives the address of a variable. * gives the value at an address. They are inverses: *&x is just x.",
+          "narration": "The two operators undo each other, which is the fastest way to check any pointer expression.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "int *p = &x;",
+              "&x → address of x",
+              "*p → value at address",
+              "*&x is just x"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked example: change x without touching x",
+          "body": "Suppose x sits at address 1000 holding 25. After p = &x, the line *p = *p + 5 reads 25 through the pointer, adds 5, and writes 30 back into x. x is now 30 — even though the code never wrote x.",
+          "narration": "Watch the indirect write: the pointer changes x without naming x.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "x at 1000 → 25",
+              "p = &x → 1000",
+              "*p = *p + 5",
+              "x is now 30"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Read * as 'value at'",
+          "body": "Never memorise pointer syntax as stars and ampersands. Read &x as 'address of x' and *p as 'value at p'. Every confusing line becomes a plain sentence.",
+          "narration": "Say the sentence out loud and the syntax stops being scary.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "&x → 'address of x'",
+              "*p → 'value at p'",
+              "declaration ≠ dereference"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "A pointer stores an address. & takes an address; * follows one. *p = 30 writes into whatever p points at, and a pointer that points nowhere must stay NULL.",
+          "narration": "Pointer = address holder. & goes from value to address, * goes from address back to value.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "pointer = address holder",
+              "& : value → address",
+              "* : address → value",
+              "NULL → points nowhere"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "What does &x give you when x is an int variable?",
+          "options": [
+            "The value stored in x",
+            "The memory address of x",
+            "A second copy of x",
+            "The size of x in bytes"
+          ],
+          "answerIndex": 1,
+          "explanation": "& is the address-of operator: &x evaluates to the location where x is stored."
+        },
+        {
+          "question": "After int x = 25; int *p = &x; what does *p evaluate to?",
+          "options": [
+            "The address of p",
+            "The value 25",
+            "The address 1000",
+            "Nothing — it is a declaration"
+          ],
+          "answerIndex": 1,
+          "explanation": "*p means 'the value at the address p holds'. p holds x's address, so *p is 25."
+        },
+        {
+          "question": "p points at x, which holds 25. The code runs *p = 30;. What is x now?",
+          "options": [
+            "25 — x is untouched",
+            "30 — the write went through the pointer",
+            "0 — the pointer cleared it",
+            "Undefined behaviour"
+          ],
+          "answerIndex": 1,
+          "explanation": "*p = 30 writes 30 into the location p points at, which is x. Writing through the pointer changes x itself."
+        },
+        {
+          "question": "Which line declares a pointer to an int correctly?",
+          "options": [
+            "int p*;",
+            "int *p;",
+            "pointer int p;",
+            "*int p;"
+          ],
+          "answerIndex": 1,
+          "explanation": "The * belongs with the name: int *p; declares p as a pointer to int."
+        },
+        {
+          "question": "Why must an unused pointer be set to NULL?",
+          "options": [
+            "NULL makes the program faster",
+            "A NULL pointer clearly points nowhere, so dereferencing it is an obvious bug to spot",
+            "NULL pointers use less memory",
+            "It is only a style rule with no effect"
+          ],
+          "answerIndex": 1,
+          "explanation": "A wild pointer holds a random address; dereferencing it corrupts memory silently. A NULL pointer crashes immediately and visibly, which is far easier to debug."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "The box, the location, and the arrow",
-     "body": "Think of x as a box holding 25. &x is where that box stands in memory. A pointer p stores that location, and *p means 'whatever is inside the box p points at'.",
-     "narration": "Separate the three ideas: the box and its value, the address of the box, and the pointer that remembers the address.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "x: box with 25",
-       "&x: where it lives",
-       "p: holds &x",
-       "*p: what's inside"
+      "id": "cse-bmat101-m1-t1",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Engineering Mathematics - I",
+      "module": "Semester 1 · Module 1 · Matrices (CSE-BMAT101)",
+      "topic": "Matrices Fundamentals",
+      "summary": "Rows first, columns second: reading a matrix, its order, and the one rule that decides whether AB even exists.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bmat101",
+        "courseCode": "CSE-BMAT101",
+        "courseName": "Engineering Mathematics - I (Calculus & Linear Algebra)",
+        "moduleId": "m1",
+        "moduleName": "Matrices",
+        "topicId": "m1-t1",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "A matrix is a table with rules",
+          "body": "A matrix is just numbers in a grid — but the position of each number carries the meaning, and one rule governs every product.",
+          "narration": "Today we read matrices the way exams write them: order, elements, and the multiplication rule.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "rows × columns",
+              "a_ij = element",
+              "order decides everything"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Order: rows first, columns second",
+          "body": "An m×n matrix has m rows and n columns — always rows first. The element a_ij sits at row i, column j, and swapping those two indices is the most common exam mistake.",
+          "narration": "Rows first, columns second, and a_ij means row i, column j. Everything else follows from that.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "m×n: m rows, n cols",
+              "a₂₃ = row 2, col 3",
+              "order is not optional"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Can I multiply A and B?",
+          "body": "Run this check before writing anything in a product question.",
+          "narration": "One check, then four moves.",
+          "steps": [
+            "Write each order: A is m×n",
+            "Check: columns of A = rows of B",
+            "Multiply row by column, element by element",
+            "Sum into c_ij — the answer is m×(p)"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "orders",
+              "match",
+              "multiply",
+              "sum"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The product rule and the identity",
+          "body": "AB exists only when columns of A equal rows of B, and the result has order m×p. The identity I satisfies AI = IA = A.",
+          "narration": "If the inner numbers disagree, the product does not exist — that is a full-mark answer, not a failure.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "(AB)_ij = Σ a_ik · b_kj",
+              "A(m×n)·B(n×p) → m×p",
+              "AI = IA = A"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked example: a 2×2 product",
+          "body": "A = [2 1; 3 4] and B = [1 0; 5 2]. c₁₁ = 2·1 + 1·5 = 7, c₁₂ = 2·0 + 1·2 = 2, and the same move on row 2 gives AB = [7 2; 23 8].",
+          "narration": "Row of A meets column of B, pair by pair, and the sum lands in that cell.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "A = [2 1; 3 4]",
+              "B = [1 0; 5 2]",
+              "c₁₁ = 2·1 + 1·5 = 7",
+              "AB = [7 2; 23 8]"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Rows meet columns",
+          "body": "For AB, the inner numbers must match — rows of A against columns of B. Draw the two orders side by side: if the touching numbers are equal, go ahead; if not, write 'not defined'.",
+          "narration": "The touching numbers must shake hands. When they match, multiply; when they do not, the product is not defined.",
+          "steps": [],
+          "animation": {
+            "visualType": "balance",
+            "visualLabels": [
+              "rows of A",
+              "cols of B"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Order is rows × columns, a_ij is row i column j, AB needs columns of A = rows of B, and the identity leaves a matrix unchanged.",
+          "narration": "Rows first, columns second; match the inner numbers; and AI = A.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "order = rows × cols",
+              "a_ij: row i, col j",
+              "inner numbers must match",
+              "AI = IA = A"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "A matrix has 3 rows and 2 columns. What is its order?",
+          "options": [
+            "2×3",
+            "3×2",
+            "6",
+            "5×5"
+          ],
+          "answerIndex": 1,
+          "explanation": "Order is written rows first: 3 rows and 2 columns gives 3×2."
+        },
+        {
+          "question": "A is 2×3 and B is 2×3. Does the product AB exist?",
+          "options": [
+            "Yes — orders are equal",
+            "No — columns of A (3) ≠ rows of B (2)",
+            "Yes — the result is 3×3",
+            "Only if both are square"
+          ],
+          "answerIndex": 1,
+          "explanation": "For AB, the columns of A must equal the rows of B. Here 3 ≠ 2, so AB is not defined."
+        },
+        {
+          "question": "The element a₂₃ of a matrix lies in:",
+          "options": [
+            "Row 3, column 2",
+            "Row 2, column 3",
+            "Row 2 of 3",
+            "The 23rd position counting left to right"
+          ],
+          "answerIndex": 1,
+          "explanation": "a_ij is row i, column j, so a₂₃ is row 2, column 3 — rows first."
+        },
+        {
+          "question": "A is 2×3 and B is 3×4. What is the order of AB?",
+          "options": [
+            "3×3",
+            "2×4",
+            "4×2",
+            "2×3"
+          ],
+          "answerIndex": 1,
+          "explanation": "The inner dimensions (3) cancel, and the result takes the outer ones: 2×4."
+        },
+        {
+          "question": "Which statement about the identity matrix I is true for any square matrix A?",
+          "options": [
+            "AI = 0",
+            "AI = IA = A",
+            "AI = I only when A is symmetric",
+            "I changes the order of A"
+          ],
+          "answerIndex": 1,
+          "explanation": "The identity acts like the number 1 in multiplication: AI = IA = A."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Declare, point, read, write",
-     "body": "Four moves cover almost every pointer question in the exam.",
-     "narration": "Here is the routine.",
-     "steps": [
-      "Declare: int *p;",
-      "Point it: p = &x;",
-      "Read: printf(\"%d\", *p);",
-      "Write: *p = 30; changes x"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "declare",
-       "point",
-       "read",
-       "write"
+      "id": "cse-bcse104-m1-t1",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+      "topic": "Algorithms Fundamentals",
+      "summary": "An algorithm is a recipe: finite, unambiguous steps that turn an input into an output — and five properties prove it.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m1",
+        "moduleName": "Algorithms",
+        "topicId": "m1-t1",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "An algorithm is a recipe",
+          "body": "A recipe takes ingredients, does finite unambiguous steps, and produces a dish. An algorithm takes input, does finite unambiguous steps, and produces output.",
+          "narration": "Today we define the word every exam uses: algorithm — and the five properties that make a set of steps one.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "input",
+              "finite unambiguous steps",
+              "output"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Five properties, every time",
+          "body": "Every algorithm must: take zero or more inputs, produce at least one output, be unambiguous (each step means exactly one thing), be finite (it must stop), and be effective (each step is actually doable).",
+          "narration": "Five boxes to tick: input, output, unambiguous, finite, effective. Miss one and it is a wish, not an algorithm.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "input",
+              "output",
+              "unambiguous",
+              "finite",
+              "effective"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Building one: largest of three",
+          "body": "Assume the first number is the biggest, then let each other number challenge it. Two comparisons decide.",
+          "narration": "Here is the standard pattern: hold a champion and challenge it.",
+          "steps": [
+            "Assume BIG is the first number",
+            "Compare BIG with the second; keep the bigger",
+            "Compare BIG with the third; keep the bigger",
+            "Announce BIG"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "champion",
+              "challenge",
+              "replace",
+              "result"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "How exams want it written",
+          "body": "Numbered steps with a fixed vocabulary: Start, Read, If … then, Print, Stop. Pseudocode is the language between English and C.",
+          "narration": "Learn the exam vocabulary once and every algorithm answer becomes fill-in-the-blanks.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "Step 1: Start",
+              "Step 2: Read A, B, C",
+              "If condition then…",
+              "Print / Stop"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked example: largest of 12, 45, 27",
+          "body": "BIG←12. Is 45>BIG? Yes, BIG←45. Is 27>BIG? No. Print 45. Exactly two comparisons, regardless of the order of the numbers.",
+          "narration": "Count the comparisons: two. The order of the inputs cannot change that — finiteness you can see.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "BIG←12",
+              "45>BIG → BIG←45",
+              "27>BIG? No",
+              "Print 45"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "The two-question test",
+          "body": "Ask any step-list two questions: must it eventually stop, and could any step mean two different things? Both no → algorithm. Either yes → not yet an algorithm.",
+          "narration": "Two questions catch almost every mistake students make in definitions.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "Must it stop?",
+              "Is every step single-meaning?"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Algorithm = input → finite, unambiguous, effective steps → output. Write it with numbered steps and the Start/Read/If/Print/Stop vocabulary.",
+          "narration": "Five properties, one vocabulary, and the two-question test. That is the whole topic.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "five properties",
+              "numbered steps",
+              "Start…Stop"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "Which of these is NOT a required property of an algorithm?",
+          "options": [
+            "Finiteness",
+            "Definiteness (unambiguous steps)",
+            "Effectiveness",
+            "Fewer than 100 steps"
+          ],
+          "answerIndex": 3,
+          "explanation": "There is no length limit. The required properties are input, output, definiteness, finiteness and effectiveness."
+        },
+        {
+          "question": "A step-list sometimes loops forever. Which property does it fail?",
+          "options": [
+            "Definiteness",
+            "Finiteness",
+            "Input",
+            "Output"
+          ],
+          "answerIndex": 1,
+          "explanation": "Finiteness means it must stop after a finite number of steps, for every input."
+        },
+        {
+          "question": "Finding the largest of three numbers needs at most how many comparisons?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answerIndex": 1,
+          "explanation": "Hold one as champion and run two challenges: compare with the second, then with the third."
+        },
+        {
+          "question": "Which step is AMBIGUOUS (so not algorithmic)?",
+          "options": [
+            "Set A to 10",
+            "Set A to the biggest value",
+            "Add 3 to A",
+            "Print A"
+          ],
+          "answerIndex": 1,
+          "explanation": "'The biggest value' does not say biggest of what. Every step must mean exactly one thing."
+        },
+        {
+          "question": "How many inputs may an algorithm take?",
+          "options": [
+            "Exactly one",
+            "Zero or more",
+            "At least two",
+            "Exactly as many as its outputs"
+          ],
+          "answerIndex": 1,
+          "explanation": "The definition allows zero or more inputs — but at least one output is required."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "Two operators, one rule",
-     "body": "& gives the address of a variable. * gives the value at an address. They are inverses: *&x is just x.",
-     "narration": "The two operators undo each other, which is the fastest way to check any pointer expression.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "int *p = &x;",
-       "&x → address of x",
-       "*p → value at address",
-       "*&x is just x"
+      "id": "cse-bcse104-m1-t2",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+      "topic": "Flowcharts and pseudocode",
+      "summary": "Plan before you code: four shapes, arrows for direction, and pseudocode as the language between English and C.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m1",
+        "moduleName": "Algorithms",
+        "topicId": "m1-t2",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Draw the plan, then write the code",
+          "body": "A flowchart draws the algorithm as shapes and arrows; pseudocode writes it as structured English. Both are plans that make the C code almost mechanical.",
+          "narration": "Today: the four flowchart symbols, and how to write pseudocode an examiner recognises instantly.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "flowchart",
+              "pseudocode",
+              "plan first"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Shape = meaning",
+          "body": "Oval starts or ends. Parallelogram reads input or prints output. Rectangle processes (assignments). Diamond asks a yes/no question. Arrows show the direction of flow.",
+          "narration": "Four shapes carry the whole language. Shape alone tells the reader what kind of thing is happening.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "oval → start/end",
+              "parallelogram → read/print",
+              "rectangle → process",
+              "diamond → decision"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Flowchart of largest-of-three",
+          "body": "The whole flowchart is six boxes and two diamonds.",
+          "narration": "Trace the shapes in order and the algorithm draws itself.",
+          "steps": [
+            "Oval: Start",
+            "Parallelogram: Read A, B, C",
+            "Rectangle: BIG←A",
+            "Diamond: B>BIG? and C>BIG?",
+            "Parallelogram: Print BIG",
+            "Oval: Stop"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "start",
+              "input",
+              "process",
+              "decide",
+              "output"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Pseudocode conventions",
+          "body": "BEGIN and END wrap the algorithm, each step numbered, IF condition THEN …, WHILE condition … ENDWHILE, Read/Print for I/O.",
+          "narration": "Same conventions in every textbook and every exam scheme.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "BEGIN … END",
+              "IF cond THEN",
+              "WHILE … ENDWHILE",
+              "Read / Print"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Pseudocode: largest of three",
+          "body": "BEGIN; READ A,B,C; BIG←A; IF B>BIG THEN BIG←B; IF C>BIG THEN BIG←C; PRINT BIG; END. Compare this with the flowchart: one diamond per IF.",
+          "narration": "Each IF in pseudocode is one diamond in the flowchart — two IFs, two diamonds.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "READ A,B,C",
+              "BIG←A",
+              "IF B>BIG THEN BIG←B",
+              "IF C>BIG THEN BIG←C",
+              "PRINT BIG"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "One diamond, one question",
+          "body": "A diamond can only answer yes or no. If a decision has three outcomes, split it into two diamonds. This one rule fixes most flowchart mistakes.",
+          "narration": "Count your diamonds: it should equal the number of yes/no questions your algorithm asks.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "diamond = yes/no",
+              "3 outcomes? use 2 diamonds"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Four shapes (oval, parallelogram, rectangle, diamond), arrows for direction, one question per diamond, and pseudocode with BEGIN/END and IF/THEN.",
+          "narration": "Draw the four shapes, count your diamonds, and write pseudocode the examiner expects.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "4 shapes",
+              "arrows = direction",
+              "1 diamond = 1 question"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "Which shape represents a decision in a flowchart?",
+          "options": [
+            "Oval",
+            "Diamond",
+            "Rectangle",
+            "Parallelogram"
+          ],
+          "answerIndex": 1,
+          "explanation": "A diamond asks a yes/no question; the two answers leave by two different arrows."
+        },
+        {
+          "question": "A parallelogram is used for:",
+          "options": [
+            "Start and end",
+            "Input and output",
+            "Decisions",
+            "Loops"
+          ],
+          "answerIndex": 1,
+          "explanation": "Parallelograms are reserved for reading input and printing output."
+        },
+        {
+          "question": "Why do flowchart arrows matter?",
+          "options": [
+            "Decoration",
+            "They show the direction the algorithm flows",
+            "They count the steps",
+            "They mark errors"
+          ],
+          "answerIndex": 1,
+          "explanation": "Arrows define the order of execution; without direction, the chart is ambiguous."
+        },
+        {
+          "question": "In pseudocode, a WHILE loop must eventually:",
+          "options": [
+            "Be indented",
+            "Make its condition false, or it never ends",
+            "Print something",
+            "Use a counter variable"
+          ],
+          "answerIndex": 1,
+          "explanation": "Finiteness lives here: something inside must move the condition toward false."
+        },
+        {
+          "question": "How many diamonds does the largest-of-three flowchart need?",
+          "options": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "answerIndex": 1,
+          "explanation": "Two comparisons (B>BIG, C>BIG) — each comparison is one diamond."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Worked example: change x without touching x",
-     "body": "Suppose x sits at address 1000 holding 25. After p = &x, the line *p = *p + 5 reads 25 through the pointer, adds 5, and writes 30 back into x. x is now 30 — even though the code never wrote x.",
-     "narration": "Watch the indirect write: the pointer changes x without naming x.",
-     "steps": [],
-     "animation": {
-      "visualType": "process",
-      "visualLabels": [
-       "x at 1000 → 25",
-       "p = &x → 1000",
-       "*p = *p + 5",
-       "x is now 30"
+      "id": "cse-bcse104-m1-t3",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+      "topic": "Time complexity and Big-O basics",
+      "summary": "Count operations, not seconds: how 3n+2 becomes O(n), why nested loops mean O(n²), and halving means O(log n).",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m1",
+        "moduleName": "Algorithms",
+        "topicId": "m1-t3",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Count the work, not the clock",
+          "body": "Two programs can finish in different seconds on different machines, yet do exactly the same work. Big-O measures the work — how the step count grows as the input grows.",
+          "narration": "Today we learn the exam's favourite question: what is the time complexity of this loop?",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "count operations",
+              "not seconds",
+              "machine-independent"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Keep the dominant term, drop constants",
+          "body": "As n grows huge, the fastest-growing piece decides everything: 3n+2 grows like n, so it is O(n). n²+100n+500 grows like n², so it is O(n²).",
+          "narration": "Big-O is about the shape of growth. Constants and slow terms vanish as n gets large.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "3n+2 → O(n)",
+              "n²+100n → O(n²)",
+              "dominant term wins"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Finding Big-O in four moves",
+          "body": "Apply these to any loop question and the answer falls out.",
+          "narration": "The exam routine, in order.",
+          "steps": [
+            "Count operations in terms of n",
+            "Drop constants: 3n → n",
+            "Keep the dominant term: n²+n → n²",
+            "Report the worst case"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "count",
+              "drop constants",
+              "dominant",
+              "worst case"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The four you must recognise",
+          "body": "O(1): fixed work, like arr[5]. O(log n): the range halves each step. O(n): one pass over the data. O(n²): a loop inside a loop.",
+          "narration": "Four growth rates cover almost every first-year question.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "O(1) constant",
+              "O(log n) halving",
+              "O(n) single pass",
+              "O(n²) nested loops"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked example: nested loops at n = 100",
+          "body": "The inner loop runs n times, and the outer runs it n times: n·n = n². At n=100 that is 10,000 operations — while a single pass does 100. The bars say it all.",
+          "narration": "Watch the explosion: nesting one loop inside another multiplies, not adds.",
+          "steps": [],
+          "animation": {
+            "visualType": "bars",
+            "visualLabels": [
+              "O(1)",
+              "O(log n)",
+              "O(n)",
+              "O(n²)"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              1,
+              7,
+              100,
+              10000
+            ]
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Halving means log, nesting means square",
+          "body": "Anything that halves the remaining work each step (like binary search) is O(log n). Anything nested inside anything is O(n²). Memorise those two patterns and most answers are instant.",
+          "narration": "Halve → log. Nest → square. Single pass → n.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "halving → log n",
+              "nesting → n²",
+              "one pass → n"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Big-O = worst-case growth rate. Simplify by dropping constants and keeping the dominant term. Know O(1), O(log n), O(n), O(n²) on sight.",
+          "narration": "Count, simplify, report the worst case — and recognise the four growth rates.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "worst case",
+              "drop constants",
+              "four rates"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "3n + 2 simplifies to which Big-O?",
+          "options": [
+            "O(3n)",
+            "O(n)",
+            "O(n+2)",
+            "O(2)"
+          ],
+          "answerIndex": 1,
+          "explanation": "Constants are dropped in Big-O: 3n+2 grows linearly, so it is O(n)."
+        },
+        {
+          "question": "n² + 100n + 500 simplifies to:",
+          "options": [
+            "O(n)",
+            "O(n²)",
+            "O(500)",
+            "O(n³)"
+          ],
+          "answerIndex": 1,
+          "explanation": "The n² term dominates as n grows; everything slower is dropped."
+        },
+        {
+          "question": "Accessing arr[5] in an array costs:",
+          "options": [
+            "O(1)",
+            "O(n)",
+            "O(log n)",
+            "O(n²)"
+          ],
+          "answerIndex": 0,
+          "explanation": "Direct indexing does the same fixed work no matter how big the array is — constant time."
+        },
+        {
+          "question": "A loop runs n times, and inside it another loop runs n times. Total work?",
+          "options": [
+            "O(n)",
+            "O(2n)",
+            "O(n²)",
+            "O(log n)"
+          ],
+          "answerIndex": 2,
+          "explanation": "The inner loop runs n times for EACH of the n outer runs: n·n = n²."
+        },
+        {
+          "question": "Halving the search range every step gives:",
+          "options": [
+            "O(n)",
+            "O(n²)",
+            "O(log n)",
+            "O(1)"
+          ],
+          "answerIndex": 2,
+          "explanation": "Halving again and again reaches 1 in about log₂ n steps — the binary search pattern."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "Read * as 'value at'",
-     "body": "Never memorise pointer syntax as stars and ampersands. Read &x as 'address of x' and *p as 'value at p'. Every confusing line becomes a plain sentence.",
-     "narration": "Say the sentence out loud and the syntax stops being scary.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "&x → 'address of x'",
-       "*p → 'value at p'",
-       "declaration ≠ dereference"
+      "id": "cse-bcse104-m1-t4",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+      "topic": "Linear search and binary search",
+      "summary": "Linear checks every item; binary halves a sorted list each guess — 1024 items take 1024 checks or just 10.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m1",
+        "moduleName": "Algorithms",
+        "topicId": "m1-t4",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "The guessing-game insight",
+          "body": "Find a page in a 1000-page sorted book: you open the middle, and instantly half the book is gone. That is binary search — and it only works because the book is sorted.",
+          "narration": "Today: linear search for when you must look everywhere, binary search for when you can cut the world in half.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "sorted data",
+              "open the middle",
+              "half is gone"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "One-by-one versus cut-in-half",
+          "body": "Linear search checks items one by one — works on anything, costs up to n checks. Binary search jumps to the middle of a SORTED list, compares, and throws away the half that cannot contain the target.",
+          "narration": "Linear is universal and slow; binary is lightning and demands sorted data.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "linear: any list, n checks",
+              "binary: sorted only",
+              "discard half each step"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Binary search, four moves",
+          "body": "Low and high fence the part of the list that could still hold the target.",
+          "narration": "The routine, exactly as you write it in C.",
+          "steps": [
+            "low←0, high←n−1",
+            "mid←(low+high)/2",
+            "Compare a[mid] with the target",
+            "Keep the half that can hold it; repeat"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "fence",
+              "middle",
+              "compare",
+              "halve"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The two costs",
+          "body": "mid = (low + high) ÷ 2. Linear: O(n) — up to n checks. Binary: O(log₂ n) — 1024 items need at most 10 checks.",
+          "narration": "One line of arithmetic decides the whole algorithm, and one logarithm explains the speed.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "mid = (low+high)/2",
+              "linear: O(n)",
+              "binary: O(log₂ n)",
+              "1024 → 10 steps"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Trace: find 23 in [7,14,23,41,56,78,90]",
+          "body": "low=0, high=6, mid=3 → a[3]=41 > 23, so keep the LEFT half: high=2. mid=1 → 14 < 23, keep the RIGHT: low=2. mid=2 → a[2]=23. Found in 3 steps.",
+          "narration": "Each line halves the fence. Linear would have checked items one at a time to reach position 3.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "mid=3 → 41 too big",
+              "go left: high=2",
+              "mid=1 → 14 too small",
+              "mid=2 → 23 found"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Sorted, or it lies to you",
+          "body": "Binary search on unsorted data answers fast AND wrong. Sorting once and searching many times beats linear; for a single search on unsorted data, just do linear.",
+          "narration": "Ask: is it sorted, and how many times will I search? Those two answers pick the algorithm.",
+          "steps": [],
+          "animation": {
+            "visualType": "bars",
+            "visualLabels": [
+              "linear: 1024 checks",
+              "binary: 10 checks"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              1024,
+              10
+            ]
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Binary needs sorted data, computes mid=(low+high)/2, and halves the range: O(log₂ n). Linear works anywhere: O(n). 1024 items → 10 binary steps.",
+          "narration": "Fence, middle, compare, halve — and never binary-search an unsorted list.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "sorted first",
+              "mid=(low+high)/2",
+              "halve each step"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "Binary search requires the list to be:",
+          "options": [
+            "Sorted",
+            "Made of unique numbers",
+            "Stored in a tree",
+            "Small"
+          ],
+          "answerIndex": 0,
+          "explanation": "Halving only works because sortedness lets you decide which half to throw away."
+        },
+        {
+          "question": "At most how many checks does binary search need on 1024 items?",
+          "options": [
+            "1024",
+            "512",
+            "10",
+            "100"
+          ],
+          "answerIndex": 2,
+          "explanation": "2¹⁰ = 1024, so ten halvings reach a single item: O(log₂ n) = 10."
+        },
+        {
+          "question": "With low = 0 and high = 6, what is mid?",
+          "options": [
+            "3",
+            "3.5",
+            "2",
+            "6"
+          ],
+          "answerIndex": 0,
+          "explanation": "mid = (0+6)/2 = 3 — integer division in C."
+        },
+        {
+          "question": "Linear search on 500 items checks at most how many?",
+          "options": [
+            "1",
+            "250",
+            "500",
+            "1000"
+          ],
+          "answerIndex": 2,
+          "explanation": "Worst case: the item is last or missing — every one of the 500 items is checked."
+        },
+        {
+          "question": "You must search an UNSORTED list of 1000 items once. Best choice?",
+          "options": [
+            "Sort, then binary search",
+            "Linear search",
+            "Binary search anyway",
+            "Shuffle and guess"
+          ],
+          "answerIndex": 1,
+          "explanation": "One linear pass is O(n). Sorting first costs O(n log n) — only worth it for many searches."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
     },
     {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "A pointer stores an address. & takes an address; * follows one. *p = 30 writes into whatever p points at, and a pointer that points nowhere must stay NULL.",
-     "narration": "Pointer = address holder. & goes from value to address, * goes from address back to value.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "pointer = address holder",
-       "& : value → address",
-       "* : address → value",
-       "NULL → points nowhere"
+      "id": "cse-bcse104-m1-t5",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
+      "topic": "Bubble sort and selection sort",
+      "summary": "Bubble swaps neighbours so the largest bubbles to the end; selection picks the smallest into the front — both do n(n−1)/2 comparisons.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m1",
+        "moduleName": "Algorithms",
+        "topicId": "m1-t5",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Two simple ways to sort",
+          "body": "Bubble sort fixes the END first: compare neighbours, swap if wrong, and the largest bubbles to the last position each pass. Selection sort fixes the FRONT first: pick the smallest of what remains.",
+          "narration": "Today: the two sorts every first-year exam asks, traced by hand.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "bubble → neighbours swap",
+              "selection → pick smallest",
+              "both: n(n−1)/2 compares"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Fix the end versus fix the front",
+          "body": "Bubble: after one full pass, the largest element is guaranteed to sit at the end — the sorted region grows from the right. Selection: after one pass, the smallest sits at the front — it grows from the left.",
+          "narration": "Same comparisons, different guarantees. Knowing what one pass PROVES is the exam question.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "bubble: end grows",
+              "selection: front grows",
+              "one pass, one guarantee"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "One bubble pass",
+          "body": "Walk the array left to right, swapping any wrong-order neighbours. The biggest value rides the swaps to the end.",
+          "narration": "Four moves, then repeat on the unsorted part.",
+          "steps": [
+            "Compare a[0] and a[1]; swap if left is bigger",
+            "Move to the next pair",
+            "Reach the end — the largest is now last",
+            "Repeat on the unsorted part"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "compare pair",
+              "swap if wrong",
+              "largest lands last",
+              "shrink the range"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The counts you will be asked for",
+          "body": "Comparisons for both: n(n−1)/2 — for n=5 that is 10. Bubble with a swapped-flag can stop early: best case O(n). Selection always does all passes: O(n²). Selection swaps at most n−1 times.",
+          "narration": "One formula for comparisons, two different swap counts, one early exit.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "compares = n(n−1)/2",
+              "bubble best (flag): O(n)",
+              "selection always: O(n²)",
+              "selection swaps ≤ n−1"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Trace: one bubble pass on [29,10,14,37,13]",
+          "body": "(29,10) swap → [10,29,14,37,13]. (29,14) swap → [10,14,29,37,13]. (29,37) fine. (37,13) swap → [10,14,29,13,37]. One pass done: 37 is fixed at the end.",
+          "narration": "Three swaps, four comparisons, and the largest value is locked in place.",
+          "steps": [],
+          "animation": {
+            "visualType": "bars",
+            "visualLabels": [
+              "10",
+              "14",
+              "29",
+              "13",
+              "37"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              10,
+              14,
+              29,
+              13,
+              37
+            ]
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "The swapped flag is free speed",
+          "body": "If a bubble pass makes no swaps, the list is sorted — stop right there. That flag turns an already-sorted list into one O(n) pass. Selection has no such luck: it always finishes all its passes.",
+          "narration": "Exam line worth memorising: 'bubble with a flag is O(n) in the best case; selection is always O(n²)'.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "no swaps → stop",
+              "already sorted → O(n)",
+              "selection: no early exit"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Bubble swaps neighbours, largest lands last each pass. Selection picks the smallest into the front. Both compare n(n−1)/2 times; bubble can exit early, selection swaps least.",
+          "narration": "Two guarantees, one comparison count, and the flag trick.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "bubble: end first",
+              "selection: front first",
+              "n(n−1)/2 compares"
+            ],
+            "durationSeconds": 6
+          }
+        }
       ],
-      "durationSeconds": 6
-     }
+      "practice": [
+        {
+          "question": "After ONE full bubble-sort pass, what is guaranteed?",
+          "options": [
+            "The whole list is sorted",
+            "The largest element is at the end",
+            "The smallest is at the front",
+            "The middle is sorted"
+          ],
+          "answerIndex": 1,
+          "explanation": "Each pass carries the largest remaining value to the end; the rest may still be unsorted."
+        },
+        {
+          "question": "Each selection-sort pass places:",
+          "options": [
+            "The largest remaining, at the end",
+            "The smallest remaining, at the front",
+            "Any out-of-place pair",
+            "The median value"
+          ],
+          "answerIndex": 1,
+          "explanation": "Selection finds the minimum of the unsorted region and swaps it into the front."
+        },
+        {
+          "question": "How many comparisons does either sort make for n = 5?",
+          "options": [
+            "10",
+            "15",
+            "25",
+            "5"
+          ],
+          "answerIndex": 0,
+          "explanation": "n(n−1)/2 = 5·4/2 = 10 comparisons for both bubble and selection."
+        },
+        {
+          "question": "Which can finish an already-sorted list in ONE pass (O(n) best case)?",
+          "options": [
+            "Selection sort",
+            "Bubble sort with a swapped flag",
+            "Both",
+            "Neither"
+          ],
+          "answerIndex": 1,
+          "explanation": "No swaps in a pass means sorted: the flag stops bubble immediately. Selection always completes all passes."
+        },
+        {
+          "question": "Which sort does FEWER swaps (data allowing)?",
+          "options": [
+            "Bubble sort",
+            "Selection sort — at most n−1",
+            "They always swap equally",
+            "Neither swaps"
+          ],
+          "answerIndex": 1,
+          "explanation": "Selection does one swap per pass (at most n−1 total); bubble can swap many times per pass."
+        }
+      ],
+      "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
+    },
+    {
+      "id": "cse-bcse104-m2-t1",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 2 · Loops & Arrays (CSE-BCSE104)",
+      "topic": "Loops Fundamentals",
+      "summary": "Every loop is the same three moves — init, test, update — and C gives you for, while and do-while to express them.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m2",
+        "moduleName": "Loops & Arrays",
+        "topicId": "m2-t1",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "100 lines, or three",
+          "body": "Printing the numbers 1 to 100 by hand is a hundred printf lines. A loop writes the plan once — start, check, repeat — and does the boring part for you.",
+          "narration": "Here is the first tool that makes programs feel powerful. You could print one to one hundred by typing a hundred lines — or you could describe the pattern once and let the loop do the repeating. That idea, repetition, is what today is about, and it is on every exam.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "100 printf lines?",
+              "one loop instead",
+              "start · check · repeat"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Every loop has three parts",
+          "body": "Initialise a counter, test a condition before every turn, and update the counter inside the body. Miss the update and the condition never changes — the loop spins forever.",
+          "narration": "Whatever the loop looks like, it is always the same three moves. You start something, usually a counter. You test a condition to decide whether to go again. And inside the body you update that counter so the test can eventually fail. Forget the update and the condition stays true forever — that is the classic infinite loop.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "init: i = 1",
+              "test: i <= 100",
+              "update: i = i + 1"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The while loop, traced",
+          "body": "The while loop checks first and runs second. Follow its four beats: check, body, update, back to the check.",
+          "narration": "Watch a while loop walk. First the condition is tested. If it is false you never enter at all. If it is true the body runs, the counter updates, and control jumps straight back to the test. That loop of check-body-update repeats until the test finally says no.",
+          "steps": [
+            "Check i <= 5",
+            "If false, leave the loop",
+            "Run the body",
+            "Add 1 to i",
+            "Back to the check"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "check",
+              "body",
+              "update",
+              "repeat"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Three loops, one job",
+          "body": "for(init; cond; update) packs all three parts in one line. while tests first — it may run zero times. do-while runs the body first — it always runs at least once.",
+          "narration": "C gives you three spellings for the same idea. Use for when you know how many times: init, condition and update sit neatly between the semicolons. Use while when you are waiting for something. And remember the odd one out: do-while tests at the bottom, so its body always runs at least once — a favourite exam question.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "for: known count",
+              "while: 0 or more runs",
+              "do-while: 1 or more runs"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Worked: sum of 1 to 5",
+          "body": "Trace it: sum starts at 0. After i=1 the sum is 1, by i=3 it is 6, and by i=5 it is 15. When i becomes 6 the condition fails and the answer is ready.",
+          "narration": "Let us trace an accumulator loop by hand, because exams love this. sum starts at zero. i is one: sum becomes one. i is two: sum becomes three. By i equal to five the sum is fifteen, and on the next turn i is six, the condition i less than or equal to five fails, and the loop ends with the answer waiting in sum.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "i=1 → sum 1",
+              "i=3 → sum 6",
+              "i=5 → sum 15",
+              "ends: i=6"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "do-while runs at least once",
+          "body": "Ask of any loop: can the body be skipped completely? while can — a false condition skips everything. do-while cannot — the body has already run by the time the test happens.",
+          "narration": "If you remember one thing from today, make it this. The while loop can run zero times because it tests before entering. The do-while always runs at least once because it tests after. Menu-driven programs are written with do-while precisely because the menu must show at least once.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "while: may run 0 times",
+              "do-while: always 1+",
+              "menus love do-while"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Loops are init, test, update. for when the count is known, while to check first, do-when to run first. A missing update means an infinite loop.",
+          "narration": "Carry this away: every loop is init, test, update no matter which keyword you use. for counts for you, while checks first and can skip everything, do-while runs at least once. And when a loop never ends, hunt for the missing update first. Next up: the loop patterns every exam traces.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "init · test · update",
+              "for = known count",
+              "do-while = at least once"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "Which loop always executes its body at least once?",
+          "options": [
+            "for",
+            "while",
+            "do-while",
+            "They are all identical"
+          ],
+          "answerIndex": 2,
+          "explanation": "do-while tests the condition after the body, so the body runs once before any test can stop it."
+        },
+        {
+          "question": "How many times does the body of for(i = 1; i <= 5; i = i + 2) run?",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "answerIndex": 1,
+          "explanation": "i takes the values 1, 3 and 5 — three turns — and stops when i becomes 7."
+        },
+        {
+          "question": "A while loop never ends. What is the most likely mistake?",
+          "options": [
+            "The condition is false at the start",
+            "The counter is never updated in the body",
+            "The body has a printf",
+            "The loop uses a variable"
+          ],
+          "answerIndex": 1,
+          "explanation": "Without an update the condition never changes, so the test stays true forever — the classic infinite loop."
+        },
+        {
+          "question": "int x = 10; while(x < 3) { x++; } — how many times does the body run?",
+          "options": [
+            "0",
+            "1",
+            "3",
+            "7"
+          ],
+          "answerIndex": 0,
+          "explanation": "while tests first: 10 < 3 is false, so the body is skipped completely."
+        },
+        {
+          "question": "You know exactly how many repetitions you need. Which loop fits best?",
+          "options": [
+            "do-while",
+            "while",
+            "for",
+            "Any, but for shows the count in one line"
+          ],
+          "answerIndex": 3,
+          "explanation": "for packs init, condition and update into one line — the cleanest fit for a known count."
+        }
+      ],
+      "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+    },
+    {
+      "id": "cse-bcse104-m2-t2",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 2 · Loops & Arrays (CSE-BCSE104)",
+      "topic": "Loop patterns and trace tables",
+      "summary": "Exams hand you a loop and ask for the output — accumulators, champions and nested loops traced turn by turn answer it.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m2",
+        "moduleName": "Loops & Arrays",
+        "topicId": "m2-t2",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Exams give you the loop, not the words",
+          "body": "Very few questions ask “what is a loop”. They hand you four lines of code and ask what it prints. Tracing — turn by turn on paper — is the skill that answers them.",
+          "narration": "Today is about reading loops like an examiner. You will rarely be asked to define a loop. Instead you get a small piece of code and the words predict the output. The skill is tracing: run the loop on paper, one turn at a time, and write down what changes. Master the trace table and these questions become free marks.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "read the code",
+              "trace every turn",
+              "predict the output"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "Three patterns cover most loops",
+          "body": "An accumulator adds or counts as it goes (sum = sum + i). A champion keeps the biggest seen so far (if a > max, max = a). Nested loops print grids — the outer one is slow, the inner one fast.",
+          "narration": "Almost every exam loop is one of three patterns. The accumulator builds an answer bit by bit — that is your sums and counts. The champion holds the best value seen so far — that is your maximum. And nested loops, a loop inside a loop, produce rows and columns, like multiplication tables and patterns.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "accumulator: sum/count",
+              "champion: keeps max",
+              "nested loops: grids"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Tracing a nested loop",
+          "body": "Fix the outer variable, run the inner loop completely, write down what printed, then move the outer one along. Total work multiplies.",
+          "narration": "Nested loops trace in a fixed rhythm. Hold the outer variable still. Let the inner loop run from its start to its end — completely. Note what printed for that outer value. Then the outer variable steps once, and the inner loop starts all over again. The total number of turns is rows times columns.",
+          "steps": [
+            "Fix outer i",
+            "Run inner j fully",
+            "Note what printed",
+            "Next i",
+            "Total = rows × columns"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "outer is slow",
+              "inner is fast",
+              "i × j total"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Counting iterations",
+          "body": "A plain loop to n runs n times. Nested n × m runs n·m times. A triangular loop (inner j runs to i) runs 1 + 2 + … + n = n(n+1)/2 times.",
+          "narration": "Counting turns is the half-mark nobody should lose. One loop to n gives n turns. A nested rectangle of n by m gives n times m. The triangular one — where the inner loop runs up to the outer value — gives one plus two plus dots plus n, which is n into n plus one over two. Recognise the shape, quote the count.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "plain loop: n",
+              "nested box: n × m",
+              "triangle: n(n+1)/2"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Trace: a 2 by 3 grid",
+          "body": "for(i=1..2) { for(j=1..3) print(i,j) } prints i=1 with j=1,2,3, then i=2 with j=1,2,3 — six prints, then the grid is done.",
+          "narration": "Here is the trace on a real board. i is one: the inner loop prints one-one, one-two, one-three. i becomes two: the inner loop starts over and prints two-one, two-two, two-three. Then i would be three, the outer condition fails, and we stop. Six prints in total — two rows times three columns, just as the formula promised.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "i=1: j=1,2,3",
+              "i=2: j=1,2,3",
+              "6 prints total"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "break, continue and off-by-one",
+          "body": "break leaves the loop entirely; continue skips to the next turn. And the classic lost mark: i < n runs n times but i <= n runs n+1 — one of them walks off the end of an array.",
+          "narration": "Three sharp edges to remember. break quits the loop straight away — inside a nested pair, only the inner one. continue abandons this turn and jumps to the next iteration, but the loop lives on. And the off-by-one: for i less than n runs exactly n times; i less than or equal to n runs one more than you planned. On arrays, that one extra turn is a crash.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "break: leave the loop",
+              "continue: skip a turn",
+              "i<n vs i<=n"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Trace turn by turn: accumulator, champion, nested. Count iterations — n, n×m, or n(n+1)/2. break leaves, continue skips, and i<=n is one turn too many.",
+          "narration": "Sum it up. Read a loop by tracing it turn by turn on paper — accumulators grow, champions compare, nested loops make grids. Count the iterations with the three formulas. And treat break, continue and the off-by-one as the three places marks hide. Next: the data structure loops were born to walk — arrays.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "trace turn by turn",
+              "n · n×m · n(n+1)/2",
+              "break leaves, continue skips"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "for(i=0;i<3;i++) { for(j=0;j<4;j++) { x++; } } — what is x afterwards?",
+          "options": [
+            "7",
+            "12",
+            "34",
+            "3"
+          ],
+          "answerIndex": 1,
+          "explanation": "3 outer turns × 4 inner turns = 12 — nested loops multiply their work."
+        },
+        {
+          "question": "What does break do inside the inner loop of two nested loops?",
+          "options": [
+            "Leaves both loops",
+            "Leaves only the inner loop",
+            "Skips to the next inner turn",
+            "Ends the program"
+          ],
+          "answerIndex": 1,
+          "explanation": "break exits the loop it sits in — the inner one. The outer loop carries on with its next turn."
+        },
+        {
+          "question": "sum = 0; for(i = 1; i <= 4; i++) sum += i; — what is sum?",
+          "options": [
+            "4",
+            "6",
+            "10",
+            "24"
+          ],
+          "answerIndex": 2,
+          "explanation": "1 + 2 + 3 + 4 = 10 — the accumulator adds one more term each turn."
+        },
+        {
+          "question": "for(i = 1; i < 5; i++) runs how many times?",
+          "options": [
+            "4",
+            "5",
+            "6",
+            "It never ends"
+          ],
+          "answerIndex": 0,
+          "explanation": "i takes 1, 2, 3, 4 — four turns. i < 5 stops before 5."
+        },
+        {
+          "question": "What does continue do inside a loop?",
+          "options": [
+            "Restarts the loop from turn zero",
+            "Exits the loop",
+            "Skips the rest of this turn and moves to the next iteration",
+            "Pauses the loop"
+          ],
+          "answerIndex": 2,
+          "explanation": "continue abandons only the current turn — control jumps to the update and the test, and the loop goes on."
+        }
+      ],
+      "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+    },
+    {
+      "id": "cse-bcse104-m2-t3",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 2 · Loops & Arrays (CSE-BCSE104)",
+      "topic": "Arrays and indexing fundamentals",
+      "summary": "An array is one name for a row of numbered boxes in contiguous memory — and C counts the boxes from zero.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m2",
+        "moduleName": "Loops & Arrays",
+        "topicId": "m2-t3",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "Sixty marks, one name",
+          "body": "Storing 60 marks as m1, m2, m3… means 60 variables and no way to loop over them. An array gives the whole set one name and numbered boxes.",
+          "narration": "Imagine storing every student’s marks with a separate variable — m one, m two, up to m sixty. You could never loop over that. The array fixes it: one name, and inside it a row of numbered boxes. Give me the name and a number, and I can reach any mark. That single idea unlocks everything loops can do.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "m1, m2, … m60?",
+              "one array instead",
+              "a name, many boxes"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "A row of numbered boxes",
+          "body": "An array holds many values of the same type side by side in memory. Each box has an index, and C starts counting at zero — the first box is a[0], not a[1].",
+          "narration": "An array is a row of boxes in memory, all the same type, sitting side by side — contiguous is the word exams want. Each box is numbered by its index, and here is the part every beginner trips on: the counting starts at zero. The first box is a of zero. The second is a of one. The number in brackets is not position one-two-three; it is the distance from the start.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "same type",
+              "contiguous memory",
+              "index starts at 0"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Declaring and using one in C",
+          "body": "int a[5] = {10,20,30,40,50}; reads a[0] as 10, writes a[2] = 99, and walks the lot with for(i=0;i<5;i++). The size is fixed when you declare it.",
+          "narration": "In C you declare the array with its size — int a of five, filled with those five values. Reading is a of index: a of zero is ten. Writing is the same on the left side: a of two equals ninety-nine changes just that box. And the loop for i from zero while i less than five touches every box exactly once. Remember the size is fixed at declaration — no growing later.",
+          "steps": [
+            "Declare: int a[5] = {10,20,30,40,50};",
+            "Read: a[0] is the first box",
+            "Write: a[2] = 99;",
+            "Walk it: for(i=0;i<5;i++)",
+            "Never touch a[5]"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "declaration",
+              "index 0..4",
+              "loop to fill"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Where a[i] lives in memory",
+          "body": "Address of a[i] = base + i × size. For an int array at base 1000 with 4-byte ints: a[0] is at 1000, a[1] at 1004, a[2] at 1008.",
+          "narration": "Here is the formula examiners love, because it proves you know arrays are real memory. The address of a of i equals the base address plus i times the size of one element. Ints take four bytes, so at base one thousand: a of zero sits at one thousand, a of one at one thousand and four, a of two at one thousand and eight. Multiply, never guess.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "a[i] = base + i × size",
+              "int = 4 bytes",
+              "a[2] = 1000 + 8"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "One array, five boxes",
+          "body": "int a[5] = {10,20,30,40,50} draws exactly this: five boxes, indices 0 to 4, values 10 to 50. a[0] is the first box; a[4] is the last.",
+          "narration": "Look at this array as the machine sees it. Five boxes, values ten, twenty, thirty, forty, fifty. The labels underneath are the indices — zero, one, two, three, four. Notice they stop one short of the size: five boxes means indices zero to four. Ask for a of five and you have stepped past the row into memory that is not yours.",
+          "steps": [],
+          "animation": {
+            "visualType": "bars",
+            "visualLabels": [
+              "a[0] = 10",
+              "a[4] = 50",
+              "indices 0 to 4"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              10,
+              20,
+              30,
+              40,
+              50
+            ]
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "The last index is n−1",
+          "body": "For an array of size n the valid indices are 0 to n−1. On int a[5], a[5] is out of bounds — and C does not stop you; it just reads garbage or crashes later.",
+          "narration": "Burn this in: size five, indices zero to four. The last index is always size minus one. Asking for a of five on a five-box array is out of bounds — and here is the dangerous part. C will not warn you. It happily reads whatever sits next door in memory, and the bug shows up somewhere else entirely. Exams call it undefined behaviour.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "size 5 → indices 0..4",
+              "a[5] = out of bounds",
+              "C will not warn you"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "One name, many boxes, contiguous memory. Indices run 0 to n−1; a[i] lives at base + i × size. The size is fixed at declaration.",
+          "narration": "Carry this away: an array is one name for a fixed row of same-type boxes in contiguous memory. Counting starts at zero, so the last index is size minus one, and the address formula is base plus i times element size. Next lesson we put loops and arrays together — that is where the real marks are.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "one name, numbered boxes",
+              "0 to n−1",
+              "base + i × size"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "int a[6]; — which expression reads the FIRST element?",
+          "options": [
+            "a[1]",
+            "a[0]",
+            "a[6]",
+            "a[first]"
+          ],
+          "answerIndex": 1,
+          "explanation": "C indexes from zero: a[0] is the first box, no matter the size."
+        },
+        {
+          "question": "An array is declared with size 8. What is its LAST valid index?",
+          "options": [
+            "8",
+            "7",
+            "9",
+            "0"
+          ],
+          "answerIndex": 1,
+          "explanation": "Indices run 0 to n−1, so size 8 means indices 0 through 7."
+        },
+        {
+          "question": "int a[4] = {5,10,15,20}; — what is a[2]?",
+          "options": [
+            "10",
+            "15",
+            "20",
+            "2"
+          ],
+          "answerIndex": 1,
+          "explanation": "Index 2 is the third box: 5, then 10, then 15."
+        },
+        {
+          "question": "int a[8]; … a[8] = 99; — what happens?",
+          "options": [
+            "Writes the last element",
+            "Writes the first element",
+            "Out of bounds: undefined behaviour",
+            "Compiler error, always"
+          ],
+          "answerIndex": 2,
+          "explanation": "a[8] on a size-8 array is one past the end — valid indices stop at 7. C compiles it, but behaviour is undefined."
+        },
+        {
+          "question": "In memory, the elements of one array are stored…",
+          "options": [
+            "In scattered locations chosen at random",
+            "Contiguously — side by side",
+            "In reverse order",
+            "Split across two banks"
+          ],
+          "answerIndex": 1,
+          "explanation": "Contiguous storage is what makes the address formula work: base + i × size."
+        }
+      ],
+      "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+    },
+    {
+      "id": "cse-bcse104-m2-t4",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 2 · Loops & Arrays (CSE-BCSE104)",
+      "topic": "Array traversal patterns",
+      "summary": "for(i=0;i<n;i++) visits every box once — the same walk sums, finds champions, reverses with half the swaps.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m2",
+        "moduleName": "Loops & Arrays",
+        "topicId": "m2-t4",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "A cupboard you never open",
+          "body": "An array without a loop is a cupboard you never open. Traversal — visiting every box exactly once with for(i=0;i<n;i++) — is where arrays pay off.",
+          "narration": "You now own two tools: loops from the first lesson, arrays from the last. Put them together and you get traversal — one loop that opens every box in the array, exactly once. Almost every array question in the exam is a traversal in disguise: total the marks, find the tallest, reverse the row. One pattern, many costumes.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "visit every box once",
+              "the loop is the key",
+              "traversal"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "One pattern visits them all",
+          "body": "for(i = 0; i < n; i++) with a[i] inside is the whole trick. Read traversal uses a[i] — print it, add it. Write traversal stores into a[i] — scanf, assignment.",
+          "narration": "Here is the pattern to tattoo on your brain: for i from zero, while i is less than n, do something with a of i. That something decides the flavour. If you read the box — printing it, adding it to a sum — that is a read traversal. If you write into the box — scanf into a of i — that is a write traversal. Same loop, opposite directions of data.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "for i = 0..n−1",
+              "read: use a[i]",
+              "write: store into a[i]"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "Sum and champion in one walk",
+          "body": "Start sum at 0 and max at a[0]. Walk the array once: add each a[i] to sum, and if a[i] beats max, crown a new champion. Both answers wait at the end.",
+          "narration": "The champion pattern trips students, so trace it slowly. Start sum at zero — but start max at a of zero, the first value, not at zero. Now walk the array: add each value into sum, and test each value against the champion. If a of i is bigger, it takes the crown. When the loop ends, sum and max are both finished. One walk, two answers.",
+          "steps": [
+            "sum = 0, max = a[0]",
+            "Visit each a[i]",
+            "sum = sum + a[i]",
+            "If a[i] > max, max = a[i]",
+            "After the loop: answers ready"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "start sum at 0",
+              "champion = a[0]",
+              "update both"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "Bounds that never bite",
+          "body": "First box: i = 0. Last box: i = n−1. The safe loop: for(i = 0; i < n; i++). Writing i <= n is one turn too many — it visits a[n], which does not exist.",
+          "narration": "Every traversal lives or dies by its bounds. The first index is zero. The last index is n minus one. So the safe loop condition is i strictly less than n. Change that to less than or equal and the loop visits a of n — a box that is not yours — and the program steps into undefined behaviour. Three signs, one habit: zero, n minus one, strictly less.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "first: i = 0",
+              "last: i = n−1",
+              "loop: i < n"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Reverse with half the work",
+          "body": "Reversing {10,20,30,40,50} swaps a[0]↔a[4], then a[1]↔a[3] — the middle never moves. Two swaps, not five: n/2 is enough.",
+          "narration": "Watch the clever version of reverse. The array is ten, twenty, thirty, forty, fifty. Swap the first with the last — ten and fifty trade places. Swap the second with the second-last — twenty and forty trade. Now the pointers have met in the middle; thirty never moves. Two swaps reversed five boxes, because each swap places two values at once.",
+          "steps": [],
+          "animation": {
+            "visualType": "process",
+            "visualLabels": [
+              "swap a[0]↔a[4]",
+              "swap a[1]↔a[3]",
+              "middle stays",
+              "n/2 swaps only"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "Two pointers meet in the middle",
+          "body": "start = 0, end = n−1: swap, walk both inward, stop when start >= end. Reversing, palindrome checks and pairing questions all use this walk.",
+          "narration": "The reverse walk has a name worth remembering: two pointers. One starts at zero, one at the last index. Swap the pair, walk both pointers inward, and stop the moment they meet or cross. The same skeleton solves palindrome checks and pairing questions. If an exam problem says reverse or mirror, your hand should reach for two pointers.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "start = 0, end = n−1",
+              "swap, walk inward",
+              "stop when start >= end"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "for(i=0;i<n;i++) is the universal walk. Sum starts at 0, champion starts at a[0]. Reversal needs only n/2 swaps via two pointers. Bounds: i < n, never i <= n.",
+          "narration": "Carry this away: one loop pattern walks every array. Accumulators start at zero; champions start at the first element — mix those up and the answer is wrong. Two pointers reverse in half the swaps. And the bounds chant: first is zero, last is n minus one, the condition is strictly less than. Next: a full case study that uses every pattern at once.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "for i=0..n−1",
+              "n/2 swaps to reverse",
+              "i < n, never i <= n"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "Which loop correctly visits every element of int a[10]?",
+          "options": [
+            "for(i=0;i<=10;i++)",
+            "for(i=1;i<10;i++)",
+            "for(i=0;i<10;i++)",
+            "for(i=1;i<=10;i++)"
+          ],
+          "answerIndex": 2,
+          "explanation": "Indices are 0 to 9: i starts at 0 and the condition is i < 10. The others skip a box or walk off the end."
+        },
+        {
+          "question": "Reversing an array of 6 elements in place needs how many swaps?",
+          "options": [
+            "6",
+            "5",
+            "3",
+            "12"
+          ],
+          "answerIndex": 2,
+          "explanation": "Each swap places two values, so n/2 = 3 swaps reverse the whole array."
+        },
+        {
+          "question": "To find the maximum while traversing, the champion (max) should start as…",
+          "options": [
+            "0",
+            "a[0]",
+            "the last element",
+            "any negative number"
+          ],
+          "answerIndex": 1,
+          "explanation": "Start the champion at the first real value, a[0]. Starting at 0 fails when every element is negative."
+        },
+        {
+          "question": "sum = 0; for(i=0;i<n;i++) sum += a[i]; — what does sum hold afterwards?",
+          "options": [
+            "The largest element",
+            "The total of all elements",
+            "The average",
+            "The number of elements"
+          ],
+          "answerIndex": 1,
+          "explanation": "The accumulator adds every box once, so sum is the total. Divide by n and you have the average."
+        },
+        {
+          "question": "for(i=0;i<=10;i++) on int a[10] — what is wrong?",
+          "options": [
+            "Nothing, it is correct",
+            "It skips the first element",
+            "It visits a[10], one box past the end",
+            "It stops one box early"
+          ],
+          "answerIndex": 2,
+          "explanation": "Valid indices end at 9. i <= 10 walks into a[10] — undefined behaviour."
+        }
+      ],
+      "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+    },
+    {
+      "id": "cse-bcse104-m2-t5",
+      "program": "B.E. / B.Tech",
+      "branch": "CSE",
+      "subject": "Problem Solving through C Programming",
+      "module": "Semester 1 · Module 2 · Loops & Arrays (CSE-BCSE104)",
+      "topic": "Marks analysis case study",
+      "summary": "The exam classic: read n marks into an array, then passes for sum, average, highest and fails — every Module 2 pattern in one program.",
+      "status": "approved",
+      "sourceTopic": {
+        "curriculumId": "cse-1st-sem-2026-v1",
+        "courseId": "cse-bcse104",
+        "courseCode": "CSE-BCSE104",
+        "courseName": "Problem Solving through C Programming",
+        "moduleId": "m2",
+        "moduleName": "Loops & Arrays",
+        "topicId": "m2-t5",
+        "semester": 1
+      },
+      "slides": [
+        {
+          "kind": "intro",
+          "kicker": "TODAY’S IDEA",
+          "title": "The exam classic",
+          "body": "“Read n marks, print the average, the highest, and who failed.” It sounds like three questions — it is one array walked four times.",
+          "narration": "Here is the question every C paper asks in some costume. Read n marks, print the average, print the highest, and list who failed. Students panic because it looks like three programs. It is one program: read the marks into an array, then walk that array a few times, each walk answering one question. Today you build it end to end.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "read n marks",
+              "average · highest",
+              "who failed?"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "concept",
+          "kicker": "THE CORE IDEA",
+          "title": "One array, four passes",
+          "body": "Pass 1 reads the marks in. Pass 2 sums them. Pass 3 finds the champion. Pass 4 classifies each mark against 35. The array is what lets you walk the data again — a single total could not.",
+          "narration": "The plan is passes. First pass: read every mark into the array. Second: add them all up. Third: run the champion to find the highest. Fourth: compare each mark against thirty-five and count the failures. Why an array? Because after the reading loop ends, the marks are still there, box by box, ready to be walked again. If you had only kept a running total, the individual marks would be gone.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "pass 1: read",
+              "pass 2: sum",
+              "pass 3: max",
+              "pass 4: classify"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "steps",
+          "kicker": "BREAK IT DOWN",
+          "title": "The exam skeleton",
+          "body": "Read n. Loop 1: scanf into marks[i]. Loop 2: sum += marks[i]. Then average = sum / n. Loop 3: if marks[i] < 35, count and print the roll number.",
+          "narration": "Write the skeleton once and every version of this question becomes filling in blanks. Read n. First loop: scan each mark into marks of i. Second loop: accumulate the sum. Then one line of arithmetic: average equals sum over n. Third loop: walk again, compare each mark to the pass mark, and print the index of anyone below it. Four passes, one array, full marks.",
+          "steps": [
+            "Read n",
+            "Loop 1: scanf into marks[i]",
+            "Loop 2: sum += marks[i]",
+            "average = sum / n",
+            "Loop 3: flag marks[i] < 35"
+          ],
+          "animation": {
+            "visualType": "flow",
+            "visualLabels": [
+              "read first",
+              "then compute",
+              "classify last"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "formula",
+          "kicker": "FORMULA & KEY TERMS",
+          "title": "The three answers",
+          "body": "average = sum ÷ n. highest = the champion from the max pass. fail = marks[i] < 35. Careful: with int types, 301/5 is 60 — integer division drops the .2.",
+          "narration": "Three formulas carry the marks. Average is sum divided by n — but in C, if sum and n are both ints, three-oh-one over five is sixty, not sixty point two: integer division throws away the remainder. Say that in your answer and the examiner smiles. Highest comes from the champion walk. And a fail is any mark strictly below thirty-five.",
+          "steps": [],
+          "animation": {
+            "visualType": "formula-set",
+            "visualLabels": [
+              "average = sum ÷ n",
+              "highest = champion",
+              "fail = marks[i] < 35"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "example",
+          "kicker": "APPLY THE IDEA",
+          "title": "Real numbers, end to end",
+          "body": "Marks {45,78,32,90,56}: sum = 301, average = 60 (60.2 real), highest = 90, and exactly one mark — 32 — sits below 35. Every pass in one picture.",
+          "narration": "Run the whole machine on real marks: forty-five, seventy-eight, thirty-two, ninety, fifty-six. The sum pass gives three hundred and one. The average is sixty point two — sixty in integer C. The champion walk crowns ninety. And the classify pass finds exactly one failure: thirty-two. Five boxes, four passes, three answers. That is the whole question done.",
+          "steps": [],
+          "animation": {
+            "visualType": "bars",
+            "visualLabels": [
+              "sum = 301",
+              "highest = 90",
+              "one mark below 35"
+            ],
+            "durationSeconds": 6,
+            "visualValues": [
+              45,
+              78,
+              32,
+              90,
+              56
+            ]
+          }
+        },
+        {
+          "kind": "trick",
+          "kicker": "REMEMBER IT",
+          "title": "One pass can do two jobs",
+          "body": "Reading and summing can share one loop, and the champion can update while reading too. But classification must wait — you cannot compare marks to 35 until you know them all.",
+          "narration": "The efficient version folds passes together. Read and sum in the same loop, and crown the champion while you are at it — three passes become one. But there is a limit: classifying against the average needs the average first, and the average needs all the marks. Some passes can merge; some must wait. Saying which is which is exactly what the examiner wants to read.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "read + sum together",
+              "update max while reading",
+              "classify after average"
+            ],
+            "durationSeconds": 6
+          }
+        },
+        {
+          "kind": "recap",
+          "kicker": "QUICK RECAP",
+          "title": "What to carry into the exam",
+          "body": "Read into an array, then walk it: sum, average (watch integer division), champion, classify. Merge the passes you can; keep the array — it is what makes re-walking possible.",
+          "narration": "The whole case study in one breath: read the marks into an array, because the array lets you walk the data again and again. Sum it, average it — remembering integer division — champion the highest, classify the failures. Merge passes where you can. That is loops, arrays and traversal working as one program, and that is Module 2 complete.",
+          "steps": [],
+          "animation": {
+            "visualType": "concept-map",
+            "visualLabels": [
+              "array → walk again",
+              "integer division!",
+              "merge passes"
+            ],
+            "durationSeconds": 6
+          }
+        }
+      ],
+      "practice": [
+        {
+          "question": "Marks are {45,78,32,90,56} stored as ints. What does average = sum / n print in C?",
+          "options": [
+            "60.2",
+            "60",
+            "61",
+            "301"
+          ],
+          "answerIndex": 1,
+          "explanation": "sum = 301, n = 5: integer division gives 60 — the .2 is dropped, not rounded."
+        },
+        {
+          "question": "In the same array, the highest mark is found by the champion walk. Which value wins?",
+          "options": [
+            "56",
+            "78",
+            "90",
+            "45"
+          ],
+          "answerIndex": 2,
+          "explanation": "The champion keeps the biggest seen so far: 90 beats everything it meets."
+        },
+        {
+          "question": "Why store the marks in an array instead of just adding them to a running total?",
+          "options": [
+            "Arrays are faster to type",
+            "The array keeps each mark so later passes can re-read them",
+            "A total cannot be printed",
+            "Arrays avoid loops"
+          ],
+          "answerIndex": 1,
+          "explanation": "Classification needs every individual mark again after reading — only the array still has them."
+        },
+        {
+          "question": "What MUST you do to sum before the addition loop?",
+          "options": [
+            "Nothing",
+            "Set sum = 0",
+            "Set sum = n",
+            "Set sum = a[0]"
+          ],
+          "answerIndex": 1,
+          "explanation": "An accumulator starts at zero. Starting on garbage adds garbage into every turn."
+        },
+        {
+          "question": "In marks {45,78,32,90,56}, how many students scored below 35?",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ],
+          "answerIndex": 1,
+          "explanation": "Only 32 is below the pass mark of 35 — the classify pass counts exactly one failure."
+        }
+      ],
+      "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
     }
-   ],
-   "practice": [
-    {
-     "question": "What does &x give you when x is an int variable?",
-     "options": [
-      "The value stored in x",
-      "The memory address of x",
-      "A second copy of x",
-      "The size of x in bytes"
-     ],
-     "answerIndex": 1,
-     "explanation": "& is the address-of operator: &x evaluates to the location where x is stored."
-    },
-    {
-     "question": "After int x = 25; int *p = &x; what does *p evaluate to?",
-     "options": [
-      "The address of p",
-      "The value 25",
-      "The address 1000",
-      "Nothing — it is a declaration"
-     ],
-     "answerIndex": 1,
-     "explanation": "*p means 'the value at the address p holds'. p holds x's address, so *p is 25."
-    },
-    {
-     "question": "p points at x, which holds 25. The code runs *p = 30;. What is x now?",
-     "options": [
-      "25 — x is untouched",
-      "30 — the write went through the pointer",
-      "0 — the pointer cleared it",
-      "Undefined behaviour"
-     ],
-     "answerIndex": 1,
-     "explanation": "*p = 30 writes 30 into the location p points at, which is x. Writing through the pointer changes x itself."
-    },
-    {
-     "question": "Which line declares a pointer to an int correctly?",
-     "options": [
-      "int p*;",
-      "int *p;",
-      "pointer int p;",
-      "*int p;"
-     ],
-     "answerIndex": 1,
-     "explanation": "The * belongs with the name: int *p; declares p as a pointer to int."
-    },
-    {
-     "question": "Why must an unused pointer be set to NULL?",
-     "options": [
-      "NULL makes the program faster",
-      "A NULL pointer clearly points nowhere, so dereferencing it is an obvious bug to spot",
-      "NULL pointers use less memory",
-      "It is only a style rule with no effect"
-     ],
-     "answerIndex": 1,
-     "explanation": "A wild pointer holds a random address; dereferencing it corrupts memory silently. A NULL pointer crashes immediately and visibly, which is far easier to debug."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bmat101-m1-t1",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Engineering Mathematics - I",
-   "module": "Semester 1 · Module 1 · Matrices (CSE-BMAT101)",
-   "topic": "Matrices Fundamentals",
-   "summary": "Rows first, columns second: reading a matrix, its order, and the one rule that decides whether AB even exists.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bmat101",
-    "courseCode": "CSE-BMAT101",
-    "courseName": "Engineering Mathematics - I (Calculus & Linear Algebra)",
-    "moduleId": "m1",
-    "moduleName": "Matrices",
-    "topicId": "m1-t1",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "A matrix is a table with rules",
-     "body": "A matrix is just numbers in a grid — but the position of each number carries the meaning, and one rule governs every product.",
-     "narration": "Today we read matrices the way exams write them: order, elements, and the multiplication rule.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "rows × columns",
-       "a_ij = element",
-       "order decides everything"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "Order: rows first, columns second",
-     "body": "An m×n matrix has m rows and n columns — always rows first. The element a_ij sits at row i, column j, and swapping those two indices is the most common exam mistake.",
-     "narration": "Rows first, columns second, and a_ij means row i, column j. Everything else follows from that.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "m×n: m rows, n cols",
-       "a₂₃ = row 2, col 3",
-       "order is not optional"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Can I multiply A and B?",
-     "body": "Run this check before writing anything in a product question.",
-     "narration": "One check, then four moves.",
-     "steps": [
-      "Write each order: A is m×n",
-      "Check: columns of A = rows of B",
-      "Multiply row by column, element by element",
-      "Sum into c_ij — the answer is m×(p)"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "orders",
-       "match",
-       "multiply",
-       "sum"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "The product rule and the identity",
-     "body": "AB exists only when columns of A equal rows of B, and the result has order m×p. The identity I satisfies AI = IA = A.",
-     "narration": "If the inner numbers disagree, the product does not exist — that is a full-mark answer, not a failure.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "(AB)_ij = Σ a_ik · b_kj",
-       "A(m×n)·B(n×p) → m×p",
-       "AI = IA = A"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Worked example: a 2×2 product",
-     "body": "A = [2 1; 3 4] and B = [1 0; 5 2]. c₁₁ = 2·1 + 1·5 = 7, c₁₂ = 2·0 + 1·2 = 2, and the same move on row 2 gives AB = [7 2; 23 8].",
-     "narration": "Row of A meets column of B, pair by pair, and the sum lands in that cell.",
-     "steps": [],
-     "animation": {
-      "visualType": "process",
-      "visualLabels": [
-       "A = [2 1; 3 4]",
-       "B = [1 0; 5 2]",
-       "c₁₁ = 2·1 + 1·5 = 7",
-       "AB = [7 2; 23 8]"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "Rows meet columns",
-     "body": "For AB, the inner numbers must match — rows of A against columns of B. Draw the two orders side by side: if the touching numbers are equal, go ahead; if not, write 'not defined'.",
-     "narration": "The touching numbers must shake hands. When they match, multiply; when they do not, the product is not defined.",
-     "steps": [],
-     "animation": {
-      "visualType": "balance",
-      "visualLabels": [
-       "rows of A",
-       "cols of B"
-      ],
-      "durationSeconds": 6,
-      "visualValues": [
-       3,
-       3
-      ]
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Order is rows × columns, a_ij is row i column j, AB needs columns of A = rows of B, and the identity leaves a matrix unchanged.",
-     "narration": "Rows first, columns second; match the inner numbers; and AI = A.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "order = rows × cols",
-       "a_ij: row i, col j",
-       "inner numbers must match",
-       "AI = IA = A"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "A matrix has 3 rows and 2 columns. What is its order?",
-     "options": [
-      "2×3",
-      "3×2",
-      "6",
-      "5×5"
-     ],
-     "answerIndex": 1,
-     "explanation": "Order is written rows first: 3 rows and 2 columns gives 3×2."
-    },
-    {
-     "question": "A is 2×3 and B is 2×3. Does the product AB exist?",
-     "options": [
-      "Yes — orders are equal",
-      "No — columns of A (3) ≠ rows of B (2)",
-      "Yes — the result is 3×3",
-      "Only if both are square"
-     ],
-     "answerIndex": 1,
-     "explanation": "For AB, the columns of A must equal the rows of B. Here 3 ≠ 2, so AB is not defined."
-    },
-    {
-     "question": "The element a₂₃ of a matrix lies in:",
-     "options": [
-      "Row 3, column 2",
-      "Row 2, column 3",
-      "Row 2 of 3",
-      "The 23rd position counting left to right"
-     ],
-     "answerIndex": 1,
-     "explanation": "a_ij is row i, column j, so a₂₃ is row 2, column 3 — rows first."
-    },
-    {
-     "question": "A is 2×3 and B is 3×4. What is the order of AB?",
-     "options": [
-      "3×3",
-      "2×4",
-      "4×2",
-      "2×3"
-     ],
-     "answerIndex": 1,
-     "explanation": "The inner dimensions (3) cancel, and the result takes the outer ones: 2×4."
-    },
-    {
-     "question": "Which statement about the identity matrix I is true for any square matrix A?",
-     "options": [
-      "AI = 0",
-      "AI = IA = A",
-      "AI = I only when A is symmetric",
-      "I changes the order of A"
-     ],
-     "answerIndex": 1,
-     "explanation": "The identity acts like the number 1 in multiplication: AI = IA = A."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bcse104-m1-t1",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
-   "topic": "Algorithms Fundamentals",
-   "summary": "An algorithm is a recipe: finite, unambiguous steps that turn an input into an output — and five properties prove it.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m1",
-    "moduleName": "Algorithms",
-    "topicId": "m1-t1",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "An algorithm is a recipe",
-     "body": "A recipe takes ingredients, does finite unambiguous steps, and produces a dish. An algorithm takes input, does finite unambiguous steps, and produces output.",
-     "narration": "Today we define the word every exam uses: algorithm — and the five properties that make a set of steps one.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "input",
-       "finite unambiguous steps",
-       "output"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "Five properties, every time",
-     "body": "Every algorithm must: take zero or more inputs, produce at least one output, be unambiguous (each step means exactly one thing), be finite (it must stop), and be effective (each step is actually doable).",
-     "narration": "Five boxes to tick: input, output, unambiguous, finite, effective. Miss one and it is a wish, not an algorithm.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "input",
-       "output",
-       "unambiguous",
-       "finite",
-       "effective"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Building one: largest of three",
-     "body": "Assume the first number is the biggest, then let each other number challenge it. Two comparisons decide.",
-     "narration": "Here is the standard pattern: hold a champion and challenge it.",
-     "steps": [
-      "Assume BIG is the first number",
-      "Compare BIG with the second; keep the bigger",
-      "Compare BIG with the third; keep the bigger",
-      "Announce BIG"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "champion",
-       "challenge",
-       "replace",
-       "result"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "How exams want it written",
-     "body": "Numbered steps with a fixed vocabulary: Start, Read, If … then, Print, Stop. Pseudocode is the language between English and C.",
-     "narration": "Learn the exam vocabulary once and every algorithm answer becomes fill-in-the-blanks.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "Step 1: Start",
-       "Step 2: Read A, B, C",
-       "If condition then…",
-       "Print / Stop"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Worked example: largest of 12, 45, 27",
-     "body": "BIG←12. Is 45>BIG? Yes, BIG←45. Is 27>BIG? No. Print 45. Exactly two comparisons, regardless of the order of the numbers.",
-     "narration": "Count the comparisons: two. The order of the inputs cannot change that — finiteness you can see.",
-     "steps": [],
-     "animation": {
-      "visualType": "process",
-      "visualLabels": [
-       "BIG←12",
-       "45>BIG → BIG←45",
-       "27>BIG? No",
-       "Print 45"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "The two-question test",
-     "body": "Ask any step-list two questions: must it eventually stop, and could any step mean two different things? Both no → algorithm. Either yes → not yet an algorithm.",
-     "narration": "Two questions catch almost every mistake students make in definitions.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "Must it stop?",
-       "Is every step single-meaning?"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Algorithm = input → finite, unambiguous, effective steps → output. Write it with numbered steps and the Start/Read/If/Print/Stop vocabulary.",
-     "narration": "Five properties, one vocabulary, and the two-question test. That is the whole topic.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "five properties",
-       "numbered steps",
-       "Start…Stop"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "Which of these is NOT a required property of an algorithm?",
-     "options": [
-      "Finiteness",
-      "Definiteness (unambiguous steps)",
-      "Effectiveness",
-      "Fewer than 100 steps"
-     ],
-     "answerIndex": 3,
-     "explanation": "There is no length limit. The required properties are input, output, definiteness, finiteness and effectiveness."
-    },
-    {
-     "question": "A step-list sometimes loops forever. Which property does it fail?",
-     "options": [
-      "Definiteness",
-      "Finiteness",
-      "Input",
-      "Output"
-     ],
-     "answerIndex": 1,
-     "explanation": "Finiteness means it must stop after a finite number of steps, for every input."
-    },
-    {
-     "question": "Finding the largest of three numbers needs at most how many comparisons?",
-     "options": [
-      "1",
-      "2",
-      "3",
-      "4"
-     ],
-     "answerIndex": 1,
-     "explanation": "Hold one as champion and run two challenges: compare with the second, then with the third."
-    },
-    {
-     "question": "Which step is AMBIGUOUS (so not algorithmic)?",
-     "options": [
-      "Set A to 10",
-      "Set A to the biggest value",
-      "Add 3 to A",
-      "Print A"
-     ],
-     "answerIndex": 1,
-     "explanation": "'The biggest value' does not say biggest of what. Every step must mean exactly one thing."
-    },
-    {
-     "question": "How many inputs may an algorithm take?",
-     "options": [
-      "Exactly one",
-      "Zero or more",
-      "At least two",
-      "Exactly as many as its outputs"
-     ],
-     "answerIndex": 1,
-     "explanation": "The definition allows zero or more inputs — but at least one output is required."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bcse104-m1-t2",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
-   "topic": "Flowcharts and pseudocode",
-   "summary": "Plan before you code: four shapes, arrows for direction, and pseudocode as the language between English and C.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m1",
-    "moduleName": "Algorithms",
-    "topicId": "m1-t2",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "Draw the plan, then write the code",
-     "body": "A flowchart draws the algorithm as shapes and arrows; pseudocode writes it as structured English. Both are plans that make the C code almost mechanical.",
-     "narration": "Today: the four flowchart symbols, and how to write pseudocode an examiner recognises instantly.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "flowchart",
-       "pseudocode",
-       "plan first"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "Shape = meaning",
-     "body": "Oval starts or ends. Parallelogram reads input or prints output. Rectangle processes (assignments). Diamond asks a yes/no question. Arrows show the direction of flow.",
-     "narration": "Four shapes carry the whole language. Shape alone tells the reader what kind of thing is happening.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "oval → start/end",
-       "parallelogram → read/print",
-       "rectangle → process",
-       "diamond → decision"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Flowchart of largest-of-three",
-     "body": "The whole flowchart is six boxes and two diamonds.",
-     "narration": "Trace the shapes in order and the algorithm draws itself.",
-     "steps": [
-      "Oval: Start",
-      "Parallelogram: Read A, B, C",
-      "Rectangle: BIG←A",
-      "Diamond: B>BIG? and C>BIG?",
-      "Parallelogram: Print BIG",
-      "Oval: Stop"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "start",
-       "input",
-       "process",
-       "decide",
-       "output"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "Pseudocode conventions",
-     "body": "BEGIN and END wrap the algorithm, each step numbered, IF condition THEN …, WHILE condition … ENDWHILE, Read/Print for I/O.",
-     "narration": "Same conventions in every textbook and every exam scheme.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "BEGIN … END",
-       "IF cond THEN",
-       "WHILE … ENDWHILE",
-       "Read / Print"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Pseudocode: largest of three",
-     "body": "BEGIN; READ A,B,C; BIG←A; IF B>BIG THEN BIG←B; IF C>BIG THEN BIG←C; PRINT BIG; END. Compare this with the flowchart: one diamond per IF.",
-     "narration": "Each IF in pseudocode is one diamond in the flowchart — two IFs, two diamonds.",
-     "steps": [],
-     "animation": {
-      "visualType": "process",
-      "visualLabels": [
-       "READ A,B,C",
-       "BIG←A",
-       "IF B>BIG THEN BIG←B",
-       "IF C>BIG THEN BIG←C",
-       "PRINT BIG"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "One diamond, one question",
-     "body": "A diamond can only answer yes or no. If a decision has three outcomes, split it into two diamonds. This one rule fixes most flowchart mistakes.",
-     "narration": "Count your diamonds: it should equal the number of yes/no questions your algorithm asks.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "diamond = yes/no",
-       "3 outcomes? use 2 diamonds"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Four shapes (oval, parallelogram, rectangle, diamond), arrows for direction, one question per diamond, and pseudocode with BEGIN/END and IF/THEN.",
-     "narration": "Draw the four shapes, count your diamonds, and write pseudocode the examiner expects.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "4 shapes",
-       "arrows = direction",
-       "1 diamond = 1 question"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "Which shape represents a decision in a flowchart?",
-     "options": [
-      "Oval",
-      "Diamond",
-      "Rectangle",
-      "Parallelogram"
-     ],
-     "answerIndex": 1,
-     "explanation": "A diamond asks a yes/no question; the two answers leave by two different arrows."
-    },
-    {
-     "question": "A parallelogram is used for:",
-     "options": [
-      "Start and end",
-      "Input and output",
-      "Decisions",
-      "Loops"
-     ],
-     "answerIndex": 1,
-     "explanation": "Parallelograms are reserved for reading input and printing output."
-    },
-    {
-     "question": "Why do flowchart arrows matter?",
-     "options": [
-      "Decoration",
-      "They show the direction the algorithm flows",
-      "They count the steps",
-      "They mark errors"
-     ],
-     "answerIndex": 1,
-     "explanation": "Arrows define the order of execution; without direction, the chart is ambiguous."
-    },
-    {
-     "question": "In pseudocode, a WHILE loop must eventually:",
-     "options": [
-      "Be indented",
-      "Make its condition false, or it never ends",
-      "Print something",
-      "Use a counter variable"
-     ],
-     "answerIndex": 1,
-     "explanation": "Finiteness lives here: something inside must move the condition toward false."
-    },
-    {
-     "question": "How many diamonds does the largest-of-three flowchart need?",
-     "options": [
-      "1",
-      "2",
-      "3",
-      "4"
-     ],
-     "answerIndex": 1,
-     "explanation": "Two comparisons (B>BIG, C>BIG) — each comparison is one diamond."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bcse104-m1-t3",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
-   "topic": "Time complexity and Big-O basics",
-   "summary": "Count operations, not seconds: how 3n+2 becomes O(n), why nested loops mean O(n²), and halving means O(log n).",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m1",
-    "moduleName": "Algorithms",
-    "topicId": "m1-t3",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "Count the work, not the clock",
-     "body": "Two programs can finish in different seconds on different machines, yet do exactly the same work. Big-O measures the work — how the step count grows as the input grows.",
-     "narration": "Today we learn the exam's favourite question: what is the time complexity of this loop?",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "count operations",
-       "not seconds",
-       "machine-independent"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "Keep the dominant term, drop constants",
-     "body": "As n grows huge, the fastest-growing piece decides everything: 3n+2 grows like n, so it is O(n). n²+100n+500 grows like n², so it is O(n²).",
-     "narration": "Big-O is about the shape of growth. Constants and slow terms vanish as n gets large.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "3n+2 → O(n)",
-       "n²+100n → O(n²)",
-       "dominant term wins"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Finding Big-O in four moves",
-     "body": "Apply these to any loop question and the answer falls out.",
-     "narration": "The exam routine, in order.",
-     "steps": [
-      "Count operations in terms of n",
-      "Drop constants: 3n → n",
-      "Keep the dominant term: n²+n → n²",
-      "Report the worst case"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "count",
-       "drop constants",
-       "dominant",
-       "worst case"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "The four you must recognise",
-     "body": "O(1): fixed work, like arr[5]. O(log n): the range halves each step. O(n): one pass over the data. O(n²): a loop inside a loop.",
-     "narration": "Four growth rates cover almost every first-year question.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "O(1) constant",
-       "O(log n) halving",
-       "O(n) single pass",
-       "O(n²) nested loops"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Worked example: nested loops at n = 100",
-     "body": "The inner loop runs n times, and the outer runs it n times: n·n = n². At n=100 that is 10,000 operations — while a single pass does 100. The bars say it all.",
-     "narration": "Watch the explosion: nesting one loop inside another multiplies, not adds.",
-     "steps": [],
-     "animation": {
-      "visualType": "bars",
-      "visualLabels": [
-       "O(1)",
-       "O(log n)",
-       "O(n)",
-       "O(n²)"
-      ],
-      "durationSeconds": 6,
-      "visualValues": [
-       1,
-       7,
-       100,
-       10000
-      ]
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "Halving means log, nesting means square",
-     "body": "Anything that halves the remaining work each step (like binary search) is O(log n). Anything nested inside anything is O(n²). Memorise those two patterns and most answers are instant.",
-     "narration": "Halve → log. Nest → square. Single pass → n.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "halving → log n",
-       "nesting → n²",
-       "one pass → n"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Big-O = worst-case growth rate. Simplify by dropping constants and keeping the dominant term. Know O(1), O(log n), O(n), O(n²) on sight.",
-     "narration": "Count, simplify, report the worst case — and recognise the four growth rates.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "worst case",
-       "drop constants",
-       "four rates"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "3n + 2 simplifies to which Big-O?",
-     "options": [
-      "O(3n)",
-      "O(n)",
-      "O(n+2)",
-      "O(2)"
-     ],
-     "answerIndex": 1,
-     "explanation": "Constants are dropped in Big-O: 3n+2 grows linearly, so it is O(n)."
-    },
-    {
-     "question": "n² + 100n + 500 simplifies to:",
-     "options": [
-      "O(n)",
-      "O(n²)",
-      "O(500)",
-      "O(n³)"
-     ],
-     "answerIndex": 1,
-     "explanation": "The n² term dominates as n grows; everything slower is dropped."
-    },
-    {
-     "question": "Accessing arr[5] in an array costs:",
-     "options": [
-      "O(1)",
-      "O(n)",
-      "O(log n)",
-      "O(n²)"
-     ],
-     "answerIndex": 0,
-     "explanation": "Direct indexing does the same fixed work no matter how big the array is — constant time."
-    },
-    {
-     "question": "A loop runs n times, and inside it another loop runs n times. Total work?",
-     "options": [
-      "O(n)",
-      "O(2n)",
-      "O(n²)",
-      "O(log n)"
-     ],
-     "answerIndex": 2,
-     "explanation": "The inner loop runs n times for EACH of the n outer runs: n·n = n²."
-    },
-    {
-     "question": "Halving the search range every step gives:",
-     "options": [
-      "O(n)",
-      "O(n²)",
-      "O(log n)",
-      "O(1)"
-     ],
-     "answerIndex": 2,
-     "explanation": "Halving again and again reaches 1 in about log₂ n steps — the binary search pattern."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bcse104-m1-t4",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
-   "topic": "Linear search and binary search",
-   "summary": "Linear checks every item; binary halves a sorted list each guess — 1024 items take 1024 checks or just 10.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m1",
-    "moduleName": "Algorithms",
-    "topicId": "m1-t4",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "The guessing-game insight",
-     "body": "Find a page in a 1000-page sorted book: you open the middle, and instantly half the book is gone. That is binary search — and it only works because the book is sorted.",
-     "narration": "Today: linear search for when you must look everywhere, binary search for when you can cut the world in half.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "sorted data",
-       "open the middle",
-       "half is gone"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "One-by-one versus cut-in-half",
-     "body": "Linear search checks items one by one — works on anything, costs up to n checks. Binary search jumps to the middle of a SORTED list, compares, and throws away the half that cannot contain the target.",
-     "narration": "Linear is universal and slow; binary is lightning and demands sorted data.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "linear: any list, n checks",
-       "binary: sorted only",
-       "discard half each step"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "Binary search, four moves",
-     "body": "Low and high fence the part of the list that could still hold the target.",
-     "narration": "The routine, exactly as you write it in C.",
-     "steps": [
-      "low←0, high←n−1",
-      "mid←(low+high)/2",
-      "Compare a[mid] with the target",
-      "Keep the half that can hold it; repeat"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "fence",
-       "middle",
-       "compare",
-       "halve"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "The two costs",
-     "body": "mid = (low + high) ÷ 2. Linear: O(n) — up to n checks. Binary: O(log₂ n) — 1024 items need at most 10 checks.",
-     "narration": "One line of arithmetic decides the whole algorithm, and one logarithm explains the speed.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "mid = (low+high)/2",
-       "linear: O(n)",
-       "binary: O(log₂ n)",
-       "1024 → 10 steps"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Trace: find 23 in [7,14,23,41,56,78,90]",
-     "body": "low=0, high=6, mid=3 → a[3]=41 > 23, so keep the LEFT half: high=2. mid=1 → 14 < 23, keep the RIGHT: low=2. mid=2 → a[2]=23. Found in 3 steps.",
-     "narration": "Each line halves the fence. Linear would have checked items one at a time to reach position 3.",
-     "steps": [],
-     "animation": {
-      "visualType": "process",
-      "visualLabels": [
-       "mid=3 → 41 too big",
-       "go left: high=2",
-       "mid=1 → 14 too small",
-       "mid=2 → 23 found"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "Sorted, or it lies to you",
-     "body": "Binary search on unsorted data answers fast AND wrong. Sorting once and searching many times beats linear; for a single search on unsorted data, just do linear.",
-     "narration": "Ask: is it sorted, and how many times will I search? Those two answers pick the algorithm.",
-     "steps": [],
-     "animation": {
-      "visualType": "bars",
-      "visualLabels": [
-       "linear: 1024 checks",
-       "binary: 10 checks"
-      ],
-      "durationSeconds": 6,
-      "visualValues": [
-       1024,
-       10
-      ]
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Binary needs sorted data, computes mid=(low+high)/2, and halves the range: O(log₂ n). Linear works anywhere: O(n). 1024 items → 10 binary steps.",
-     "narration": "Fence, middle, compare, halve — and never binary-search an unsorted list.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "sorted first",
-       "mid=(low+high)/2",
-       "halve each step"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "Binary search requires the list to be:",
-     "options": [
-      "Sorted",
-      "Made of unique numbers",
-      "Stored in a tree",
-      "Small"
-     ],
-     "answerIndex": 0,
-     "explanation": "Halving only works because sortedness lets you decide which half to throw away."
-    },
-    {
-     "question": "At most how many checks does binary search need on 1024 items?",
-     "options": [
-      "1024",
-      "512",
-      "10",
-      "100"
-     ],
-     "answerIndex": 2,
-     "explanation": "2¹⁰ = 1024, so ten halvings reach a single item: O(log₂ n) = 10."
-    },
-    {
-     "question": "With low = 0 and high = 6, what is mid?",
-     "options": [
-      "3",
-      "3.5",
-      "2",
-      "6"
-     ],
-     "answerIndex": 0,
-     "explanation": "mid = (0+6)/2 = 3 — integer division in C."
-    },
-    {
-     "question": "Linear search on 500 items checks at most how many?",
-     "options": [
-      "1",
-      "250",
-      "500",
-      "1000"
-     ],
-     "answerIndex": 2,
-     "explanation": "Worst case: the item is last or missing — every one of the 500 items is checked."
-    },
-    {
-     "question": "You must search an UNSORTED list of 1000 items once. Best choice?",
-     "options": [
-      "Sort, then binary search",
-      "Linear search",
-      "Binary search anyway",
-      "Shuffle and guess"
-     ],
-     "answerIndex": 1,
-     "explanation": "One linear pass is O(n). Sorting first costs O(n log n) — only worth it for many searches."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  },
-  {
-   "id": "cse-bcse104-m1-t5",
-   "program": "B.E. / B.Tech",
-   "branch": "CSE",
-   "subject": "Problem Solving through C Programming",
-   "module": "Semester 1 · Module 1 · Algorithms (CSE-BCSE104)",
-   "topic": "Bubble sort and selection sort",
-   "summary": "Bubble swaps neighbours so the largest bubbles to the end; selection picks the smallest into the front — both do n(n−1)/2 comparisons.",
-   "status": "approved",
-   "sourceTopic": {
-    "curriculumId": "cse-1st-sem-2026-v1",
-    "courseId": "cse-bcse104",
-    "courseCode": "CSE-BCSE104",
-    "courseName": "Problem Solving through C Programming",
-    "moduleId": "m1",
-    "moduleName": "Algorithms",
-    "topicId": "m1-t5",
-    "semester": 1
-   },
-   "slides": [
-    {
-     "kind": "intro",
-     "kicker": "TODAY’S IDEA",
-     "title": "Two simple ways to sort",
-     "body": "Bubble sort fixes the END first: compare neighbours, swap if wrong, and the largest bubbles to the last position each pass. Selection sort fixes the FRONT first: pick the smallest of what remains.",
-     "narration": "Today: the two sorts every first-year exam asks, traced by hand.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "bubble → neighbours swap",
-       "selection → pick smallest",
-       "both: n(n−1)/2 compares"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "concept",
-     "kicker": "THE CORE IDEA",
-     "title": "Fix the end versus fix the front",
-     "body": "Bubble: after one full pass, the largest element is guaranteed to sit at the end — the sorted region grows from the right. Selection: after one pass, the smallest sits at the front — it grows from the left.",
-     "narration": "Same comparisons, different guarantees. Knowing what one pass PROVES is the exam question.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "bubble: end grows",
-       "selection: front grows",
-       "one pass, one guarantee"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "steps",
-     "kicker": "BREAK IT DOWN",
-     "title": "One bubble pass",
-     "body": "Walk the array left to right, swapping any wrong-order neighbours. The biggest value rides the swaps to the end.",
-     "narration": "Four moves, then repeat on the unsorted part.",
-     "steps": [
-      "Compare a[0] and a[1]; swap if left is bigger",
-      "Move to the next pair",
-      "Reach the end — the largest is now last",
-      "Repeat on the unsorted part"
-     ],
-     "animation": {
-      "visualType": "flow",
-      "visualLabels": [
-       "compare pair",
-       "swap if wrong",
-       "largest lands last",
-       "shrink the range"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "formula",
-     "kicker": "FORMULA & KEY TERMS",
-     "title": "The counts you will be asked for",
-     "body": "Comparisons for both: n(n−1)/2 — for n=5 that is 10. Bubble with a swapped-flag can stop early: best case O(n). Selection always does all passes: O(n²). Selection swaps at most n−1 times.",
-     "narration": "One formula for comparisons, two different swap counts, one early exit.",
-     "steps": [],
-     "animation": {
-      "visualType": "formula-set",
-      "visualLabels": [
-       "compares = n(n−1)/2",
-       "bubble best (flag): O(n)",
-       "selection always: O(n²)",
-       "selection swaps ≤ n−1"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "example",
-     "kicker": "APPLY THE IDEA",
-     "title": "Trace: one bubble pass on [29,10,14,37,13]",
-     "body": "(29,10) swap → [10,29,14,37,13]. (29,14) swap → [10,14,29,37,13]. (29,37) fine. (37,13) swap → [10,14,29,13,37]. One pass done: 37 is fixed at the end.",
-     "narration": "Three swaps, four comparisons, and the largest value is locked in place.",
-     "steps": [],
-     "animation": {
-      "visualType": "bars",
-      "visualLabels": [
-       "10",
-       "14",
-       "29",
-       "13",
-       "37"
-      ],
-      "durationSeconds": 6,
-      "visualValues": [
-       10,
-       14,
-       29,
-       13,
-       37
-      ]
-     }
-    },
-    {
-     "kind": "trick",
-     "kicker": "REMEMBER IT",
-     "title": "The swapped flag is free speed",
-     "body": "If a bubble pass makes no swaps, the list is sorted — stop right there. That flag turns an already-sorted list into one O(n) pass. Selection has no such luck: it always finishes all its passes.",
-     "narration": "Exam line worth memorising: 'bubble with a flag is O(n) in the best case; selection is always O(n²)'.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "no swaps → stop",
-       "already sorted → O(n)",
-       "selection: no early exit"
-      ],
-      "durationSeconds": 6
-     }
-    },
-    {
-     "kind": "recap",
-     "kicker": "QUICK RECAP",
-     "title": "What to carry into the exam",
-     "body": "Bubble swaps neighbours, largest lands last each pass. Selection picks the smallest into the front. Both compare n(n−1)/2 times; bubble can exit early, selection swaps least.",
-     "narration": "Two guarantees, one comparison count, and the flag trick.",
-     "steps": [],
-     "animation": {
-      "visualType": "concept-map",
-      "visualLabels": [
-       "bubble: end first",
-       "selection: front first",
-       "n(n−1)/2 compares"
-      ],
-      "durationSeconds": 6
-     }
-    }
-   ],
-   "practice": [
-    {
-     "question": "After ONE full bubble-sort pass, what is guaranteed?",
-     "options": [
-      "The whole list is sorted",
-      "The largest element is at the end",
-      "The smallest is at the front",
-      "The middle is sorted"
-     ],
-     "answerIndex": 1,
-     "explanation": "Each pass carries the largest remaining value to the end; the rest may still be unsorted."
-    },
-    {
-     "question": "Each selection-sort pass places:",
-     "options": [
-      "The largest remaining, at the end",
-      "The smallest remaining, at the front",
-      "Any out-of-place pair",
-      "The median value"
-     ],
-     "answerIndex": 1,
-     "explanation": "Selection finds the minimum of the unsorted region and swaps it into the front."
-    },
-    {
-     "question": "How many comparisons does either sort make for n = 5?",
-     "options": [
-      "10",
-      "15",
-      "25",
-      "5"
-     ],
-     "answerIndex": 0,
-     "explanation": "n(n−1)/2 = 5·4/2 = 10 comparisons for both bubble and selection."
-    },
-    {
-     "question": "Which can finish an already-sorted list in ONE pass (O(n) best case)?",
-     "options": [
-      "Selection sort",
-      "Bubble sort with a swapped flag",
-      "Both",
-      "Neither"
-     ],
-     "answerIndex": 1,
-     "explanation": "No swaps in a pass means sorted: the flag stops bubble immediately. Selection always completes all passes."
-    },
-    {
-     "question": "Which sort does FEWER swaps (data allowing)?",
-     "options": [
-      "Bubble sort",
-      "Selection sort — at most n−1",
-      "They always swap equally",
-      "Neither swaps"
-     ],
-     "answerIndex": 1,
-     "explanation": "Selection does one swap per pass (at most n−1 total); bubble can swap many times per pass."
-    }
-   ],
-   "reviewNote": "Owner-generated draft from the CSE 1st-sem sheet. Owner reviews before seeding to the live catalogue."
-  }
- ]
+  ]
 }

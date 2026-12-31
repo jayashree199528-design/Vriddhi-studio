@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Marks analysis case study",
+  "subtitle": "Problem Solving through C Programming · Module 2 · Loops & Arrays",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m2",
+    "moduleName": "Loops & Arrays",
+    "topicId": "m2-t5",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The exam classic",
+      "explanation": "“Read n marks, print the average, the highest, and who failed.” It sounds like three questions — it is one array walked four times.",
+      "narration": "Here is the question every C paper asks in some costume. Read n marks, print the average, print the highest, and list who failed. Students panic because it looks like three programs. It is one program: read the marks into an array, then walk that array a few times, each walk answering one question. Today you build it end to end.",
+      "steps": [],
+      "visualLabels": [
+        "read n marks",
+        "average · highest",
+        "who failed?"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "One array, four passes",
+      "explanation": "Pass 1 reads the marks in. Pass 2 sums them. Pass 3 finds the champion. Pass 4 classifies each mark against 35. The array is what lets you walk the data again — a single total could not.",
+      "narration": "The plan is passes. First pass: read every mark into the array. Second: add them all up. Third: run the champion to find the highest. Fourth: compare each mark against thirty-five and count the failures. Why an array? Because after the reading loop ends, the marks are still there, box by box, ready to be walked again. If you had only kept a running total, the individual marks would be gone.",
+      "steps": [],
+      "visualLabels": [
+        "pass 1: read",
+        "pass 2: sum",
+        "pass 3: max",
+        "pass 4: classify"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The exam skeleton",
+      "explanation": "Read n. Loop 1: scanf into marks[i]. Loop 2: sum += marks[i]. Then average = sum / n. Loop 3: if marks[i] < 35, count and print the roll number.",
+      "narration": "Write the skeleton once and every version of this question becomes filling in blanks. Read n. First loop: scan each mark into marks of i. Second loop: accumulate the sum. Then one line of arithmetic: average equals sum over n. Third loop: walk again, compare each mark to the pass mark, and print the index of anyone below it. Four passes, one array, full marks.",
+      "steps": [
+        "Read n",
+        "Loop 1: scanf into marks[i]",
+        "Loop 2: sum += marks[i]",
+        "average = sum / n",
+        "Loop 3: flag marks[i] < 35"
+      ],
+      "visualLabels": [
+        "read first",
+        "then compute",
+        "classify last"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The three answers",
+      "explanation": "average = sum ÷ n. highest = the champion from the max pass. fail = marks[i] < 35. Careful: with int types, 301/5 is 60 — integer division drops the .2.",
+      "narration": "Three formulas carry the marks. Average is sum divided by n — but in C, if sum and n are both ints, three-oh-one over five is sixty, not sixty point two: integer division throws away the remainder. Say that in your answer and the examiner smiles. Highest comes from the champion walk. And a fail is any mark strictly below thirty-five.",
+      "steps": [],
+      "visualLabels": [
+        "average = sum ÷ n",
+        "highest = champion",
+        "fail = marks[i] < 35"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Real numbers, end to end",
+      "explanation": "Marks {45,78,32,90,56}: sum = 301, average = 60 (60.2 real), highest = 90, and exactly one mark — 32 — sits below 35. Every pass in one picture.",
+      "narration": "Run the whole machine on real marks: forty-five, seventy-eight, thirty-two, ninety, fifty-six. The sum pass gives three hundred and one. The average is sixty point two — sixty in integer C. The champion walk crowns ninety. And the classify pass finds exactly one failure: thirty-two. Five boxes, four passes, three answers. That is the whole question done.",
+      "steps": [],
+      "visualLabels": [
+        "sum = 301",
+        "highest = 90",
+        "one mark below 35"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "One pass can do two jobs",
+      "explanation": "Reading and summing can share one loop, and the champion can update while reading too. But classification must wait — you cannot compare marks to 35 until you know them all.",
+      "narration": "The efficient version folds passes together. Read and sum in the same loop, and crown the champion while you are at it — three passes become one. But there is a limit: classifying against the average needs the average first, and the average needs all the marks. Some passes can merge; some must wait. Saying which is which is exactly what the examiner wants to read.",
+      "steps": [],
+      "visualLabels": [
+        "read + sum together",
+        "update max while reading",
+        "classify after average"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Read into an array, then walk it: sum, average (watch integer division), champion, classify. Merge the passes you can; keep the array — it is what makes re-walking possible.",
+      "narration": "The whole case study in one breath: read the marks into an array, because the array lets you walk the data again and again. Sum it, average it — remembering integer division — champion the highest, classify the failures. Merge passes where you can. That is loops, arrays and traversal working as one program, and that is Module 2 complete.",
+      "steps": [],
+      "visualLabels": [
+        "array → walk again",
+        "integer division!",
+        "merge passes"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+}

@@ -1,462 +1,462 @@
 {
- "planId": "cse-1st-sem-2026-v1",
- "program": "B.E. / B.Tech",
- "branch": "CSE",
- "semester": 1,
- "source": "Owner-provided Google Sheet, imported 2026-12-30 (course codes + modules + topics)",
- "notes": [
-  "The sheet names five topics per module as a template: '{Module} Fundamentals', 'Mathematical & Analytical Modeling', 'Design & Implementation', 'Industry Standard Practices', 'Case Study & Problem Solving'.",
-  "Lesson 1 of each module ('{Module} Fundamentals') is publishable as-is. The remaining four template names should be replaced with concrete, searchable topic names when the module goes into production (see suggestedLessonTopics on the demo module m4).",
-  "Production order: CSE-BCSE104 first (highest stuck-concept demand), then CSE-BMAT101, CSE-BECE103, CSE-BPHY102, CSE-BENG105. Labs last."
- ],
- "courses": [
-  {
-   "courseCode": "CSE-BMAT101",
-   "courseName": "Engineering Mathematics - I (Calculus & Linear Algebra)",
-   "subject": "Engineering Mathematics - I",
-   "modules": [
+  "planId": "cse-1st-sem-2026-v1",
+  "program": "B.E. / B.Tech",
+  "branch": "CSE",
+  "semester": 1,
+  "source": "Owner-provided Google Sheet, imported 2026-12-30 (course codes + modules + topics)",
+  "notes": [
+    "The sheet names five topics per module as a template: '{Module} Fundamentals', 'Mathematical & Analytical Modeling', 'Design & Implementation', 'Industry Standard Practices', 'Case Study & Problem Solving'.",
+    "Lesson 1 of each module ('{Module} Fundamentals') is publishable as-is. The remaining four template names should be replaced with concrete, searchable topic names when the module goes into production (see suggestedLessonTopics on the demo module m4).",
+    "Production order: CSE-BCSE104 first (highest stuck-concept demand), then CSE-BMAT101, CSE-BECE103, CSE-BPHY102, CSE-BENG105. Labs last."
+  ],
+  "courses": [
     {
-     "moduleNo": 1,
-     "moduleName": "Matrices",
-     "topics": [
-      "Matrices Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
+      "courseCode": "CSE-BMAT101",
+      "courseName": "Engineering Mathematics - I (Calculus & Linear Algebra)",
+      "subject": "Engineering Mathematics - I",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "Matrices",
+          "topics": [
+            "Matrices Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Differential Calculus",
+          "topics": [
+            "Differential Calculus Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Partial Derivatives",
+          "topics": [
+            "Partial Derivatives Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Integral Calculus",
+          "topics": [
+            "Integral Calculus Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Vector Calculus",
+          "topics": [
+            "Vector Calculus Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
     },
     {
-     "moduleNo": 2,
-     "moduleName": "Differential Calculus",
-     "topics": [
-      "Differential Calculus Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
+      "courseCode": "CSE-BPHY102",
+      "courseName": "Applied Engineering Physics",
+      "subject": "Applied Engineering Physics",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "Quantum Mechanics",
+          "topics": [
+            "Quantum Mechanics Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Lasers & Fiber Optics",
+          "topics": [
+            "Lasers & Fiber Optics Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Electrical Conductivity",
+          "topics": [
+            "Electrical Conductivity Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Semiconductors",
+          "topics": [
+            "Semiconductors Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Dielectric & Magnetic Materials",
+          "topics": [
+            "Dielectric & Magnetic Materials Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
     },
     {
-     "moduleNo": 3,
-     "moduleName": "Partial Derivatives",
-     "topics": [
-      "Partial Derivatives Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
+      "courseCode": "CSE-BECE103",
+      "courseName": "Basic Electronics / Basic Electrical Engineering",
+      "subject": "Basic Electronics / Basic Electrical",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "PN Junction Diodes",
+          "topics": [
+            "PN Junction Diodes Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "BJT/MOSFET",
+          "topics": [
+            "BJT/MOSFET Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Op-Amps",
+          "topics": [
+            "Op-Amps Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Digital Logic Gates",
+          "topics": [
+            "Digital Logic Gates Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "DC/AC Single & 3-Phase Circuits",
+          "topics": [
+            "DC/AC Single & 3-Phase Circuits Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
     },
     {
-     "moduleNo": 4,
-     "moduleName": "Integral Calculus",
-     "topics": [
-      "Integral Calculus Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
+      "courseCode": "CSE-BCSE104",
+      "courseName": "Problem Solving through C Programming",
+      "subject": "Problem Solving through C Programming",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "Algorithms",
+          "topics": [
+            "Algorithms Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ],
+          "suggestedLessonTopics": [
+            "Algorithms Fundamentals",
+            "Flowcharts and pseudocode",
+            "Time complexity and Big-O basics",
+            "Linear search and binary search",
+            "Bubble sort and selection sort"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Loops & Arrays",
+          "topics": [
+            "Loops Fundamentals",
+            "Loop patterns and trace tables",
+            "Arrays and indexing fundamentals",
+            "Array traversal patterns",
+            "Marks analysis case study"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Functions & Recursion",
+          "topics": [
+            "Functions & Recursion Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Pointers",
+          "topics": [
+            "Pointers Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ],
+          "suggestedLessonTopics": [
+            "Pointers Fundamentals",
+            "& and *: address vs value",
+            "NULL and dangling pointers",
+            "Pointers and arrays",
+            "Pointers with functions: swap"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Structures & File Handling",
+          "topics": [
+            "Structures & File Handling Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
     },
     {
-     "moduleNo": 5,
-     "moduleName": "Vector Calculus",
-     "topics": [
-      "Vector Calculus Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
+      "courseCode": "CSE-BENG105",
+      "courseName": "Communicative & Technical English",
+      "subject": "Communicative & Technical English",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "Phonetics",
+          "topics": [
+            "Phonetics Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Technical Writing",
+          "topics": [
+            "Technical Writing Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Presentation Skills",
+          "topics": [
+            "Presentation Skills Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Group Discussions",
+          "topics": [
+            "Group Discussions Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Email & Report Etiquette",
+          "topics": [
+            "Email & Report Etiquette Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
+    },
+    {
+      "courseCode": "CSE-BPHYL106",
+      "courseName": "Engineering Physics Lab",
+      "subject": "Engineering Physics Lab",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "10 Experiments on Lasers",
+          "topics": [
+            "Lasers Experiments Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Optical Fibers",
+          "topics": [
+            "Optical Fibers Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Transistor Characteristics",
+          "topics": [
+            "Transistor Characteristics Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Planck's Constant",
+          "topics": [
+            "Planck's Constant Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Resonance",
+          "topics": [
+            "Resonance Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
+    },
+    {
+      "courseCode": "CSE-BCSEL107",
+      "courseName": "C Programming Lab",
+      "subject": "C Programming Lab",
+      "modules": [
+        {
+          "moduleNo": 1,
+          "moduleName": "12 Programming Experiments covering Arrays",
+          "topics": [
+            "Arrays Experiments Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 2,
+          "moduleName": "Strings",
+          "topics": [
+            "Strings Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 3,
+          "moduleName": "Pointers",
+          "topics": [
+            "Pointers Fundamentals (Lab)",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 4,
+          "moduleName": "Sorting",
+          "topics": [
+            "Sorting Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        },
+        {
+          "moduleNo": 5,
+          "moduleName": "Searching",
+          "topics": [
+            "Searching Fundamentals",
+            "Mathematical & Analytical Modeling",
+            "Design & Implementation",
+            "Industry Standard Practices",
+            "Case Study & Problem Solving"
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "courseCode": "CSE-BPHY102",
-   "courseName": "Applied Engineering Physics",
-   "subject": "Applied Engineering Physics",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "Quantum Mechanics",
-     "topics": [
-      "Quantum Mechanics Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "Lasers & Fiber Optics",
-     "topics": [
-      "Lasers & Fiber Optics Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Electrical Conductivity",
-     "topics": [
-      "Electrical Conductivity Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Semiconductors",
-     "topics": [
-      "Semiconductors Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "Dielectric & Magnetic Materials",
-     "topics": [
-      "Dielectric & Magnetic Materials Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  },
-  {
-   "courseCode": "CSE-BECE103",
-   "courseName": "Basic Electronics / Basic Electrical Engineering",
-   "subject": "Basic Electronics / Basic Electrical",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "PN Junction Diodes",
-     "topics": [
-      "PN Junction Diodes Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "BJT/MOSFET",
-     "topics": [
-      "BJT/MOSFET Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Op-Amps",
-     "topics": [
-      "Op-Amps Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Digital Logic Gates",
-     "topics": [
-      "Digital Logic Gates Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "DC/AC Single & 3-Phase Circuits",
-     "topics": [
-      "DC/AC Single & 3-Phase Circuits Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  },
-  {
-   "courseCode": "CSE-BCSE104",
-   "courseName": "Problem Solving through C Programming",
-   "subject": "Problem Solving through C Programming",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "Algorithms",
-     "topics": [
-      "Algorithms Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ],
-     "suggestedLessonTopics": [
-      "Algorithms Fundamentals",
-      "Flowcharts and pseudocode",
-      "Time complexity and Big-O basics",
-      "Linear search and binary search",
-      "Bubble sort and selection sort"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "Loops & Arrays",
-     "topics": [
-      "Loops & Arrays Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Functions & Recursion",
-     "topics": [
-      "Functions & Recursion Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Pointers",
-     "topics": [
-      "Pointers Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ],
-     "suggestedLessonTopics": [
-      "Pointers Fundamentals",
-      "& and *: address vs value",
-      "NULL and dangling pointers",
-      "Pointers and arrays",
-      "Pointers with functions: swap"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "Structures & File Handling",
-     "topics": [
-      "Structures & File Handling Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  },
-  {
-   "courseCode": "CSE-BENG105",
-   "courseName": "Communicative & Technical English",
-   "subject": "Communicative & Technical English",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "Phonetics",
-     "topics": [
-      "Phonetics Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "Technical Writing",
-     "topics": [
-      "Technical Writing Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Presentation Skills",
-     "topics": [
-      "Presentation Skills Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Group Discussions",
-     "topics": [
-      "Group Discussions Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "Email & Report Etiquette",
-     "topics": [
-      "Email & Report Etiquette Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  },
-  {
-   "courseCode": "CSE-BPHYL106",
-   "courseName": "Engineering Physics Lab",
-   "subject": "Engineering Physics Lab",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "10 Experiments on Lasers",
-     "topics": [
-      "Lasers Experiments Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "Optical Fibers",
-     "topics": [
-      "Optical Fibers Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Transistor Characteristics",
-     "topics": [
-      "Transistor Characteristics Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Planck's Constant",
-     "topics": [
-      "Planck's Constant Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "Resonance",
-     "topics": [
-      "Resonance Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  },
-  {
-   "courseCode": "CSE-BCSEL107",
-   "courseName": "C Programming Lab",
-   "subject": "C Programming Lab",
-   "modules": [
-    {
-     "moduleNo": 1,
-     "moduleName": "12 Programming Experiments covering Arrays",
-     "topics": [
-      "Arrays Experiments Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 2,
-     "moduleName": "Strings",
-     "topics": [
-      "Strings Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 3,
-     "moduleName": "Pointers",
-     "topics": [
-      "Pointers Fundamentals (Lab)",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 4,
-     "moduleName": "Sorting",
-     "topics": [
-      "Sorting Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    },
-    {
-     "moduleNo": 5,
-     "moduleName": "Searching",
-     "topics": [
-      "Searching Fundamentals",
-      "Mathematical & Analytical Modeling",
-      "Design & Implementation",
-      "Industry Standard Practices",
-      "Case Study & Problem Solving"
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }

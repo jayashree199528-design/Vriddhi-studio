@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "Loop patterns and trace tables",
+  "subtitle": "Problem Solving through C Programming · Module 2 · Loops & Arrays",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m2",
+    "moduleName": "Loops & Arrays",
+    "topicId": "m2-t2",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Exams give you the loop, not the words",
+      "explanation": "Very few questions ask “what is a loop”. They hand you four lines of code and ask what it prints. Tracing — turn by turn on paper — is the skill that answers them.",
+      "narration": "Today is about reading loops like an examiner. You will rarely be asked to define a loop. Instead you get a small piece of code and the words predict the output. The skill is tracing: run the loop on paper, one turn at a time, and write down what changes. Master the trace table and these questions become free marks.",
+      "steps": [],
+      "visualLabels": [
+        "read the code",
+        "trace every turn",
+        "predict the output"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Three patterns cover most loops",
+      "explanation": "An accumulator adds or counts as it goes (sum = sum + i). A champion keeps the biggest seen so far (if a > max, max = a). Nested loops print grids — the outer one is slow, the inner one fast.",
+      "narration": "Almost every exam loop is one of three patterns. The accumulator builds an answer bit by bit — that is your sums and counts. The champion holds the best value seen so far — that is your maximum. And nested loops, a loop inside a loop, produce rows and columns, like multiplication tables and patterns.",
+      "steps": [],
+      "visualLabels": [
+        "accumulator: sum/count",
+        "champion: keeps max",
+        "nested loops: grids"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Tracing a nested loop",
+      "explanation": "Fix the outer variable, run the inner loop completely, write down what printed, then move the outer one along. Total work multiplies.",
+      "narration": "Nested loops trace in a fixed rhythm. Hold the outer variable still. Let the inner loop run from its start to its end — completely. Note what printed for that outer value. Then the outer variable steps once, and the inner loop starts all over again. The total number of turns is rows times columns.",
+      "steps": [
+        "Fix outer i",
+        "Run inner j fully",
+        "Note what printed",
+        "Next i",
+        "Total = rows × columns"
+      ],
+      "visualLabels": [
+        "outer is slow",
+        "inner is fast",
+        "i × j total"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Counting iterations",
+      "explanation": "A plain loop to n runs n times. Nested n × m runs n·m times. A triangular loop (inner j runs to i) runs 1 + 2 + … + n = n(n+1)/2 times.",
+      "narration": "Counting turns is the half-mark nobody should lose. One loop to n gives n turns. A nested rectangle of n by m gives n times m. The triangular one — where the inner loop runs up to the outer value — gives one plus two plus dots plus n, which is n into n plus one over two. Recognise the shape, quote the count.",
+      "steps": [],
+      "visualLabels": [
+        "plain loop: n",
+        "nested box: n × m",
+        "triangle: n(n+1)/2"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Trace: a 2 by 3 grid",
+      "explanation": "for(i=1..2) { for(j=1..3) print(i,j) } prints i=1 with j=1,2,3, then i=2 with j=1,2,3 — six prints, then the grid is done.",
+      "narration": "Here is the trace on a real board. i is one: the inner loop prints one-one, one-two, one-three. i becomes two: the inner loop starts over and prints two-one, two-two, two-three. Then i would be three, the outer condition fails, and we stop. Six prints in total — two rows times three columns, just as the formula promised.",
+      "steps": [],
+      "visualLabels": [
+        "i=1: j=1,2,3",
+        "i=2: j=1,2,3",
+        "6 prints total"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "break, continue and off-by-one",
+      "explanation": "break leaves the loop entirely; continue skips to the next turn. And the classic lost mark: i < n runs n times but i <= n runs n+1 — one of them walks off the end of an array.",
+      "narration": "Three sharp edges to remember. break quits the loop straight away — inside a nested pair, only the inner one. continue abandons this turn and jumps to the next iteration, but the loop lives on. And the off-by-one: for i less than n runs exactly n times; i less than or equal to n runs one more than you planned. On arrays, that one extra turn is a crash.",
+      "steps": [],
+      "visualLabels": [
+        "break: leave the loop",
+        "continue: skip a turn",
+        "i<n vs i<=n"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Trace turn by turn: accumulator, champion, nested. Count iterations — n, n×m, or n(n+1)/2. break leaves, continue skips, and i<=n is one turn too many.",
+      "narration": "Sum it up. Read a loop by tracing it turn by turn on paper — accumulators grow, champions compare, nested loops make grids. Count the iterations with the three formulas. And treat break, continue and the off-by-one as the three places marks hide. Next: the data structure loops were born to walk — arrays.",
+      "steps": [],
+      "visualLabels": [
+        "trace turn by turn",
+        "n · n×m · n(n+1)/2",
+        "break leaves, continue skips"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 2: Loops & Arrays). Owner review required before publishing."
+}
