@@ -820,6 +820,7 @@ async function openLesson(lessonId) {
     // stay English — translation is an account feature).
     state.translations = null;
     setLanguagePickerEnabled(true);
+    rememberLastLesson(lessonId);
     if (state.language !== 'en' && state.user) loadTranslations(lessonId, state.language);
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
@@ -880,6 +881,26 @@ function openTeaser(lessonId) {
 }
 
 /** The shortest path to the product: play a lesson right now, no browsing. */
+/**
+ * The signed-in hero CTA: reopen the lesson the learner last had open (owner
+ * request: the page used to look identical before and after signing in).
+ * Falls back to the first free lesson when nothing is remembered yet.
+ */
+function rememberLastLesson(lessonId) {
+  try {
+    if (window.localStorage && lessonId) window.localStorage.setItem('vriddhiLastLesson', lessonId);
+  } catch (_) { /* private mode: nothing remembered */ }
+}
+
+function continueLastLesson() {
+  let last = null;
+  try {
+    last = window.localStorage ? window.localStorage.getItem('vriddhiLastLesson') : null;
+  } catch (_) { /* private mode */ }
+  if (last && state.lessons.some((lesson) => lesson.id === last)) openLesson(last);
+  else openFirstFreeLesson();
+}
+
 function openFirstFreeLesson() {
   const lesson = state.lessons.find((item) => item.freePreview !== false
     && Array.isArray(item.previewScenes) && item.previewScenes.length)
@@ -1969,7 +1990,9 @@ function renderCreditPill() {
     return;
   }
   el.hidden = false;
-  if (account.planId !== 'free') {
+  if (account.unlimitedFree) {
+    el.textContent = 'Unlimited free access';
+  } else if (account.planId !== 'free') {
     el.textContent = `${account.planName}${account.daysRemaining ? ` · ${account.daysRemaining}d left` : ''}`;
   } else {
     const limit = account.monthlyLessonLimit ?? 3;
@@ -1991,11 +2014,13 @@ async function refreshEntitlement() {
     const account = state.entitlement;
     if (account.active && account.validUntil) {
       heroNote(`Your ${account.planName} plan is active — ${account.daysRemaining} day${account.daysRemaining === 1 ? '' : 's'} left.`);
+    } else if (account.unlimitedFree) {
+      heroNote('Your account has unlimited free lessons — open anything.');
     } else if (account.monthlyLessonLimit) {
       const left = Math.max(0, account.monthlyLessonLimit - account.usedThisMonth);
       heroNote(left > 0
         ? `${left} of ${account.monthlyLessonLimit} free lessons left this month. No card needed.`
-        : 'You have used your free lessons this month. A Subject Pass is ₹99.');
+        : `You have used your free lessons this month. A Subject Pass is ${planPriceLabel('subject_pass').price}.`);
     }
     renderCreditPill();
     renderPlans();
@@ -2241,10 +2266,23 @@ async function refreshRevisionButton() {
 }
 
 // ── boot ────────────────────────────────────────────────────────────────────
+const HERO_EYEBROW_DEFAULT = 'Reviewed by an academic before it ships';
+
 function renderAuthState() {
   const button = $('authButton');
   const who = $('whoLabel');
   const account = $('accountLink');
+  // The hero must visibly change when a learner signs in (owner report: the
+  // page used to look identical before and after). Primary CTA becomes
+  // "continue where you left off", the eyebrow greets them, and the note line
+  // is handled by refreshEntitlement's plan state.
+  const primaryCta = $('heroPrimaryCta');
+  if (primaryCta) {
+    primaryCta.textContent = state.user ? 'Continue where you left off' : 'Watch a lesson now';
+    primaryCta.onclick = state.user ? continueLastLesson : openFirstFreeLesson;
+  }
+  const eyebrow = $('heroEyebrow');
+  if (eyebrow) eyebrow.textContent = state.user ? 'Welcome back — pick up where you stopped' : HERO_EYEBROW_DEFAULT;
   if (state.user) {
     button.textContent = 'Sign out';
     button.onclick = signOut;
@@ -2443,11 +2481,14 @@ window.VriddhiPrep = {
   friendlyError,
   renderPlans,
   renderCreditPill,
+  refreshEntitlement,
   renderCatalogue,
   coversLesson,
   passBadgeFor,
   serverPlan,
   planPriceLabel,
+  rememberLastLesson,
+  continueLastLesson,
   renderPassBanner,
   applyProfileSemester,
   renderSceneRoadmap,

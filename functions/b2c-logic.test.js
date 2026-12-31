@@ -11,6 +11,8 @@ const crypto = require('node:crypto');
 
 const {
   PLANS,
+  UNLIMITED_FREE_EMAILS,
+  isUnlimitedFreeEmail,
   addDays,
   applyConsumption,
   assertAccessCodeShape,
@@ -509,3 +511,48 @@ test('normalizeLearnerProfile rejects invalid numbers and empty fields', () => {
   assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 9 }), /Semester/);
   assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 'x' }), /Semester/);
 });
+
+// ── unlimited free accounts (owner's admin + student test account) ───────────
+// The owner's two accounts must never be blocked by the 3-lesson monthly cap.
+// The decision honours `unlimitedFree`, which b2c.js sets from the VERIFIED
+// auth-token email — never from client input.
+
+test('unlimited-free accounts open lessons no matter how much they used this month', () => {
+  const account = {
+    planId: 'free',
+    unlimitedFree: true,
+    monthlyLessonLimit: null,
+    usedThisMonth: 999,
+    unlockedLessonIds: [],
+  };
+  const decision = decideLessonAccess(account, lesson({ id: 'l-new' }), NOW);
+  assert.equal(decision.allowed, true, 'the cap never blocks an unlimited account');
+  assert.equal(decision.reason, 'free_allowance');
+  assert.equal(decision.willConsume, true, 'usage still records, it just never blocks');
+});
+
+test('a normal free account at its cap is still blocked (exemption is not contagious)', () => {
+  const account = resolveAccount(
+    { plan: 'free', periodKey: periodKey(NOW), usedThisMonth: 3, unlockedLessonIds: ['l1'] },
+    NOW,
+  );
+  const decision = decideLessonAccess(account, lesson({ id: 'l2' }), NOW);
+  assert.equal(decision.allowed, false);
+  assert.equal(decision.reason, 'free_limit_reached');
+});
+
+test('isUnlimitedFreeEmail matches case and spacing, rejects lookalikes', () => {
+  for (const email of UNLIMITED_FREE_EMAILS) {
+    assert.equal(isUnlimitedFreeEmail(email), true, email);
+    assert.equal(isUnlimitedFreeEmail(email.toUpperCase()), true, 'case-insensitive');
+    assert.equal(isUnlimitedFreeEmail(`  ${email} \n`), true, 'whitespace tolerated');
+  }
+  assert.equal(isUnlimitedFreeEmail('smanoj1813+test@gmail.com'), false, 'plus-addressing is a different account');
+  assert.equal(isUnlimitedFreeEmail('jayashree199528@gmail.co'), false);
+  assert.equal(isUnlimitedFreeEmail('evil@jayashree199528@gmail.com'), false);
+  assert.equal(isUnlimitedFreeEmail(''), false);
+  assert.equal(isUnlimitedFreeEmail(null), false);
+  assert.equal(isUnlimitedFreeEmail(undefined), false);
+  assert.equal(isUnlimitedFreeEmail(42), false);
+});
+

@@ -64,6 +64,23 @@ const PAID_PLAN_IDS = ['subject_pass', 'semester', 'annual'];
 // duration from the console without a redeploy. Validation is deliberately
 // strict: a typo must never turn a ₹199 semester into ₹1.99, and free stays
 // free — the free plan is never purchasable so it has nothing to override.
+// ── unlimited free accounts (owner request) ──────────────────────────────────
+// These accounts skip the 3-free-lessons monthly cap: they can open anything
+// in the free tier without ever hitting free_limit_reached. Kept as a tiny,
+// explicit list because it is a business promise ("these two emails are
+// ours"), matched case-insensitively against the VERIFIED auth token email —
+// never against client input or a stored profile, so editing this list takes
+// effect on the next request with no data migration.
+const UNLIMITED_FREE_EMAILS = [
+  'jayashree199528@gmail.com', // owner / admin console account
+  'smanoj1813@gmail.com',      // student-side test account
+];
+
+/** True when an account's verified email is on the unlimited-free list. */
+function isUnlimitedFreeEmail(email) {
+  return typeof email === 'string' && UNLIMITED_FREE_EMAILS.includes(email.trim().toLowerCase());
+}
+
 const PLAN_OVERRIDE_LIMITS = { minPaise: 1, maxPaise: 10_000_000, minDays: 1, maxDays: 3_650 };
 
 function validatePlanOverrides(raw) {
@@ -325,7 +342,11 @@ function decideLessonAccess(account, rawLesson, now = Date.now()) {
     return { allowed: true, reason: 'already_unlocked', viaPlan: 'free', willConsume: false };
   }
 
-  const limit = resolved.monthlyLessonLimit ?? PLANS.free.monthlyLessonLimit;
+  // Owner/demo accounts on UNLIMITED_FREE_EMAILS bypass the monthly cap
+  // entirely (usage keeps being recorded, it just never blocks).
+  const limit = resolved.unlimitedFree
+    ? Number.POSITIVE_INFINITY
+    : (resolved.monthlyLessonLimit ?? PLANS.free.monthlyLessonLimit);
   if (resolved.usedThisMonth >= limit) {
     return { allowed: false, reason: 'free_limit_reached', viaPlan: null, willConsume: false };
   }
@@ -738,4 +759,6 @@ module.exports = {
   validatePlanOverrides,
   applyPlanOverrides,
   PLAN_OVERRIDE_LIMITS,
+  isUnlimitedFreeEmail,
+  UNLIMITED_FREE_EMAILS,
 };
