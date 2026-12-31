@@ -56,10 +56,24 @@ function parseArgs(argv) {
     else if (arg.startsWith('--limit=')) options.limit = Number(arg.slice('--limit='.length));
     else if (arg === '--approve-candidates') options.approveCandidates = true;
     else if (arg === '--allow-outline-only') options.allowOutlineOnly = true;
+    else if (arg === '--retire-stale') options.retireStale = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
     else throw new Error(`Unknown argument: ${arg}`);
   }
   return options;
+}
+
+/**
+ * Lessons a full re-seed replaces. When the detailed layer swaps outline modules
+ * for new ids, the old outline lessons stay published unless they are retired.
+ * Pure so the rule is tested: only published-or-candidate lessons of the seeded
+ * branches that are not in the new id set are returned.
+ */
+function staleLessons(existingDocs, keepIds, branches) {
+  const keep = new Set(keepIds);
+  const scope = new Set(branches);
+  return existingDocs.filter((doc) =>
+    scope.has(doc.data && doc.data.branch) && !keep.has(doc.id) && doc.data.status !== 'retired');
 }
 
 function seedFiles(options) {
@@ -136,6 +150,7 @@ function main(argv) {
     console.log('  --limit=N             publish only the first N lessons');
     console.log('  --approve-candidates  allow generated detailed candidate lessons on --write');
     console.log('  --allow-outline-only  allow outline-only candidate lessons on --write');
+    console.log('  --retire-stale        with --all --write: mark published lessons of these branches that the new packs no longer contain as retired');
     return options.help ? 0 : 1;
   }
 
@@ -251,6 +266,12 @@ function main(argv) {
 
   (async () => {
     try {
+      if (options.retireStale) {
+        if (!options.all || options.semester || options.limit) {
+          console.error('--retire-stale needs the full scope: use --all without --semester or --limit.');
+          return 1;
+        }
+      }
       for (const [index, { entry, bank, lesson }] of entries.entries()) {
         const ref = db.collection(CATALOGUE).doc(entry.id);
         const existing = await ref.get();
@@ -279,6 +300,21 @@ function main(argv) {
           console.log(`published ${index + 1}/${entries.length} → ${CATALOGUE} + ${PRACTICE}`);
         }
       }
+      if (options.retireStale) {
+        const keepIds = entries.map(({ entry }) => entry.id);
+        const seededBranches = [...new Set(entries.map(({ entry }) => entry.branch).filter(Boolean))];
+        let retired = 0;
+        for (const branch of seededBranches) {
+          const snapshot = await db.collection(CATALOGUE).where('branch', '==', branch).get();
+          const docs = snapshot.docs.map((doc) => ({ id: doc.id, ref: doc.ref, data: doc.data() }));
+          for (const doc of staleLessons(docs, keepIds, [branch])) {
+            await doc.ref.update({ status: 'retired', retiredAt: now, updatedAt: now,
+              retiredReason: 'Replaced by a re-seed of the branch packs.' });
+            retired += 1;
+          }
+        }
+        console.log(`retired ${retired} stale lesson(s) not in the new packs (branches: ${seededBranches.join(', ')})`);
+      }
       console.log('\nDone. Open the site and search for the topics — the lessons are live for real accounts.');
       console.log('Sign out and back in once if the catalogue looks cached.');
       return 0;
@@ -296,4 +332,4 @@ if (require.main === module) {
   if (code !== undefined) process.exitCode = code;
 }
 
-module.exports = { collectLessons, parseArgs, seedFiles };
+module.exports = { collectLessons, parseArgs, seedFiles, staleLessons };

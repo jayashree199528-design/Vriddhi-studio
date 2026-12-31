@@ -18,18 +18,21 @@ use it to check content from any machine before publishing.
 `content/seed/` holds the owner-approved Semester 1 lessons
 (`cse-sem1-lessons.json`) plus five generated branch catalogs —
 `{cse,ece,eee,me,cv}-2026-lessons.json` — built from the imported 2026 packs by
-`node tools/build-catalog-seeds.js`. Together they cover all 5,635 subtopics
-across CSE, ECE, EEE, MECH and CIVIL, 8 semesters each.
+`node tools/build-catalog-seeds.js`. Together they cover all 5,205 subtopics
+across CSE, ECE, EEE, MECH and CIVIL, 8 semesters each. For ECE, EEE, MECH and CIVIL,
+semesters 3–7 core courses and labs are the detailed VTU 2022 content; semesters 1–2 and 8,
+electives and projects are outline-only.
 
 ```powershell
 # 1. Firebase console → Project settings → Service accounts →
 #    "Generate new private key" → save the JSON anywhere OUTSIDE this repo.
-# 2. Dry run everything (writes nothing, validates all 5,635 lessons):
+# 2. Dry run everything (writes nothing, validates all 5,205 lessons):
 node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all
 # 3. Publish a branch at a time after subject review:
 node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all --branch=CSE --write --approve-candidates
-# 4. Publish the remaining branches (outline-only modules need explicit sign-off):
-node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all --write --approve-candidates --allow-outline-only
+# 4. Publish the remaining branches (outline-only modules need explicit sign-off).
+#    --retire-stale marks outline lessons that the detailed layer replaced as retired:
+node tools/seed-real-catalog.js --serviceAccount=C:\path\to\key.json --all --write --approve-candidates --allow-outline-only --retire-stale
 ```
 
 To publish only the original 26 owner-approved Semester 1 lessons, omit `--all`:

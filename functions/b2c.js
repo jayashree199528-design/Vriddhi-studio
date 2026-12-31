@@ -1206,6 +1206,28 @@ exports.saveLearnerProfile = callable(async request => {
   return { ok: true };
 });
 
+/**
+ * The signed-in learner's own lead profile. Restores the shelf scoping (programme,
+ * branch, semester) on every sign-in, not only at signup. Returns no phone number.
+ */
+exports.getMyProfile = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  const snapshot = await db.collection('learnerProfiles').doc(auth.uid).get();
+  if (!snapshot.exists) return { profile: null };
+  const data = snapshot.data() || {};
+  return {
+    profile: {
+      name: text(data.name, 80),
+      programme: text(data.programme, 40),
+      degree: text(data.degree, 10),
+      college: text(data.college, 180),
+      branch: text(data.branch, 120),
+      semester: Number(data.semester) || 0,
+    },
+  };
+});
+
 exports.getMyProgress = callable(async request => {
   const auth = requireLearner(request);
   const db = getFirestore();
@@ -1301,8 +1323,10 @@ exports.listLearnerProfiles = callable(async request => {
     return {
       uid: doc.id,
       email: text(data.email, 200),
+      name: text(data.name, 80),
       phone: text(data.phone, 20),
       programme: text(data.programme, 40),
+      degree: text(data.degree, 10),
       college: text(data.college, 180),
       branch: text(data.branch, 120),
       semester: Number(data.semester) || 0,

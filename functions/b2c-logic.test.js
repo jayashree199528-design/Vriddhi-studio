@@ -498,19 +498,33 @@ test('codes are stored hashed and the hash is stable across case and spaces', ()
 });
 
 test('normalizeLearnerProfile accepts a clean lead and normalises the phone', () => {
-  const profile = normalizeLearnerProfile({ phone: '98450 12345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'CSE', semester: '3' });
+  const profile = normalizeLearnerProfile({ phone: '98450 12345', name: 'Asha Rao', programme: 'B.E. / B.Tech', degree: 'B.E.', college: 'RVCE', branch: 'CSE', semester: '3' });
   assert.equal(profile.phone, '+919845012345');
   assert.equal(profile.college, 'RVCE');
   assert.equal(profile.semester, 3);
+  assert.equal(profile.name, 'Asha Rao');
+  assert.equal(profile.degree, 'B.E.');
 });
 
 test('normalizeLearnerProfile strips a +91 country code', () => {
-  const profile = normalizeLearnerProfile({ phone: '+91 9845012345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'ECE', semester: 1 });
+  const profile = normalizeLearnerProfile({ phone: '+91 9845012345', name: 'Ravi K', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'ECE', semester: 1 });
   assert.equal(profile.phone, '+919845012345');
 });
 
+test('normalizeLearnerProfile keeps B.E. and B.Tech as degrees of one engineering programme', () => {
+  const base = { phone: '9845012345', name: 'Asha Rao', college: 'RVCE', branch: 'CSE', semester: 1 };
+  const be = normalizeLearnerProfile({ ...base, programme: 'B.E. / B.Tech', degree: 'B.E.' });
+  const btech = normalizeLearnerProfile({ ...base, programme: 'B.E. / B.Tech', degree: 'B.Tech' });
+  assert.equal(be.programme, 'B.E. / B.Tech', 'the catalogue programme stays the same for both degrees');
+  assert.equal(btech.programme, 'B.E. / B.Tech');
+  assert.equal(be.degree, 'B.E.');
+  assert.equal(btech.degree, 'B.Tech');
+});
+
 test('normalizeLearnerProfile rejects invalid numbers and empty fields', () => {
-  const base = { phone: '9845012345', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'CSE', semester: 1 };
+  const base = { phone: '9845012345', name: 'Asha Rao', programme: 'B.E. / B.Tech', college: 'RVCE', branch: 'CSE', semester: 1 };
+  assert.throws(() => normalizeLearnerProfile({ ...base, name: '' }), /Name/);
+  assert.throws(() => normalizeLearnerProfile({ ...base, degree: 'M.Tech' }), /B\.E\. or B\.Tech/);
   assert.throws(() => normalizeLearnerProfile({ ...base, phone: '12345' }), /mobile/);
   assert.throws(() => normalizeLearnerProfile({ ...base, college: '' }), /College/);
   assert.throws(() => normalizeLearnerProfile({ ...base, branch: '' }), /Branch/);
@@ -520,12 +534,12 @@ test('normalizeLearnerProfile rejects invalid numbers and empty fields', () => {
   // an account must never be blocked over scoping metadata (Google sign-ins,
   // pre-scoping accounts), while a typo'd programme cannot slip through.
   assert.equal(
-    normalizeLearnerProfile({ phone: '9845012345', college: 'RVCE', branch: 'CSE', semester: 1 }).programme,
+    normalizeLearnerProfile({ phone: '9845012345', name: 'Asha Rao', college: 'RVCE', branch: 'CSE', semester: 1 }).programme,
     '',
     'a missing programme is accepted, not a blocker',
   );
-  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', programme: 'PhD Quantum Alchemy', college: 'RVCE', branch: 'CSE', semester: 1 }), /programme from the list/);
-  assert.equal(normalizeLearnerProfile({ phone: '9845012345', programme: 'BBA', college: 'RVCE', branch: 'CSE', semester: 1 }).programme, 'BBA');
+  assert.throws(() => normalizeLearnerProfile({ phone: '9845012345', name: 'Asha Rao', programme: 'PhD Quantum Alchemy', college: 'RVCE', branch: 'CSE', semester: 1 }), /programme from the list/);
+  assert.equal(normalizeLearnerProfile({ phone: '9845012345', name: 'Asha Rao', programme: 'BBA', college: 'RVCE', branch: 'CSE', semester: 1 }).programme, 'BBA');
 });
 
 // ── unlimited free accounts (owner's admin + student test account) ───────────

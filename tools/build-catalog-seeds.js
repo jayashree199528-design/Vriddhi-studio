@@ -118,6 +118,20 @@ function isOutlineOnly(mod) {
   );
 }
 
+/** Marker set by tools/extract-external-seed.mjs on the detailed VTU 2022 courses. */
+const DETAILED_LAYER = 'vtu2022-detailed';
+
+/**
+ * Quality of one imported module. CSE keeps its text-based check. For ECE, EEE,
+ * ME and CV only the detailed VTU layer counts as detailed: outline packs (sem 1–2,
+ * sem 8, electives, projects) are candidate outline material whatever their text
+ * says, because the text check missed most of them.
+ */
+function moduleQuality(branchKey, course, mod) {
+  if (branchKey !== 'CSE' && course.detailedSource !== DETAILED_LAYER) return 'outline-only';
+  return isOutlineOnly(mod) ? 'outline-only' : 'detailed';
+}
+
 function labelsFor(...items) {
   const labels = uniqueBy(items.map((item) => clip(item, 54))).slice(0, 4);
   // The canvas renderer needs at least two labels to draw a usable diagram.
@@ -318,7 +332,7 @@ function buildBranchLessons(branchKey, pack, approvedIds) {
 
     for (let modIndex = 0; modIndex < course.modules.length; modIndex += 1) {
       const mod = course.modules[modIndex];
-      const outlineOnly = isOutlineOnly(mod);
+      const outlineOnly = moduleQuality(branchKey, course, mod) === 'outline-only';
       const moduleLabel = `Semester ${course.semester} · Module ${modIndex + 1} · ${labelTitle(mod.title)} (${course.courseCode})`;
       const moduleName = clip(mod.title, 140);
       const modulePool = Array.isArray(mod.subtopics) ? mod.subtopics : [];
@@ -453,6 +467,7 @@ function main(argv) {
 
 module.exports = {
   PACKS,
+  moduleQuality,
   ROLES,
   buildBranchLessons,
   buildPractice,

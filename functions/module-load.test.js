@@ -43,6 +43,7 @@ test('the B2C module exposes every callable the storefront calls', () => {
     'getMyProgress',
     'setPlanOverrides',
     'listLearnerProfiles',
+    'getMyProfile',
   ];
   for (const name of expected) {
     assert.ok(b2c[name], `${name} must be exported`);

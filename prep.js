@@ -547,6 +547,9 @@ const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 // at a time — otherwise a CSE student sees MECH and CIVIL modules as CSE.
 const BRANCH_PROGRAMME = 'B.E. / B.Tech';
 const BRANCHES = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+// The signup programme list offers B.E. and B.Tech separately; both are the
+// catalogue programme BRANCH_PROGRAMME. The degree is kept on the profile.
+const ENGINEERING_DEGREES = ['B.E.', 'B.Tech'];
 // Browse loads pages of this size until the whole branch is in memory. A branch
 // has ~1,035 lessons; the old 300 cap stopped partway, so later semesters were
 // missing and showed as "In production".
@@ -645,7 +648,17 @@ function activeBranch() {
   return state.branch || state.myBranchKey || 'CSE';
 }
 
+/** A learner whose profile names a branch sees only that branch (owner: no other branches on their shelf). */
+function scopedBranch() {
+  if (state.myProgramme !== BRANCH_PROGRAMME) return '';
+  return BRANCHES.includes(state.myBranchKey) ? state.myBranchKey : '';
+}
+
 function renderBranchChips() {
+  const own = scopedBranch();
+  if (own) {
+    return `<span class=\"scope-note\">Your branch</span><button class=\"chip\" type=\"button\" aria-pressed=\"true\" title=\"Your branch, captured at signup\">${esc(own)}</button>`;
+  }
   const current = activeBranch();
   const chips = BRANCHES.map((branch) => `<button class="chip" type="button" aria-pressed="${current === branch}" onclick="setBranch(${esc(JSON.stringify(branch))})">${esc(branch)}</button>`).join('');
   return `<span class="scope-note">Branch</span>${chips}`;
@@ -697,6 +710,30 @@ function applyProfileProgramme(profile) {
   loadCatalogue(true);
 }
 
+/**
+ * Restore the signed-in learner's saved profile (programme, branch, semester) on
+ * every sign-in. Before this, scoping was applied only at signup, so a later
+ * sign-in showed the unscoped shelf.
+ */
+async function restoreLearnerProfile() {
+  if (!state.user || state.authMode === 'profile') return;
+  let data;
+  try {
+    data = await call('getMyProfile', {});
+  } catch (_) {
+    return;
+  }
+  const profile = data && data.profile;
+  if (!profile || !profile.programme) return;
+  const branchKey = normalizeBranchKey(profile.branch);
+  // Reload whenever the shelf on screen is not the saved profile's scope, not
+  // only when the stored values differ. A returning learner's remembered values
+  // can match while the lessons on screen were loaded unscoped.
+  const wanted = `${profile.programme}|${branchKey || ''}`;
+  if (wanted !== catalogueScope()) applyProfileProgramme(profile);
+  if (profile.semester) applyProfileSemester(profile);
+}
+
 function setFilter(value) {
   state.filter = value;
   state.cursor = null;
@@ -721,9 +758,10 @@ function setBranch(value) {
 function setSemester(value) {
   state.semesterTouched = true;
   state.semester = /^\d{1,2}$/.test(String(value || '').trim()) ? String(value).trim() : '';
-  state.cursor = null;
-  state.lessons = [];
-  loadCatalogue(true);
+  // The whole branch is already on the page, so the semester narrows it without
+  // a new request. (A server-side semester filter left the other semesters
+  // empty, and the skeleton showed them as "In production".)
+  renderCatalogue();
 }
 
 // ── pass coverage (display mirror of the server's decideLessonAccess) ───────
@@ -809,9 +847,9 @@ function applyProfileSemester(profile) {
   state.semester = String(semester);
   const select = $('semesterSelect');
   if (select) select.value = state.semester;
-  state.cursor = null;
-  state.lessons = [];
-  loadCatalogue(true);
+  // The whole branch is loaded once; the semester narrows the page, so this
+  // never refetches. Render now only if lessons are already on the page.
+  if (state.lessons.length) renderCatalogue();
 }
 
 /** Keyword search runs on loaded lessons (Firestore has no substring query). */
@@ -852,19 +890,28 @@ function renderCatalogueInfo(count) {
   }
 }
 
+/** The programme and branch the shelf is scoped to right now. */
+function catalogueScope() {
+  return `${state.filter || ''}|${activeBranch() || ''}`;
+}
+
 async function loadCatalogue(reset = false) {
   const body = $('catalogueBody');
   if (reset) {
     body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>';
   }
+  // A response is only shown if the scope it was requested for is still the
+  // scope on screen. Otherwise a boot-time load (not yet scoped to the profile)
+  // could land after the profile load and put every branch back on the shelf.
+  const scope = catalogueScope();
   try {
     const data = await call('listCatalog', {
       limit: CATALOGUE_PAGE,
       program: state.filter || undefined,
       branch: activeBranch() || undefined,
-      semester: state.semester || undefined,
       cursor: state.cursor || undefined,
     });
+    if (scope !== catalogueScope()) return;
     state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
     state.cursor = data.nextCursor;
     // Prices actually in force (owner overrides applied) ride along on every
@@ -881,6 +928,7 @@ async function loadCatalogue(reset = false) {
       await loadCatalogue(false);
     }
   } catch (error) {
+    if (scope !== catalogueScope()) return;
     body.innerHTML = `
       <div class="state">
         <strong>The catalogue could not load.</strong>
@@ -1010,7 +1058,8 @@ function mergeSyllabusIntoTree(tree) {
 }
 
 function renderCatalogueTree(lessons, unlocked) {
-  const tree = mergeSyllabusIntoTree(buildCatalogTree(lessons));
+  const tree = mergeSyllabusIntoTree(buildCatalogTree(lessons))
+    .filter((block) => !state.semester || String(block.semester) === state.semester);
   if (!tree.length) return '';
   const firstSemester = tree[0].semester;
   return tree.map((semesterBlock) => {
@@ -1088,10 +1137,35 @@ function renderCatalogueTree(lessons, unlocked) {
   }).join('');
 }
 
+/**
+ * The semester a lesson belongs to. Some approved lessons were written without a
+ * `semester` field, but their module label ("Semester 1 · Module 1 · …") still says it.
+ */
+function lessonSemester(lesson) {
+  if (lesson && lesson.semester) return String(lesson.semester);
+  const parsed = parseModuleLabel(lesson && lesson.module);
+  return parsed ? String(Number(parsed.semester)) : '';
+}
+
+/**
+ * Client-side guard, matching the server's filters: a lesson from another
+ * programme or branch never shows, even if it was loaded before the scope changed.
+ */
+function lessonInScope(lesson) {
+  if (state.filter && String(lesson.program || '') !== state.filter) return false;
+  const branch = activeBranch();
+  if (state.filter === BRANCH_PROGRAMME && branch) {
+    return String(lesson.branch || '').toUpperCase() === branch;
+  }
+  return true;
+}
+
 function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
-  const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query));
+  const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
+    && lessonInScope(lesson)
+    && (!state.semester || lessonSemester(lesson) === state.semester));
   renderPassBanner();
 
   if (!visible.length) {
@@ -1104,6 +1178,16 @@ function renderCatalogue() {
         </div>`;
       more.hidden = !state.cursor;
       return;
+    }
+    // No published lessons in scope, but the syllabus still lists this branch's
+    // courses: draw them as production rows rather than a bare "not published".
+    if (!state.query) {
+      const skeleton = renderCatalogueTree([], new Set());
+      if (skeleton) {
+        body.innerHTML = `<div class="tree">${skeleton}</div>`;
+        more.hidden = !state.cursor;
+        return;
+      }
     }
     body.innerHTML = `
       <div class="state">
@@ -1905,21 +1989,36 @@ function toggleAuthMode() {
 }
 
 /** Read + validate the lead-capture fields; throws learner-friendly errors. */
+/** Engineering shows a branch dropdown; other programmes keep the free-text branch. */
+function syncBranchField() {
+  const programmeRaw = String($('authProgramme') ? $('authProgramme').value : '').trim();
+  const engineering = ENGINEERING_DEGREES.includes(programmeRaw);
+  const select = $('authBranchSelect');
+  const input = $('authBranch');
+  if (select) select.hidden = !engineering;
+  if (input) input.hidden = engineering;
+}
+
 function readProfileFields() {
+  const name = String($('authName') ? $('authName').value : '').trim();
+  if (name.length < 2) throw new Error('Add your full name.');
   const digits = String($('authPhone').value || '').replace(/\D/g, '');
   const phone = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
   if (phone.length !== 10) throw new Error('Enter your 10-digit mobile number — we use it only to help you pick a plan.');
   // Optional: a missing programme must never block an account (the profile
   // banner nags until it is captured); an INVALID one is simply ignored.
+  // B.E. and B.Tech are one catalogue programme with a separate degree.
   const programmeRaw = String($('authProgramme') ? $('authProgramme').value : '').trim();
-  const programme = PROGRAMS.includes(programmeRaw) ? programmeRaw : '';
+  const degree = ENGINEERING_DEGREES.includes(programmeRaw) ? programmeRaw : '';
+  const programme = degree ? BRANCH_PROGRAMME : (PROGRAMS.includes(programmeRaw) ? programmeRaw : '');
   const college = String($('authCollege').value || '').trim();
   if (college.length < 3) throw new Error('Add your college name so we can suggest the right plans.');
-  const branch = String($('authBranch').value || '').trim();
-  if (branch.length < 2) throw new Error('Add your branch (e.g. CSE, ECE, Mechanical).');
+  const branchSelect = $('authBranchSelect');
+  const branch = String((degree && branchSelect ? branchSelect.value : $('authBranch').value) || '').trim();
+  if (branch.length < 2) throw new Error(degree ? 'Choose your branch.' : 'Add your branch (e.g. CSE, ECE, Mechanical).');
   const semester = Number($('authSemester').value);
   if (!Number.isInteger(semester) || semester < 1 || semester > 8) throw new Error('Pick your semester.');
-  return { phone: `+91${phone}`, programme, college, branch, semester };
+  return { phone: `+91${phone}`, name, programme, degree, college, branch, semester };
 }
 
 async function submitSignIn(event) {
@@ -2960,6 +3059,7 @@ function initBackend() {
       if (user) {
         refreshEntitlement();
         refreshRevisionButton();
+        restoreLearnerProfile();
       }
       else {
         state.entitlement = null;
@@ -3043,6 +3143,8 @@ window.VriddhiPrep = {
   setSemester,
   setFilter,
   setBranch,
+  syncBranchField,
+  restoreLearnerProfile,
   setLanguage,
   loadTranslations,
   LESSON_LANGUAGES,

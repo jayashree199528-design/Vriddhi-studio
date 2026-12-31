@@ -44,7 +44,8 @@ test('every imported subtopic across all five branches has exactly one catalog l
   }
   const seedDocs = allSeedLessons();
   const lessons = seedDocs.flatMap(({ doc }) => doc.lessons || []);
-  assert.equal(subtopicCount, 5635, 'the five imported packs contain 5,635 subtopics');
+  // CSE 1,035 + ECE 1,030 + EEE 1,030 + ME 1,055 + CV 1,055 (detailed VTU layer for sem 3–7).
+  assert.equal(subtopicCount, 5205, 'the five imported packs contain 5,205 subtopics');
   assert.equal(lessons.length, subtopicCount, 'one lesson per subtopic, no gaps or duplicates');
   assert.equal(new Set(lessons.map((lesson) => lesson.id)).size, lessons.length, 'lesson ids are unique');
   assert.deepEqual(
@@ -101,13 +102,13 @@ test('every generated lesson passes the real publish and practice validators', (
 });
 
 test('outline-only imported modules are honestly flagged and detailed ones are not', () => {
-  for (const [, , fileName] of generator.PACKS) {
+  for (const [, branchKey, fileName] of generator.PACKS) {
     const pack = readJson(path.join(EXTERNAL_DIR, fileName));
     const expected = new Map();
     for (const course of pack.semesters) {
       for (let mi = 0; mi < course.modules.length; mi += 1) {
         const mod = course.modules[mi];
-        const quality = generator.isOutlineOnly(mod) ? 'outline-only' : 'detailed';
+        const quality = generator.moduleQuality(branchKey, course, mod);
         for (let ti = 0; ti < (mod.subtopics || []).length; ti += 1) {
           expected.set(`${course.courseCode.toLowerCase()}-m${mi + 1}-t${ti + 1}`, quality);
         }
@@ -162,5 +163,25 @@ function run() {
     console.log('\nCatalog seed tests passed.');
   }
 }
+
+test('a re-seed retires the outline lessons the new packs replaced, and nothing else', () => {
+  // The detailed VTU layer gives ME/CV/ECE/EEE semesters 3–7 new course codes and
+  // module counts, so old outline lessons (ids such as bmec302-m1-t1) would stay
+  // published beside the new ones unless a re-seed retires them.
+  const docs = [
+    { id: 'bme301-m1-t1', data: { branch: 'MECH', status: 'published' } },
+    { id: 'bmec302-m1-t1', data: { branch: 'MECH', status: 'published' } },
+    { id: 'bmec302-m5-t5', data: { branch: 'MECH', status: 'retired' } },
+    { id: 'cse-x', data: { branch: 'CSE', status: 'published' } },
+    { id: 'bec302-m1-t1', data: { branch: 'ECE', status: 'published' } },
+  ];
+  const retire = seedTool.staleLessons(docs, ['bme301-m1-t1'], ['MECH']).map((doc) => doc.id);
+  assert.deepEqual(retire, ['bmec302-m1-t1'],
+    'only the MECH lesson absent from the new packs is retired; already-retired and other branches are left alone');
+  assert.deepEqual(seedTool.staleLessons(docs, [], []), [], 'with no branches in scope nothing is retired');
+
+  const { options } = { options: seedTool.parseArgs(['--retire-stale', '--all', '--write']) };
+  assert.equal(options.retireStale, true, 'the flag is parsed');
+});
 
 run();
