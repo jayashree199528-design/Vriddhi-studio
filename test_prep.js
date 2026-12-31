@@ -808,6 +808,7 @@ const tests = [
   testProfileCompletionBannersDialogsAndScopes,
   testSignInRestoresTheSavedProfileBranchAndSemester,
   testCseSemesterOneShowsNoOtherBranchLessons,
+  testAnonymousVisitorGetsOneFreeTeaserPerDevice,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2028,6 +2029,34 @@ async function testCseSemesterOneShowsNoOtherBranchLessons() {
   assert.ok(!html.includes('Diodes'), 'no ECE Semester 1 lesson');
   assert.ok(!html.includes('Mechanics'), 'no MECH Semester 1 lesson');
   assert.ok(html.includes('Matrices Approved'), 'an approved CSE lesson with no semester field still shows in Semester 1');
+}
+
+async function testAnonymousVisitorGetsOneFreeTeaserPerDevice() {
+  // Owner decision: a signed-out visitor gets one free lesson teaser, then sign-in.
+  // Before this, every lesson's teaser was open to anyone with no limit.
+  const previews = (title) => [{ kind: 'intro', kicker: 'TODAY', title, body: `${title} body`, steps: [] }];
+  const catalogue = [
+    { id: 'a', slug: 'a-slug', topic: 'Alpha', program: 'B.Com', summary: 's', freePreview: true, previewScenes: previews('Alpha intro') },
+    { id: 'b', slug: 'b-slug', topic: 'Beta', program: 'B.Com', summary: 's', freePreview: true, previewScenes: previews('Beta intro') },
+  ];
+  const harness = createHarness({ user: null, catalogue, repeatCatalogue: true });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const dialog = () => harness.document.getElementById('authDialog').classList.contains('open');
+
+  await prep.openLesson('a');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the first lesson teaser opens');
+  assert.equal(dialog(), false, 'no sign-in prompt for the first free lesson');
+
+  await prep.openLesson('b');
+  await flush();
+  assert.equal(dialog(), true, 'a second lesson asks for sign-in');
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the second lesson does not open');
+
+  await prep.openLesson('a');
+  await flush();
+  assert.equal(harness.document.getElementById('sheetTitle').textContent, 'Alpha', 'the same lesson can be reopened');
 }
 
 async function testMobileFieldClampsToTenDigits() {

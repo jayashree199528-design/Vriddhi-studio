@@ -405,7 +405,7 @@ test('the public view strips the deck down to teaser scenes', () => {
     visualValues: [0.25, 0.75],
   };
   const entry = toCatalogEntry(lesson, { now: NOW });
-  const view = publicCatalogView(entry);
+  const view = publicCatalogView(entry, { includePreviews: true });
   assert.equal(view.previewScenes.length, 3, 'intro, concept and trick are public');
   assert.deepEqual(view.previewScenes.map((s) => s.kind).sort(), ['concept', 'intro', 'trick']);
   const teaserIntro = view.previewScenes.find((scene) => scene.kind === 'intro');
@@ -596,7 +596,7 @@ test('publicCatalogView exposes scene titles as subtopics and nothing else', () 
     body: `body of ${title}`,
     narration: `narration of ${title}`,
   }));
-  const view = publicCatalogView({ id: 'x', scenes, practiceCount: 5 });
+  const view = publicCatalogView({ id: 'x', scenes, practiceCount: 5 }, { includePreviews: true });
   assert.deepEqual(view.subtopics, ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
     'all seven scene titles surface for the drill-down (capped at 7)');
   const serialized = JSON.stringify(view);
@@ -618,4 +618,16 @@ test('catalogue text cuts at a word boundary with an ellipsis, never mid-word', 
   assert.equal(long[kept.length], ' ', 'the cut falls on a space, so no word is split');
   const short = publicCatalogView({ id: 'y', summary: 'Short summary.', topic: 'T' });
   assert.equal(short.summary, 'Short summary.', 'text within the limit is unchanged');
+});
+
+test('the public catalogue list carries no teaser text unless asked', () => {
+  const scenes = [
+    { kind: 'intro', title: 'Intro', body: 'intro body text', narration: 'n' },
+    { kind: 'concept', title: 'Concept', body: 'concept body text', narration: 'n' },
+  ];
+  const list = publicCatalogView({ id: 'x', slug: 'x-slug', scenes, topic: 'T' });
+  assert.equal(list.previewScenes, undefined, 'no previewScenes in the list');
+  assert.ok(!JSON.stringify(list).includes('intro body text'), 'no teaser body in the list');
+  assert.equal(list.slug, 'x-slug', 'the slug stays so the teaser can be fetched by lesson');
+  assert.equal(list.sceneCount, 2, 'the scene count stays');
 });

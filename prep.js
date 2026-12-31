@@ -1343,14 +1343,48 @@ function showSheet(title, sub) {
  * already ships previewScenes), with one sign-in CTA below the stage. When the
  * visitor signs in, the auth-state observer re-opens the full lesson.
  */
-function openTeaser(lessonId) {
+/**
+ * A signed-out visitor gets ONE free teaser, on this device (the copy says "open
+ * one free"). The first lesson they open is remembered; any other lesson asks
+ * for sign-in. This is a device limit, not a server limit: clearing storage
+ * resets it. The server cannot count anonymous visitors without App Check.
+ */
+const TEASER_LESSON_KEY = 'vriddhiTeaserLesson';
+
+function rememberedTeaserLesson() {
+  try {
+    return window.localStorage ? window.localStorage.getItem(TEASER_LESSON_KEY) || '' : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+async function openTeaser(lessonId) {
   const lesson = state.lessons.find((item) => item.id === lessonId);
-  const previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  const remembered = rememberedTeaserLesson();
+  if (remembered && remembered !== lessonId) {
+    state.pendingLessonId = lessonId;
+    openAuth('Your free lesson is used up on this device. Sign in free to keep watching — you get three new lessons every month.');
+    return;
+  }
+  // The catalogue list no longer carries teaser text; fetch this one lesson's.
+  let previews = lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [];
+  if (!previews.length && lesson && lesson.slug) {
+    try {
+      const data = await call('getLessonPreview', { slug: lesson.slug });
+      previews = Array.isArray(data.previewScenes) ? data.previewScenes : [];
+    } catch (_) {
+      previews = [];
+    }
+  }
   if (!previews.length) {
     state.pendingLessonId = lessonId;
     openAuth('Create a free account to watch this lesson — it takes a moment.');
     return;
   }
+  try {
+    if (window.localStorage) window.localStorage.setItem(TEASER_LESSON_KEY, lessonId);
+  } catch (_) { /* private mode: the limit lives for this session */ }
   state.pendingLessonId = lessonId;
   state.scenes = previews;
   state.sceneIndex = 0;
@@ -1391,9 +1425,7 @@ function continueLastLesson() {
 }
 
 function openFirstFreeLesson() {
-  const lesson = state.lessons.find((item) => item.freePreview !== false
-    && Array.isArray(item.previewScenes) && item.previewScenes.length)
-    || state.lessons[0];
+  const lesson = state.lessons.find((item) => item.freePreview !== false) || state.lessons[0];
   if (!lesson) {
     scrollToCatalogue();
     return;

@@ -612,7 +612,19 @@ function formatDuration(totalSeconds) {
  * Strip the deck from a catalogue document so it can be served anonymously.
  * The public page gets teaser scenes and metadata only.
  */
-function publicCatalogView(entry) {
+/**
+ * Public lesson view. The teaser scenes (previewScenes) are NOT included by
+ * default: the catalogue list is public and used to hand every visitor the first
+ * slides of every lesson. Callers that need one lesson's teaser (getLessonPreview,
+ * the paywall response) pass { includePreviews: true }.
+ */
+function publicCatalogView(entry, options = {}) {
+  const view = publicCatalogViewFull(entry);
+  if (!options.includePreviews) delete view.previewScenes;
+  return view;
+}
+
+function publicCatalogViewFull(entry) {
   const source = entry && typeof entry === 'object' ? entry : {};
   const scenes = Array.isArray(source.scenes) ? source.scenes : [];
   const previewKinds = Array.isArray(source.previewSceneKinds) ? source.previewSceneKinds : ['intro', 'concept', 'trick'];
