@@ -573,3 +573,25 @@ main().catch(error => {
   console.error(error);
   process.exitCode = 1;
 });
+
+// PWA: manifest, icons, service worker and install tags must all be present and consistent.
+{
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.display, 'standalone', 'the app must open full-screen like a native app');
+  assert.ok(manifest.start_url, 'the manifest needs a start URL');
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(__dirname, icon.src)), `missing icon ${icon.src}`);
+  }
+  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable'), 'a maskable icon is needed for Android');
+  const sw = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+  assert.match(sw, /addEventListener\('fetch'/, 'the service worker must handle fetch');
+  assert.match(sw, /url\.origin !== self\.location\.origin/, 'the service worker must skip cross-origin requests (Firebase, payments)');
+  for (const page of ['index.html', 'prep.html']) {
+    const html = fs.readFileSync(path.join(__dirname, page), 'utf8');
+    assert.match(html, /rel="manifest" href="\.\/manifest\.webmanifest"/, `${page} links the manifest`);
+    assert.match(html, /serviceWorker' in navigator/, `${page} registers the service worker`);
+    assert.match(html, /viewport-fit=cover/, `${page} supports notched phones`);
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, 'offline.html')), 'an offline page is needed');
+}
+console.log('PWA checks passed.');
