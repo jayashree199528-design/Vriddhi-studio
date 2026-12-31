@@ -1138,6 +1138,16 @@ function renderCatalogueTree(lessons, unlocked) {
 }
 
 /**
+ * The semester a lesson belongs to. Some approved lessons were written without a
+ * `semester` field, but their module label ("Semester 1 · Module 1 · …") still says it.
+ */
+function lessonSemester(lesson) {
+  if (lesson && lesson.semester) return String(lesson.semester);
+  const parsed = parseModuleLabel(lesson && lesson.module);
+  return parsed ? String(Number(parsed.semester)) : '';
+}
+
+/**
  * Client-side guard, matching the server's filters: a lesson from another
  * programme or branch never shows, even if it was loaded before the scope changed.
  */
@@ -1155,7 +1165,7 @@ function renderCatalogue() {
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
     && lessonInScope(lesson)
-    && (!state.semester || String(lesson.semester) === state.semester));
+    && (!state.semester || lessonSemester(lesson) === state.semester));
   renderPassBanner();
 
   if (!visible.length) {

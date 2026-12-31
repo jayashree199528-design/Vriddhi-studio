@@ -2014,6 +2014,7 @@ async function testCseSemesterOneShowsNoOtherBranchLessons() {
     catalogue: [
       { id: 'cse-s1', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 4 · Pointers (BCSE104)', summary: 's', freePreview: true },
       { id: 'ece-s1', topic: 'Diodes', subject: 'Electronics', program: 'B.E. / B.Tech', branch: 'ECE', semester: '1', module: 'Semester 1 · Module 2 · Diodes (BECE101)', summary: 's', freePreview: true },
+      { id: 'cse-appr', topic: 'Matrices Approved', subject: 'Maths', program: 'B.E. / B.Tech', branch: 'CSE', semester: null, module: 'Semester 1 · Module 1 · Matrices (CSE-BMAT101)', summary: 's', freePreview: true },
       { id: 'mech-s1', topic: 'Engineering Mechanics Lab', subject: 'Mechanics', program: 'B.E. / B.Tech', branch: 'MECH', semester: '1', module: 'Semester 1 · Module 3 · Mechanics (MECH101)', summary: 's', freePreview: true },
     ],
     repeatCatalogue: true,
@@ -2026,6 +2027,7 @@ async function testCseSemesterOneShowsNoOtherBranchLessons() {
   assert.ok(html.includes('Pointers'), 'the CSE Semester 1 lesson shows');
   assert.ok(!html.includes('Diodes'), 'no ECE Semester 1 lesson');
   assert.ok(!html.includes('Mechanics'), 'no MECH Semester 1 lesson');
+  assert.ok(html.includes('Matrices Approved'), 'an approved CSE lesson with no semester field still shows in Semester 1');
 }
 
 async function testMobileFieldClampsToTenDigits() {
