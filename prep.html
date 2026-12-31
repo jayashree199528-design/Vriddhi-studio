@@ -148,6 +148,9 @@
     }
     .stage h2 {
       font-size: 21px; font-size: clamp(21px, 4.8cqi, 54px); letter-spacing: -.5px; line-height: 1.06;
+      overflow-wrap: break-word; hyphens: manual;
+    }
+    .stage h2.long-title { font-size: clamp(17px, 3.2cqi, 32px); line-height: 1.15; }
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; font-weight: 800;
     }
     .stage p { margin: 0; font-size: 13px; font-size: clamp(13px, 2.25cqi, 22px); line-height: 1.55; opacity: .95; }
@@ -445,6 +448,7 @@
     .dialog {
       position: fixed; inset: 0; z-index: 60; display: none; place-items: center;
       background: rgba(24, 34, 29, .5); padding: 20px;
+      overflow-y: auto;
     }
     .dialog.open { display: grid; }
     .dialog-card {
@@ -455,7 +459,8 @@
     .dialog-card p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
     /* ── sign-in card: branded rail + form (login page redesign) ── */
     .auth-card {
-      width: min(780px, 100%); padding: 0; overflow: hidden;
+      width: min(780px, 100%); padding: 0; overflow: hidden auto;
+      max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
       display: grid; grid-template-columns: 300px 1fr;
     }
     .auth-rail {
@@ -696,9 +701,10 @@
       </div>
     </div>
     <form class="doubt-form" id="doubtForm" onsubmit="event.preventDefault(); solveDoubt();">
-      <input class="doubt-input" id="doubtQuestion" type="text" maxlength="400" placeholder='e.g. why is binary search faster than linear search?' aria-label="Your doubt">
+      <input class="doubt-input" id="doubtQuestion" type="text" maxlength="400" placeholder='e.g. why is binary search faster than linear search?' aria-label="Your doubt" oninput="updateDoubtCount()">
       <button class="btn btn-primary" type="submit" id="doubtButton">Explain my doubt</button>
     </form>
+    <p class="hero-note" id="doubtCount" aria-live="polite">0 / 400 characters</p>
     <p class="hero-note" id="doubtStatus"></p>
     <div class="doubt-history" id="doubtHistory" hidden aria-label="Your recent doubts"></div>
   </section>

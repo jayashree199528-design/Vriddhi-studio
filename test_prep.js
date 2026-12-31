@@ -811,6 +811,8 @@ const tests = [
   testAnonymousVisitorGetsOneFreeTeaserPerDevice,
   testBcaIsAProgrammeOfItsOwn,
   testAptitudeShelfIsOpenToEveryProgramme,
+  testAptitudeGroupsBySubject,
+  testAptitudeIgnoresSemesterFilter,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2099,6 +2101,53 @@ async function testAptitudeShelfIsOpenToEveryProgramme() {
     'the aptitude shelf says it is open to every programme');
   const signup = fs.readFileSync(path.join(__dirname, 'prep.html'), 'utf8');
   assert.ok(!/<option value="Placement Aptitude"/.test(signup), 'aptitude is not offered as a degree at signup');
+}
+
+async function testAptitudeGroupsBySubject() {
+  // Placement aptitude has no semester. It is grouped by subject (Quantitative,
+  // Logical Reasoning, Verbal), with its topics as modules, and never filed
+  // under production semesters.
+  const lesson = (id, subject, module) => ({
+    id, subject, program: 'Placement Aptitude', semester: '', module, topic: id, freePreview: false, subtopics: [],
+  });
+  const lessons = [
+    lesson('q2', 'Quantitative Aptitude', 'Module 2 · Percentages'),
+    lesson('q1', 'Quantitative Aptitude', 'Module 1 · Number System'),
+    lesson('v1', 'Verbal Ability & Reading Skills', 'Module 1 · Parts of Speech'),
+    lesson('r1', 'Logical Reasoning', 'Module 1 · Syllogisms'),
+  ];
+  const harness = createHarness({ catalogue: [], repeatCatalogue: false });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const tree = prep.buildCatalogTree(lessons);
+  assert.equal(JSON.stringify(tree.map((block) => block.label)), JSON.stringify([
+    'Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability & Reading Skills',
+  ]), 'three subject groups in order');
+  assert.equal(JSON.stringify(tree[0].modules.map((mod) => mod.no)), '[1,2]', 'topics are modules, in number order');
+  const html = prep.renderCatalogueTree(lessons, new Set());
+  assert.ok(html.includes('Quantitative Aptitude') && html.includes('Logical Reasoning'), 'subject headers render');
+  assert.ok(!/Semester \d/.test(html), 'no production semester rows on the aptitude shelf');
+  assert.ok(!html.includes('More lessons'), 'nothing falls into a catch-all group');
+}
+
+async function testAptitudeIgnoresSemesterFilter() {
+  // Aptitude has no semester. Choosing a semester must not empty the aptitude
+  // shelf or bring back the engineering "in production" semester rows.
+  const lesson = (id, subject, module) => ({
+    id, subject, program: 'Placement Aptitude', semester: '', module, topic: id, freePreview: false, subtopics: [],
+  });
+  const lessons = [lesson('q1', 'Quantitative Aptitude', 'Module 1 · Number System')];
+  const harness = createHarness({ catalogue: [], repeatCatalogue: false });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.state.filter = 'Placement Aptitude';
+  prep.state.semester = '1';
+  const html = prep.renderCatalogueTree(lessons, new Set());
+  assert.ok(html.includes('Quantitative Aptitude'), 'the aptitude group shows under a semester filter');
+  assert.ok(!/in production/.test(html), 'no engineering production rows on the aptitude shelf');
+  assert.ok(!/CSE-/.test(html), 'no engineering course codes on the aptitude shelf');
+  prep.state.semester = '';
+  prep.state.filter = '';
 }
 
 async function testMobileFieldClampsToTenDigits() {

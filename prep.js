@@ -888,7 +888,7 @@ function renderCatalogueInfo(count) {
   const parts = [];
   if (state.filter) parts.push(state.filter);
   if (activeBranch()) parts.push(`${activeBranch()} branch`);
-  if (state.semester) parts.push(`Semester ${state.semester}`);
+  if (state.semester && state.filter !== APTITUDE_SHELF) parts.push(`Semester ${state.semester}`);
   const scope = parts.length ? ` in ${parts.join(' · ')}` : '';
   if (state.query) {
     info.innerHTML = `${count} matching lesson${count === 1 ? '' : 's'} for “${esc(state.query)}” from the lessons loaded${scope}. <button class="btn btn-ghost btn-sm" type="button" onclick="clearFind()" style="min-height:0;padding:0 4px;text-decoration:underline">Clear search</button>`;
@@ -967,27 +967,61 @@ function parseModuleLabel(moduleStr) {
  * Group the loaded catalogue into the drill-down tree: semesters ascending,
  * modules within a semester by module number, lessons in catalogue order.
  */
+// Placement aptitude has no semester. Its lessons form one group per subject,
+// in this order, and each topic is a module inside its group.
+const APTITUDE_SUBJECT_ORDER = ['Quantitative Aptitude', 'Logical Reasoning', 'Verbal Ability & Reading Skills'];
+
+/** "Module 3 · Title (code)" with no semester, as used by the aptitude packs. */
+function parseUnsemesteredModule(moduleStr) {
+  const match = /^Module\s+(\d{1,2})\s*·\s*(.+?)(?:\s*\(([^)]+)\))?$/.exec(String(moduleStr || '').trim());
+  if (!match) return null;
+  return { no: Number(match[1]), title: match[2].trim(), code: match[3] || '' };
+}
+
+function subjectRank(subject) {
+  const index = APTITUDE_SUBJECT_ORDER.indexOf(subject);
+  return index < 0 ? APTITUDE_SUBJECT_ORDER.length : index;
+}
+
+/** Semesters first (ascending), then subject groups in APTITUDE_SUBJECT_ORDER. */
+function compareTreeBlocks(a, b) {
+  if (Boolean(a.subjectGroup) !== Boolean(b.subjectGroup)) return a.subjectGroup ? 1 : -1;
+  if (a.subjectGroup) return (subjectRank(a.label) - subjectRank(b.label)) || String(a.label).localeCompare(String(b.label));
+  return Number(a.semester) - Number(b.semester);
+}
+
 function buildCatalogTree(lessons) {
   const semesters = new Map();
   for (const lesson of Array.isArray(lessons) ? lessons : []) {
     const parsed = parseModuleLabel(lesson && lesson.module);
-    const semesterKey = parsed ? parsed.semester : String((lesson && lesson.semester) || '0');
-    if (!semesters.has(semesterKey)) semesters.set(semesterKey, new Map());
-    const modules = semesters.get(semesterKey);
-    const moduleKey = parsed ? `${parsed.no}·${parsed.code || parsed.title}` : '0·more';
+    const noSemester = !parsed && !String((lesson && lesson.semester) || '').trim();
+    const semesterKey = parsed
+      ? parsed.semester
+      : (noSemester ? `subject:${lesson.subject || lesson.program || 'Other'}` : String((lesson && lesson.semester) || '0'));
+    if (!semesters.has(semesterKey)) {
+      semesters.set(semesterKey, { modules: new Map(), subjectGroup: noSemester, label: noSemester ? (lesson.subject || lesson.program || 'Other') : '' });
+    }
+    const group = semesters.get(semesterKey);
+    const modules = group.modules;
+    const unsemestered = noSemester ? parseUnsemesteredModule(lesson.module) : null;
+    const moduleKey = parsed ? `${parsed.no}·${parsed.code || parsed.title}`
+      : (unsemestered ? `${unsemestered.no}·${unsemestered.code || unsemestered.title}` : '0·more');
     if (!modules.has(moduleKey)) {
-      modules.set(moduleKey, parsed
-        ? { no: parsed.no, title: parsed.title, code: parsed.code, lessons: [] }
+      const info = parsed || unsemestered;
+      modules.set(moduleKey, info
+        ? { no: info.no, title: info.title, code: info.code, lessons: [] }
         : { no: 0, title: 'More lessons', code: '', lessons: [] });
     }
     modules.get(moduleKey).lessons.push(lesson);
   }
   return [...semesters.entries()]
-    .map(([semester, modules]) => ({
+    .map(([semester, group]) => ({
       semester,
-      modules: [...modules.values()].sort((a, b) => (a.no - b.no) || a.title.localeCompare(b.title)),
+      subjectGroup: group.subjectGroup,
+      label: group.label,
+      modules: [...group.modules.values()].sort((a, b) => (a.no - b.no) || a.title.localeCompare(b.title)),
     }))
-    .sort((a, b) => Number(a.semester) - Number(b.semester));
+    .sort(compareTreeBlocks);
 }
 
 function treeSemesterOpen(key, firstKey) {
@@ -1036,6 +1070,9 @@ function syllabusCourseCodes(publishedModules) {
 }
 
 function mergeSyllabusIntoTree(tree) {
+  // A view that holds only placement-aptitude groups has no semester skeleton:
+  // adding production semesters there would bury the subject groups.
+  if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
@@ -1043,7 +1080,7 @@ function mergeSyllabusIntoTree(tree) {
   const syllabus = registry
     ? (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null)
     : legacy;
-  const bySemester = new Map(tree.map((block) => [String(block.semester), block]));
+  const bySemester = new Map(tree.filter((block) => !block.subjectGroup).map((block) => [String(block.semester), block]));
   const merged = [...tree];
   if (!syllabus || !Array.isArray(syllabus.semesters)) return merged;
   for (const entry of syllabus.semesters) {
@@ -1061,12 +1098,16 @@ function mergeSyllabusIntoTree(tree) {
       block.modules.push({ no: 99, title: course.name, code: course.code, lessons: [], production: course });
     }
   }
-  return merged.sort((a, b) => Number(a.semester) - Number(b.semester));
+  return merged.sort(compareTreeBlocks);
 }
 
 function renderCatalogueTree(lessons, unlocked) {
-  const tree = mergeSyllabusIntoTree(buildCatalogTree(lessons))
-    .filter((block) => !state.semester || String(block.semester) === state.semester);
+  // Placement aptitude has no semester: its shelf ignores the semester filter
+  // and never gets the engineering semester skeleton.
+  const onAptitude = state.filter === APTITUDE_SHELF;
+  const built = buildCatalogTree(lessons);
+  const tree = (onAptitude ? built : mergeSyllabusIntoTree(built))
+    .filter((block) => onAptitude || !state.semester || String(block.semester) === state.semester);
   if (!tree.length) return '';
   const firstSemester = tree[0].semester;
   return tree.map((semesterBlock) => {
@@ -1079,7 +1120,8 @@ function renderCatalogueTree(lessons, unlocked) {
       const topicRows = mod.lessons.map((lesson) => {
         const owned = unlocked.has(lesson.id);
         const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
-        const locked = badge && badge.cls === 'locked';
+        const signIn = !owned && signedOutLocked(lesson);
+        const locked = signIn || (badge && badge.cls === 'locked');
         const subs = Array.isArray(lesson.subtopics) ? lesson.subtopics : [];
         const subsOpen = Boolean(state.treeOpen.subs[lesson.id]);
         const subRows = subs.map((title, index) => `
@@ -1093,6 +1135,7 @@ function renderCatalogueTree(lessons, unlocked) {
           <div class="topic-main">
             <button class="topic-title" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
               ${owned ? '<span class="tag owned">Unlocked</span>'
+                : signIn ? '<span class="tag locked">Sign in to open</span>'
                 : badge ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
                 : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
               <span class="topic-name">${esc(lesson.topic)}</span>
@@ -1135,7 +1178,7 @@ function renderCatalogueTree(lessons, unlocked) {
     return `
     <section class="semester${semesterBlock.syllabusOnlySemester ? ' semester-production' : ''}">
       <button class="semester-head" type="button" onclick="toggleSemester(${esc(JSON.stringify(semKey))})">
-        <span class="semester-title">Semester ${esc(semKey)}</span>
+        <span class="semester-title">${semesterBlock.subjectGroup ? esc(semesterBlock.label) : `Semester ${esc(semKey)}`}</span>
         <span class="semester-count">${lessonTotal ? `${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}` : 'in production'}</span>
         <span class="chev">${semOpen ? '▾' : '▸'}</span>
       </button>
@@ -1172,7 +1215,7 @@ function renderCatalogue() {
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
     && lessonInScope(lesson)
-    && (!state.semester || lessonSemester(lesson) === state.semester));
+    && (!state.semester || state.filter === APTITUDE_SHELF || lessonSemester(lesson) === state.semester));
   renderPassBanner();
 
   if (!visible.length) {
@@ -1223,13 +1266,15 @@ function renderCatalogue() {
   function lessonCardHtml(lesson) {
     const owned = unlocked.has(lesson.id);
     const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
-    const locked = badge && badge.cls === 'locked';
+    const signIn = !owned && signedOutLocked(lesson);
+    const locked = signIn || (badge && badge.cls === 'locked');
     return `
     <button class="card${owned ? ' card-owned' : ''}${locked ? ' card-locked' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
           ? '<span class="tag owned">Unlocked</span>'
+          : signIn ? '<span class="tag locked">Sign in to open</span>'
           : badge
             ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
             : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
@@ -1358,6 +1403,17 @@ function showSheet(title, sub) {
  */
 const TEASER_LESSON_KEY = 'vriddhiTeaserLesson';
 
+/**
+ * Signed-out visitors may open one free lesson per device. Once that lesson is
+ * used, every other title stays listed but greyed out, and opening it asks for
+ * sign-in.
+ */
+function signedOutLocked(lesson) {
+  if (state.user) return false;
+  const used = rememberedTeaserLesson();
+  return Boolean(used) && used !== lesson.id;
+}
+
 function rememberedTeaserLesson() {
   try {
     return window.localStorage ? window.localStorage.getItem(TEASER_LESSON_KEY) || '' : '';
@@ -1392,6 +1448,7 @@ async function openTeaser(lessonId) {
   try {
     if (window.localStorage) window.localStorage.setItem(TEASER_LESSON_KEY, lessonId);
   } catch (_) { /* private mode: the limit lives for this session */ }
+  renderCatalogue();
   state.pendingLessonId = lessonId;
   state.scenes = previews;
   state.sceneIndex = 0;
@@ -1674,7 +1731,10 @@ function renderScene() {
   $('sheetKicker').textContent = scene.kicker || '';
   $('sheetKicker').style.color = '#1b1e22';
   $('sheetKicker').style.background = palette.accent;
-  $('sheetSceneTitle').textContent = display.title || '';
+  const sceneTitle = $('sheetSceneTitle');
+  sceneTitle.textContent = display.title || '';
+  // Long topic names would fill most of the card at the default size.
+  sceneTitle.classList.toggle('long-title', (display.title || '').length > 42);
   const copy = $('sheetCopy');
   const steps = $('sheetSteps');
   if (Array.isArray(display.steps) && display.steps.length) {
@@ -1771,6 +1831,13 @@ function resetReexplain() {
 }
 
 /** Doubt solver: any question, answered as a 3-scene mini lesson. */
+function updateDoubtCount() {
+  const input = $('doubtQuestion');
+  const count = $('doubtCount');
+  if (!input || !count) return;
+  count.textContent = `${input.value.length} / ${input.maxLength} characters`;
+}
+
 async function solveDoubt() {
   const input = $('doubtQuestion');
   const status = $('doubtStatus');
