@@ -2289,6 +2289,11 @@ async function sendReset() {
   }
 }
 
+// Signing out always returns the visitor to the public landing page. The
+// landing page is where a signed-out visitor starts again, so this page is
+// never left showing the previous learner's catalogue.
+const LANDING_URL = './index.html';
+
 async function signOut() {
   stopSpeaking();
   closeSheet();
@@ -2297,17 +2302,14 @@ async function signOut() {
       state.demoToken = null;
       state.user = null;
       state.entitlement = null;
-      renderAuthState();
-      renderPlans();
-      heroNote(DEMO_NOTE);
-      toast('Signed out.');
-      return;
+    } else {
+      await state.auth.signOut();
     }
-    await state.auth.signOut();
-    toast('Signed out.');
   } catch (_) {
     toast('Could not sign out. Please try again.');
+    return;
   }
+  window.location.href = LANDING_URL;
 }
 
 // ── plans ───────────────────────────────────────────────────────────────────
@@ -3014,6 +3016,8 @@ function renderAuthState() {
   renderProfileBanner();
 }
 
+let signInPromptShown = false;
+
 function boot() {
   preloadMoodArt();
   try {
@@ -3171,6 +3175,14 @@ function initBackend() {
         state.entitlement = null;
         renderPlans();
         heroNote('Three free lessons every month. No card needed.');
+        // A session that ends while the page is open (token expired, signed out
+        // in another tab) must not keep the previous learner's lock state.
+        if (state.lessons && state.lessons.length) renderCatalogue();
+        // The landing page's "Sign in" button arrives here as ?signin=1.
+        if (!signInPromptShown && new URLSearchParams(window.location.search).get('signin') === '1') {
+          signInPromptShown = true;
+          openAuth('');
+        }
       }
     });
     return true;

@@ -248,12 +248,8 @@
   async function signOut() {
     if (!state.auth) return;
     await state.auth.signOut();
-    state.user = null;
-    state.entitlement = null;
-    state.progress = null;
-    showGate('');
-    const out = $('signOutButton');
-    if (out) out.hidden = true;
+    // Back to the public landing page, same as signing out of the app.
+    window.location.href = './index.html';
   }
 
   function initLive() {
