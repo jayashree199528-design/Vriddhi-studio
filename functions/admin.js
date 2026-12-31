@@ -18,7 +18,7 @@
 
 const { FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
-const { PLANS, PAID_PLAN_IDS } = require('./b2c-logic');
+const { PLANS, PAID_PLAN_IDS, applyPlanOverrides, validatePlanOverrides } = require('./b2c-logic');
 
 const ADMIN_OPTIONS = {
   region: 'asia-south1',
@@ -92,8 +92,12 @@ async function countOf(query) {
   return Number(snapshot.data().count) || 0;
 }
 
-function planSummary() {
+function planSummary(overrides = {}) {
+  const effective = applyPlanOverrides(PLANS, overrides);
   return [PLANS.free, ...PAID_PLAN_IDS.map((id) => PLANS[id])].map((plan) => ({
+    ...effective[plan.id],
+    custom: Boolean(overrides[plan.id]),
+  })).map((plan) => ({
     id: plan.id,
     name: plan.name,
     pricePaise: plan.pricePaise,
@@ -101,6 +105,7 @@ function planSummary() {
     durationDays: plan.durationDays,
     scope: plan.scope,
     monthlyLessonLimit: plan.monthlyLessonLimit,
+    custom: plan.custom,
   }));
 }
 
@@ -109,13 +114,18 @@ exports.adminOverview = callable(async (request) => {
   const db = getFirestore();
   await requireOwner(request, db);
 
-  const [staff, codes, redeemed, orders, entitlements] = await Promise.all([
+  const [staff, codes, redeemed, orders, entitlements, profiles, overridesSnapshot] = await Promise.all([
     countOf(db.collection(ALLOWED_USERS)),
     countOf(db.collection(ACCESS_CODES)),
     countOf(db.collection(ACCESS_CODES).where('redeemedAt', '!=', null)),
     countOf(db.collection(ORDERS)),
     countOf(db.collection(ENTITLEMENTS)),
+    countOf(db.collection('learnerProfiles')),
+    db.collection('planConfig').doc('overrides').get(),
   ]);
+  const overrides = overridesSnapshot.exists && overridesSnapshot.data()
+    ? validatePlanOverrides(overridesSnapshot.data().overrides)
+    : {};
 
   const recentOrdersSnapshot = await db.collection(ORDERS)
     .orderBy('createdAt', 'desc').limit(RECENT_ORDERS).get();
@@ -132,9 +142,10 @@ exports.adminOverview = callable(async (request) => {
   });
 
   return {
-    counts: { staff, codes, redeemedCodes: redeemed, orders, entitlements },
+    counts: { staff, codes, redeemedCodes: redeemed, orders, entitlements, profiles },
     recentOrders,
-    plans: planSummary(),
+    plans: planSummary(overrides),
+    planOverridesUpdatedAtMs: overridesSnapshot.exists ? Number(overridesSnapshot.data().updatedAtMs) || 0 : 0,
     // Said out loud so the page does not imply a revenue report it never ran.
     revenueNote: `Revenue is not summed here; the ${RECENT_ORDERS} most recent orders are shown instead.`,
   };

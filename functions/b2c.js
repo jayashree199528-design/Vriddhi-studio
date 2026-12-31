@@ -41,6 +41,8 @@ const {
   resolveAccount,
   toCatalogEntry,
   verifyRazorpaySignature,
+  applyPlanOverrides,
+  validatePlanOverrides,
 } = require('./b2c-logic');
 
 const B2C_CALLABLE_OPTIONS = {
@@ -58,6 +60,7 @@ const RAZORPAY_KEY_ID = defineSecret('RAZORPAY_KEY_ID');
 const RAZORPAY_KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
 
 const CATALOGUE = 'prepCatalog';
+const PLAN_CONFIG = 'planConfig';
 const ENTITLEMENTS = 'entitlements';
 const ACCESS_CODES = 'accessCodes';
 const ORDERS = 'prepOrders';
@@ -193,6 +196,9 @@ exports.listCatalog = callable(async request => {
     lessons: page.map(doc => publicCatalogView({ id: doc.id, ...doc.data() })),
     nextCursor: hasMore ? page[page.length - 1].id : null,
     filters: { program, subject, semester: semester || null },
+    // Prices actually in force (owner overrides applied), so the storefront
+    // cards can never show a price the charge would not honour.
+    plans: publicPlanSummary(await effectivePlans(db)),
   };
 });
 
@@ -316,6 +322,30 @@ exports.getLesson = callable(async request => {
   };
 }, { cors: true });
 
+/**
+ * Plans in force: code defaults merged with the owner's console overrides
+ * (planConfig/overrides). One read per order/activation/catalogue page — the
+ * charge and the displayed price can never drift apart.
+ */
+async function effectivePlans(db) {
+  const snapshot = await db.collection(PLAN_CONFIG).doc('overrides').get();
+  const overrides = snapshot.exists ? snapshot.data() : null;
+  return applyPlanOverrides(PLANS, overrides && overrides.overrides);
+}
+
+/** Public, read-only plan summary for the storefront price cards. */
+function publicPlanSummary(plans) {
+  return ['free', 'subject_pass', 'semester', 'annual']
+    .filter((id) => plans[id])
+    .map((id) => ({
+      id,
+      name: plans[id].name,
+      pricePaise: plans[id].pricePaise,
+      durationDays: plans[id].durationDays,
+      scope: plans[id].scope,
+    }));
+}
+
 function paywallFor(reason, entry, account = null) {
   if (reason === 'free_limit_reached') {
     return {
@@ -370,7 +400,8 @@ exports.createPlanOrder = callable(async request => {
   const data = request.data && typeof request.data === 'object' ? request.data : {};
 
   const planId = text(data.planId, 40);
-  const plan = getPlan(planId);
+  const plans = await effectivePlans(db);
+  const plan = plans[planId];
   if (!plan || !PAID_PLAN_IDS.includes(plan.id)) {
     throw new HttpsError('invalid-argument', 'Choose a paid plan.');
   }
@@ -386,7 +417,7 @@ exports.createPlanOrder = callable(async request => {
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const amountPaise = planPricePaise(planId);
+  const amountPaise = plan.pricePaise;
   const orderRef = db.collection(ORDERS).doc();
 
   // Razorpay's own order id comes back from their API. The amount and currency
@@ -597,7 +628,8 @@ async function activateOrder(db, orderId, payment) {
       throw new Error('Amount mismatch');
     }
 
-    const plan = getPlan(order.planId);
+    const plans = await effectivePlans(db);
+    const plan = plans[order.planId];
     if (!plan) throw new Error('Unknown plan on order');
 
     const now = Date.now();
@@ -1201,6 +1233,63 @@ exports.getMyProgress = callable(async request => {
   };
 }, { cors: true });
 
+// ── owner console: pricing + leads ──────────────────────────────────────────
+
+/**
+ * Owner sets paid-plan prices/durations. Strictly validated in b2c-logic;
+ * the storefront reads the applied values through listCatalog, so a price
+ * change is live everywhere on the next page load — no redeploy.
+ */
+exports.setPlanOverrides = callable(async request => {
+  const auth = await requireOwner(request, getFirestore());
+  const db = getFirestore();
+  const raw = request.data && typeof request.data === 'object' ? request.data.overrides : null;
+  let applied;
+  try {
+    applied = validatePlanOverrides(raw);
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message);
+  }
+  await db.collection(PLAN_CONFIG).doc('overrides').set({
+    overrides: applied,
+    updatedAtMs: Date.now(),
+    updatedBy: auth.uid,
+    updatedByEmail: auth.token?.email || '',
+  });
+  const plans = applyPlanOverrides(PLANS, applied);
+  return { ok: true, applied, plans: publicPlanSummary(plans) };
+}, { memory: '256MiB' });
+
+/**
+ * Owner downloads the signup lead list (the calling sheet): email, +91 phone,
+ * college, branch, semester — captured at signup by saveLearnerProfile.
+ * Owner-only, capped, newest first; the CSV is built client-side.
+ */
+exports.listLearnerProfiles = callable(async request => {
+  await requireOwner(request, getFirestore());
+  const db = getFirestore();
+  const snapshot = await db.collection('learnerProfiles')
+    .orderBy('createdAt', 'desc')
+    .limit(1000)
+    .get();
+  const profiles = snapshot.docs.map((doc) => {
+    const data = doc.data() || {};
+    const created = data.createdAt && typeof data.createdAt.toMillis === 'function'
+      ? data.createdAt.toMillis()
+      : Number(data.createdAtMs) || 0;
+    return {
+      uid: doc.id,
+      email: text(data.email, 200),
+      phone: text(data.phone, 20),
+      college: text(data.college, 180),
+      branch: text(data.branch, 120),
+      semester: Number(data.semester) || 0,
+      createdAtMs: created,
+    };
+  });
+  return { profiles, truncated: snapshot.size >= 1000 };
+}, { memory: '256MiB' });
+
 // Note: the callables are attached with `exports.<name>` above, so this object
 // must be MERGED into exports, not assigned over it. Replacing `module.exports`
 // here would silently drop every callable from the deployed bundle while the
@@ -1219,4 +1308,6 @@ module.exports = Object.assign(module.exports, {
   ACCESS_CODES,
   activateOrder,
   paywallFor,
+  applyPlanOverrides,
+  validatePlanOverrides,
 });

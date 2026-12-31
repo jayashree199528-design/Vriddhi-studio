@@ -18,6 +18,8 @@
     user: null,
     overview: null,
     busy: false,
+    plans: [],
+    leads: [],
   };
 
   const $ = (id) => document.getElementById(id);
@@ -164,13 +166,128 @@
     const body = $('planRows');
     if (!body) return;
     const plans = Array.isArray(overview.plans) ? overview.plans : [];
-    body.innerHTML = plans.map((plan) => `
-      <tr>
-        <td>${esc(plan.name)}</td>
-        <td>${esc(plan.priceLabel)}</td>
-        <td>${plan.durationDays ? `${esc(plan.durationDays)} days` : 'Forever'}</td>
-        <td class="muted">${esc(plan.scope === 'none' ? 'monthly free lessons' : plan.scope)}</td>
-      </tr>`).join('');
+    state.plans = plans;
+    body.innerHTML = plans.map((plan) => {
+      if (plan.id === 'free') {
+        return `<tr>
+          <td>${esc(plan.name)}</td>
+          <td>Free</td>
+          <td>Forever</td>
+          <td class="muted">not purchasable</td>
+        </tr>`;
+      }
+      const rupees = Math.round(Number(plan.pricePaise || 0) / 100);
+      return `<tr>
+        <td>${esc(plan.name)}<br><span class="muted">${esc(plan.scope)}</span></td>
+        <td><input id="price-${esc(plan.id)}" type="number" min="1" max="100000" step="1" value="${rupees}" aria-label="${esc(plan.name)} price in rupees"></td>
+        <td><input id="days-${esc(plan.id)}" type="number" min="1" max="3650" step="1" value="${esc(plan.durationDays)}" aria-label="${esc(plan.name)} duration in days"></td>
+        <td>${plan.custom ? '<span class="chip">custom</span>' : '<span class="muted">default</span>'}</td>
+      </tr>`;
+    }).join('');
+    const note = $('pricingNote');
+    if (note && overview.planOverridesUpdatedAtMs) {
+      note.textContent = `Last saved ${new Date(overview.planOverridesUpdatedAtMs).toLocaleString()}.`;
+    }
+  }
+
+  async function savePlanOverrides(event) {
+    event.preventDefault();
+    const note = $('pricingNote');
+    if (note) note.textContent = '';
+    const plans = Array.isArray(state.plans) ? state.plans : [];
+    const overrides = {};
+    for (const plan of plans) {
+      if (plan.id === 'free') continue;
+      const priceInput = $(`price-${plan.id}`);
+      const daysInput = $(`days-${plan.id}`);
+      const rupees = Number(priceInput && priceInput.value);
+      const days = Number(daysInput && daysInput.value);
+      if (!Number.isFinite(rupees) || rupees < 1 || rupees > 100000) {
+        if (note) note.textContent = `Enter a valid price for ${plan.name} (₹1 to ₹1,00,000).`;
+        return;
+      }
+      if (!Number.isFinite(days) || days < 1 || days > 3650) {
+        if (note) note.textContent = `Enter a valid duration for ${plan.name} (1 to 3650 days).`;
+        return;
+      }
+      overrides[plan.id] = { pricePaise: Math.round(rupees * 100), durationDays: Math.round(days) };
+    }
+    try {
+      await call('setPlanOverrides', { overrides });
+      if (note) note.textContent = 'Prices saved — the storefront shows them on its next page load.';
+      await loadOverview();
+    } catch (error) {
+      if (note) note.textContent = friendlyError(error);
+    }
+  }
+
+  // ── leads: signup profiles as a calling sheet ──────────────────────────────
+
+  function csvCell(value) {
+    const raw = String(value ?? '');
+    return /[",\n]/.test(raw) ? `"${raw.replace(/"/g, '""')}"` : raw;
+  }
+
+  function renderLeads(payload) {
+    const rows = $('leadRows');
+    const note = $('leadsNote');
+    const download = $('downloadLeads');
+    const profiles = Array.isArray(payload.profiles) ? payload.profiles : [];
+    state.leads = profiles;
+    if (rows) {
+      rows.innerHTML = profiles.length
+        ? profiles.slice(0, 8).map((lead) => `
+          <tr>
+            <td>${esc(lead.email || '—')}</td>
+            <td class="mono">${esc(lead.phone || '—')}</td>
+            <td>${esc(lead.college || '—')}</td>
+            <td>${esc(lead.branch || '—')}</td>
+            <td>${esc(String(lead.semester || '—'))}</td>
+            <td class="muted">${lead.createdAtMs ? new Date(lead.createdAtMs).toLocaleDateString() : '—'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="muted">No signup profiles yet. Every signup captures email, phone, college, branch and semester.</td></tr>';
+    }
+    if (note) note.textContent = profiles.length
+      ? `${profiles.length} profile${profiles.length === 1 ? '' : 's'}${payload.truncated ? ' (capped at 1000)' : ''} — showing the 8 newest here; the CSV has them all.`
+      : 'No signup profiles yet.';
+    if (download) download.hidden = profiles.length === 0;
+  }
+
+  async function loadLeads() {
+    const note = $('leadsNote');
+    if (note) note.textContent = 'Loading…';
+    try {
+      renderLeads(await call('listLearnerProfiles'));
+    } catch (error) {
+      if (note) note.textContent = friendlyError(error);
+    }
+  }
+
+  function downloadLeadsCsv() {
+    const profiles = Array.isArray(state.leads) ? state.leads : [];
+    if (!profiles.length) return;
+    const header = ['email', 'phone', 'college', 'branch', 'semester', 'joined', 'uid'];
+    const lines = [header.join(',')];
+    for (const lead of profiles) {
+      lines.push([
+        csvCell(lead.email),
+        csvCell(String(lead.phone || '').replace(/[^0-9]/g, '')),
+        csvCell(lead.college),
+        csvCell(lead.branch),
+        csvCell(lead.semester || ''),
+        csvCell(lead.createdAtMs ? new Date(lead.createdAtMs).toISOString().slice(0, 10) : ''),
+        csvCell(lead.uid),
+      ].join(','));
+    }
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `vriddhi-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function renderStaff(payload) {
@@ -590,6 +707,12 @@
     }
     const gateForm = $('gateForm');
     if (gateForm) gateForm.addEventListener('submit', savePublishGate);
+    const pricingForm = $('pricingForm');
+    if (pricingForm) pricingForm.addEventListener('submit', savePlanOverrides);
+    const loadLeadsButton = $('loadLeads');
+    if (loadLeadsButton) loadLeadsButton.addEventListener('click', loadLeads);
+    const downloadLeadsButton = $('downloadLeads');
+    if (downloadLeadsButton) downloadLeadsButton.addEventListener('click', downloadLeadsCsv);
     const agentRows = $('agentRows');
     if (agentRows) {
       agentRows.addEventListener('click', (event) => {

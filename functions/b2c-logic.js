@@ -58,6 +58,49 @@ const PLANS = {
 
 const PAID_PLAN_IDS = ['subject_pass', 'semester', 'annual'];
 
+// ── owner-managed price overrides (planConfig/overrides) ────────────────────
+//
+// Defaults live here in code; the owner may override a paid plan's price and
+// duration from the console without a redeploy. Validation is deliberately
+// strict: a typo must never turn a ₹199 semester into ₹1.99, and free stays
+// free — the free plan is never purchasable so it has nothing to override.
+const PLAN_OVERRIDE_LIMITS = { minPaise: 1, maxPaise: 10_000_000, minDays: 1, maxDays: 3_650 };
+
+function validatePlanOverrides(raw) {
+  if (raw === null || raw === undefined) return {}; // nothing sent = reset to defaults
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Overrides must be an object keyed by plan id');
+  }
+  const source = raw;
+  const clean = {};
+  for (const planId of Object.keys(source)) {
+    if (!PAID_PLAN_IDS.includes(planId)) {
+      throw new Error(`Unknown plan: ${planId}`);
+    }
+    const entry = source[planId] && typeof source[planId] === 'object' ? source[planId] : {};
+    const pricePaise = Math.round(Number(entry.pricePaise));
+    const durationDays = Math.round(Number(entry.durationDays));
+    if (!Number.isFinite(pricePaise) || pricePaise < PLAN_OVERRIDE_LIMITS.minPaise || pricePaise > PLAN_OVERRIDE_LIMITS.maxPaise) {
+      throw new Error(`${planId}: price must be between ₹0.01 and ₹1,00,000`);
+    }
+    if (!Number.isFinite(durationDays) || durationDays < PLAN_OVERRIDE_LIMITS.minDays || durationDays > PLAN_OVERRIDE_LIMITS.maxDays) {
+      throw new Error(`${planId}: duration must be between 1 and 3650 days`);
+    }
+    clean[planId] = { pricePaise, durationDays };
+  }
+  return clean;
+}
+
+function applyPlanOverrides(plans, overrides) {
+  const clean = validatePlanOverrides(overrides);
+  const merged = {};
+  for (const [planId, plan] of Object.entries(plans)) {
+    const override = clean[planId];
+    merged[planId] = override ? { ...plan, ...override } : { ...plan };
+  }
+  return merged;
+}
+
 function getPlan(planId) {
   return Object.prototype.hasOwnProperty.call(PLANS, planId) ? PLANS[planId] : null;
 }
@@ -692,4 +735,7 @@ module.exports = {
   toCatalogEntry,
   toMillis,
   verifyRazorpaySignature,
+  validatePlanOverrides,
+  applyPlanOverrides,
+  PLAN_OVERRIDE_LIMITS,
 };
