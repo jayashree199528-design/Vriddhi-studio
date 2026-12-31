@@ -347,7 +347,10 @@
       border: 1px solid var(--line); background: var(--surface); flex: 0 0 auto;
     }
     .sheet-stage { margin: 16px 22px 0; container-type: inline-size; }
-    .sheet-stage .stage { aspect-ratio: 16 / 9; }
+    /* Long lesson text grows the stage instead of spilling past its bottom edge
+       (owner report: text overlapped the footer and the art). 16:9 is the minimum. */
+    .sheet-stage .stage { aspect-ratio: auto; min-height: clamp(260px, 56.25cqi, 620px); }
+    .sheet-stage .stage-body { height: auto; min-height: 100%; }
     .sheet-controls { display: flex; align-items: center; gap: 8px; padding: 12px 22px; flex-wrap: wrap; }
     .sheet-controls .spacer { margin-left: auto; }
     .sheet-note { padding: 0 22px 18px; font-size: 12px; color: var(--muted); }

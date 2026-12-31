@@ -607,3 +607,15 @@ test('publicCatalogView exposes scene titles as subtopics and nothing else', () 
   assert.deepEqual(empty.subtopics, [], 'no scenes means no subtopic claims');
 });
 
+
+test('catalogue text cuts at a word boundary with an ellipsis, never mid-word', () => {
+  const long = 'Laser experiments cover the stimulated emission principle and the practical checks of a laser so that the learner can trace each step. '.repeat(3).trim();
+  const view = publicCatalogView({ id: 'x', summary: long, topic: 'T' });
+  assert.ok(view.summary.length <= 240);
+  assert.ok(view.summary.endsWith('…'), 'a cut summary ends with an ellipsis');
+  assert.ok(long.startsWith(view.summary.slice(0, -1)), 'the kept text is a prefix of the original');
+  const kept = view.summary.slice(0, -1);
+  assert.equal(long[kept.length], ' ', 'the cut falls on a space, so no word is split');
+  const short = publicCatalogView({ id: 'y', summary: 'Short summary.', topic: 'T' });
+  assert.equal(short.summary, 'Short summary.', 'text within the limit is unchanged');
+});

@@ -248,7 +248,13 @@ function resolveAccount(raw, now = Date.now()) {
 }
 
 function text(value, max) {
-  return typeof value === 'string' ? value.trim().slice(0, max) : '';
+  const clean = typeof value === 'string' ? value.trim() : '';
+  if (clean.length <= max) return clean;
+  // Cut at a word boundary with an ellipsis; a hard slice left fragments such
+  // as "Focus here on how the situ" on the catalogue cards.
+  const cut = clean.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
 // ── access decisions ─────────────────────────────────────────────────────────
