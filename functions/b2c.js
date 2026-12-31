@@ -43,6 +43,7 @@ const {
   verifyRazorpaySignature,
   applyPlanOverrides,
   validatePlanOverrides,
+  isUnlimitedFreeEmail,
 } = require('./b2c-logic');
 
 const B2C_CALLABLE_OPTIONS = {
@@ -225,11 +226,26 @@ exports.getLessonPreview = callable(async request => {
  * only their own document, resolved through the same function the server uses
  * to grant access, so the UI can never show a plan the server will not honour.
  */
+/**
+ * resolveAccount plus the unlimited-free exemption. The exemption comes from
+ * the VERIFIED Firebase auth token email against UNLIMITED_FREE_EMAILS in
+ * b2c-logic (owner + student test accounts — owner request), never from
+ * client input, and is never stored: editing the list takes effect on the
+ * learner's next request with no migration.
+ */
+function resolveAccountForAuth(raw, auth, now = Date.now()) {
+  const account = resolveAccount(raw, now);
+  if (auth && isUnlimitedFreeEmail(auth.token && auth.token.email)) {
+    return { ...account, unlimitedFree: true, monthlyLessonLimit: null, usedThisMonthRatio: 0 };
+  }
+  return account;
+}
+
 exports.getMyEntitlement = callable(async request => {
   const auth = requireLearner(request);
   const db = getFirestore();
   const snapshot = await db.collection(ENTITLEMENTS).doc(auth.uid).get();
-  const account = resolveAccount(snapshot.exists ? snapshot.data() : null, Date.now());
+  const account = resolveAccountForAuth(snapshot.exists ? snapshot.data() : null, auth, Date.now());
 
   return {
     ...account,
@@ -288,7 +304,7 @@ exports.getLesson = callable(async request => {
     if (entry.status !== 'published') throw new HttpsError('not-found', 'That lesson is not published.');
 
     const raw = entitlementSnapshot.exists ? entitlementSnapshot.data() : null;
-    const account = resolveAccount(raw, Date.now());
+    const account = resolveAccountForAuth(raw, auth, Date.now());
     const decision = decideLessonAccess(account, entry, Date.now());
 
     if (decision.allowed && decision.willConsume) {
@@ -925,7 +941,7 @@ exports.getLessonPractice = callable(async request => {
   if (!catalogSnapshot.exists) throw new HttpsError('not-found', 'That lesson is not published.');
   const entry = { id: catalogSnapshot.id, ...catalogSnapshot.data() };
 
-  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+  const account = resolveAccountForAuth(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, auth, Date.now());
   const decision = decideLessonAccess(account, entry, Date.now());
   if (!decision.allowed) {
     return { allowed: false, reason: decision.reason, paywall: paywallFor(decision.reason, entry, account) };
@@ -975,7 +991,7 @@ exports.submitPracticeAttempt = callable(async request => {
   if (!catalogSnapshot.exists) throw new HttpsError('not-found', 'That lesson is not published.');
   const entry = { id: catalogSnapshot.id, ...catalogSnapshot.data() };
 
-  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+  const account = resolveAccountForAuth(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, auth, Date.now());
   const decision = decideLessonAccess(account, entry, Date.now());
   if (!decision.allowed) {
     throw new HttpsError('permission-denied', 'Open this lesson before answering its practice questions.');
@@ -1215,7 +1231,7 @@ exports.getMyProgress = callable(async request => {
     if ((Number(data.mastery) || 0) >= 70) mastered += 1;
   });
 
-  const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
+  const account = resolveAccountForAuth(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, auth, Date.now());
 
   return {
     plan: { planId: account.planId, planName: account.planName, daysRemaining: account.daysRemaining },

@@ -776,6 +776,8 @@ const tests = [
   testLanguagePickerIsDisabledOnTeaserAndPaywallSheets,
   testLanguagePickerReEnablesInsideAnAllowedLesson,
   testPlanCardsShowThePricesTheServerReports,
+  testUnlimitedFreeAccountsSeeAnUnlimitedState,
+  testSignedInHeroDiffersAndContinuesTheLastLesson,
 ];
 
 const autoScenes = [
@@ -1531,3 +1533,83 @@ async function testPlanCardsShowThePricesTheServerReports() {
   const summary = harness.document.getElementById('purchaseSummary').innerHTML;
   assert.ok(summary.includes('₹249'), 'the purchase dialog shows the override price too');
 }
+
+async function testUnlimitedFreeAccountsSeeAnUnlimitedState() {
+  // Owner request: jayashree199528@gmail.com and smanoj1813@gmail.com must
+  // never be blocked by the 3-lesson cap, and the chrome must SAY so instead
+  // of "0 of 3 free left".
+  const harness = createHarness({
+    user: { uid: 'u-owner', email: 'jayashree199528@gmail.com' },
+    entitlements: {
+      planId: 'free', planName: 'Free', unlimitedFree: true,
+      monthlyLessonLimit: null, usedThisMonth: 9, unlockedLessonIds: [], plans: [],
+    },
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  await prep.refreshEntitlement();
+  await flush();
+  assert.equal(harness.document.getElementById('creditPill').textContent, 'Unlimited free access',
+    'the pill shows unlimited instead of "0 of 3 free left"');
+  assert.ok(harness.document.getElementById('heroNote').textContent.includes('unlimited free lessons'),
+    'the hero note says the account is unlimited');
+  assert.equal(harness.document.getElementById('heroEyebrow').textContent, 'Welcome back — pick up where you stopped',
+    'a signed-in learner is greeted (the page must visibly change after sign-in)');
+}
+
+async function testSignedInHeroDiffersAndContinuesTheLastLesson() {
+  // Owner report: before and after sign-in looked identical. Signed in, the
+  // primary CTA becomes "Continue where you left off" and actually reopens the
+  // remembered lesson; signed out, the marketing CTA stays.
+  const lesson = { id: 'l1', topic: 'Loops', subject: 'C', program: 'B.E. / B.Tech', semester: '1', freePreview: true };
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [lesson],
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 1, unlockedLessonIds: ['l1'], plans: [] },
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const cta = harness.document.getElementById('heroPrimaryCta');
+  assert.equal(cta.textContent, 'Continue where you left off', 'signed-in CTA is the continue CTA');
+  assert.ok(!harness.document.getElementById('heroEyebrow').textContent.includes('Reviewed by an academic'),
+    'the default marketing eyebrow is swapped out when signed in');
+
+  // Remember a lesson (the allowed path records it), then continue.
+  prep.rememberLastLesson('l1');
+  prep.continueLastLesson();
+  await flush();
+  assert.ok(harness.document.getElementById('sheet').classList.contains('open'), 'continue reopens the remembered lesson');
+
+  // A fresh account with nothing remembered falls back to the first lesson.
+  const fresh = createHarness({
+    user: { uid: 'u2' },
+    catalogue: [lesson],
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+  });
+  await flush();
+  fresh.window.VriddhiPrep.continueLastLesson();
+  await flush();
+  assert.ok(fresh.document.getElementById('sheet').classList.contains('open'), 'no memory yet falls back to a lesson');
+
+  // Signed out, the marketing CTA is back.
+  const anon = createHarness({ catalogue: [lesson] });
+  await flush();
+  const anonCta = anon.document.getElementById('heroPrimaryCta');
+  assert.equal(anonCta.textContent, 'Watch a lesson now');
+  assert.equal(anon.document.getElementById('heroEyebrow').textContent, 'Reviewed by an academic before it ships');
+
+  // The exhausted-free note quotes the price actually in force, not a hardcoded ₹99.
+  const priced = createHarness({
+    user: { uid: 'u3' },
+    catalogPlans: [
+      { id: 'free', name: 'Free', pricePaise: 0, durationDays: 0, scope: 'none' },
+      { id: 'subject_pass', name: 'Subject Pass', pricePaise: 14_900, durationDays: 90, scope: 'subject' },
+    ],
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 3, unlockedLessonIds: [], plans: [] },
+  });
+  await flush();
+  await priced.window.VriddhiPrep.refreshEntitlement();
+  assert.ok(priced.document.getElementById('heroNote').textContent.includes('₹149'),
+    'the exhausted note quotes the live subject-pass price');
+}
+
