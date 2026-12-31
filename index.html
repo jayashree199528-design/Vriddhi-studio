@@ -4,217 +4,223 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Vriddhi Prep — learn the topic you're stuck on</title>
+  <title>Vriddhi Prep — the concept you're stuck on</title>
   <meta name="description" content="Short, illustrated lessons for B.Com, BBA, B.Sc, BCA, engineering and placement aptitude. Three free lessons every month.">
   <link rel="canonical" href="https://vriddhi-studio.web.app/">
   <link rel="icon" href="data:,">
   <style>
     :root {
-      --green: #1f4d3b; --green-deep: #123226; --pink: #ff4fa3; --yellow: #ffd23f;
-      --lilac: #b9a6ff; --mint: #7af5c4; --cream: #fff8ec; --ink: #1d1d1b; --muted: #55584f;
-      --radius: 22px;
+      color-scheme: light;
+      --paper: #f7f5ef; --paper-deep: #f0eee6; --surface: #fffefa; --surface-muted: #f4f2eb;
+      --ink: #26372f; --ink-soft: #43574b; --muted: #58635c; --line: #e2ded4;
+      --forest: #315b49; --forest-dark: #254736; --forest-soft: #e8efe8;
+      --terracotta: #a8553b; --gold: #b8934d;
+      --shadow-sm: 0 5px 18px rgba(40, 53, 44, .06); --shadow-md: 0 18px 48px rgba(40, 53, 44, .1);
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --radius: 14px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body {
-      margin: 0; color: var(--ink); background: var(--cream);
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.5;
-      overflow-x: hidden;
-    }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.55; overflow-x: hidden; }
     a { color: inherit; }
-    img { max-width: 100%; display: block; }
-    .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+    img { display: block; max-width: 100%; height: auto; }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -.5px; }
+    .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
 
-    /* nav */
-    .nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(8px); background: rgba(255,248,236,.85); border-bottom: 2px solid var(--ink); }
-    .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; text-decoration: none; letter-spacing: -.3px; }
-    .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--green); color: var(--yellow); display: grid; place-items: center; font-weight: 900; transform: rotate(-6deg); }
-    .nav-links { display: flex; gap: 18px; align-items: center; font-weight: 700; font-size: 15px; }
-    .nav-links a { text-decoration: none; }
-    .nav-links a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--pink); }
+    /* header — same as the app */
+    .top { position: sticky; top: 0; z-index: 20; background: rgba(247, 245, 239, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px 11px 11px 4px; background: var(--forest); color: #f3f8f1; display: grid; place-items: center; }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
+    .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+    .top-nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 600; }
+    .top-nav a { text-decoration: none; color: var(--ink-soft); }
+    .top-nav a:hover { color: var(--forest); }
 
-    /* buttons */
-    .btn { display: inline-block; padding: 14px 22px; border-radius: 999px; border: 2px solid var(--ink); font-weight: 800; font-size: 16px; text-decoration: none; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; background: #fff; color: var(--ink); }
-    .btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
-    .btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
-    .btn-pink { background: var(--pink); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-yellow { background: var(--yellow); }
-    .btn-small { padding: 9px 16px; font-size: 14px; }
+    /* buttons — same as the app */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform .12s ease, background .15s ease, border-color .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--forest); border-color: var(--forest); color: #fff; }
+    .btn-primary:hover { background: var(--forest-dark); }
+    .btn-ghost { background: transparent; }
+    .btn-sm { min-height: 36px; padding: 0 14px; font-size: 13px; }
+    .btn-lg { min-height: 52px; padding: 0 24px; font-size: 15px; }
+
+    .eyebrow { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--forest); background: var(--forest-soft); border-radius: 999px; padding: 6px 12px; }
+    .section { padding: 64px 0; }
+    .section-head { margin-bottom: 26px; }
+    .section-head h2 { font-size: clamp(28px, 3.6vw, 40px); margin-top: 12px; }
+    .section-head p { color: var(--muted); font-size: 16px; max-width: 620px; margin: 10px 0 0; }
 
     /* hero */
-    .hero { position: relative; padding: 56px 0 40px; overflow: hidden; }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: center; }
-    .sticker { display: inline-block; background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 14px; transform: rotate(-2deg); box-shadow: 3px 3px 0 var(--ink); }
-    h1 { font-size: clamp(40px, 6.4vw, 78px); line-height: .95; letter-spacing: -2px; margin: 18px 0 18px; font-weight: 900; }
-    h1 .hl { background: linear-gradient(transparent 55%, var(--mint) 55%); padding: 0 4px; }
-    h1 .pk { color: var(--pink); }
-    .lede { font-size: 19px; color: var(--muted); max-width: 520px; margin: 0 0 26px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-    .fine { font-size: 13px; color: var(--muted); margin-top: 14px; font-weight: 600; }
+    .hero { padding: 56px 0 28px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .hero h1 { font-size: clamp(38px, 5.4vw, 64px); margin: 18px 0 16px; }
+    .hero h1 em { font-style: normal; color: var(--forest); }
+    .lede { color: var(--muted); font-size: 17px; max-width: 520px; margin: 0 0 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .fine { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
     .hero-art { position: relative; }
-    .hero-art img { width: 100%; border-radius: 28px; border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--green); background: #fff; }
-    .blob { position: absolute; border-radius: 50%; filter: blur(0); z-index: -1; }
-    .blob-a { width: 260px; height: 260px; background: var(--lilac); top: -40px; right: -60px; opacity: .8; }
-    .blob-b { width: 180px; height: 180px; background: var(--mint); bottom: -30px; left: -50px; opacity: .8; }
-    .float-tag { position: absolute; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 14px; font-weight: 800; font-size: 14px; box-shadow: 4px 4px 0 var(--ink); }
-    .float-a { top: 18px; left: -18px; transform: rotate(-4deg); }
-    .float-b { bottom: 26px; right: -14px; transform: rotate(3deg); background: var(--pink); color: #fff; }
+    .hero-art > img { width: 100%; border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow-md); background: var(--surface); }
 
-    /* ticker */
-    .ticker { background: var(--ink); color: var(--yellow); border-block: 2px solid var(--ink); overflow: hidden; white-space: nowrap; }
-    .ticker-track { display: inline-block; padding: 12px 0; animation: slide 22s linear infinite; font-weight: 900; font-size: 18px; letter-spacing: .5px; }
-    .ticker-track span { margin: 0 22px; }
-    @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    /* trust strip — same as the app */
+    .trust { background: var(--surface-muted); border-block: 1px solid var(--line); }
+    .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 24px 0; }
+    .trust-item { display: flex; gap: 10px; }
+    .trust-item svg { flex: none; width: 18px; height: 18px; color: var(--forest); margin-top: 2px; }
+    .trust-item strong { display: block; font-size: 14px; }
+    .trust-item span { display: block; font-size: 13px; color: var(--muted); }
 
-    section { padding: 72px 0; }
-    .eyebrow { display: inline-block; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; font-size: 13px; color: var(--pink); }
-    h2 { font-size: clamp(30px, 4.2vw, 48px); letter-spacing: -1px; line-height: 1.05; margin: 8px 0 12px; font-weight: 900; }
-    .sub { color: var(--muted); font-size: 18px; max-width: 620px; margin: 0 0 32px; }
+    /* sample topics */
+    .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .topic { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; text-decoration: none; box-shadow: var(--shadow-sm); transition: transform .15s, border-color .15s; }
+    .topic:hover { transform: translateY(-2px); border-color: var(--forest); }
+    .topic-tag { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--forest); background: var(--forest-soft); border-radius: 999px; padding: 4px 10px; }
+    .topic h3 { font-size: 19px; overflow-wrap: break-word; }
+    .topic p { margin: 0; color: var(--muted); font-size: 14px; }
+    .topic-go { margin-top: auto; font-weight: 600; font-size: 14px; color: var(--forest); }
 
-    /* demo topics */
-    .topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .topic { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); padding: 20px; text-decoration: none; box-shadow: 6px 6px 0 var(--ink); transition: transform .15s; }
-    .topic:hover { transform: translateY(-4px) rotate(-.6deg); }
-    .topic:nth-child(2) { background: #ffe3f1; }
-    .topic:nth-child(3) { background: #e8fff5; }
-    .topic:nth-child(4) { background: #efe9ff; }
-    .topic-tag { align-self: flex-start; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .6px; background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 10px; }
-    .topic h3 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 900; overflow-wrap: break-word; }
-    .topic p { margin: 0; font-size: 14px; color: var(--muted); }
-    .topic-go { margin-top: auto; font-weight: 900; color: var(--green); }
-
-    /* video */
-    .video-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
-    .player { background: var(--green-deep); border: 3px solid var(--ink); border-radius: 26px; box-shadow: 10px 10px 0 var(--pink); overflow: hidden; color: #fff; }
-    .screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 28px; opacity: 0; transition: opacity .6s, transform .6s; transform: translateX(24px); }
+    /* how it works: live-preview style player */
+    .how-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-md); padding: 18px; }
+    .screen { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: var(--forest); color: #fff; }
+    .scene { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 28px; opacity: 0; transform: translateX(20px); transition: opacity .6s, transform .6s; }
     .scene.on { opacity: 1; transform: none; }
-    .scene-no { font-weight: 900; color: var(--yellow); font-size: 14px; letter-spacing: 1px; }
-    .scene h4 { margin: 8px 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.1; font-weight: 900; }
-    .scene p { margin: 0; color: rgba(255,255,255,.82); font-size: 15px; max-width: 420px; }
-    .s1 { background: linear-gradient(135deg, var(--green) 0%, #2f7a5c 100%); }
-    .s2 { background: linear-gradient(135deg, var(--pink) 0%, #ff7ab8 100%); }
-    .s3 { background: linear-gradient(135deg, var(--lilac) 0%, #7d63f0 100%); }
-    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #0c1f17; }
-    .play { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #fff; background: var(--yellow); color: var(--ink); font-weight: 900; font-size: 16px; cursor: pointer; display: grid; place-items: center; }
-    .progress { flex: 1; height: 8px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
-    .progress i { display: block; height: 100%; width: 0; background: var(--mint); }
+    .scene-no { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: #e9d9a8; }
+    .scene h4 { font-family: var(--serif); font-size: clamp(22px, 3vw, 30px); margin: 8px 0; font-weight: 600; }
+    .scene p { margin: 0; color: rgba(255,255,255,.85); font-size: 15px; max-width: 440px; }
+    .s1 { background: linear-gradient(135deg, #315b49 0%, #3f7560 100%); }
+    .s2 { background: linear-gradient(135deg, #a8553b 0%, #c77a5c 100%); }
+    .s3 { background: linear-gradient(135deg, #254736 0%, #5b8a74 100%); }
+    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 4px 2px; }
+    .play { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--forest); background: var(--surface); color: var(--forest); font-size: 14px; cursor: pointer; display: grid; place-items: center; }
+    .progress { flex: 1; height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--forest); }
     .progress i.run { animation: fill 3s linear forwards; }
     @keyframes fill { to { width: 100%; } }
-    .video-steps { display: grid; gap: 14px; }
-    .step { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 16px 18px; box-shadow: 4px 4px 0 var(--ink); }
-    .step b { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 900; }
-    .step h4 { margin: 0 0 2px; font-size: 17px; font-weight: 900; }
+    .caption { font-size: 13px; color: var(--muted); margin: 12px 4px 0; }
+    .steps { display: grid; gap: 12px; }
+    .step { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .step b { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--forest-soft); color: var(--forest); display: grid; place-items: center; font-family: var(--serif); font-size: 16px; }
+    .step h4 { margin: 0 0 2px; font-size: 16px; }
     .step p { margin: 0; color: var(--muted); font-size: 14px; }
-    .how-art { margin-top: 36px; border: 3px solid var(--ink); border-radius: 26px; background: #fff; box-shadow: 8px 8px 0 var(--lilac); }
+    .wide-art { width: 100%; margin-top: 40px; border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow-sm); background: var(--surface); }
 
     /* benefits */
-    .benefits { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
-    .benefit { border: 2px solid var(--ink); border-radius: var(--radius); padding: 24px; background: #fff; box-shadow: 6px 6px 0 var(--ink); }
-    .benefit .big { font-size: 40px; font-weight: 900; line-height: 1; color: var(--pink); }
-    .benefit h3 { margin: 10px 0 6px; font-size: 21px; font-weight: 900; }
-    .benefit p { margin: 0; color: var(--muted); }
-    .benefit-art { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; margin-top: 36px; }
-    .benefit-art img { border: 3px solid var(--ink); border-radius: 26px; background: #fff; }
+    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .benefit { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+    .benefit .big { font-family: var(--serif); font-size: 40px; color: var(--forest); line-height: 1; }
+    .benefit h3 { font-size: 19px; margin: 12px 0 6px; }
+    .benefit p { margin: 0; color: var(--muted); font-size: 14px; }
+    .aptitude { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 44px; }
+    .aptitude img { width: 100%; border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow-md); background: var(--surface); }
+    .aptitude h2 { font-size: clamp(26px, 3.2vw, 36px); margin: 12px 0 10px; }
+    .aptitude p { color: var(--muted); margin: 0 0 18px; }
 
-    /* pricing */
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: stretch; }
-    .plan { background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 6px; box-shadow: 6px 6px 0 var(--ink); }
-    .plan.hot { background: var(--green); color: #fff; transform: rotate(-1deg); }
-    .plan.hot .muted, .plan.hot li { color: rgba(255,255,255,.85); }
-    .plan .pill { align-self: flex-start; background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; font-size: 12px; font-weight: 900; padding: 3px 10px; text-transform: uppercase; }
-    .plan h3 { margin: 4px 0 0; font-size: 20px; font-weight: 900; }
-    .price { font-size: 44px; font-weight: 900; letter-spacing: -1.5px; line-height: 1; margin: 8px 0 2px; }
-    .price small { font-size: 15px; letter-spacing: 0; font-weight: 700; }
+    /* pricing — same card style as the app */
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .plan { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column; gap: 6px; box-shadow: var(--shadow-sm); }
+    .plan.featured { border: 2px solid var(--forest); box-shadow: var(--shadow-md); }
+    .plan h3 { font-size: 20px; }
+    .price { font-family: var(--serif); font-size: 34px; letter-spacing: -.8px; line-height: 1.1; margin: 6px 0 2px; }
+    .price small { font-family: var(--sans); font-size: 14px; letter-spacing: 0; color: var(--muted); }
     .muted { color: var(--muted); font-size: 14px; margin: 0; }
-    .plan ul { margin: 12px 0 18px; padding-left: 18px; font-size: 14px; color: var(--muted); }
+    .plan ul { margin: 12px 0 18px; padding-left: 18px; font-size: 14px; color: var(--ink-soft); }
     .plan li { margin-bottom: 6px; }
-    .plan .btn { margin-top: auto; text-align: center; }
+    .plan .btn { margin-top: auto; }
+    .pill { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--terracotta); background: #f6e7df; border-radius: 999px; padding: 3px 10px; }
 
     /* faq */
-    .faq { display: grid; gap: 12px; max-width: 820px; }
-    details { background: #fff; border: 2px solid var(--ink); border-radius: 18px; padding: 16px 20px; box-shadow: 4px 4px 0 var(--ink); }
-    details[open] { background: #fff7cf; }
-    summary { font-weight: 900; font-size: 17px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 14px; }
+    .faq { display: grid; gap: 10px; max-width: 820px; }
+    details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; box-shadow: var(--shadow-sm); }
+    summary { font-weight: 600; font-size: 16px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 14px; }
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: '+'; font-size: 22px; line-height: 1; color: var(--pink); }
+    summary::after { content: '+'; font-size: 20px; line-height: 1; color: var(--forest); }
     details[open] summary::after { content: '–'; }
-    details p { margin: 10px 0 0; color: var(--muted); }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
 
     /* closing */
-    .closing { background: var(--pink); border-block: 3px solid var(--ink); text-align: center; color: #fff; }
-    .closing h2 { color: #fff; }
-    .closing .sub { color: #fff; margin: 0 auto 26px; }
-    .closing .btn { background: var(--yellow); color: var(--ink); }
+    .closing { background: var(--forest); color: #f3f8f1; padding: 64px 0; text-align: center; }
+    .closing h2 { font-size: clamp(28px, 3.8vw, 42px); color: #fff; }
+    .closing p { color: #d6e3da; margin: 12px auto 26px; max-width: 520px; }
+    .closing .btn { background: #fff; border-color: #fff; color: var(--forest-dark); }
 
-    footer { padding: 32px 0 48px; font-size: 14px; color: var(--muted); }
-    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
-    footer a { font-weight: 700; }
+    footer { padding: 28px 0 40px; font-size: 13px; color: var(--muted); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    footer a { color: var(--ink-soft); }
 
-    /* responsive */
-    @media (max-width: 860px) {
-      .hero-grid, .video-wrap, .benefit-art { grid-template-columns: 1fr; }
-      .nav-links a.hide-small { display: none; }
-      .float-a, .float-b { display: none; }
-      .plan.hot { transform: none; }
+    @media (max-width: 960px) {
+      .plans { grid-template-columns: repeat(2, 1fr); }
+      .benefits { grid-template-columns: 1fr; }
+      .trust-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .hero-grid, .how-grid, .aptitude { grid-template-columns: 1fr; }
+      .top-nav a.hide-small { display: none; }
+      .plans { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ticker-track, .progress i.run { animation: none; }
-      .scene { transition: none; }
+      .scene, .progress i.run { transition: none; animation: none; }
     }
   </style>
 </head>
 <body>
 
-  <nav class="nav">
-    <div class="wrap">
-      <a class="brand" href="./index.html"><span class="brand-mark">V</span>Vriddhi Prep</a>
-      <div class="nav-links">
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 12 4l8 15H4Z"/><path d="M8.5 15h7M12 11l4 8"/></svg>
+        </span>
+        <span><strong>Vriddhi Prep</strong><small>Concept explainers</small></span>
+      </a>
+      <nav class="top-nav">
         <a class="hide-small" href="#topics">Topics</a>
         <a class="hide-small" href="#how">How it works</a>
-        <a class="hide-small" href="#pricing">Pricing</a>
+        <a class="hide-small" href="#pricing">Plans</a>
         <a class="hide-small" href="#faq">FAQ</a>
-        <a class="btn btn-small btn-pink" href="./prep.html?signin=1">Sign in</a>
-      </div>
-    </div>
-  </nav>
-
-  <header class="hero">
-    <div class="blob blob-a" aria-hidden="true"></div>
-    <div class="blob blob-b" aria-hidden="true"></div>
-    <div class="wrap hero-grid">
-      <div>
-        <span class="sticker">New semester? Start here ✨</span>
-        <h1>Stuck on a topic?<br><span class="hl">Get it in</span> <span class="pk">7 scenes.</span></h1>
-        <p class="lede">Short, illustrated lessons for your B.Com, BBA, B.Sc, BCA and engineering subjects, plus placement aptitude. Watch one, practise it, and move on.</p>
-        <div class="cta-row">
-          <a class="btn btn-pink" href="./prep.html?signin=1">Sign in and start free →</a>
-          <a class="btn btn-yellow" href="#topics">See sample topics</a>
-        </div>
-        <p class="fine">No card needed. Three free lessons every month.</p>
-      </div>
-      <div class="hero-art">
-        <img src="./art/landing/hero.png" alt="Illustrated student with glowing tablet surrounded by floating formulas and sparkles" width="1024" height="1024">
-        <div class="float-tag float-a">📐 Formulas, made visual</div>
-        <div class="float-tag float-b">🔥 Practice that explains mistakes</div>
-      </div>
+        <a class="btn btn-primary btn-sm" href="./prep.html?signin=1">Sign in</a>
+      </nav>
     </div>
   </header>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>B.COM</span><span>✦</span><span>BBA</span><span>✦</span><span>B.SC</span><span>✦</span><span>BCA</span><span>✦</span><span>ENGINEERING</span><span>✦</span><span>PLACEMENT APTITUDE</span><span>✦</span>
-      <span>B.COM</span><span>✦</span><span>BBA</span><span>✦</span><span>B.SC</span><span>✦</span><span>BCA</span><span>✦</span><span>ENGINEERING</span><span>✦</span><span>PLACEMENT APTITUDE</span><span>✦</span>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Reviewed by an academic before it ships</span>
+        <h1>The concept you're stuck on, explained in <em>four minutes</em>.</h1>
+        <p class="lede">Animated, narration-ready explainers for Indian undergraduate syllabi. One idea, one worked example, one memory cue. No 40-minute video, no scrolling a PDF at midnight.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg" href="./prep.html?signin=1">Sign in and start free</a>
+          <a class="btn btn-lg" href="#topics">Browse sample topics</a>
+        </div>
+        <p class="fine">Three free lessons every month. No card needed.</p>
+      </div>
+      <div class="hero-art">
+        <img src="./art/landing/hero.png" alt="Illustrated student with a glowing tablet, surrounded by formulas, a bar chart and sparkles" width="1024" height="1024">
+      </div>
+    </div>
+  </section>
+
+  <div class="trust">
+    <div class="wrap trust-grid">
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Human-checked</strong><span>Reviewed before a lesson goes live.</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Easy to find</strong><span>Search by topic, or browse by programme and semester.</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><strong>Seven scenes</strong><span>Idea, steps, formula, worked example, memory cue, recap.</span></div></div>
+      <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><strong>₹99 a subject</strong><span>No monthly lock-in. A semester costs less than a photocopy set.</span></div></div>
     </div>
   </div>
 
-  <section id="topics">
+  <section class="section" id="topics">
     <div class="wrap">
-      <span class="eyebrow">Sample topics</span>
-      <h2>Pick one and open it.</h2>
-      <p class="sub">Every lesson is short, scene by scene, with practice questions. Each card below opens the app, where you can open that lesson.</p>
+      <div class="section-head">
+        <span class="eyebrow">Sample topics</span>
+        <h2>Find the concept you're stuck on</h2>
+        <p>Each card opens the app, where you can open that lesson.</p>
+      </div>
       <div class="topics">
         <a class="topic" href="./prep.html">
           <span class="topic-tag">B.Com · Semester 1</span>
@@ -244,60 +250,69 @@
     </div>
   </section>
 
-  <section id="how" style="padding-top:0">
+  <section class="section" id="how" style="padding-top:0">
     <div class="wrap">
-      <span class="eyebrow">How it works</span>
-      <h2>Three steps. About 15 minutes.</h2>
-      <p class="sub">Watch the walkthrough, then try it yourself.</p>
-      <div class="video-wrap">
-        <div class="player" role="region" aria-label="How Vriddhi Prep works, animated walkthrough">
-          <div class="screen" id="screen">
-            <div class="scene s1 on"><span class="scene-no">01 / 03</span><h4>Pick your subject</h4><p>Choose your programme and semester. The list only shows what fits your course.</p></div>
-            <div class="scene s2"><span class="scene-no">02 / 03</span><h4>Watch a 7-scene lesson</h4><p>Idea, formula, worked example, memory trick, then a recap you can replay.</p></div>
-            <div class="scene s3"><span class="scene-no">03 / 03</span><h4>Practise and revise</h4><p>Answer the questions, see why you got one wrong, and revisit it later.</p></div>
+      <div class="section-head">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps, about fifteen minutes</h2>
+        <p>Watch the walkthrough, then try it yourself.</p>
+      </div>
+      <div class="how-grid">
+        <div>
+          <div class="card" role="region" aria-label="How Vriddhi Prep works, animated walkthrough">
+            <div class="screen" id="screen">
+              <div class="scene s1 on"><span class="scene-no">01 / 03</span><h4>Pick your subject</h4><p>Choose your programme and semester. The list only shows what fits your course.</p></div>
+              <div class="scene s2"><span class="scene-no">02 / 03</span><h4>Watch a seven-scene lesson</h4><p>Idea, formula, worked example, memory trick, then a recap you can replay.</p></div>
+              <div class="scene s3"><span class="scene-no">03 / 03</span><h4>Practise and revise</h4><p>Answer the questions, see why you got one wrong, and revisit it later.</p></div>
+            </div>
+            <div class="bar">
+              <button class="play" id="playBtn" type="button" aria-label="Pause walkthrough">❚❚</button>
+              <div class="progress"><i id="bar" class="run"></i></div>
+            </div>
           </div>
-          <div class="bar">
-            <button class="play" id="playBtn" type="button" aria-label="Pause walkthrough">❚❚</button>
-            <div class="progress"><i id="bar" class="run"></i></div>
-          </div>
+          <p class="caption">Animated walkthrough.</p>
         </div>
-        <div class="video-steps">
+        <div class="steps">
           <div class="step"><b>1</b><div><h4>Pick your subject</h4><p>Programme, semester, then the topic you are stuck on.</p></div></div>
           <div class="step"><b>2</b><div><h4>Watch it, scene by scene</h4><p>Short scenes with narration and visuals, not a wall of text.</p></div></div>
           <div class="step"><b>3</b><div><h4>Practise, then ask</h4><p>Questions with explanations, and a doubt box for anything the lesson missed.</p></div></div>
         </div>
       </div>
-      <div class="how-art"><img src="./art/landing/how-it-works.png" alt="Three illustrated steps: pick a topic, watch a lesson, solve a quiz" width="1024" height="1024" style="border-radius:26px"></div>
+      <img class="wide-art" src="./art/landing/how-it-works.png" alt="Three illustrated steps: pick a topic on a phone, watch a lesson on a laptop, tick off a quiz" width="1024" height="1024">
     </div>
   </section>
 
-  <section style="padding-top:0">
+  <section class="section" style="padding-top:0">
     <div class="wrap">
-      <span class="eyebrow">Why it helps</span>
-      <h2>Built for the exam you have next.</h2>
-      <p class="sub">Not a course you have to finish. A study tool for the topic in front of you.</p>
+      <div class="section-head">
+        <span class="eyebrow">Why it helps</span>
+        <h2>Built for the exam you have next</h2>
+        <p>Not a course you have to finish. A study tool for the topic in front of you.</p>
+      </div>
       <div class="benefits">
         <div class="benefit"><div class="big">7</div><h3>Scenes per lesson</h3><p>Each lesson is broken into short scenes, so a hard idea arrives in small pieces.</p></div>
         <div class="benefit"><div class="big">3</div><h3>Free lessons every month</h3><p>Start with three lessons every month, no card. Upgrade only when you need more.</p></div>
         <div class="benefit"><div class="big">Ask</div><h3>Ask in your own words</h3><p>Type a doubt in plain language. The answer comes back as a short lesson.</p></div>
       </div>
-      <div class="benefit-art">
-        <img src="./art/landing/interview-prep.png" alt="Illustrated student preparing for a job interview with a rising graph" width="1024" height="1024">
+      <div class="aptitude">
+        <img src="./art/landing/interview-prep.png" alt="Illustrated student preparing for interviews beside a rising bar chart" width="1024" height="1024">
         <div>
           <span class="eyebrow">Placement aptitude</span>
-          <h2 style="font-size:clamp(26px,3.4vw,40px)">Quant, logic and verbal, in one place.</h2>
-          <p class="sub" style="margin-bottom:18px">Lessons for every programme, grouped by subject and numbered by module, so you can see what is left.</p>
-          <a class="btn btn-green" href="./prep.html?signin=1">Start the aptitude track →</a>
+          <h2>Quant, logic and verbal, in one place</h2>
+          <p>Lessons for every programme, grouped by subject and numbered by module, so you can see what is left.</p>
+          <a class="btn btn-primary" href="./prep.html?signin=1">Start the aptitude track</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="pricing" style="padding-top:0">
+  <section class="section" id="pricing" style="padding-top:0">
     <div class="wrap">
-      <span class="eyebrow">Pricing</span>
-      <h2>Pay for the subject, not the year.</h2>
-      <p class="sub">Prices in rupees. Plans are unlocked after you sign in.</p>
+      <div class="section-head">
+        <span class="eyebrow">Plans</span>
+        <h2>Pay for the subject, not the year</h2>
+        <p>Prices in rupees. You choose a plan after you sign in.</p>
+      </div>
       <div class="plans">
         <div class="plan">
           <span class="pill">Start here</span>
@@ -320,9 +335,9 @@
             <li>Graded practice with explanations</li>
             <li>Revision built from what you got wrong</li>
           </ul>
-          <a class="btn btn-yellow" href="./prep.html?signin=1">Unlock a subject</a>
+          <a class="btn" href="./prep.html?signin=1">Unlock a subject</a>
         </div>
-        <div class="plan hot">
+        <div class="plan featured">
           <span class="pill">Most picked</span>
           <h3>Semester</h3>
           <div class="price">₹199 <small>for one semester</small></div>
@@ -332,7 +347,7 @@
             <li>Practice, grading and revision included</li>
             <li>New lessons in that semester are added free</li>
           </ul>
-          <a class="btn btn-yellow" href="./prep.html?signin=1">Take the semester</a>
+          <a class="btn btn-primary" href="./prep.html?signin=1">Take the semester</a>
         </div>
         <div class="plan">
           <h3>Annual</h3>
@@ -343,16 +358,18 @@
             <li>All programmes, subjects and semesters</li>
             <li>Practice and revision throughout</li>
           </ul>
-          <a class="btn btn-pink" href="./prep.html?signin=1">Go annual</a>
+          <a class="btn" href="./prep.html?signin=1">Go annual</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="faq" style="padding-top:0">
+  <section class="section" id="faq" style="padding-top:0">
     <div class="wrap">
-      <span class="eyebrow">FAQ</span>
-      <h2>Quick answers.</h2>
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2>Quick answers</h2>
+      </div>
       <div class="faq">
         <details open>
           <summary>Is it really free to start?</summary>
@@ -384,9 +401,9 @@
 
   <section class="closing">
     <div class="wrap">
-      <h2>Your next exam is closer than you think.</h2>
-      <p class="sub">Sign in, open one lesson, and see if it clicks.</p>
-      <a class="btn" href="./prep.html?signin=1">Sign in and start free →</a>
+      <h2>Your next exam is closer than you think</h2>
+      <p>Sign in, open one lesson, and see if it clicks.</p>
+      <a class="btn btn-lg" href="./prep.html?signin=1">Sign in and start free</a>
     </div>
   </section>
 
