@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "title": "Pointers with functions: swap",
+  "subtitle": "Problem Solving through C Programming · Module 4 · Pointers",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m4",
+    "moduleName": "Pointers",
+    "topicId": "m4-t5",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The revenge of swap",
+      "explanation": "Module 3 ended with a broken swap: C copied the arguments, and the originals never moved. Today the fix takes one line — pass the addresses.",
+      "narration": "Remember the great betrayal of Module 3? We wrote a swap function, ran it, and main printed the same two numbers — because C passed copies. Today that story ends. You now own the one tool that reaches back into the caller: the address. Pass ampersand a and ampersand b, and swap finally swaps. This is the single most exam-asked pointer program in the syllabus.",
+      "steps": [],
+      "visualLabels": [
+        "module 3: swap failed",
+        "why: copies",
+        "fix: pass addresses"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "Pass the address, not the value",
+      "explanation": "swap(&a, &b) gives the function the addresses where a and b live. The callee cannot see the caller’s names, but through *p it can write into the caller’s storage.",
+      "narration": "Here is the change of contract. Instead of handing over the values one and two, main hands over the house numbers — ampersand a, ampersand b. The function receives two pointers and still cannot see the names a and b; it never will. But it does not need names. Star p1 follows the first address into main’s own storage, star p2 the second. Through those doors, it can rearrange main’s furniture.",
+      "steps": [],
+      "visualLabels": [
+        "call: swap(&a, &b)",
+        "callee gets addresses",
+        "*p reaches main’s storage"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "swap, line by line",
+      "explanation": "void swap(int *p1, int *p2) { int temp = *p1; *p1 = *p2; *p2 = temp; } — three beats, all writing through addresses into the caller’s variables.",
+      "narration": "Read the three lines as choreography. Line one: temp equals star p1 — walk to a’s house and carry its value out. Line two: star p1 equals star p2 — walk to b’s house, take its value, repaint a’s wall with it. Line three: star p2 equals temp — finish the exchange with the carried value. Every star is a real write into the caller’s variables. The function ends, the pointers die, and the changes stay.",
+      "steps": [
+        "temp = *p1 — carry a’s value",
+        "*p1 = *p2 — b’s value into a",
+        "*p2 = temp — finish the exchange"
+      ],
+      "visualLabels": [
+        "temp = *p1",
+        "*p1 = *p2",
+        "*p2 = temp"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Still call by value!",
+      "explanation": "The pointer itself is copied — the copy of the ADDRESS, not the object. The copy points at the same object, so dereferencing mutates the caller’s data. C never stopped being call-by-value.",
+      "narration": "Now the nuance that separates toppers. C did not break its own rule — nothing is passed by reference in C. The pointers p1 and p2 are themselves copies, just like Module 3’s ints were. But copying an address still lands you at the same house. Two keys to one lock: whoever turns it, the same door opens. So star p writes reach a and b. Say it exactly: the pointer is passed by value; dereferencing mutates the object at that address.",
+      "steps": [],
+      "visualLabels": [
+        "the pointer is copied too",
+        "copy of the address",
+        "same house → real mutation"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: a = 1, b = 2",
+      "explanation": "swap(&a, &b): p1 = &a, p2 = &b. temp = *p1 → 1; *p1 = *p2 → a = 2; *p2 = temp → b = 1. main prints 2 1 — the originals really moved.",
+      "narration": "The full trace, numbers and all. main holds a equal to one and b equal to two, and calls swap with their addresses. Inside, temp takes star p1 — one. Star p1 takes star p2 — so a becomes two. Star p2 takes temp — so b becomes one. Return; main prints two then one. Compare Module 3: identical three lines of intent, but the writes now land in main’s storage through addresses. The promise is redeemed.",
+      "steps": [],
+      "visualLabels": [
+        "a=1 · b=2",
+        "a→2 · b→1",
+        "main prints: 2 1"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "The one-line exam answer",
+      "explanation": "“C passes by value; passing an address by value still mutates the caller’s object through that address.” The same mechanism is why helpers can fill arrays — no copy, shared storage.",
+      "narration": "If you remember one thing, make it the sentence that answers half the theory paper: C passes by value, but passing an address by value still mutates the caller’s object through that address. One mechanism, two powers — functions can now swap variables and fill arrays, because both write through shared addresses. Write that line and watch the marks land.",
+      "steps": [],
+      "visualLabels": [
+        "by value, always",
+        "address ⇒ shared storage",
+        "swap + array-fill: same trick"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "swap(&a, &b) passes addresses; the pointer is copied, but the copy points at the same object, so *p writes reach main. void swap(int *p1, int *p2) with temp = *p1; *p1 = *p2; *p2 = temp; is the canonical answer.",
+      "narration": "Carry this away: the working swap takes two pointers, calls itself with ampersands, and writes everything through stars. Nothing in C stopped being call-by-value — copying an address simply still points at the original. That is the module: two symbols, a safety ritual, array walks, and a swap that finally swaps. Module 5 closes the course with structures and file handling — where pointers do their last big favour.",
+      "steps": [],
+      "visualLabels": [
+        "swap(&a, &b)",
+        "copy of address, same house",
+        "module 5 awaits"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 4: Pointers). Owner review required before publishing."
+}

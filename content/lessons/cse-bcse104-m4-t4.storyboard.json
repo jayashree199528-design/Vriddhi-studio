@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "Pointers and arrays",
+  "subtitle": "Problem Solving through C Programming · Module 4 · Pointers",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m4",
+    "moduleName": "Pointers",
+    "topicId": "m4-t4",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The array’s secret identity",
+      "explanation": "In an expression, an array name quietly becomes the address of its first element. That one fact explains why Module 3’s helpers never copied your array — and how pointer arithmetic walks it.",
+      "narration": "Time for the reveal behind a trick you have been using all semester. When you pass an array to a function, no copy is made — because in an expression, the array name IS the address of element zero. Today we take that address in our own hands with a pointer, and walk the array one element at a time. The exam calls it pointer arithmetic, and it is one sentence long.",
+      "steps": [],
+      "visualLabels": [
+        "array name = &a[0]",
+        "no copy, ever",
+        "walk it with a pointer"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "A pointer can hold the array’s start",
+      "explanation": "int *p = a; aims p at element zero — the array name decays to &a[0]. Now *p reads a[0], and p is a typed cursor into the array.",
+      "narration": "One line and the array is yours to walk. int star p equals a — the array name hands over the address of element zero, and p holds it. From this moment p is a cursor sitting on the first box. Star p reads that box: it is a of zero. No copying happened; the pointer is just standing on the array’s real storage. This is exactly what your Module 3 helpers were receiving all along.",
+      "steps": [],
+      "visualLabels": [
+        "int *p = a",
+        "p sits on a[0]",
+        "*p reads the box"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Walking the array",
+      "explanation": "p + 1 does NOT add one byte — it advances one ELEMENT, landing on a[1]. Each step moves by the element’s size; *(p + i) reads the i-th box.",
+      "narration": "Here is the sentence exams quote word for word. p plus one does not move one byte — it moves one ELEMENT. For an int array on a typical machine, that is four bytes per step, computed for you by the compiler. So p plus one stands on a of one, p plus two on a of two. The star in front reads wherever the cursor landed. Point, step, read — that is the whole walk.",
+      "steps": [
+        "p = a — stand on a[0]",
+        "p + 1 — one ELEMENT forward",
+        "p + 2 — stands on a[2]",
+        "*(p + i) — read the i-th box"
+      ],
+      "visualLabels": [
+        "+1 = one element",
+        "not one byte",
+        "step by sizeof(type)"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "p[i] is *(p + i)",
+      "explanation": "The bracket you have always used is sugar for pointer arithmetic: a[i] literally means *(a + i). That is why it works on pointers too — and why arrays pass as address + length.",
+      "narration": "Now the identity that ties the semester together. a of i — the bracket you typed in lesson one — literally means star, a plus i. The compiler was doing pointer arithmetic for you from day one. Because it is the same operation, brackets work on pointers: p of i is star p plus i. And it explains Module 3: the helper received the starting address and walked it with brackets — the length n told it where to stop.",
+      "steps": [],
+      "visualLabels": [
+        "a[i] ≡ *(a + i)",
+        "p[i] ≡ *(p + i)",
+        "brackets = arithmetic"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: sum via pointer",
+      "explanation": "int *p = marks; for (i = 0; i < 3; i++) sum += *(p + i); — marks {45, 78, 32} traces 45 → 123 → 155. Same walk as before, new spelling.",
+      "narration": "Run the familiar sum, dressed in pointer clothes. p aims at marks element zero. i zero: star p plus zero is forty-five, sum becomes forty-five. i one: the cursor lands on seventy-eight, sum is one hundred twenty-three. i two: thirty-two arrives and sum finishes at one hundred fifty-five. Compare it with Module 3’s bracket loop — identical trace. The bracket and the star-plus are two spellings of one walk.",
+      "steps": [],
+      "visualLabels": [
+        "45 → 123 → 155",
+        "same walk, new spelling",
+        "brackets ≡ star-plus"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Say the size line",
+      "explanation": "The exam one-liner: “pointer arithmetic advances by the element’s size, not one byte.” For int*, p + 1 typically adds 4 bytes; for double*, 8. The type drives the step.",
+      "narration": "If you remember one thing, make it the sentence to write when the question says explain pointer arithmetic: it advances by the element’s size, not one byte. An int pointer steps four bytes on typical machines; a double pointer steps eight — the type drives the stride. Write that line and its example, and that whole one-mark theory box is yours.",
+      "steps": [],
+      "visualLabels": [
+        "“by the element’s size”",
+        "int* step = 4 B",
+        "type drives the stride"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "An array name is &a[0] in an expression. int *p = a aims at element zero; p + 1 advances one element; p[i] and *(p + i) are the same thing. This is why arrays pass as address + length.",
+      "narration": "Carry this away: the array name is the address of element zero, a pointer parks on it, and p plus i walks elements — sized steps, not bytes. Brackets were pointer arithmetic all along: p of i equals star p plus i. Next up, the finish line of this module — the swap that finally works, because now you can pass addresses.",
+      "steps": [],
+      "visualLabels": [
+        "name = &a[0]",
+        "step = one element",
+        "p[i] ≡ *(p + i)"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 4: Pointers). Owner review required before publishing."
+}

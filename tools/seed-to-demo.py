@@ -37,6 +37,10 @@ DEMO_IDS = {
     "cse-bcse104-m3-t3": "les-scope-and-arrays",
     "cse-bcse104-m3-t4": "les-recursion-basics",
     "cse-bcse104-m3-t5": "les-recursion-traces",
+    "cse-bcse104-m4-t2": "les-addr-vs-value",
+    "cse-bcse104-m4-t3": "les-null-dangling",
+    "cse-bcse104-m4-t4": "les-pointers-arrays",
+    "cse-bcse104-m4-t5": "les-pointer-swap",
 }
 
 

@@ -246,10 +246,10 @@
           "moduleName": "Pointers",
           "topics": [
             "Pointers Fundamentals",
-            "Mathematical & Analytical Modeling",
-            "Design & Implementation",
-            "Industry Standard Practices",
-            "Case Study & Problem Solving"
+            "& and *: address vs value",
+            "NULL and dangling pointers",
+            "Pointers and arrays",
+            "Pointers with functions: swap"
           ],
           "suggestedLessonTopics": [
             "Pointers Fundamentals",
