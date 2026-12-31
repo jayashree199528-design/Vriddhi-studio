@@ -1120,7 +1120,8 @@ function renderCatalogueTree(lessons, unlocked) {
       const topicRows = mod.lessons.map((lesson) => {
         const owned = unlocked.has(lesson.id);
         const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
-        const locked = badge && badge.cls === 'locked';
+        const signIn = !owned && signedOutLocked(lesson);
+        const locked = signIn || (badge && badge.cls === 'locked');
         const subs = Array.isArray(lesson.subtopics) ? lesson.subtopics : [];
         const subsOpen = Boolean(state.treeOpen.subs[lesson.id]);
         const subRows = subs.map((title, index) => `
@@ -1134,6 +1135,7 @@ function renderCatalogueTree(lessons, unlocked) {
           <div class="topic-main">
             <button class="topic-title" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
               ${owned ? '<span class="tag owned">Unlocked</span>'
+                : signIn ? '<span class="tag locked">Sign in to open</span>'
                 : badge ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
                 : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
               <span class="topic-name">${esc(lesson.topic)}</span>
@@ -1264,13 +1266,15 @@ function renderCatalogue() {
   function lessonCardHtml(lesson) {
     const owned = unlocked.has(lesson.id);
     const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
-    const locked = badge && badge.cls === 'locked';
+    const signIn = !owned && signedOutLocked(lesson);
+    const locked = signIn || (badge && badge.cls === 'locked');
     return `
     <button class="card${owned ? ' card-owned' : ''}${locked ? ' card-locked' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
           ? '<span class="tag owned">Unlocked</span>'
+          : signIn ? '<span class="tag locked">Sign in to open</span>'
           : badge
             ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
             : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
@@ -1399,6 +1403,17 @@ function showSheet(title, sub) {
  */
 const TEASER_LESSON_KEY = 'vriddhiTeaserLesson';
 
+/**
+ * Signed-out visitors may open one free lesson per device. Once that lesson is
+ * used, every other title stays listed but greyed out, and opening it asks for
+ * sign-in.
+ */
+function signedOutLocked(lesson) {
+  if (state.user) return false;
+  const used = rememberedTeaserLesson();
+  return Boolean(used) && used !== lesson.id;
+}
+
 function rememberedTeaserLesson() {
   try {
     return window.localStorage ? window.localStorage.getItem(TEASER_LESSON_KEY) || '' : '';
@@ -1433,6 +1448,7 @@ async function openTeaser(lessonId) {
   try {
     if (window.localStorage) window.localStorage.setItem(TEASER_LESSON_KEY, lessonId);
   } catch (_) { /* private mode: the limit lives for this session */ }
+  renderCatalogue();
   state.pendingLessonId = lessonId;
   state.scenes = previews;
   state.sceneIndex = 0;
@@ -1815,6 +1831,13 @@ function resetReexplain() {
 }
 
 /** Doubt solver: any question, answered as a 3-scene mini lesson. */
+function updateDoubtCount() {
+  const input = $('doubtQuestion');
+  const count = $('doubtCount');
+  if (!input || !count) return;
+  count.textContent = `${input.value.length} / ${input.maxLength} characters`;
+}
+
 async function solveDoubt() {
   const input = $('doubtQuestion');
   const status = $('doubtStatus');

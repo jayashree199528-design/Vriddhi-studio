@@ -701,9 +701,10 @@
       </div>
     </div>
     <form class="doubt-form" id="doubtForm" onsubmit="event.preventDefault(); solveDoubt();">
-      <input class="doubt-input" id="doubtQuestion" type="text" maxlength="400" placeholder='e.g. why is binary search faster than linear search?' aria-label="Your doubt">
+      <input class="doubt-input" id="doubtQuestion" type="text" maxlength="400" placeholder='e.g. why is binary search faster than linear search?' aria-label="Your doubt" oninput="updateDoubtCount()">
       <button class="btn btn-primary" type="submit" id="doubtButton">Explain my doubt</button>
     </form>
+    <p class="hero-note" id="doubtCount" aria-live="polite">0 / 400 characters</p>
     <p class="hero-note" id="doubtStatus"></p>
     <div class="doubt-history" id="doubtHistory" hidden aria-label="Your recent doubts"></div>
   </section>
