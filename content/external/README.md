@@ -33,6 +33,18 @@ lesson authoring, exactly like Module 2 of BCSE104 was.
 The studio review gate (`reviewed: false` storyboards → owner review → publish)
 applies to everything generated from these files.
 
+`tools/build-catalog-seeds.js` turns these packs into one catalog lesson per
+subtopic under `content/seed/{cse,ece,eee,me,cv}-2026-lessons.json` (5,609 new
+lessons plus the 26 owner-approved lessons in `cse-sem1-lessons.json` = 5,635
+total). Each lesson is assembled strictly from the module's own brief, overview,
+`keyModel`, `workedExample`, `examTip` and `question`, with three practice
+questions. Generated lessons are `status: "candidate"`: modules marked
+`sourceQuality: "outline-only"` (ECE, ME and CV semesters 3–8) have no
+verified formulas or worked values in the imported pack and need subject-matter
+authoring before student release. `tools/seed-real-catalog.js --all` validates
+and stages them with explicit approval gates (`--approve-candidates`,
+`--allow-outline-only`).
+
 ## Per-module record shape (the authoring fuel)
 
 ```json

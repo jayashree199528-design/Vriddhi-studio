@@ -9,12 +9,19 @@
 // credential, which bypasses Firestore rules by design — the same power the
 // publishLessonToCatalog callable exercises from the server, applied locally.
 //
-//   DRY RUN (default — writes nothing, just shows what would happen):
+//   DRY RUN (default — writes nothing, just validates):
 //     node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json
 //
-//   WRITE:
+//   WRITE the original 26 owner-approved Sem 1 lessons:
 //     node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json --write
 //
+//   WRITE every generated branch lesson after review:
+//     node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json --all --write --approve-candidates
+//
+//   Outline-only imported modules need a second, explicit acknowledgement:
+//     ... --all --write --approve-candidates --allow-outline-only
+//
+// Filters: --seed=<file> (repeatable), --branch=CSE, --semester=1, --limit=500.
 // The key file stays on your machine. Never commit it, never put it in chat.
 // If it ever leaks, remove that key in Firebase console → Service accounts.
 
@@ -22,27 +29,113 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const SEED_PATH = path.join(ROOT, 'content', 'seed', 'cse-sem1-lessons.json');
+const SEED_DIR = path.join(ROOT, 'content', 'seed');
+const SEED_PATH = path.join(SEED_DIR, 'cse-sem1-lessons.json');
 const CATALOGUE = 'prepCatalog';
 const PRACTICE = 'practiceQuestions';
 
 function parseArgs(argv) {
-  const options = { serviceAccount: null, write: false };
+  const options = {
+    serviceAccount: null,
+    write: false,
+    all: false,
+    seeds: [],
+    branch: null,
+    semester: null,
+    limit: null,
+    approveCandidates: false,
+    allowOutlineOnly: false,
+  };
   for (const arg of argv) {
     if (arg.startsWith('--serviceAccount=')) options.serviceAccount = arg.slice('--serviceAccount='.length);
     else if (arg === '--write') options.write = true;
+    else if (arg === '--all') options.all = true;
+    else if (arg.startsWith('--seed=')) options.seeds.push(arg.slice('--seed='.length));
+    else if (arg.startsWith('--branch=')) options.branch = arg.slice('--branch='.length).toUpperCase();
+    else if (arg.startsWith('--semester=')) options.semester = Number(arg.slice('--semester='.length));
+    else if (arg.startsWith('--limit=')) options.limit = Number(arg.slice('--limit='.length));
+    else if (arg === '--approve-candidates') options.approveCandidates = true;
+    else if (arg === '--allow-outline-only') options.allowOutlineOnly = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
     else throw new Error(`Unknown argument: ${arg}`);
   }
   return options;
 }
 
+function seedFiles(options) {
+  if (!options.all && !options.seeds.length) return [SEED_PATH];
+  const files = new Set(options.seeds.map((file) => path.resolve(file)));
+  if (options.all) {
+    for (const name of fs.readdirSync(SEED_DIR).filter((item) => item.endsWith('-lessons.json')).sort()) {
+      files.add(path.join(SEED_DIR, name));
+    }
+  }
+  // Approved lessons first so they always win an id collision.
+  return [...files].sort((a, b) => {
+    if (a === SEED_PATH) return -1;
+    if (b === SEED_PATH) return 1;
+    return a.localeCompare(b);
+  });
+}
+
+function collectLessons(options) {
+  const byId = new Map();
+  const files = seedFiles(options);
+  for (const file of files) {
+    if (!fs.existsSync(file)) throw new Error(`No seed file at ${file}.`);
+    const seed = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const lesson of seed.lessons || []) {
+      if (options.branch && String(lesson.branch || '').toUpperCase() !== options.branch) continue;
+      if (options.semester) {
+        const semester = lesson.semester ?? lesson.sourceTopic?.semester
+          ?? /^Semester\s+(\d{1,2})/i.exec(String(lesson.module || ''))?.[1];
+        if (String(semester) !== String(options.semester)) continue;
+      }
+      const id = String(lesson.id || '');
+      if (!id) throw new Error(`Lesson in ${path.basename(file)} has no id.`);
+      if (!byId.has(id)) byId.set(id, lesson);
+    }
+  }
+  const lessons = [...byId.values()];
+  return options.limit ? lessons.slice(0, options.limit) : lessons;
+}
+
+function checkApproval(lessons, options) {
+  const detailed = lessons.filter((lesson) =>
+    lesson.status !== 'approved' && lesson.sourceQuality !== 'outline-only');
+  const outlineOnly = lessons.filter((lesson) =>
+    lesson.status !== 'approved' && lesson.sourceQuality === 'outline-only');
+  if (lessons.some((lesson) => lesson.status === 'approved')) {
+    // Already-approved lessons are always publishable.
+  }
+  if (!options.write) return { detailed, outlineOnly };
+  if (detailed.length && !options.approveCandidates) {
+    console.error(`\n${detailed.length} generated candidate lesson(s) are in this selection.`);
+    console.error('Candidates are unreviewed imported material. To publish them, add --approve-candidates');
+    console.error('after your subject review, or narrow the selection with --branch / --semester / --limit.');
+    return null;
+  }
+  if (outlineOnly.length && !options.allowOutlineOnly) {
+    console.error(`\n${outlineOnly.length} outline-only lesson(s) are in this selection.`);
+    console.error('Their imported source has no verified formulas or worked values (the college handout must');
+    console.error('supply them). To publish these structural outlines anyway, add --allow-outline-only.');
+    return null;
+  }
+  return { detailed, outlineOnly };
+}
+
 function main(argv) {
   const options = parseArgs(argv);
   if (options.help || !options.serviceAccount) {
-    console.log('Usage: node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json [--write]');
-    console.log('  Default is a dry run: it validates everything and writes nothing.');
-    console.log('  Add --write to publish the lessons to your live Firebase project.');
+    console.log('Usage: node tools/seed-real-catalog.js --serviceAccount=/path/to/key.json [options]');
+    console.log('  Default is a dry run: it validates everything and writes nothing. Add --write to publish.');
+    console.log('  --all                 load all content/seed/*-lessons.json (approved + 5 branch packs)');
+    console.log('  --seed=<file>         add a specific seed file (repeatable)');
+    console.log('  --branch=CSE          filter by branch (CSE, ECE, EEE, MECH, CIVIL)');
+    console.log('  --semester=1          filter by semester (1..8)');
+    console.log('  --limit=N             publish only the first N lessons');
+    console.log('  --approve-candidates  allow generated detailed candidate lessons on --write');
+    console.log('  --allow-outline-only  allow outline-only candidate lessons on --write');
     return options.help ? 0 : 1;
   }
 
@@ -74,12 +167,21 @@ function main(argv) {
   }
 
   // 2. Seed data, validated by the same server logic that guards publishing.
-  const seed = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
   const { toCatalogEntry } = require(path.join(ROOT, 'functions', 'b2c-logic'));
   const { normalizeQuestions } = require(path.join(ROOT, 'functions', 'practice-logic'));
 
+  let lessons;
+  try {
+    lessons = collectLessons(options);
+  } catch (error) {
+    console.error(error.message);
+    return 1;
+  }
+  const approval = checkApproval(lessons, options);
+  if (!approval) return 1;
+
   const entries = [];
-  for (const lesson of seed.lessons || []) {
+  for (const lesson of lessons) {
     let entry;
     try {
       entry = toCatalogEntry(lesson);
@@ -87,17 +189,33 @@ function main(argv) {
       console.error(`FAIL ${lesson.id}: ${error.message}`);
       return 1;
     }
+    if (entry.semester && lesson.semester && String(entry.semester) !== String(lesson.semester)) {
+      console.error(`FAIL ${lesson.id}: module label says semester ${entry.semester}, lesson says ${lesson.semester}`);
+      return 1;
+    }
     const bank = normalizeQuestions(lesson.practice, { lessonId: entry.id });
     if (!bank.questions.length) {
       console.error(`FAIL ${entry.id}: no usable practice questions: ${bank.errors.join('; ')}`);
       return 1;
     }
-    entries.push({ entry, bank });
+    entries.push({ entry, bank, lesson });
   }
 
+  const quality = { approved: 0, 'detailed-candidate': 0, 'outline-only': 0 };
+  for (const { lesson } of entries) {
+    const key = lesson.status === 'approved' ? 'approved'
+      : lesson.sourceQuality === 'outline-only' ? 'outline-only' : 'detailed-candidate';
+    quality[key] += 1;
+  }
+  const branches = new Map();
+  for (const { entry } of entries) branches.set(entry.branch || '(none)', (branches.get(entry.branch || '(none)') || 0) + 1);
   console.log(`Validated ${entries.length} lesson(s):`);
-  for (const { entry, bank } of entries) {
-    console.log(`  ${entry.id} · ${entry.topic} · ${entry.subject} · Sem ${entry.semester || '?'} · ${entry.durationLabel} · slug ${entry.slug} · ${bank.questions.length} questions`);
+  console.log(`  approved: ${quality.approved} · detailed candidate: ${quality['detailed-candidate']} · outline-only candidate: ${quality['outline-only']}`);
+  console.log(`  branches: ${[...branches.entries()].map(([key, count]) => `${key} ${count}`).join(', ')}`);
+  if (entries.length <= 30) {
+    for (const { entry, bank } of entries) {
+      console.log(`  ${entry.id} · ${entry.topic} · ${entry.subject} · Sem ${entry.semester || '?'} · ${entry.durationLabel} · slug ${entry.slug} · ${bank.questions.length} questions`);
+    }
   }
   if (!options.write) {
     console.log('\nDry run only — nothing was written. Add --write to publish these to the live catalogue.');
@@ -133,7 +251,7 @@ function main(argv) {
 
   (async () => {
     try {
-      for (const { entry, bank } of entries) {
+      for (const [index, { entry, bank, lesson }] of entries.entries()) {
         const ref = db.collection(CATALOGUE).doc(entry.id);
         const existing = await ref.get();
         const version = existing.exists ? (Number(existing.data()?.version) || 1) + 1 : 1;
@@ -141,6 +259,8 @@ function main(argv) {
           ...entry,
           version,
           practiceCount: bank.questions.length,
+          sourceQuality: lesson.sourceQuality || 'detailed',
+          reviewNote: lesson.reviewNote || 'Owner-approved lesson.',
           publishedByUid: 'seed-real-catalog',
           publishedAt: existing.exists ? existing.data()?.publishedAt || now : now,
           updatedAt: now,
@@ -155,7 +275,9 @@ function main(argv) {
           createdAt: existing.exists ? existing.data()?.publishedAt || now : now,
           updatedAt: now,
         }, { merge: true });
-        console.log(`published ${entry.id} (v${version}) → ${CATALOGUE}/${entry.id} + ${PRACTICE}/${entry.id}`);
+        if ((index + 1) % 250 === 0 || index + 1 === entries.length) {
+          console.log(`published ${index + 1}/${entries.length} → ${CATALOGUE} + ${PRACTICE}`);
+        }
       }
       console.log('\nDone. Open the site and search for the topics — the lessons are live for real accounts.');
       console.log('Sign out and back in once if the catalogue looks cached.');
@@ -174,4 +296,4 @@ if (require.main === module) {
   if (code !== undefined) process.exitCode = code;
 }
 
-module.exports = { parseArgs };
+module.exports = { collectLessons, parseArgs, seedFiles };

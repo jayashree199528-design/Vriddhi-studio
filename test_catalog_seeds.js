@@ -1,0 +1,166 @@
+// test_catalog_seeds.js
+//
+// The imported branch packs (content/external/*-2026-seed.json) are the source
+// of truth for all five B.E./B.Tech programmes. These tests hold the bridge
+// from those packs to the catalog seeds (content/seed/*-lessons.json):
+// every subtopic gets exactly one lesson, approved lessons are never replaced,
+// every lesson passes the real server publish/practice validators, and the
+// generated files are reproducible.
+
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const generator = require('./tools/build-catalog-seeds');
+const seedTool = require('./tools/seed-real-catalog');
+const { toCatalogEntry } = require('./functions/b2c-logic');
+const { normalizeQuestions } = require('./functions/practice-logic');
+
+const ROOT = __dirname;
+const EXTERNAL_DIR = path.join(ROOT, 'content', 'external');
+const SEED_DIR = path.join(ROOT, 'content', 'seed');
+
+const tests = [];
+function test(name, fn) { tests.push([name, fn]); }
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function allSeedLessons() {
+  return fs.readdirSync(SEED_DIR)
+    .filter((name) => name.endsWith('-lessons.json'))
+    .sort()
+    .map((name) => ({ file: name, doc: readJson(path.join(SEED_DIR, name)) }));
+}
+
+test('every imported subtopic across all five branches has exactly one catalog lesson', () => {
+  let subtopicCount = 0;
+  for (const [, branch, fileName] of generator.PACKS) {
+    const pack = readJson(path.join(EXTERNAL_DIR, fileName));
+    for (const course of pack.semesters) {
+      for (const mod of course.modules) subtopicCount += (mod.subtopics || []).length;
+    }
+  }
+  const seedDocs = allSeedLessons();
+  const lessons = seedDocs.flatMap(({ doc }) => doc.lessons || []);
+  assert.equal(subtopicCount, 5635, 'the five imported packs contain 5,635 subtopics');
+  assert.equal(lessons.length, subtopicCount, 'one lesson per subtopic, no gaps or duplicates');
+  assert.equal(new Set(lessons.map((lesson) => lesson.id)).size, lessons.length, 'lesson ids are unique');
+  assert.deepEqual(
+    [...new Set(lessons.map((lesson) => lesson.branch))].sort(),
+    ['CIVIL', 'CSE', 'ECE', 'EEE', 'MECH'],
+    'every branch contributes lessons'
+  );
+  for (const [, branch] of generator.PACKS) {
+    assert.ok(lessons.some((lesson) => lesson.branch === branch), `${branch} is present`);
+  }
+});
+
+test('the 26 owner-approved Semester 1 lessons survive generation untouched', () => {
+  const approved = readJson(path.join(SEED_DIR, 'cse-sem1-lessons.json')).lessons;
+  const byId = new Map(allSeedLessons().flatMap(({ doc }) => (doc.lessons || []).map((l) => [l.id, l])));
+  assert.equal(approved.length, 26);
+  for (const lesson of approved) {
+    assert.deepEqual(byId.get(lesson.id), lesson, `${lesson.id} must not be regenerated`);
+  }
+});
+
+test('every generated lesson passes the real publish and practice validators', () => {
+  const lessons = allSeedLessons()
+    .flatMap(({ doc }) => doc.lessons || [])
+    .filter((lesson) => lesson.status !== 'approved');
+  for (const lesson of lessons) {
+    let entry;
+    try {
+      entry = toCatalogEntry(lesson);
+    } catch (error) {
+      assert.fail(`${lesson.id}: ${error.message}`);
+    }
+    assert.equal(entry.scenes.length, 7, `${lesson.id} has seven scenes`);
+    assert.equal(entry.status, 'published', `${lesson.id} is catalog-shaped`);
+    const bank = normalizeQuestions(lesson.practice, { lessonId: entry.id });
+    assert.equal(bank.errors.length, 0, `${lesson.id}: ${bank.errors.join('; ')}`);
+    assert.ok(bank.questions.length >= 3, `${lesson.id} has at least 3 practice questions`);
+    assert.equal(new Set(entry.scenes.map((scene) => scene.title)).size, 7,
+      `${lesson.id}: the seven scene titles are distinct drill-down links`);
+    for (const scene of entry.scenes) {
+      assert.ok(scene.title && (scene.body || scene.narration), `${lesson.id}: ${scene.kind} has content`);
+      assert.ok(scene.body.length >= 80, `${lesson.id}: ${scene.kind} on-screen text is substantial`);
+      assert.ok(scene.narration.length >= 120, `${lesson.id}: ${scene.kind} narration is speakable`);
+      assert.ok(scene.animation.visualLabels.length >= 2, `${lesson.id}: ${scene.kind} has diagram labels`);
+    }
+    if (entry.semester) {
+      assert.equal(String(entry.semester), String(lesson.semester), `${lesson.id}: semester matches module label`);
+    }
+    const parsed = /^Semester\s+(\d{1,2})\s*·\s*Module\s+(\d{1,2})\s*·\s*(.+?)\s*\(([^)]+)\)$/.exec(lesson.module);
+    assert.ok(parsed, `${lesson.id}: module label must parse for the storefront drill-down`);
+    assert.equal(parsed[1], String(lesson.semester), `${lesson.id}: label semester`);
+    assert.equal(parsed[4], lesson.sourceTopic.courseCode, `${lesson.id}: label course code`);
+  }
+});
+
+test('outline-only imported modules are honestly flagged and detailed ones are not', () => {
+  for (const [, , fileName] of generator.PACKS) {
+    const pack = readJson(path.join(EXTERNAL_DIR, fileName));
+    const expected = new Map();
+    for (const course of pack.semesters) {
+      for (let mi = 0; mi < course.modules.length; mi += 1) {
+        const mod = course.modules[mi];
+        const quality = generator.isOutlineOnly(mod) ? 'outline-only' : 'detailed';
+        for (let ti = 0; ti < (mod.subtopics || []).length; ti += 1) {
+          expected.set(`${course.courseCode.toLowerCase()}-m${mi + 1}-t${ti + 1}`, quality);
+        }
+      }
+    }
+    for (const lesson of allSeedLessons().flatMap(({ doc }) => doc.lessons || [])) {
+      const want = expected.get(lesson.id);
+      if (!want || lesson.status === 'approved') continue;
+      assert.equal(lesson.sourceQuality, want, `${lesson.id}: sourceQuality matches the imported module`);
+      assert.ok(lesson.reviewNote.length > 20, `${lesson.id}: review note explains the review gate`);
+    }
+  }
+});
+
+test('the committed branch files are reproducible from the generator', () => {
+  const approvedIds = new Set(readJson(path.join(SEED_DIR, 'cse-sem1-lessons.json')).lessons.map((l) => l.id));
+  for (const [fileStem, branch, fileName] of generator.PACKS) {
+    const pack = readJson(path.join(EXTERNAL_DIR, fileName));
+    const lessons = generator.buildBranchLessons(branch, pack, approvedIds);
+    const expected = `${JSON.stringify(generator.seedDocument(branch, pack, lessons))}\n`;
+    const actual = fs.readFileSync(path.join(SEED_DIR, `${fileStem}-2026-lessons.json`), 'utf8');
+    assert.equal(actual, expected, `${fileStem}-2026-lessons.json is up to date`);
+  }
+});
+
+test('the seed tool selection and approval gates honour filters and precedence', () => {
+  const cseSem1 = seedTool.collectLessons(seedTool.parseArgs(['--all', '--branch=CSE', '--semester=1']));
+  assert.equal(cseSem1.length, 175, 'CSE Sem 1 = 150 generated + 25 approved CSE-BCSE104');
+  assert.equal(cseSem1.filter((l) => l.status === 'approved').length, 26, 'approved lessons kept on filter');
+  const first = seedTool.collectLessons(seedTool.parseArgs(['--all', '--limit=3']));
+  assert.equal(first.length, 3);
+  assert.equal(seedTool.seedFiles(seedTool.parseArgs([])).length, 1);
+  assert.ok(seedTool.seedFiles(seedTool.parseArgs(['--all'])).length >= 6);
+});
+
+function run() {
+  let failed = 0;
+  for (const [name, fn] of tests) {
+    try {
+      fn();
+      console.log(`ok   ${name}`);
+    } catch (error) {
+      failed += 1;
+      console.error(`FAIL ${name}`);
+      console.error(`     ${error.message}`);
+    }
+  }
+  if (failed) {
+    console.error(`\n${failed} catalog seed test(s) failed.`);
+    process.exitCode = 1;
+  } else {
+    console.log('\nCatalog seed tests passed.');
+  }
+}
+
+run();
