@@ -246,10 +246,10 @@
           "moduleName": "Pointers",
           "topics": [
             "Pointers Fundamentals",
-            "Mathematical & Analytical Modeling",
-            "Design & Implementation",
-            "Industry Standard Practices",
-            "Case Study & Problem Solving"
+            "& and *: address vs value",
+            "NULL and dangling pointers",
+            "Pointers and arrays",
+            "Pointers with functions: swap"
           ],
           "suggestedLessonTopics": [
             "Pointers Fundamentals",
@@ -263,11 +263,11 @@
           "moduleNo": 5,
           "moduleName": "Structures & File Handling",
           "topics": [
-            "Structures & File Handling Fundamentals",
-            "Mathematical & Analytical Modeling",
-            "Design & Implementation",
-            "Industry Standard Practices",
-            "Case Study & Problem Solving"
+            "Structures: grouping different types",
+            "Unions and enumerated types",
+            "File streams: open, read, write, close",
+            "EOF, errors and cleanup discipline",
+            "Case study: copying a text file"
           ]
         }
       ]

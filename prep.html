@@ -176,6 +176,13 @@
       cursor: pointer;
     }
     .stage-rate:hover { background: #20242a; color: #fff; }
+    .stage-lang {
+      appearance: none; -webkit-appearance: none;
+      padding-right: clamp(16px, 2.4cqi, 26px);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2320242a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right clamp(6px, 1.2cqi, 10px) center;
+    }
 
     /* re-explain row + doubt solver */
     .reexplain-row { display: flex; align-items: center; gap: 8px; padding: 0 22px 14px; flex-wrap: wrap; }
@@ -237,6 +244,18 @@
       padding: 3px 8px; border-radius: 999px; background: var(--forest-soft); color: var(--forest-dark);
     }
     .tag.free { background: #fbf1de; color: #7d5a17; }
+    .tag.covered { background: var(--forest); color: #f3f8f1; border-color: transparent; }
+    .tag.locked { background: #efe7fb; color: #5b3a9e; }
+    .card-locked { background: #fcfbf7; }
+    .card-locked .card-go { color: #5b3a9e; font-weight: 700; }
+    .pass-banner {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      border: 1px solid #ecd9a0; background: #fdf6e3; color: #6b4d12;
+      border-radius: var(--radius); padding: 10px 14px; font-size: 13px; margin: 0 0 14px;
+    }
+    .pass-banner[hidden] { display: none; }
+    .pass-banner strong { font-size: 13px; color: #57400e; }
+    .pass-banner .btn { margin-left: auto; }
     .card h3 { font-size: 18px; letter-spacing: -.2px; }
     .card p { margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .card-meta { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
@@ -577,6 +596,7 @@
     </form>
     <div class="filters" id="filters" role="group" aria-label="Filter by programme"></div>
     <p class="catalogue-info" id="catalogueInfo" aria-live="polite"></p>
+    <div class="pass-banner" id="passBanner" hidden aria-live="polite"></div>
     <div id="catalogueBody" aria-live="polite">
       <div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>
     </div>
@@ -636,6 +656,14 @@
         </div>
         <div class="stage-foot">
           <div class="dots" id="sheetDots"></div>
+          <select class="stage-rate stage-lang" id="langSelect" onchange="setLanguage(this.value)" aria-label="Lesson language">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="ml">മലയാളം</option>
+          </select>
           <button class="stage-rate" type="button" id="sheetRate" onclick="cycleSpeechRate()" aria-label="Narration speed">1×</button>
           <button class="stage-play" type="button" id="sheetPlay" aria-label="Play narration">▶</button>
         </div>

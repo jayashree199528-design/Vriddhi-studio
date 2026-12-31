@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "Structures: grouping different types",
+  "subtitle": "Problem Solving through C Programming · Module 5 · Structures & File Handling",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m5",
+    "moduleName": "Structures & File Handling",
+    "topicId": "m5-t1",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "One record for a whole student",
+      "explanation": "A student has a name (text), an age (whole number) and marks (a fraction). Five loose variables scatter one person across memory — a structure packs them into a single record with a name.",
+      "narration": "The final module opens with the idea that tames real programs. A student is not one number: a name made of letters, an age made of one whole number, marks made of a fraction. Three different types, one person. Scattering them across five loose variables works until it does not — a structure gives that person ONE name in your program, one record you can pass, copy and store. Exams open and close the course with this.",
+      "steps": [],
+      "visualLabels": [
+        "name · age · marks",
+        "three types, one record",
+        "struct packs them"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "struct: a box with labelled compartments",
+      "explanation": "struct Student { char name[20]; int age; float marks; }; declares a new TYPE. struct Student s1; then builds one record. No memory is used until a variable is declared.",
+      "narration": "Read the declaration as a blueprint, not a building. struct Student with braces lists the compartments: twenty characters for the name, an int for the age, a float for the marks. That line creates a TYPE — no memory yet, just the shape. struct Student s1 is the moment the building is constructed and a real record exists. The exam loves this distinction: declaration defines, variable allocates.",
+      "steps": [],
+      "visualLabels": [
+        "struct = the blueprint",
+        "members = compartments",
+        "variable = the building"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Members and the dot",
+      "explanation": "s.age reads a member, s.marks = 91.0 writes one. With the struct itself in hand, the dot connects record to field — s.age, never s->age.",
+      "narration": "Working with a record is one symbol: the dot. s dot age reads the age out. s dot marks equals ninety-one writes the marks in. The dot is the door between the record and its compartment — and it is the correct door exactly when you hold the record itself. Hold an address instead, and a different symbol takes over — that is the very next scene.",
+      "steps": [
+        "Declare: struct Student s",
+        "Fill: strcpy name, set age",
+        "Read: s.age",
+        "Update: s.marks = 91.0"
+      ],
+      "visualLabels": [
+        "s.age reads",
+        "s.marks = writes",
+        "dot = the door"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Pass it: copy or address",
+      "explanation": "Passing s copies the WHOLE record (safe, costly). Passing &s hands the address: void bump(struct Student *p) { p->age += 1; } mutates the caller’s record. Dot for the variable, arrow for the pointer.",
+      "narration": "Module 4 taught you the two ways anything travels, and structures follow both. Pass s by value and the function gets a full photocopy of the record — every member — safe to work on, costly to carry. Pass ampersand s and the function holds the address: p arrow age adds one to the caller’s real record. And now the rule that scores the mark: dot when you hold the variable, arrow when you hold a pointer. p arrow age is literally star p dot age, written short.",
+      "steps": [],
+      "visualLabels": [
+        "pass s → full copy",
+        "pass &s → mutation",
+        "dot vs arrow"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: one student record",
+      "explanation": "struct Student s = {\"Ananya\", 18, 88.5}; — s.name is \"Ananya\", s.age is 18. bump(&s) makes s.age 19 through p->age += 1. The caller sees the change.",
+      "narration": "One complete tour. Declare and initialise in one line: Ananya, eighteen, eighty-eight point five. Read s dot name — Ananya comes out. Call bump with ampersand s: inside, p arrow age plus equals one writes nineteen into the caller’s record. Back in main, s dot age is nineteen — no copy took the change to the grave. Record in hand, address to mutate, dot and arrow each in their place.",
+      "steps": [],
+      "visualLabels": [
+        "{\"Ananya\", 18, 88.5}",
+        "bump(&s): age → 19",
+        "caller sees 19"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Arrow = star-dot, written short",
+      "explanation": "p->age is exactly (*p).age. When a paper asks which operator a pointer to a struct uses, answer: the arrow — and mention it expands to star-dot. Dot on a pointer is a compile error.",
+      "narration": "If you remember one thing, make it the expansion. p arrow age and star p dot age are the same sentence in two fonts. The arrow exists because star p dot age is clumsy and everyone writes the short form. So the one-mark question answers itself: hold the record, use the dot; hold the address, use the arrow — and the arrow is just star-dot wearing a suit.",
+      "steps": [],
+      "visualLabels": [
+        "p->age ≡ (*p).age",
+        "record → dot",
+        "pointer → arrow"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "struct declares a type; a variable allocates. The dot reads and writes members on the record itself; &s plus the arrow mutates the caller’s copy. Arrow = star-dot. Next: two space-savers — unions and enums.",
+      "narration": "Carry this away: a structure is a blueprint until you declare a variable, the dot is its door, and passing the address lets a helper rearrange the caller’s furniture through the arrow. Say arrow equals star-dot and you sound like an engineer. Next up: the union that shares one whiteboard, and the enum that gives names to numbers.",
+      "steps": [],
+      "visualLabels": [
+        "type ≠ variable",
+        "dot · arrow",
+        "arrow = (*p).field"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 5: Structures & File Handling). Owner review required before publishing."
+}

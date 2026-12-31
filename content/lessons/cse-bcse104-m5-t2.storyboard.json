@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "Unions and enumerated types",
+  "subtitle": "Problem Solving through C Programming · Module 5 · Structures & File Handling",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m5",
+    "moduleName": "Structures & File Handling",
+    "topicId": "m5-t2",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Two space-savers",
+      "explanation": "A union lets several members SHARE one storage — only the most recently written member is meaningful. An enum names a finite set of integral values so code reads like English. Both are theory-paper regulars.",
+      "narration": "Two short topics today, both famous for one-mark questions. First, the union: a strange box where all members live in the SAME space, taking turns. Second, the enum: a way to give names to a small set of numbers so your program says PASS instead of one. Neither is difficult — each is one clean idea, stated exactly, worth easy marks.",
+      "steps": [],
+      "visualLabels": [
+        "union: shared storage",
+        "enum: named numbers",
+        "easy marks, stated exactly"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "The union’s overlapping storage",
+      "explanation": "union Value { int i; float f; }; — i and f START at the same address. The union is as big as its largest member. Writing f overwrites i’s bytes: only the most recently written member is meaningful.",
+      "narration": "Picture a single whiteboard with two labels pinned to it. union Value holds an int i and a float f — and both names point at the SAME bytes. The union’s size is the largest member, not the sum. Write f, and its bytes land wherever i lived; read i now and you are reinterpreting a float’s bytes as an int — garbage, not an error. That is the whole idea: members share overlapping storage, and only the most recently written member is meaningful.",
+      "steps": [],
+      "visualLabels": [
+        "one whiteboard, two labels",
+        "size = largest member",
+        "last writer wins"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The tag discipline",
+      "explanation": "Because nothing marks WHICH member is live, you track it yourself: write one member, record which in a tag, read only that member. A tagged union stores tag + value together.",
+      "narration": "Here is how real programs keep the whiteboard honest. Beat one: write exactly one member. Beat two: record which one — a small tag field, say zero for int and one for float. Beat three: on reading, check the tag first and read only that member. Package them together — a struct holding the tag beside the union — and you have a tagged union, the pattern behind every serious data format. Skip the tag and you are reading yesterday’s writing as today’s.",
+      "steps": [
+        "Write ONE member",
+        "Record which: set the tag",
+        "On read: check the tag",
+        "Read only that member"
+      ],
+      "visualLabels": [
+        "write · tag · check · read",
+        "tag + value together",
+        "never trust the other"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "enum: names for numbers",
+      "explanation": "enum Status { FAIL, PASS, TOPPER }; gives FAIL=0, PASS=1, TOPPER=2 (counting from zero unless set). Readability for states — and raw ints from input must be validated before treated as an enum value.",
+      "narration": "The enum is the polite member of the family. enum Status lists three names, and C numbers them from zero: FAIL is zero, PASS is one, TOPPER is two — unless you assign your own values. Now the code can say if mark equals PASS instead of if mark equals one. One warning the exam rewards: a raw int typed by a user is NOT an enum value until you validate it — an input of seven is no Status at all.",
+      "steps": [],
+      "visualLabels": [
+        "FAIL=0 · PASS=1 · TOPPER=2",
+        "states read like English",
+        "validate raw ints first"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: one storage, two views",
+      "explanation": "union Value v; v.i = 65; reading v.f is garbage — the bytes of 65 reinterpreted. v.f = 2.5; now v.i is garbage. With tag=INT set before v.i = 65, reading v.i returns 65 — honest.",
+      "narration": "Trace it with numbers. v dot i equals sixty-five writes an int’s bytes onto the whiteboard. Read v dot f now — the same bytes, reinterpreted as a float: garbage. Write v dot f equals two point five, and v dot i becomes garbage in return. One storage, two views, never simultaneously valid. Now add the tag: set tag to INT, write v dot i sixty-five, and every read that checks the tag first gets sixty-five back — honest data, disciplined program.",
+      "steps": [],
+      "visualLabels": [
+        "v.i = 65 → v.f is garbage",
+        "v.f = 2.5 → v.i is garbage",
+        "tag first → honest read"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Whiteboard vs notebooks",
+      "explanation": "The memory hook: a struct gives each member its OWN notebook; a union gives all members ONE whiteboard. The exam sentence: “union members share overlapping storage; the program must track which member is currently valid.”",
+      "narration": "If you remember one thing, make it the furniture. A struct is a shelf of notebooks — every member has its own pages, all live at once. A union is one whiteboard — writing one member smears the other. When the theory question asks what a union allows, write the exact sentence: members share overlapping storage, and the program must track which member currently holds a valid value. That sentence IS the mark.",
+      "steps": [],
+      "visualLabels": [
+        "struct = notebooks",
+        "union = one whiteboard",
+        "share overlapping storage"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "Union: overlapping storage, size of the largest member, last writer wins, tag to track the live member. Enum: names from zero unless set, readable states, validate input. Next: files — programs that remember.",
+      "narration": "Carry this away: the union is one whiteboard shared by its members — sized by the largest, valid only for the last writer, kept honest by a tag. The enum names a small set of numbers from zero, turning states into readable words, and raw input stays invalid until checked. Next up: the file workflow — where your program finally remembers things after it exits.",
+      "steps": [],
+      "visualLabels": [
+        "overlap · tag · last wins",
+        "enum from zero",
+        "validate input"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 5: Structures & File Handling). Owner review required before publishing."
+}

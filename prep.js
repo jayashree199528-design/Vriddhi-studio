@@ -20,6 +20,10 @@ const state = {
   cursor: null,
   filter: '',
   semester: '',
+  // True once the learner picks a semester by hand; before that, the semester
+  // they gave at signup preselects the dropdown (owner: the shelf should open
+  // on the semester being bought).
+  semesterTouched: false,
   query: '',
   purchase: null,
   // The lesson currently open in the sheet.
@@ -37,6 +41,12 @@ const state = {
   // Recent doubts, so closing the sheet never loses the answer (owner: "why
   // can't I rewatch it once it is closed").
   doubtHistory: [],
+  // Lesson language (owner: Kannada, Hindi, Tamil, Telugu, Malayalam). 'en'
+  // keeps the verified English deck; anything else swaps explanation text and
+  // narration for the AI translation (cached server-side, so repeats are free).
+  language: 'en',
+  // Translated scenes for the open lesson, when loaded: { lang, scenes }.
+  translations: null,
   // practice
   practice: null,
   answers: {},
@@ -533,7 +543,96 @@ function setFilter(value) {
 
 /** Semester is a real Firestore filter; the select writes to it directly. */
 function setSemester(value) {
+  state.semesterTouched = true;
   state.semester = /^\d{1,2}$/.test(String(value || '').trim()) ? String(value).trim() : '';
+  state.cursor = null;
+  state.lessons = [];
+  loadCatalogue(true);
+}
+
+// ── pass coverage (display mirror of the server's decideLessonAccess) ───────
+//
+// The SERVER decides at open time — getLesson runs decideLessonAccess and its
+// answer is final. These helpers only decide what the shelf SHOWS, so a
+// learner can see which cards sit outside their pass before tapping. If the
+// mirror and the server ever disagree, the server wins and this is a
+// convenience, never the enforcement.
+function coversLesson(account, lesson) {
+  if (!account || !account.active) return false;
+  const lessonSource = lesson || {};
+  if (account.scope === 'all') return true;
+  if (account.scope === 'subject') {
+    const target = String(account.scopeSubject || '').trim().toLowerCase();
+    if (!target) return false;
+    return target === String(lessonSource.subject || '').trim().toLowerCase();
+  }
+  if (account.scope === 'programme') {
+    const programme = String(account.scopeProgramme || '').trim().toLowerCase();
+    if (!programme) return false;
+    const lessonProgramme = String(lessonSource.program || lessonSource.programme || '').trim().toLowerCase();
+    if (programme !== lessonProgramme) return false;
+    // A semester pass is scoped to one semester when the purchase recorded one;
+    // a lesson with no semester metadata must not become unopenable.
+    const semester = String(account.scopeSemester || '').trim();
+    const lessonSemester = String(lessonSource.semester || '').trim();
+    if (semester && lessonSemester && semester !== lessonSemester) return false;
+    return true;
+  }
+  return false;
+}
+
+/** The shelf ribbon for one card, or null when the shelf says nothing. */
+function passBadgeFor(account, lesson) {
+  if (!account || !account.active || account.scope === 'none') return null;
+  return coversLesson(account, lesson)
+    ? { cls: 'covered', label: 'In your pass' }
+    : { cls: 'locked', label: lesson && lesson.semester && account.scopeSemester
+      ? `Semester ${lesson.semester} pass`
+      : 'Outside your pass' };
+}
+
+/**
+ * The one-line banner above the shelf while a semester filter is on: a
+ * semester-pass holder is told plainly whether the browsed semester is theirs
+ * (owner: "restrict other semester content if the student buys 1 sem" — the
+ * restriction must be visible while browsing, not only on click).
+ */
+function renderPassBanner() {
+  const el = $('passBanner');
+  if (!el) return;
+  const account = state.entitlement;
+  const applies = state.user && account && account.active
+    && account.scope === 'programme' && state.semester && account.scopeSemester;
+  if (!applies) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const browsed = String(state.semester);
+  const scoped = String(account.scopeSemester);
+  if (browsed === scoped) {
+    el.innerHTML = `<strong>Semester ${esc(browsed)} is in your pass ✓</strong><span>Everything on this shelf opens with your current plan.</span>`;
+    el.hidden = false;
+    return;
+  }
+  el.innerHTML = `<strong>You’re browsing Semester ${esc(browsed)} — your pass covers Semester ${esc(scoped)}.</strong>`
+    + `<span>Lessons outside your semester open with the Semester ${esc(browsed)} pass.</span>`
+    + `<button class="btn btn-primary btn-sm" type="button" onclick="scrollToPlans()">See the Semester ${esc(browsed)} pass</button>`;
+  el.hidden = false;
+}
+
+/**
+ * Preselect the shelf's semester dropdown from the semester the learner gave
+ * at signup — but never override a choice they already made by hand.
+ */
+function applyProfileSemester(profile) {
+  const semester = Number(profile && profile.semester);
+  if (!Number.isInteger(semester) || semester < 1 || semester > 8) return;
+  if (state.semesterTouched) return;
+  state.semesterTouched = true;
+  state.semester = String(semester);
+  const select = $('semesterSelect');
+  if (select) select.value = state.semester;
   state.cursor = null;
   state.lessons = [];
   loadCatalogue(true);
@@ -608,6 +707,7 @@ function renderCatalogue() {
   const body = $('catalogueBody');
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query));
+  renderPassBanner();
 
   if (!visible.length) {
     renderCatalogueInfo(0);
@@ -646,13 +746,17 @@ function renderCatalogue() {
    */
   body.innerHTML = `<div class="cards">${visible.map((lesson) => {
     const owned = unlocked.has(lesson.id);
+    const badge = owned ? null : passBadgeFor(state.entitlement, lesson);
+    const locked = badge && badge.cls === 'locked';
     return `
-    <button class="card${owned ? ' card-owned' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
+    <button class="card${owned ? ' card-owned' : ''}${locked ? ' card-locked' : ''}" type="button" onclick="openLesson(${esc(JSON.stringify(lesson.id))})">
       <div class="card-top">
         <span class="tag">${esc(lesson.subject || 'Lesson')}</span>
         ${owned
           ? '<span class="tag owned">Unlocked</span>'
-          : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
+          : badge
+            ? `<span class="tag ${badge.cls}">${esc(badge.label)}</span>`
+            : lesson.freePreview ? '<span class="tag free">Free preview</span>' : ''}
       </div>
       <h3>${esc(lesson.topic)}</h3>
       <p>${esc(lesson.summary || 'A focused concept explainer.')}</p>
@@ -665,7 +769,7 @@ function renderCatalogue() {
       <div class="card-foot">
         <span class="card-inside">${lesson.sceneCount ? esc(String(lesson.sceneCount)) + ' scenes' : 'Seven scenes'}${
           lesson.practiceCount ? ' · ' + esc(String(lesson.practiceCount)) + ' questions' : ''}</span>
-        <span class="card-go">${owned ? 'Re-watch' : 'Open'} →</span>
+        <span class="card-go">${owned ? 'Re-watch' : locked ? 'Unlock' : 'Open'} →</span>
       </div>
     </button>`;
   }).join('')}</div>`;
@@ -704,6 +808,10 @@ async function openLesson(lessonId) {
     state.scenes = data.lesson.scenes || [];
     state.sceneIndex = 0;
     state.activeLessonId = lessonId;
+    // Language preference applies the moment a real lesson opens (teasers
+    // stay English — translation is an account feature).
+    state.translations = null;
+    if (state.language !== 'en' && state.user) loadTranslations(lessonId, state.language);
     $('paywall').hidden = true;
     $('sheetTitle').textContent = data.lesson.topic;
     // The course breadcrumb stays on the card; inside the player the lesson
@@ -797,7 +905,17 @@ function renderPaywall(data) {
   if (state.scenes.length) renderScene();
   $('practice').hidden = true;
   $('paywall').hidden = false;
-  $('paywallHeadline').textContent = data.paywall?.headline || 'Unlock this lesson';
+  // Semester-aware paywall: a semester-pass holder tapping another semester's
+  // lesson is told exactly which semester they crossed into (the server's
+  // out_of_scope copy is generic; the shelf knows both semesters).
+  let headline = data.paywall?.headline || 'Unlock this lesson';
+  const lessonSemester = data.lesson?.semester ? String(data.lesson.semester) : '';
+  const scopedSemester = state.entitlement && state.entitlement.scopeSemester
+    ? String(state.entitlement.scopeSemester) : '';
+  if (data.reason === 'out_of_scope' && lessonSemester && scopedSemester && lessonSemester !== scopedSemester) {
+    headline = `Semester ${lessonSemester} isn’t in your Semester ${scopedSemester} pass`;
+  }
+  $('paywallHeadline').textContent = headline;
   $('paywallDetail').textContent = data.paywall?.detail || '';
   $('sheetNote').textContent = '';
   const cta = $('paywallCta');
@@ -831,10 +949,44 @@ function renderSceneRoadmap() {
     .join('');
 }
 
-/** The scene as shown: the AI re-explain rewrite when one is active. */
+// ── lesson languages (owner: Kannada, Hindi, Tamil, Telugu, Malayalam) ──────
+//
+// The server translates the WHOLE approved deck in one callable, caches it by
+// source hash (one learner pays once, every learner after is free), and the
+// browser speaks it with its own voices. English always stays the fallback:
+// every swap below keeps the English field whenever a translation field is
+// missing, and the re-explain (generated in English) deliberately wins over a
+// translation because it is a deliberate per-scene action.
+const LESSON_LANGUAGES = {
+  en: { label: 'English', bcp47: 'en-IN' },
+  kn: { label: 'ಕನ್ನಡ', bcp47: 'kn-IN' },
+  hi: { label: 'हिन्दी', bcp47: 'hi-IN' },
+  ta: { label: 'தமிழ்', bcp47: 'ta-IN' },
+  te: { label: 'తెలుగు', bcp47: 'te-IN' },
+  ml: { label: 'മലയാളം', bcp47: 'ml-IN' },
+};
+
+/** The scene as shown: language translation first, then the AI re-explain. */
 function sceneForDisplay() {
-  const scene = state.scenes[state.sceneIndex];
+  let scene = state.scenes[state.sceneIndex];
   if (!scene) return scene;
+  if (state.language !== 'en' && state.translations
+      && state.translations.lang === state.language
+      && Array.isArray(state.translations.scenes)) {
+    const translated = state.translations.scenes[state.sceneIndex];
+    if (translated) {
+      scene = {
+        ...scene,
+        title: translated.title || scene.title,
+        body: translated.body || scene.body,
+        steps: (Array.isArray(translated.steps) && translated.steps.length) ? translated.steps : (scene.steps || []),
+        narration: translated.narration || scene.narration,
+        // Keep the English wording for the voice fallback when the device has
+        // no installed voice for the chosen language.
+        _english: { narration: scene.narration, body: scene.body },
+      };
+    }
+  }
   const alt = state.reexplain;
   if (!alt) return scene;
   return {
@@ -844,6 +996,57 @@ function sceneForDisplay() {
     steps: (Array.isArray(alt.steps) && alt.steps.length) ? alt.steps : (scene.steps || []),
     narration: alt.narration || scene.narration,
   };
+}
+
+/**
+ * Pick the language for the player. Signed-out learners get the sign-in
+ * handoff (translation is an account feature, like re-explain); the choice is
+ * remembered across visits.
+ */
+function setLanguage(lang) {
+  const code = LESSON_LANGUAGES[lang] ? lang : 'en';
+  if (code !== 'en' && !state.user) {
+    toast('Sign in free to read and hear lessons in your language.');
+    openAuth();
+    const select = $('langSelect');
+    if (select) select.value = state.language;
+    return;
+  }
+  state.language = code;
+  if (window.localStorage) window.localStorage.setItem('vriddhiLanguage', code);
+  const select = $('langSelect');
+  if (select) select.value = code;
+  if (!state.scenes.length) return;
+  if (code === 'en') {
+    state.translations = null;
+    renderScene();
+    return;
+  }
+  loadTranslations(state.activeLessonId, code);
+}
+
+/**
+ * Fetch the translated deck for the open lesson (one callable, cached
+ * server-side). Scenes keep rendering English until the translation lands, so
+ * the learner is never staring at a spinner.
+ */
+async function loadTranslations(lessonId, lang) {
+  if (!lessonId || !lang || lang === 'en') return;
+  const info = LESSON_LANGUAGES[lang];
+  try {
+    const data = await call('translateLesson', { lessonId, lang });
+    if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    if (data && data.unavailable) {
+      toast(data.note || 'Translation is being switched on — showing English for now.');
+      return;
+    }
+    state.translations = { lang: data.lang, scenes: data.scenes || [] };
+    renderScene();
+    toast(`Now showing in ${info ? info.label : lang}.`);
+  } catch (error) {
+    if (state.activeLessonId !== lessonId || state.language !== lang) return;
+    toast(friendlyError(error));
+  }
 }
 
 function renderScene() {
@@ -1081,14 +1284,35 @@ function speakScene() {
     stopSpeaking();
     return;
   }
-  const text = [scene.narration, scene.body, ...(scene.steps || [])]
+
+  // Language: the translated narration when one is loaded, otherwise English.
+  // If the device has no voice for the chosen language, say so once and speak
+  // the English wording instead — captions stay translated either way.
+  let lang = 'en';
+  let text = [scene.narration, scene.body, ...(scene.steps || [])]
     .filter(Boolean).join('. ').trim();
+  if (state.language !== 'en' && state.translations
+      && state.translations.lang === state.language) {
+    const info = LESSON_LANGUAGES[state.language];
+    const voices = window.speechSynthesis.getVoices() || [];
+    const base = state.language;
+    const match = voices.find((voice) => new RegExp(`^${base}[-_]`, 'i').test(voice.lang || ''));
+    if (match) {
+      lang = base;
+    } else {
+      toast(`${info ? info.label : state.language} voice isn't installed on this device — narration stays English, captions are translated.`);
+      const english = scene._english || {};
+      text = [english.narration, english.body, ...(scene.steps || [])]
+        .filter(Boolean).join('. ').trim();
+    }
+  }
   if (!text) return;
 
   // Speak sentence by sentence with a short pause between sentences. One flat
   // utterance reads like a robot; sentence cadence with room to breathe reads
-  // like a person explaining something (owner: "no expression").
-  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  // like a person explaining something (owner: "no expression"). The danda (।)
+  // is a real sentence end in Hindi narration.
+  const sentences = text.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g) || [text];
   const session = (state.speechSession || 0) + 1;
   state.speechSession = session;
   const speakNext = (i) => {
@@ -1102,10 +1326,12 @@ function speakScene() {
     }
     const utterance = new SpeechSynthesisUtterance(sentences[i].trim());
     utterance.rate = SPEECH_RATES[Number.isInteger(state.speechRateIndex) ? state.speechRateIndex : 1] || 1;
-    utterance.lang = 'en-IN';
+    utterance.lang = LESSON_LANGUAGES[lang] ? LESSON_LANGUAGES[lang].bcp47 : 'en-IN';
     const voices = window.speechSynthesis.getVoices() || [];
-    const indian = voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || ''));
-    if (indian) utterance.voice = indian;
+    const base = lang === 'en' ? 'en' : lang;
+    const match = voices.find((voice) => new RegExp(`^${base}[-_]`, 'i').test(voice.lang || ''))
+      || (lang === 'en' ? voices.find((voice) => /^en[-_]IN$/i.test(voice.lang || '')) : null);
+    if (match) utterance.voice = match;
     utterance.onend = () => {
       if (session !== state.speechSession) return;
       setTimeout(() => speakNext(i + 1), 140);
@@ -1238,6 +1464,8 @@ async function submitSignIn(event) {
       try {
         await call('saveLearnerProfile', profile);
       } catch (_) { /* the profile can be captured later */ }
+      // The shelf opens on the semester they signed up for (owner request).
+      applyProfileSemester(profile);
     } else {
       await state.auth.signInWithEmailAndPassword(email, password);
     }
@@ -1988,6 +2216,14 @@ function boot() {
   } catch (_) { /* private mode */ }
   const autoButton = $('autoPlayToggle');
   if (autoButton) autoButton.textContent = `Auto-play: ${state.autoAdvance ? 'On' : 'Off'}`;
+  // Remembered lesson language (owner: five regional languages). Signed-out
+  // learners keep the preference but translations start after sign-in.
+  try {
+    const savedLang = window.localStorage ? window.localStorage.getItem('vriddhiLanguage') : '';
+    if (savedLang && LESSON_LANGUAGES[savedLang]) state.language = savedLang;
+  } catch (_) { /* private mode */ }
+  const langSelect = $('langSelect');
+  if (langSelect) langSelect.value = state.language;
   try {
     if (window.localStorage) {
       const saved = JSON.parse(window.localStorage.getItem('vriddhiDoubts') || '[]');
@@ -2147,18 +2383,27 @@ window.VriddhiPrep = {
   renderPlans,
   renderCreditPill,
   renderCatalogue,
+  coversLesson,
+  passBadgeFor,
+  renderPassBanner,
+  applyProfileSemester,
   renderSceneRoadmap,
   matchesQuery,
   applyFind,
   clearFind,
   openTeaser,
   openFirstFreeLesson,
+  openLesson,
+  speakScene,
   signInWithGoogle,
   toggleAutoPlay,
   restoreDoubt,
   readProfileFields,
   setSemester,
   setFilter,
+  setLanguage,
+  loadTranslations,
+  LESSON_LANGUAGES,
   startPurchase,
   closePurchase,
   confirmPurchaseScope,

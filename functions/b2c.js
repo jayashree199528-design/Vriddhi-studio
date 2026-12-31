@@ -290,15 +290,15 @@ exports.getLesson = callable(async request => {
       if (patch) transaction.set(entitlementRef, patch, { merge: true });
     }
 
-    return { entry, decision };
+    return { entry, decision, account };
   });
 
-  const { entry, decision } = result;
+  const { entry, decision, account } = result;
   if (!decision.allowed) {
     return {
       allowed: false,
       reason: decision.reason,
-      paywall: paywallFor(decision.reason, entry),
+      paywall: paywallFor(decision.reason, entry, account),
       lesson: publicCatalogView(entry),
     };
   }
@@ -316,7 +316,7 @@ exports.getLesson = callable(async request => {
   };
 }, { cors: true });
 
-function paywallFor(reason, entry) {
+function paywallFor(reason, entry, account = null) {
   if (reason === 'free_limit_reached') {
     return {
       headline: 'You have used your 3 free lessons this month.',
@@ -326,6 +326,20 @@ function paywallFor(reason, entry) {
     };
   }
   if (reason === 'out_of_scope') {
+    // A semester pass crossing into another semester gets semester-specific
+    // copy and the semester plan as the fix — "extend this subject" would be
+    // the wrong offer for a learner who bought one semester (owner: buy 1 sem,
+    // get 1 sem). Everything else keeps the generic subject copy.
+    const scopedSemester = account && account.scopeSemester ? String(account.scopeSemester).trim() : '';
+    const lessonSemester = entry.semester ? String(entry.semester).trim() : '';
+    if (scopedSemester && lessonSemester && scopedSemester !== lessonSemester) {
+      return {
+        headline: `Semester ${lessonSemester} isn't in your Semester ${scopedSemester} pass.`,
+        detail: `Your pass covers Semester ${scopedSemester}. The Semester ${lessonSemester} pass opens every Semester ${lessonSemester} lesson.`,
+        suggestedPlan: 'semester',
+        scopeHint: lessonSemester,
+      };
+    }
     return {
       headline: 'This lesson is outside your current pass.',
       detail: `Your pass covers ${entry.program || entry.subject}. Extend it to include this subject.`,
@@ -882,7 +896,7 @@ exports.getLessonPractice = callable(async request => {
   const account = resolveAccount(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, Date.now());
   const decision = decideLessonAccess(account, entry, Date.now());
   if (!decision.allowed) {
-    return { allowed: false, reason: decision.reason, paywall: paywallFor(decision.reason, entry) };
+    return { allowed: false, reason: decision.reason, paywall: paywallFor(decision.reason, entry, account) };
   }
 
   if (!bankSnapshot.exists) {

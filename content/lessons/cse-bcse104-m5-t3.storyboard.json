@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": "File streams: open, read, write, close",
+  "subtitle": "Problem Solving through C Programming · Module 5 · Structures & File Handling",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m5",
+    "moduleName": "Structures & File Handling",
+    "topicId": "m5-t3",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Programs that remember",
+      "explanation": "Every variable you have ever declared died at return. Files outlive the program. fopen opens the door, and the five-beat workflow — open, check, read/write, check, close — is the skeleton of every file program.",
+      "narration": "Everything this course built lived and died inside one run: marks calculated, arrays sorted, records filled — then the program ended and it was all gone. Today that changes. A file is storage that OUTLIVES your program, and C hands you the door handle: fopen. The entire skill is one workflow you will chant today — open, check, read or write, check, close. Learn the beats once; every exam question is just these five in some costume.",
+      "steps": [],
+      "visualLabels": [
+        "variables die at return",
+        "files outlive the run",
+        "five beats, every time"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "fopen and the stream",
+      "explanation": "FILE *fp = fopen(\"marks.txt\", \"r\"); — fopen returns a FILE* stream, or NULL if it failed. The mode (\"r\", \"w\", \"a\") states your intention. Check the result the moment you hold it.",
+      "narration": "Meet the signature you will write for the rest of your career. FILE star, fp equals fopen, filename comma mode. The mode is a single letter of intent: r asks to read, w asks to write, a asks to append. And the return is a stream — a handle to the open file — or NULL when the door did not open: file missing, no permission, disk full. NULL is not rare; it is the normal answer to a wrong filename. Which is why beat two exists.",
+      "steps": [],
+      "visualLabels": [
+        "FILE *fp = fopen(…)",
+        "r · w · a",
+        "NULL = the door did not open"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The five-beat workflow",
+      "explanation": "Beat 1: fopen with a mode. Beat 2: check fp != NULL. Beat 3: read or write (fgets, fscanf, fprintf). Beat 4: check those results too. Beat 5: fclose — on every exit path.",
+      "narration": "The skeleton, beat by beat. One: open with an honest mode. Two: check the stream — if fp equals NULL, the story ends here with a report, not a crash. Three: do the work — fgets reads lines, fscanf parses values, fprintf writes. Four: check those results as well; reads can fail midway. Five: close the door with fclose, every time, from every exit. Miss beat two and a NULL stream crashes you at beat three. Skip beat five and you leak a handle the operating system needed.",
+      "steps": [
+        "fopen with a mode",
+        "check: fp != NULL",
+        "read / write the data",
+        "check those results",
+        "fclose — every exit path"
+      ],
+      "visualLabels": [
+        "open → check",
+        "work → check",
+        "close"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "Modes and their promises",
+      "explanation": "\"r\" = read; fails if the file is missing. \"w\" = write; CREATES or TRUNCATES to zero length. \"a\" = append; keeps existing bytes. Choose \"w\" carelessly and the old file is erased before your first write.",
+      "narration": "Know what each mode promises, because one of them destroys data by design. r reads, and honestly fails when the file is absent. w writes — and if the file already exists, it is TRUNCATED to zero length the moment you open: every old byte gone before you have written a single new one. a appends, keeping what is there and adding at the end. The truncation trap is a real exam question and a real career scar: pick w when you meant a, and yesterday’s data is already ashes.",
+      "steps": [],
+      "visualLabels": [
+        "r: fail if missing",
+        "w: truncate to zero!",
+        "a: keep and append"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: write, then read back",
+      "explanation": "fopen(\"marks.txt\",\"w\") → check → three fprintf lines → fclose. Reopen with \"r\" → check → fgets loop prints each line → fclose. The round trip proves the file remembered.",
+      "narration": "Run the full round trip once. Open marks dot txt for writing, check the stream, print three lines of marks, close. Now reopen for reading — check again — and fgets in a loop echoes each line to the screen until there is nothing left, then close. Between the two closes, the program even exited no memory of those marks — the FILE remembered them. That persistence is the entire point of today, and the trace above is the exam’s favourite fill-in-the-blanks.",
+      "steps": [],
+      "visualLabels": [
+        "w: 3 lines → fclose",
+        "r: fgets loop",
+        "the file remembered"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "NULL stream = no door",
+      "explanation": "Using a NULL stream is undefined behaviour. The one-liner that guards every open: if (fp == NULL) { report and stop; } — write it the same instant you write fopen, never “later”.",
+      "narration": "If you remember one thing, pair fopen with its bodyguard. A NULL stream is not an empty file — it is NO file, and reading or writing through it is undefined behaviour. The professional reflex is to write the check in the same breath as the open: if fp equals NULL, report and stop. Students add it “later”; later is where crashes live. Two lines, always together — fopen and its NULL check.",
+      "steps": [],
+      "visualLabels": [
+        "NULL = no door",
+        "check in the same breath",
+        "never “later”"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "FILE *fp = fopen(name, mode); NULL on failure — check immediately. r fails if missing, w truncates, a appends. Five beats: open, check, work, check, close. Next: EOF versus real errors, and cleanup discipline.",
+      "narration": "Carry this away: fopen hands you a stream or NULL, the modes make promises — r fails, w truncates, a appends — and the five-beat workflow is the skeleton of every file program ever written. Write the check the moment you write the open. Next up: the two ways reading ends, and the discipline of closing what you opened.",
+      "steps": [],
+      "visualLabels": [
+        "stream or NULL",
+        "r · w(truncate!) · a",
+        "five beats"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 5: Structures & File Handling). Owner review required before publishing."
+}

@@ -653,7 +653,7 @@
         "verifiedBy": "",
         "verifiedAt": "",
         "sourceRef": "Owner Google Sheet, imported 2026-12-30",
-        "notes": "Topic names beyond module 3 of each course are sheet templates pending refinement."
+        "notes": "Topic names beyond module 5 of each course are sheet templates pending refinement."
       },
       "courseOutcomes": [
         {
@@ -818,27 +818,27 @@
           "topics": [
             {
               "id": "m5-t1",
-              "name": "Structures & File Handling Fundamentals",
+              "name": "Structures: grouping different types",
               "subtopics": []
             },
             {
               "id": "m5-t2",
-              "name": "Mathematical & Analytical Modeling",
+              "name": "Unions and enumerated types",
               "subtopics": []
             },
             {
               "id": "m5-t3",
-              "name": "Design & Implementation",
+              "name": "File streams: open, read, write, close",
               "subtopics": []
             },
             {
               "id": "m5-t4",
-              "name": "Industry Standard Practices",
+              "name": "EOF, errors and cleanup discipline",
               "subtopics": []
             },
             {
               "id": "m5-t5",
-              "name": "Case Study & Problem Solving",
+              "name": "Case study: copying a text file",
               "subtopics": []
             }
           ]

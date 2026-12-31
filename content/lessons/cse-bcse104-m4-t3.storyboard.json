@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "NULL and dangling pointers",
+  "subtitle": "Problem Solving through C Programming · Module 4 · Pointers",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m4",
+    "moduleName": "Pointers",
+    "topicId": "m4-t3",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "The two ways pointers bite",
+      "explanation": "A pointer that points at nothing on purpose is NULL. A pointer that still holds the address of something that has died is dangling. Both end in crashes — and both are one rule away from safety.",
+      "narration": "Today is the safety lesson, and it is short. A pointer is only useful while it points at something alive. Point it at nothing on purpose and we call it null. Let it keep the address of something that has died and we call it dangling. Every pointer crash you will ever debug is one of these two — and the exam asks for both by name.",
+      "steps": [],
+      "visualLabels": [
+        "null: nothing, on purpose",
+        "dangling: the target died",
+        "both crash"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "NULL means “pointing at nothing”",
+      "explanation": "An uninitialized pointer holds an arbitrary address — dangerous from birth. Assign NULL until you have a real target: int *p = NULL; and dereferencing NULL stops the program.",
+      "narration": "Here is the trap nobody warns you about. A declared-but-uninitialized pointer does not hold zero — it holds an arbitrary address, whatever was in that memory. Following it is a dice roll. The fix is the first rule of pointers: initialize on declaration. If you have no target yet, say so honestly with NULL — int star p equals NULL. NULL means pointing at nothing, on purpose, and the system knows to stop you if you follow it.",
+      "steps": [],
+      "visualLabels": [
+        "uninitialized = arbitrary address",
+        "init: int *p = NULL",
+        "never follow NULL"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "The null-check ritual",
+      "explanation": "Four beats, every time: initialize to NULL, aim the pointer at a real object, check if (p != NULL) before following it, and only then dereference.",
+      "narration": "Turn the rule into a ritual you do without thinking. One: initialize to NULL the moment you declare. Two: aim it at something real when the target exists. Three: before any star p, ask the question — if p not equal to NULL. Four: only then dereference. Examiners give marks for writing that check; real programs stay alive because of it. Missing step three is how crashes are born.",
+      "steps": [
+        "Initialize: int *p = NULL",
+        "Aim: p = &target",
+        "Check: if (p != NULL)",
+        "Then dereference *p"
+      ],
+      "visualLabels": [
+        "init → aim → check → use",
+        "check before follow",
+        "the ritual"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The lifetime rule",
+      "explanation": "A pointer is valid only while its target is alive. Locals die when their function returns; a pointer into a dead frame is dangling, and using it is undefined behaviour.",
+      "narration": "Now the second failure mode, stated as one law. A pointer is a forwarding address, and a forwarding address is only good while the place still exists. Locals are born when a function runs and die when it returns. Keep an address of a local after the return and you hold a forwarding address to a demolished house — a dangling pointer. Following it is undefined behaviour: the program may crash, may corrupt data, may appear to work. That silence is what makes it exam-worthy.",
+      "steps": [],
+      "visualLabels": [
+        "valid only while target lives",
+        "locals die at return",
+        "dead address = undefined"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: the dangling return",
+      "explanation": "int* f() { int x = 5; return &x; } — x dies the moment f returns, so the caller receives the address of a dead local. Dereferencing it is undefined.",
+      "narration": "Trace the classic exam snippet. f creates a local x equal to five and returns its address. The return value travels out — but x itself died the instant f ended. The caller now holds an address to a demolished house. Star of it is undefined behaviour. Say the fix in one line: never return the address of a local — use caller-owned storage, a static variable, or pass the address in from outside.",
+      "steps": [],
+      "visualLabels": [
+        "return &x — x dies",
+        "caller holds a dead address",
+        "fix: never return a local’s address"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "Two rules catch most crashes",
+      "explanation": "Initialize every pointer on declaration (NULL if no target), and check for NULL before every dereference. Add the lifetime law — no addresses of dead locals — and pointers stop being scary.",
+      "narration": "If you remember one thing, make it the pocket rulebook. Rule one: every pointer is born pointing at NULL or at a real target — never at garbage. Rule two: every dereference is preceded by a null check. Rule three, the lifetime law: never hold an address past its target’s death. Three sentences — write them in the margin of any pointer question and the answer usually falls out.",
+      "steps": [],
+      "visualLabels": [
+        "rule 1: init on declaration",
+        "rule 2: check before *",
+        "rule 3: outlive nothing"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "NULL = nothing, on purpose; uninitialized = arbitrary address. Dangling = the target died (locals die at return). Ritual: init, aim, check, dereference. Never return a local’s address.",
+      "narration": "Carry this away: null is honest nothing — assign it until you have a target, and check before you follow. Dangling is a dead target — locals die at return, so never hand out a local’s address. The ritual is four beats: init, aim, check, dereference. Next up: pointers meet arrays, and you finally learn why Module 3’s helpers never copied your data.",
+      "steps": [],
+      "visualLabels": [
+        "null vs dangling",
+        "init · aim · check · use",
+        "no local addresses out"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 4: Pointers). Owner review required before publishing."
+}

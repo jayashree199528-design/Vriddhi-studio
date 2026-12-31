@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": "& and *: address vs value",
+  "subtitle": "Problem Solving through C Programming · Module 4 · Pointers",
+  "sourceTopic": {
+    "curriculumId": "cse-1st-sem-2026-v1",
+    "courseId": "cse-bcse104",
+    "courseCode": "CSE-BCSE104",
+    "courseName": "Problem Solving through C Programming",
+    "moduleId": "m4",
+    "moduleName": "Pointers",
+    "topicId": "m4-t2",
+    "semester": 1
+  },
+  "reviewed": false,
+  "scenes": [
+    {
+      "kind": "intro",
+      "kicker": "TODAY’S IDEA",
+      "title": "Two symbols, one idea",
+      "explanation": "Every variable lives somewhere in memory, at a numbered address. Today’s two symbols — & to ask where, and * to follow there — turn addresses into a tool you can hold.",
+      "narration": "Welcome to the module students fear and toppers love. Here is the whole mystery, small enough to say in one breath: every variable lives in memory at a numbered address, like a house on a street. Ampersand asks for the house number, and star walks to that house and knocks. Two symbols — that is pointers. The exam tests these two every single year.",
+      "steps": [],
+      "visualLabels": [
+        "memory = numbered houses",
+        "& asks the address",
+        "* follows it"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "concept",
+      "kicker": "THE CORE IDEA",
+      "title": "A pointer stores an address",
+      "explanation": "int *p = &a; declares a pointer p that stores the address of a. The type is fixed at declaration — an int* can only point at an int.",
+      "narration": "Read the declaration piece by piece. int a equals five puts five in a house. int star p says: p is a pointer that will hold the address of an int — the type is fixed forever at declaration. Ampersand a fetches a’s address, and the equals stores that address in p. Now p points at a. It does not copy the five — it holds the address where five lives.",
+      "steps": [],
+      "visualLabels": [
+        "int a = 5",
+        "int *p = &a",
+        "p holds a’s address"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "steps",
+      "kicker": "BREAK IT DOWN",
+      "title": "Reading the line, beat by beat",
+      "explanation": "int a = 5; int *p = &a; — a gets the value, &a asks for its address, p stores that address, and *p follows it back to the 5.",
+      "narration": "Walk the classic pair of lines slowly, because every exam question is built on them. First line: a is born and receives five. Second line, first symbol: ampersand a asks the memory system where a lives. Second symbol: the star in the declaration says p will hold such an address. Now p points at a, and star p is another spelling for the five inside a.",
+      "steps": [
+        "int a = 5 — the value moves in",
+        "&a — ask where a lives",
+        "p stores that address",
+        "*p — follow it back to the 5"
+      ],
+      "visualLabels": [
+        "a = 5",
+        "p = &a",
+        "*p → 5"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "formula",
+      "kicker": "FORMULA & KEY TERMS",
+      "title": "The two operators",
+      "explanation": "& is “address of” — it reads the house number. * is “the thing pointed to” — it walks to the house. Writing through *p changes the original: *p = 99 sets a to 99.",
+      "narration": "Here are the two operators as one table. Ampersand is the asking operator: ampersand a evaluates to the address of a. Star is the following operator: star p evaluates to whatever lives at the address in p — and it reads AND writes. Star p equals ninety-nine walks to a’s house and repaints the wall: a is now ninety-nine. No copies, no messengers — direct access.",
+      "steps": [],
+      "visualLabels": [
+        "& = address of",
+        "* = thing pointed to",
+        "*p = 99 changes a"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "example",
+      "kicker": "APPLY THE IDEA",
+      "title": "Worked: *p = 99",
+      "explanation": "a = 5, p = &a. Reading *p gives 5. Assigning *p = 99 rewrites a’s storage — printf(\"%d\", a) now prints 99, not 5.",
+      "narration": "One complete trace to make it permanent. a holds five and p holds its address. Read star p: follow the address, find five — so star p is five. Now write star p equals ninety-nine: follow the same address, and repaint — a itself is now ninety-nine. Print a and ninety-nine comes out. The pointer never copied anything; it worked on a’s real storage through the address.",
+      "steps": [],
+      "visualLabels": [
+        "a = 5 · p = &a",
+        "*p read → 5",
+        "*p = 99 → a is 99"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "trick",
+      "kicker": "REMEMBER IT",
+      "title": "They cancel each other",
+      "explanation": "& and * are inverse moves: *&a is a, and &*p is p. If a paper asks what *&x evaluates to, the answer is simply x.",
+      "narration": "If you remember one thing, make it the cancellation. Ampersand walks upstairs to the address; star walks back down to the value. Do them in a row and you are home: star ampersand a is just a, and ampersand star p is just p. The one-mark question writes star ampersand x and waits — answer: x itself, because the two moves undo each other.",
+      "steps": [],
+      "visualLabels": [
+        "*&a = a",
+        "&*p = p",
+        "inverse moves"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    },
+    {
+      "kind": "recap",
+      "kicker": "QUICK RECAP",
+      "title": "What to carry into the exam",
+      "explanation": "A pointer holds an address; & fetches one; * follows one. Declaration int *p = &a binds p to a’s address, and *p = 99 writes into a itself. & and * cancel.",
+      "narration": "Carry this away: a pointer variable stores an address, ampersand asks for one, star follows one. The type is fixed at declaration, and writing through star p changes the original — that is the whole power. And the two moves cancel, so star ampersand is a no-op. Next up: the two ways pointers bite — null and the dangling kind.",
+      "steps": [],
+      "visualLabels": [
+        "p holds an address",
+        "& asks · * follows",
+        "*&a = a"
+      ],
+      "durationSeconds": 6,
+      "reviewNote": "Generated draft; owner to verify every explanation before publish."
+    }
+  ],
+  "reviewNote": "Generated from the CSE 1st-sem sheet (module 4: Pointers). Owner review required before publishing."
+}

@@ -34,6 +34,8 @@ const PROVIDER_CHAINS = {
   // Student-facing explainers (explain.js) share the same fallback chain.
   reexplain: ['gemini', 'groq', 'deepseek', 'openai'],
   doubt: ['gemini', 'groq', 'deepseek', 'openai'],
+  // Lesson translation (translate.js) — cheap flash-class job, same chain.
+  translate: ['gemini', 'groq', 'deepseek', 'openai'],
 };
 
 const MIN_PROVIDER_INTERVAL_MS = {
