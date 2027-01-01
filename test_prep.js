@@ -810,6 +810,7 @@ const tests = [
   testCseSemesterOneShowsNoOtherBranchLessons,
   testAnonymousVisitorGetsOneFreeTeaserPerDevice,
   testBcaIsAProgrammeOfItsOwn,
+  testUgGroupOpensItsProgrammesAsSubChips,
   testAptitudeShelfIsOpenToEveryProgramme,
   testAptitudeGroupsBySubject,
   testAptitudeIgnoresSemesterFilter,
@@ -2089,6 +2090,36 @@ async function testBcaIsAProgrammeOfItsOwn() {
   assert.equal(listCall.data.program, 'BCA', 'the BCA chip asks for the BCA programme');
   assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('>BCA<'), 'the BCA chip is offered');
+}
+
+async function testUgGroupOpensItsProgrammesAsSubChips() {
+  // The UG chip groups B.Com, B.Sc, BBA, BA and BCA. It asks for each of them
+  // separately (no engineering branch), and engineering lessons never show in it.
+  const catalogue = [
+    { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
+    { id: 'bcom1', topic: 'Accounting basics', subject: 'Financial Accounting', program: 'B.Com', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Accounting basics', summary: 's', freePreview: true },
+    { id: 'ce1', topic: 'Kinematics', subject: 'Engineering Physics', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 1 · Kinematics', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  harness.window.VriddhiPrep.setFilter('UG');
+  await flush();
+  const chips = harness.document.getElementById('filters').innerHTML;
+  assert.match(chips, /aria-pressed="true"[^>]*>UG</, 'the UG chip is pressed');
+  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA']) {
+    assert.ok(chips.includes(`>${programme}<`), `${programme} is a UG sub-chip`);
+  }
+  const requested = harness.calls.filter((c) => c.name === 'listCatalog').map((c) => c.data.program);
+  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA']) {
+    assert.ok(requested.includes(programme), `the UG view asks for ${programme}`);
+  }
+  for (const call of harness.calls.filter((c) => c.name === 'listCatalog')) {
+    assert.equal(call.data.branch, undefined, 'no engineering branch is sent to the UG view');
+  }
+  const body = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(body.includes('BCA'), 'BCA lessons show in the UG view');
+  assert.ok(body.includes('B.Com'), 'B.Com lessons show in the UG view');
+  assert.ok(!body.includes('B.E. / B.Tech'), 'engineering lessons stay out of the UG view');
 }
 
 async function testAptitudeShelfIsOpenToEveryProgramme() {

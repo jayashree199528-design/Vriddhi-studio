@@ -541,6 +541,10 @@ function friendlyError(error) {
 
 // ── catalogue ───────────────────────────────────────────────────────────────
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
+// Undergraduate group: one top-level chip that opens its programmes as sub-chips.
+// It is a view, not a catalogue programme: lessons keep their own programme.
+const UG_GROUP = 'UG';
+const UG_PROGRAMS = ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA'];
 // Placement aptitude applies to every programme, so it is a shelf of its own
 // beside the programme chips. It is not a programme: signup never offers it.
 const APTITUDE_SHELF = 'Placement Aptitude';
@@ -669,6 +673,16 @@ function renderBranchChips() {
   return `<span class="scope-note">Branch</span>${chips}`;
 }
 
+function programChip(label, value, active) {
+  return `<button class="chip" type="button" aria-pressed="${active}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(label)}</button>`;
+}
+
+function renderUgChips() {
+  const current = state.filter;
+  return `<span class="scope-note">UG programmes</span>${programChip('All UG', UG_GROUP, current === UG_GROUP)}`
+    + UG_PROGRAMS.map((programme) => programChip(programme, programme, current === programme)).join('');
+}
+
 function renderFilters() {
   const el = $('filters');
   const aptitudeChip = `<button class="chip" type="button" aria-pressed="${state.filter === APTITUDE_SHELF}" title="Quantitative, reasoning and verbal aptitude. Open to every programme." onclick="setFilter(${esc(JSON.stringify(APTITUDE_SHELF))})">${esc(APTITUDE_SHELF)}</button>`;
@@ -683,10 +697,13 @@ function renderFilters() {
       + (!onAptitude && state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
     return;
   }
-  el.innerHTML = PROGRAMS.map((program) => {
-    const value = program === 'All' ? '' : program;
-    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
-  }).join('') + aptitudeChip + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
+  const onUg = state.filter === UG_GROUP || UG_PROGRAMS.includes(state.filter);
+  el.innerHTML = programChip('All', '', state.filter === '')
+    + programChip('UG', UG_GROUP, onUg)
+    + programChip(BRANCH_PROGRAMME, BRANCH_PROGRAMME, state.filter === BRANCH_PROGRAMME)
+    + aptitudeChip
+    + (onUg ? renderUgChips() : '')
+    + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
 }
 
 /**
@@ -899,6 +916,47 @@ function renderCatalogueInfo(count) {
   }
 }
 
+/**
+ * UG group: one listCatalog stream per UG programme, merged. Each programme pages
+ * on its own, so a large programme cannot push the others out of the browse cap.
+ */
+async function loadUgCatalogue(reset) {
+  const body = $('catalogueBody');
+  if (reset) {
+    body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>';
+  }
+  const scope = catalogueScope();
+  try {
+    let plans = null;
+    const perProgramme = await Promise.all(UG_PROGRAMS.map(async (programme) => {
+      const lessons = [];
+      let cursor;
+      do {
+        const data = await call('listCatalog', { limit: CATALOGUE_PAGE, program: programme, cursor: cursor || undefined });
+        lessons.push(...(data.lessons || []));
+        if (Array.isArray(data.plans)) plans = data.plans;
+        cursor = data.nextCursor;
+      } while (cursor && lessons.length < CATALOGUE_BROWSE_CAP);
+      return lessons;
+    }));
+    if (scope !== catalogueScope()) return;
+    state.lessons = perProgramme.flat();
+    state.cursor = null;
+    if (Array.isArray(plans)) {
+      state.plans = plans;
+      renderPlans();
+    }
+    renderCatalogue();
+  } catch (error) {
+    if (scope !== catalogueScope()) return;
+    body.innerHTML = `
+      <div class="state">
+        <strong>The catalogue could not load.</strong>
+        <p>${esc(friendlyError(error))}</p>
+      </div>`;
+  }
+}
+
 /** The programme and branch the shelf is scoped to right now. */
 function catalogueScope() {
   return `${state.filter || ''}|${activeBranch() || ''}`;
@@ -912,6 +970,7 @@ async function loadCatalogue(reset = false) {
   // A response is only shown if the scope it was requested for is still the
   // scope on screen. Otherwise a boot-time load (not yet scoped to the profile)
   // could land after the profile load and put every branch back on the shelf.
+  if (state.filter === UG_GROUP) return loadUgCatalogue(reset);
   const scope = catalogueScope();
   try {
     const data = await call('listCatalog', {
@@ -1262,7 +1321,7 @@ function renderProgrammeGroups(lessons, unlocked) {
 }
 
 function renderCatalogueTree(lessons, unlocked) {
-  if (state.filter === '') return renderProgrammeGroups(lessons, unlocked);
+  if (state.filter === '' || state.filter === UG_GROUP) return renderProgrammeGroups(lessons, unlocked);
   if (state.filter === BRANCH_PROGRAMME) return renderBranchGroups(lessons, unlocked, '', true);
   return renderSemesterTree(lessons, unlocked, '');
 }
@@ -1278,7 +1337,11 @@ function lessonSemester(lesson) {
  * programme or branch never shows, even if it was loaded before the scope changed.
  */
 function lessonInScope(lesson) {
-  if (state.filter && String(lesson.program || '') !== state.filter) return false;
+  if (state.filter === UG_GROUP) {
+    if (!UG_PROGRAMS.includes(String(lesson.program || ''))) return false;
+  } else if (state.filter && String(lesson.program || '') !== state.filter) {
+    return false;
+  }
   const branch = activeBranch();
   if (state.filter === BRANCH_PROGRAMME && branch) {
     return String(lesson.branch || '').toUpperCase() === branch;
@@ -3101,7 +3164,7 @@ function boot() {
   } catch (_) { /* private mode */ }
   try {
     const remembered = window.localStorage ? window.localStorage.getItem('vriddhiProgramme') : '';
-    if (remembered && PROGRAMS.includes(remembered)) {
+    if (remembered && (PROGRAMS.includes(remembered) || remembered === UG_GROUP)) {
       state.myProgramme = remembered;
       state.filter = remembered;
     }
