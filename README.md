@@ -1,6 +1,6 @@
-# Vriddhi Studio
+# Vriddhi Prep
 
-Vriddhi Studio has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
+Vriddhi Prep has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
 
 - **Content Studio** (`studio.html`) — curriculum catalogue: levels, programmes, specialisations, institutions, curriculum versions, terms, courses, modules, topics and subtopics, with draft/publish versioning and an audit trail.
 - **Lesson builder** (`index.html`) — turns prepared notes into a seven-scene lesson, then routes it through internal authoring and review.
