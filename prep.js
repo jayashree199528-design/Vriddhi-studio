@@ -2937,7 +2937,7 @@ function startPurchase(planId, hints = {}) {
   }
   if (needsSemester) {
     $('purchaseProgramme').innerHTML = programmes
-      .map((programme) => `<option value="${esc(programme)}"></option>`).join('');
+      .map((programme) => `<option value="${esc(programme)}">${esc(programme)}</option>`).join('');
     $('purchaseProgramme').value = hints.programme || state.entitlement?.scopeProgramme || 'B.Com';
     $('purchaseSemester').innerHTML = '<option value="">Any semester</option>'
       + semesters.map((semester) => `<option value="${esc(semester)}">Semester ${esc(semester)}</option>`).join('');
