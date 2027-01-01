@@ -9,3 +9,7 @@ window.FIREBASE_CONFIG = {
   appId: "1:311065034671:web:ec2af751fe282866efb95a",
   measurementId: "G-Z452B3RS65"
 };
+// reCAPTCHA v3 site key for Firebase App Check (public, like the config above).
+// Leave empty until App Check is registered in the console. The storefront then
+// sends no App Check token, and the server's enforcement flag stays off.
+window.APP_CHECK_SITE_KEY = "";

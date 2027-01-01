@@ -59,6 +59,12 @@ const {
   isUnlimitedFreeEmail,
 } = require('./b2c-logic');
 
+// App Check: anonymous browse endpoints reject requests without a valid App Check
+// token once this is true. Keep it false until the reCAPTCHA site key is set in
+// firebase-config.js and App Check is registered in the console; enforcing earlier
+// would block the storefront. Every learner and owner endpoint is unchanged.
+const ENFORCE_APP_CHECK = false;
+
 const B2C_CALLABLE_OPTIONS = {
   region: 'asia-south1',
   timeoutSeconds: 60,
@@ -226,7 +232,7 @@ exports.listCatalog = callable(async request => {
     // cards can never show a price the charge would not honour.
     plans: publicPlanSummary(await effectivePlans(db)),
   };
-});
+}, { enforceAppCheck: ENFORCE_APP_CHECK });
 
 /**
  * Keep `catalogIndex/summary` in step with the catalogue. Runs once per write
@@ -357,7 +363,7 @@ exports.getCatalogIndex = callable(async request => {
   };
   browseCache = { until: now + BROWSE_CACHE_MS, body };
   return body;
-}, { timeoutSeconds: 120, memory: '1GiB' });
+}, { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK });
 
 /**
  * Owner-only: force a full rebuild of the index, for example after a bulk import
@@ -388,7 +394,7 @@ exports.getLessonPreview = callable(async request => {
   if (entry.status !== 'published') throw new HttpsError('not-found', 'That lesson is not published.');
 
   return publicCatalogView(entry, { includePreviews: true });
-});
+}, { enforceAppCheck: ENFORCE_APP_CHECK });
 
 // ── entitlements ─────────────────────────────────────────────────────────────
 

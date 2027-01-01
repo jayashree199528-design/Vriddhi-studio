@@ -3650,6 +3650,22 @@ function previewOverride() {
   }
 }
 
+
+/**
+ * App Check proves the requests come from this site, which limits scripted abuse
+ * of the public browse endpoints. It starts only when a site key is configured;
+ * without one, no token is sent and the server does not enforce it.
+ */
+function startAppCheck(app) {
+  const key = window.APP_CHECK_SITE_KEY;
+  if (!key || typeof window.firebase.appCheck !== 'function') return;
+  try {
+    window.firebase.appCheck(app).activate(key, true);
+  } catch (error) {
+    console.warn('App Check did not start:', error && error.message);
+  }
+}
+
 function initBackend() {
   // Prefer the demo bridge on a local preview: it makes the whole funnel
   // clickable without a deployed Firebase project.
@@ -3674,6 +3690,7 @@ function initBackend() {
 
   try {
     const app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(window.FIREBASE_CONFIG);
+    startAppCheck(app);
     state.auth = window.firebase.auth(app);
     state.functions = app.functions('asia-south1');
     state.auth.onAuthStateChanged((user) => {
