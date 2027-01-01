@@ -1137,7 +1137,9 @@ function courseBackHtml() {
 function courseSemesterCounts(lessons) {
   const counts = new Map();
   for (const lesson of lessons || []) {
-    const semester = String((lesson && lesson.semester) || '').trim();
+    // Same rule as the lesson view: the semester field, or the module label when
+    // the field is absent (older lessons carry it only in the module text).
+    const semester = lessonSemester(lesson);
     if (!semester) continue;
     const key = `${lesson.program}\u0000${lesson.subject}`;
     if (!counts.has(key)) counts.set(key, {});
@@ -1187,7 +1189,7 @@ function renderCourseIndex() {
   // included. The course list below stays programme by programme.
   const featured = (data.featured || [])
     .filter(card => state.filter === '' || courseScopeAllows(card.program))
-    .filter(card => !semesterFilter || String(card.semester || '') === semesterFilter);
+    .filter(card => !semesterFilter || lessonSemester(card) === semesterFilter);
   const courseTotal = groups.reduce((sum, group) => sum + group.courses.length, 0);
   const info = $('catalogueInfo');
   if (info) {
