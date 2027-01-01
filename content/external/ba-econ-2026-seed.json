@@ -1,10 +1,13 @@
 {
   "provenance": {
-    "sourceFile": "BA in Economics syllabus supplied by the owner (ECO-DSC-E1 Micro Economics, ECO-DSC-E2 Macro Economics; first and second semester)",
+    "sourceFile": "BA Economics: University of Mysore (Sem I, II, V, VI), Bengaluru City University (Sem III, IV), Mangalore University model syllabus (Karnataka Economy, Sem II). See docs/BA-PROGRAMME-SCOPE.md.",
     "extractedOn": "2026-12-31",
-    "status": "candidate — curator-authored from the owner's BA in Economics syllabus text. Faculty review required before a class uses it. Course codes ECO-DSC-E1 and ECO-DSC-E2 are as printed in the supplied syllabus. Questions and worked-example text are grounded in the syllabus wording; no numerical values or formulas are asserted.",
+    "status": "candidate - curator-authored from the syllabus texts listed in docs/BA-PROGRAMME-SCOPE.md. Faculty review required before a class uses it. Course codes are as printed by each university; the Indian Public Finance code is not printed in the source. Briefs restate the syllabus wording; no numerical values or formulas are asserted.",
     "programme": "BA",
     "omitted": [
+      "Semester III and IV alternatives (Mathematics for Economics, Agriculture Economics, Statistics for Economics, Monetary Economics) are not built.",
+      "Open electives and Generic electives are not built.",
+      "Vijayanagara Sri Krishnadevaraya University Karnataka Economy (2-credit Semester IV elective) is not built.",
       "Practicum items are summarised as worked-example prompts, not solved problems."
     ]
   },
@@ -217,7 +220,9 @@
             "explanation": "The Pareto criterion asks that no one is made worse off while someone is made better off."
           }
         }
-      ]
+      ],
+      "specialisation": "economics",
+      "university": "Owner-supplied syllabus (aligned to University of Mysore structure)"
     },
     {
       "id": "eco-dsc-e2",
@@ -427,7 +432,902 @@
             "explanation": "The Phillips curve shows an inverse relation between inflation and unemployment in the short run."
           }
         }
+      ],
+      "specialisation": "economics",
+      "university": "Owner-supplied syllabus (aligned to University of Mysore structure)"
+    },
+    {
+      "id": "ke-dsc",
+      "name": "Karnataka Economy",
+      "semester": 2,
+      "order": 2,
+      "courseCode": "G 102 DC2.2",
+      "university": "Mangalore University (model syllabus)",
+      "specialisation": "economics",
+      "credits": 3,
+      "contactHours": 42,
+      "type": "DSC",
+      "description": "Characteristics of the Karnataka economy, its agriculture and industries, and its infrastructure and state finances. 3 credits, 42 hours. Code as printed in the St Aloysius College (Mangaluru) syllabus under Mangalore University NEP 2021.",
+      "modules": [
+        {
+          "id": "ke-m1",
+          "title": "Characteristics of the Karnataka Economy",
+          "overview": "State income, including state domestic product and per capita income. Human and natural resources: population, the Human Development Index, poverty and unemployment, and Panchayat Raj institutions. Natural resources: land, water, forests and minerals, the Sustainable Development Goals in Karnataka, and environmental policy.",
+          "subtopics": [
+            [
+              "State income: state domestic product and per capita income",
+              "State income is the output of the state economy. Per capita income divides that output by the population, so it shows average income per person."
+            ],
+            [
+              "Human resources: population, HDI, poverty and unemployment",
+              "The population and its skills shape the state's economy. The Human Development Index and the measures of poverty and unemployment show how well people are doing."
+            ],
+            [
+              "Panchayat Raj institutions",
+              "Panchayat Raj institutions are the elected local bodies that run rural government and development in Karnataka."
+            ],
+            [
+              "Natural resources: land, water, forests and minerals",
+              "Land, water, forests and minerals are the resources that support farming, industry and living conditions in the state."
+            ],
+            [
+              "Environmental policy and the SDGs in Karnataka",
+              "Karnataka's environmental policy and its progress on the Sustainable Development Goals show how growth is balanced with the protection of natural resources."
+            ]
+          ],
+          "keyModel": "Karnataka's economy is read through its income, its people and its natural resources.",
+          "workedExample": "Practicum: trace the state's income and population data over time and compare them with the national picture.",
+          "examTip": "Name the resource first, then say how it affects the state's income.",
+          "question": {
+            "question": "Which measure shows average income per person in the state?",
+            "answer": "Per capita income",
+            "distractors": [
+              "Gross state domestic product",
+              "Population growth rate",
+              "Poverty line"
+            ],
+            "explanation": "Per capita income divides total state income by population, which gives the average per person."
+          }
+        },
+        {
+          "id": "ke-m2",
+          "title": "Agriculture and Industries in Karnataka",
+          "overview": "Agriculture: its importance, problems, land reforms, cropping pattern, irrigation and watershed development. Rural development: regional imbalance, the Public Distribution System and rural development programmes. Industry: major industries, micro, small and medium enterprises, IT industries, industrial finance and industrial policy.",
+          "subtopics": [
+            [
+              "Agriculture: importance, problems and land reforms",
+              "Agriculture is a major source of livelihood in Karnataka. Its problems and the land reforms that addressed land ownership are part of the state's farm history."
+            ],
+            [
+              "Cropping pattern, irrigation and watershed",
+              "The cropping pattern is the mix of crops grown. Irrigation and watershed development decide how much land can be farmed reliably."
+            ],
+            [
+              "Rural development and regional imbalance",
+              "Rural development looks at the gaps between regions, the Public Distribution System and the programmes that reduce them."
+            ],
+            [
+              "Major industries and MSMEs",
+              "Karnataka's major industries and its micro, small and medium enterprises provide jobs and output outside farming."
+            ],
+            [
+              "IT industries, industrial finance and industrial policy",
+              "The IT sector is a key part of Karnataka's industry. Industrial finance and industrial policy decide how firms are funded and supported."
+            ]
+          ],
+          "keyModel": "Karnataka's farming, rural life and industry are linked, and policy connects them.",
+          "workedExample": "Practicum: study one district's cropping pattern and irrigation, and compare its industries with the state's policy.",
+          "examTip": "Link each problem to the policy that addresses it.",
+          "question": {
+            "question": "Which term describes the mix of crops grown on the land?",
+            "answer": "Cropping pattern",
+            "distractors": [
+              "Cropping season",
+              "Land holding size",
+              "Irrigation cycle"
+            ],
+            "explanation": "The cropping pattern is the mix of crops grown, which is distinct from the season or the irrigation method."
+          }
+        },
+        {
+          "id": "ke-m3",
+          "title": "Infrastructure and Finances",
+          "overview": "Economic infrastructure: transport and information and communication technology. Social infrastructure: drinking water, sanitation, housing, health, education and rural electrification. State finance: revenue, GST, state expenditure, indebtedness and the State Finance Commission.",
+          "subtopics": [
+            [
+              "Economic infrastructure: transport and ICT",
+              "Transport and information and communication technology are the networks that let goods, people and information move through the economy."
+            ],
+            [
+              "Social infrastructure: water, sanitation and housing",
+              "Drinking water, sanitation and housing are basic services that affect health and daily life."
+            ],
+            [
+              "Health, education and rural electrification",
+              "Health and education services build human capital. Rural electrification connects villages to power."
+            ],
+            [
+              "State finance: revenue, GST and expenditure",
+              "The state raises revenue through its own taxes and its share of central taxes, including GST, and spends it on services."
+            ],
+            [
+              "Indebtedness and the State Finance Commission",
+              "Indebtedness is the state's borrowing. The State Finance Commission recommends how state and local finances are shared."
+            ]
+          ],
+          "keyModel": "Infrastructure and state finance decide what services the state can provide and how it pays for them.",
+          "workedExample": "Practicum: compare the state's spending on health and education with its revenue sources.",
+          "examTip": "Separate economic infrastructure (networks) from social infrastructure (services).",
+          "question": {
+            "question": "Which body recommends how state and local finances are shared?",
+            "answer": "State Finance Commission",
+            "distractors": [
+              "Reserve Bank of India",
+              "Planning Commission",
+              "Goods and Services Tax Council"
+            ],
+            "explanation": "The State Finance Commission deals with state and local finance sharing, which is the role described in the syllabus."
+          }
+        }
       ]
+    },
+    {
+      "id": "bcu-dsc-3-1",
+      "name": "Microeconomics",
+      "semester": 3,
+      "order": 3,
+      "courseCode": "DSC-3.1",
+      "university": "Bengaluru City University",
+      "specialisation": "economics",
+      "credits": 3,
+      "contactHours": 42,
+      "type": "DSC",
+      "description": "Basics of microeconomics, production and costs, and price determination of products and factors. 3 credits, 42 hours. Code as printed in the Bengaluru City University BA Honours Economics syllabus (2022-23 onwards).",
+      "modules": [
+        {
+          "id": "bcu31-m1",
+          "title": "Basics of Microeconomics",
+          "overview": "Scarcity and choice, opportunity cost, the production possibility frontier, price mechanism versus state intervention, and types of goods. Consumer choice: indifference curves, budget constraint, consumer's equilibrium, price, income and substitution effects, demand from indifference curves, revealed preference, and leisure versus income.",
+          "subtopics": [
+            [
+              "Scarcity, choice and opportunity cost",
+              "Scarcity means wants exceed the resources available, so choices must be made. Opportunity cost is the value of the next best option given up."
+            ],
+            [
+              "Production possibility frontier",
+              "The production possibility frontier shows the maximum combinations of two goods an economy can produce with its resources. Points inside it leave resources unused."
+            ],
+            [
+              "Price mechanism versus state intervention",
+              "Under the price mechanism, prices guide what is produced and bought. The state may intervene when markets do not serve the public well."
+            ],
+            [
+              "Types of goods",
+              "Goods can be free or economic, public or private, club goods, or common property resources. Each type raises different questions about who pays and who can be excluded."
+            ],
+            [
+              "Indifference curves and the budget constraint",
+              "An indifference curve joins bundles that give the same satisfaction. The budget constraint shows the bundles a consumer can afford at given income and prices."
+            ],
+            [
+              "Consumer's equilibrium and the price effect",
+              "A consumer is in equilibrium where the highest reachable indifference curve touches the budget line. A price change has a substitution effect and an income effect, and the demand curve can be derived from them."
+            ],
+            [
+              "Revealed preference and leisure versus income",
+              "Revealed preference infers tastes from the choices a consumer actually makes. The choice between leisure and income shows how hours of work are traded against earnings."
+            ]
+          ],
+          "keyModel": "Scarcity forces choices; a consumer picks the bundle with the most satisfaction that the budget can afford.",
+          "workedExample": "Practicum: an assignment on consumer's equilibrium through indifference curve analysis, and a consumer survey on tastes and preferences.",
+          "examTip": "Draw the budget line first, then the highest indifference curve it can reach.",
+          "question": {
+            "question": "What does the budget constraint show?",
+            "answer": "The bundles a consumer can afford at given income and prices",
+            "distractors": [
+              "The bundles that give the same satisfaction",
+              "The maximum output of an economy",
+              "The price at which demand is zero"
+            ],
+            "explanation": "The budget constraint marks the affordable combinations. Indifference curves show equal satisfaction."
+          }
+        },
+        {
+          "id": "bcu31-m2",
+          "title": "Production and Costs",
+          "overview": "The firm and the industry. Production with two variable inputs: isoquants, isocost lines and the least-cost combination. Production with all inputs variable: returns to scale and Cobb-Douglas features. Cost functions, linear and non-linear (quadratic and cubic), and economies and diseconomies of scale.",
+          "subtopics": [
+            [
+              "The firm and the industry",
+              "A firm turns inputs into output. An industry is the group of firms making the same product."
+            ],
+            [
+              "Isoquants and the least-cost combination",
+              "An isoquant joins input mixes that give the same output. With an isocost line it picks out the least-cost mix of inputs."
+            ],
+            [
+              "Returns to scale and the Cobb-Douglas function",
+              "Returns to scale describe how output changes when all inputs change together. The Cobb-Douglas production function is a standard form for studying this."
+            ],
+            [
+              "Cost functions and their estimation",
+              "A cost function links total cost to output. It can be linear, quadratic or cubic, and it is estimated from data and applied to decisions."
+            ],
+            [
+              "Economies and diseconomies of scale",
+              "Economies of scale lower average cost as output grows. Diseconomies raise it when a firm becomes too large to manage well."
+            ]
+          ],
+          "keyModel": "Firms choose input mixes to produce at the lowest cost, and the cost function shows how cost responds to output.",
+          "workedExample": "Practicum: a group discussion on economies and diseconomies of scale, and a project on cost functions and cost estimation.",
+          "examTip": "Separate the case where one input varies from the case where all inputs vary.",
+          "question": {
+            "question": "Which concept describes output when all inputs change together?",
+            "answer": "Returns to scale",
+            "distractors": [
+              "Isocost line",
+              "Price discrimination",
+              "Revealed preference"
+            ],
+            "explanation": "Returns to scale consider all inputs changing together. Isocost lines show input prices, not output changes."
+          }
+        },
+        {
+          "id": "bcu31-m3",
+          "title": "Price Determination of Products and Factors",
+          "overview": "Price determination under perfect competition in the short and long run. Monopoly pricing and price discrimination. Monopolistic competition, product differentiation and selling costs. Oligopoly: interdependence, price rigidity, cartels, price leadership and the Cournot model. Game theory basics. Factor pricing: rent, wage, interest and profit, and the marginal productivity theory of distribution.",
+          "subtopics": [
+            [
+              "Perfect competition: industry and firm",
+              "Under perfect competition the industry sets the price and each firm takes it. The firm's equilibrium differs between the short run and the long run."
+            ],
+            [
+              "Monopoly and price discrimination",
+              "A monopoly is the sole seller. It may charge different buyers different prices, which is price discrimination."
+            ],
+            [
+              "Monopolistic competition and selling costs",
+              "Firms sell differentiated products and spend on selling costs to attract buyers. Product differentiation shapes the firm's equilibrium."
+            ],
+            [
+              "Oligopoly, cartels and game theory",
+              "A few interdependent firms may collude through cartels or price leadership, or compete without collusion as in the Cournot model. Game theory studies strategy using players, strategies and payoffs."
+            ],
+            [
+              "Factor pricing and theories of distribution",
+              "Labour and capital are paid wage and interest. Rent and profit are the other shares. The marginal productivity theory links each factor's payment to what it adds to output."
+            ]
+          ],
+          "keyModel": "Market structure decides how firms set prices and output, and factor payments depend on what each input adds to output.",
+          "workedExample": "Practicum: a market survey of the nature and features of markets for different goods and services, and a study of national income as factor incomes.",
+          "examTip": "Name the market structure first, then ask how many sellers there are and whether the firm sets its own price.",
+          "question": {
+            "question": "Which market has a single seller?",
+            "answer": "Monopoly",
+            "distractors": [
+              "Perfect competition",
+              "Monopolistic competition",
+              "Oligopoly"
+            ],
+            "explanation": "A monopoly has one seller. Perfect competition has many sellers selling the same product; monopolistic competition has many sellers with differentiated products; oligopoly has a few."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bcu-dsc-4-1",
+      "name": "Macroeconomics",
+      "semester": 4,
+      "order": 4,
+      "courseCode": "DSC-4.1",
+      "university": "Bengaluru City University",
+      "specialisation": "economics",
+      "credits": 3,
+      "contactHours": 42,
+      "type": "DSC",
+      "description": "Introduction to macroeconomics and national income accounting, the theory of income determination, and the multiplier and accelerator. 3 credits, 42 hours. Code as printed in the Bengaluru City University BA Honours Economics syllabus (2022-23 onwards).",
+      "modules": [
+        {
+          "id": "bcu41-m1",
+          "title": "Introduction to Macroeconomics and National Income Accounting",
+          "overview": "Meaning and importance of macroeconomics, its limitations, stocks and flows. The circular flow of income in two-, three- and four-sector models. National income accounting: its concepts, methods and difficulties, and green accounting.",
+          "subtopics": [
+            [
+              "Meaning, importance and limits of macroeconomics",
+              "Macroeconomics studies the economy as a whole: total output, income, employment and prices. Its aggregates can also hide differences between groups."
+            ],
+            [
+              "Stocks and flows",
+              "A stock is measured at a point in time; a flow is measured over a period. Income is a flow, while wealth is a stock."
+            ],
+            [
+              "The circular flow of income",
+              "The circular flow shows money and goods moving between households and firms. Adding government, savings, investment and trade gives the three- and four-sector models."
+            ],
+            [
+              "National income accounting and green accounting",
+              "National income accounting measures total income and output using defined concepts. Its difficulties include informal activity and environmental costs, which green accounting tries to adjust for."
+            ]
+          ],
+          "keyModel": "National income is the economy's total income and output, and the circular flow shows how it moves between sectors.",
+          "workedExample": "Practicum: an assignment on the circular flow in two, three and four sector models, and a numerical exercise on calculating national income.",
+          "examTip": "Name the sectors in each model before tracing the flows.",
+          "question": {
+            "question": "What is a stock in economics?",
+            "answer": "A quantity measured at a point in time",
+            "distractors": [
+              "A quantity measured over a period",
+              "The total national income",
+              "A type of tax"
+            ],
+            "explanation": "A stock is a point-in-time measure; a flow is measured over a period."
+          }
+        },
+        {
+          "id": "bcu41-m2",
+          "title": "Theory of Income Determination",
+          "overview": "The classical theory of employment: features, assumptions, Say's Law, Pigou's wage-price flexibility, the classical dichotomy and neutrality of money, and criticism. The Keynesian framework: equilibrium, ex-ante and ex-post concepts, aggregate demand and supply, and effective demand. The consumption function and the propensities to consume. The investment function: autonomous and induced investment, and the marginal efficiency of capital.",
+          "subtopics": [
+            [
+              "Classical theory of employment",
+              "Classical economists held that the economy tends toward full employment. Say's Law, Pigou's wage-price flexibility and the classical dichotomy explain this, and the theory has been criticised."
+            ],
+            [
+              "Keynesian framework and effective demand",
+              "Keynes treats equilibrium income as the level where aggregate demand equals aggregate supply. Effective demand is demand backed by spending plans. Ex-ante and ex-post concepts separate plans from outcomes."
+            ],
+            [
+              "Consumption function",
+              "The consumption function links consumption to income. The average propensity to consume is the share of income spent; the marginal propensity to consume is the change in consumption for a change in income."
+            ],
+            [
+              "Investment function and the marginal efficiency of capital",
+              "Investment can be autonomous or induced. It depends on the interest rate and on the marginal efficiency of capital, which reflects expected returns."
+            ]
+          ],
+          "keyModel": "Classical economists expect full employment; Keynes explains income through spending, with consumption and investment as the key drivers.",
+          "workedExample": "Practicum: a graphical and algebraic explanation of the psychological law of consumption, a seminar on effective demand, and a simple numerical calculation of the marginal efficiency of capital.",
+          "examTip": "Set the classical assumptions beside the Keynesian ones before comparing them.",
+          "question": {
+            "question": "Which law did classical economists use to argue that supply creates its own demand?",
+            "answer": "Say's Law",
+            "distractors": [
+              "Engel's Law",
+              "Wagner's Law",
+              "Okun's Law"
+            ],
+            "explanation": "Say's Law states that production generates the income needed to buy what is produced."
+          }
+        },
+        {
+          "id": "bcu41-m3",
+          "title": "Multiplier and Accelerator",
+          "overview": "The investment multiplier: meaning, assumptions, the process of working, leakages and criticism. The accelerator: meaning, assumptions, working, limitations and criticisms. The interaction of the multiplier and the accelerator.",
+          "subtopics": [
+            [
+              "Investment multiplier: meaning and assumptions",
+              "The investment multiplier shows how an initial investment raises income by more than the investment itself, through repeated spending."
+            ],
+            [
+              "Leakages and criticism of the multiplier",
+              "Leakages such as saving, taxes and imports stop part of each round of spending. The multiplier is criticised for its assumptions."
+            ],
+            [
+              "Accelerator: working and limitations",
+              "The accelerator links investment to the change in output. Its working and limits depend on its assumptions."
+            ],
+            [
+              "Interaction of multiplier and accelerator",
+              "Together the multiplier and accelerator explain how investment and income can amplify each other over time."
+            ]
+          ],
+          "keyModel": "The multiplier and accelerator show how one change in spending spreads through income and investment.",
+          "workedExample": "Practicum: numerical calculations of the investment multiplier and the accelerator, and a group discussion on how they interact.",
+          "examTip": "Trace one round of spending, then name the leakage that reduces the next round.",
+          "question": {
+            "question": "What is a leakage in the multiplier process?",
+            "answer": "Spending that does not return to the income stream, such as saving",
+            "distractors": [
+              "Extra government spending that adds to income",
+              "The rate of interest",
+              "Autonomous consumption"
+            ],
+            "explanation": "Leakages such as saving, taxes and imports take money out of the repeated spending chain."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eco-c9",
+      "name": "Public Economics",
+      "semester": 5,
+      "order": 5,
+      "courseCode": "ECO C9",
+      "university": "University of Mysore",
+      "specialisation": "economics",
+      "credits": 4,
+      "contactHours": 60,
+      "type": "DSC",
+      "description": "Public goods and market failure, public revenue and expenditure, public debt, and the public budget and fiscal policy. 4 credits, 60 hours. Code as printed in the University of Mysore BA Economics 5th-semester curriculum.",
+      "modules": [
+        {
+          "id": "ecoc9-m1",
+          "title": "Introduction to Public Economics",
+          "overview": "Meaning, definitions, scope and significance of public economics. Public finance and private finance. Public goods and private goods. The principle of maximum social advantage. Market failure: meaning, causes and the role of externalities; the role of government and corrective actions.",
+          "subtopics": [
+            [
+              "Meaning, scope and significance of public economics",
+              "Public economics studies how the government raises and spends money and how that affects the economy."
+            ],
+            [
+              "Public finance and private finance",
+              "Public finance covers the government's income and spending. Private finance covers households and firms. The two differ in purpose and in who decides."
+            ],
+            [
+              "Public goods and private goods",
+              "Private goods are used up by one buyer and can be excluded. Public goods are shared, and no one can easily be kept from using them."
+            ],
+            [
+              "Market failure, externalities and corrective action",
+              "Market failure means markets do not allocate resources well. Externalities are costs or benefits that fall on others. Government can correct these through action."
+            ]
+          ],
+          "keyModel": "Public economics is about what the market does not do well, and how the government can respond.",
+          "workedExample": "Practicum: give examples of public and private goods from daily life, and say why a market may fail for each.",
+          "examTip": "Define the good first, then ask whether someone can be kept from using it.",
+          "question": {
+            "question": "Which feature marks a public good?",
+            "answer": "Non-excludability and shared use",
+            "distractors": [
+              "Each unit is used up by one buyer",
+              "It is sold only at a fixed price",
+              "It is produced only by the private sector"
+            ],
+            "explanation": "A public good is shared and hard to exclude, which is why markets often under-supply it."
+          }
+        },
+        {
+          "id": "ecoc9-m2",
+          "title": "Public Revenue and Public Expenditure",
+          "overview": "Sources of revenue: taxation, canons of taxation, characteristics of a sound tax system, impact, incidence and shifting of taxes, progressive, proportional and regressive taxes, direct and indirect taxes, and taxable capacity. Public expenditure: meaning, classification, principles and canons, reasons for its growth (Wagner's law, the Peacock-Wiseman hypothesis), and its effects.",
+          "subtopics": [
+            [
+              "Sources of revenue and canons of taxation",
+              "Taxes are the main source of public revenue. The canons of taxation are the principles a good tax should follow, such as fairness and ease of collection."
+            ],
+            [
+              "Impact, incidence and shifting of taxes",
+              "Impact is who first pays a tax. Incidence is who finally bears it. Shifting moves the burden from the payer to someone else."
+            ],
+            [
+              "Direct and indirect taxes; progressive and regressive taxes",
+              "Direct taxes fall on income or wealth; indirect taxes fall on goods and services. A progressive tax takes a larger share from higher incomes; a regressive tax takes a larger share from lower incomes."
+            ],
+            [
+              "Public expenditure: classification and growth",
+              "Public expenditure is classified and its principles are set out. Wagner's law says state activity grows over time; the Peacock-Wiseman hypothesis explains sudden increases."
+            ],
+            [
+              "Effects of public expenditure",
+              "Public spending affects production, distribution and other areas of the economy."
+            ]
+          ],
+          "keyModel": "Revenue is raised mostly through taxes, and expenditure grows as the state takes on more activities.",
+          "workedExample": "Practicum: analyse a tax in your area and identify who pays it, and compare its impact and incidence.",
+          "examTip": "Separate who pays a tax first from who finally bears it.",
+          "question": {
+            "question": "Which law says state activity increases over time?",
+            "answer": "Wagner's law",
+            "distractors": [
+              "Say's law",
+              "Okun's law",
+              "Engel's law"
+            ],
+            "explanation": "Wagner's law of increasing state activities says public activity grows over time."
+          }
+        },
+        {
+          "id": "ecoc9-m3",
+          "title": "Public Debt",
+          "overview": "Public debt: meaning, purpose, types and effects. Sources of public borrowing. The burden of public debt: classical and Ricardian views, Keynesian and post-Keynesian views. Intergenerational equity. Causes of the rise in public debt. Methods of debt redemption and debt management.",
+          "subtopics": [
+            [
+              "Meaning, purpose and types of public debt",
+              "Public debt is money the government borrows, for purposes such as financing investment or covering deficits. It comes in several types."
+            ],
+            [
+              "Burden of public debt: classical and Keynesian views",
+              "Classical and Ricardian views see debt as a burden passed to future taxpayers. Keynesian and post-Keynesian views place the burden differently and allow debt to support demand."
+            ],
+            [
+              "Intergenerational equity and causes of rising debt",
+              "Intergenerational equity asks whether future generations should bear debt taken today. Causes of rising debt include borrowing to cover spending."
+            ],
+            [
+              "Redemption and debt management",
+              "Debt can be redeemed through repayment methods. Debt management decides the mix and timing of borrowing."
+            ]
+          ],
+          "keyModel": "Public debt has views on its burden, and it is managed through redemption and borrowing decisions.",
+          "workedExample": "Practicum: read a recent budget statement and note the borrowing and the reasons given for it.",
+          "examTip": "Set the classical view of debt next to the Keynesian view before deciding which is right.",
+          "question": {
+            "question": "Which view holds that debt is a burden passed to future taxpayers?",
+            "answer": "Classical and Ricardian view",
+            "distractors": [
+              "Keynesian view",
+              "Post-Keynesian view",
+              "Monetarist view"
+            ],
+            "explanation": "The classical and Ricardian views hold that debt burdens future taxpayers. The Keynesian views differ in how they see that burden."
+          }
+        },
+        {
+          "id": "ecoc9-m4",
+          "title": "Public Budget, Fiscal Policy and Fiscal Deficit",
+          "overview": "Budget: meaning, process and types; economic and functional classification; balanced and unbalanced budgets; types of budget deficits. Fiscal policy: meaning, objectives and tools. Fiscal deficit: meaning and computation. Deficit financing: meaning, advantages and disadvantages.",
+          "subtopics": [
+            [
+              "Budget: meaning, process and types",
+              "A budget is the government's plan of income and spending for a year. It is prepared and approved through a process and comes in several types."
+            ],
+            [
+              "Balanced and unbalanced budgets; budget deficits",
+              "A balanced budget matches income and spending; an unbalanced budget does not. Budget deficits are of several types."
+            ],
+            [
+              "Fiscal policy: objectives and tools",
+              "Fiscal policy uses taxes and spending to reach economic goals. Its tools are the instruments the government uses to do this."
+            ],
+            [
+              "Fiscal deficit and deficit financing",
+              "Fiscal deficit is the gap between spending and income, excluding borrowing. Deficit financing covers the gap; it has advantages and disadvantages."
+            ]
+          ],
+          "keyModel": "The budget plans income and spending; fiscal policy and deficits show how the government manages the gap.",
+          "workedExample": "Practicum: compare the economic and functional classification of one year's budget.",
+          "examTip": "Define the deficit first, then say how it is financed.",
+          "question": {
+            "question": "What does deficit financing mean?",
+            "answer": "Covering a budget gap through borrowing or creating money",
+            "distractors": [
+              "Raising taxes to balance the budget",
+              "Selling public assets only",
+              "Reducing the money supply"
+            ],
+            "explanation": "Deficit financing covers the gap between spending and income, usually by borrowing or creating money."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eco-c10",
+      "name": "Development Economics",
+      "semester": 5,
+      "order": 5,
+      "courseCode": "ECO C10",
+      "university": "University of Mysore",
+      "specialisation": "economics",
+      "credits": 4,
+      "contactHours": 60,
+      "type": "DSC",
+      "description": "Measures and concepts of economic development, general and partial theories of growth, and sustainable development. 4 credits, 60 hours. Code as printed in the University of Mysore BA Economics 5th-semester curriculum.",
+      "modules": [
+        {
+          "id": "ecoc10-m1",
+          "title": "Introduction to Economic Development",
+          "overview": "The concept and definitions of development. The distinction between economic growth and development. Indicators of growth and development. Measures: GNP, PQLI, the Human Development Index and the happiness index. Inequality and poverty: meaning, causes and indicators, including the Gini coefficient and the Human Poverty Index.",
+          "subtopics": [
+            [
+              "Concept of development and growth",
+              "Economic growth is an increase in output. Development also includes changes in living standards, health, education and equality."
+            ],
+            [
+              "Measures of development: GNP, PQLI, HDI and happiness",
+              "Measures of development range from GNP to the Physical Quality of Life Index, the Human Development Index and the happiness index, each capturing a different side of well-being."
+            ],
+            [
+              "Inequality and poverty: meaning, causes and indicators",
+              "Inequality is the unequal spread of income or wealth. Poverty is the lack of basic needs. The Gini coefficient and the Human Poverty Index are used to measure them."
+            ]
+          ],
+          "keyModel": "Development is broader than growth, and it is measured through indicators of living standards and equality.",
+          "workedExample": "Practicum: compare the HDI and GNP for a set of countries, and discuss what each leaves out.",
+          "examTip": "Separate growth, which is about output, from development, which is about people.",
+          "question": {
+            "question": "Which index measures inequality of income?",
+            "answer": "Gini coefficient",
+            "distractors": [
+              "Physical Quality of Life Index",
+              "Happiness index",
+              "Gender Empowerment Measure"
+            ],
+            "explanation": "The Gini coefficient measures inequality of income. The other three measure other aspects of well-being."
+          }
+        },
+        {
+          "id": "ecoc10-m2",
+          "title": "General Theories of Growth and Development",
+          "overview": "The theories of Adam Smith, David Ricardo, T.R. Malthus, Karl Marx, Schumpeter and Rostow, and the Harrod-Domar model. The debate on India's present stage of growth and the stage it may reach by 2047.",
+          "subtopics": [
+            [
+              "Classical theories: Smith, Ricardo and Malthus",
+              "Adam Smith, David Ricardo and T.R. Malthus each explained growth through accumulation, land and population."
+            ],
+            [
+              "Marx and Schumpeter",
+              "Karl Marx explained growth through class and production, while Schumpeter highlighted innovation and the entrepreneur."
+            ],
+            [
+              "Rostow's stages and the Harrod-Domar model",
+              "Rostow described growth as a sequence of stages. The Harrod-Domar model links growth to saving and investment."
+            ],
+            [
+              "India's growth stage: a debate",
+              "The syllabus asks students to discuss India's present stage of growth and the stage it may reach by 2047."
+            ]
+          ],
+          "keyModel": "General theories explain growth through accumulation, population, innovation and stages.",
+          "workedExample": "Practicum: write a short comparison of two growth theories and apply them to India.",
+          "examTip": "Name the theorist and the single factor they emphasise.",
+          "question": {
+            "question": "Which economist highlighted innovation and the entrepreneur?",
+            "answer": "Joseph Schumpeter",
+            "distractors": [
+              "Adam Smith",
+              "T.R. Malthus",
+              "Karl Marx"
+            ],
+            "explanation": "Schumpeter emphasised innovation and the entrepreneur as the drivers of growth."
+          }
+        },
+        {
+          "id": "ecoc10-m3",
+          "title": "Partial Theories of Economic Development",
+          "overview": "The Lewis labour surplus model, Rodan's big push theory, Leibenstein's critical minimum effort approach, balanced versus unbalanced growth, and the factors in the development process: capital accumulation, the capital-output ratio and technology.",
+          "subtopics": [
+            [
+              "Lewis labour surplus model",
+              "The Lewis model explains development through the movement of surplus labour from agriculture to industry."
+            ],
+            [
+              "Rodan's big push and Leibenstein's critical minimum effort",
+              "The big push argues for large coordinated investment. The critical minimum effort approach argues that growth needs a minimum scale of investment to take off."
+            ],
+            [
+              "Balanced versus unbalanced growth",
+              "Balanced growth invests across many sectors at once; unbalanced growth concentrates investment in a few sectors."
+            ],
+            [
+              "Factors in development: capital, capital-output ratio and technology",
+              "Capital accumulation, the capital-output ratio and technology are the factors that drive development."
+            ]
+          ],
+          "keyModel": "Partial theories focus on one mechanism, such as surplus labour, big investment or sector choice.",
+          "workedExample": "Practicum: apply the Lewis model to a rural-to-urban migration example and discuss its limits.",
+          "examTip": "Name the mechanism each theory focuses on.",
+          "question": {
+            "question": "Which theory explains development through surplus labour moving into industry?",
+            "answer": "Lewis labour surplus model",
+            "distractors": [
+              "Rodan's big push",
+              "Balanced growth",
+              "Leibenstein's critical minimum effort"
+            ],
+            "explanation": "The Lewis model explains the movement of surplus labour from agriculture to industry."
+          }
+        },
+        {
+          "id": "ecoc10-m4",
+          "title": "Sustainable Development",
+          "overview": "Inclusive development. The Millennium Development Goals. The Sustainable Development Goals, their targets and achievements with reference to India.",
+          "subtopics": [
+            [
+              "Inclusive development",
+              "Inclusive development aims for growth that benefits all groups in society."
+            ],
+            [
+              "Millennium Development Goals",
+              "The Millennium Development Goals set targets for development, such as poverty and health, before the SDGs."
+            ],
+            [
+              "Sustainable Development Goals and India's achievements",
+              "The SDGs set targets for the economy, society and environment. Their targets and achievements are reviewed for India."
+            ]
+          ],
+          "keyModel": "Sustainable development links inclusive growth with goals and targets that can be measured.",
+          "workedExample": "Practicum: pick one SDG and report how India is progressing on its targets.",
+          "examTip": "Name the goal, then the target, then the progress made.",
+          "question": {
+            "question": "Which framework came before the Sustainable Development Goals?",
+            "answer": "Millennium Development Goals",
+            "distractors": [
+              "Bretton Woods agreements",
+              "Rostow's stages",
+              "Harrod-Domar model"
+            ],
+            "explanation": "The Millennium Development Goals came before the SDGs and set development targets."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ipf-vi",
+      "name": "Indian Public Finance",
+      "semester": 6,
+      "order": 6,
+      "courseCode": null,
+      "university": "University of Mysore",
+      "specialisation": "economics",
+      "credits": 4,
+      "contactHours": null,
+      "type": "DSC",
+      "description": "Public revenue including GST, public expenditure and the Union budget, public debt and its management, and fiscal and monetary policy with federal finance in India. Course code not printed in the source excerpt. Built from a search excerpt of the University of Mysore 6th-semester curriculum; verify against the full notification.",
+      "modules": [
+        {
+          "id": "ipf-m1",
+          "title": "Public Revenue",
+          "overview": "GST: its structure, tax rates, trends and patterns, and its impact on the Indian economy.",
+          "subtopics": [
+            [
+              "GST: structure and tax rates",
+              "The Goods and Services Tax is a single indirect tax on goods and services. Its rates are set in tax slabs."
+            ],
+            [
+              "Trends, patterns and impact of GST",
+              "GST collections and patterns over time show how the tax is affecting the Indian economy."
+            ]
+          ],
+          "keyModel": "GST is India's main indirect tax, and its trends show its effect on the economy.",
+          "workedExample": "Practicum: compare GST collections over two years and discuss the effect on a sector.",
+          "examTip": "Name the tax, then the rates, then the effect.",
+          "question": {
+            "question": "What kind of tax is GST?",
+            "answer": "An indirect tax on goods and services",
+            "distractors": [
+              "A direct tax on income",
+              "A tax on land only",
+              "A tax on property only"
+            ],
+            "explanation": "GST is levied on goods and services, which makes it indirect."
+          }
+        },
+        {
+          "id": "ipf-m2",
+          "title": "Public Expenditure and the Union Budget",
+          "overview": "Classification of public expenditure in India. The Expenditure Reforms Commission. Meaning and classification of budgets, zero-based budgeting, the composition of the Union budget, and Union budget analysis.",
+          "subtopics": [
+            [
+              "Classification of public expenditure in India",
+              "Public expenditure in India is classified into categories such as revenue and capital spending."
+            ],
+            [
+              "The Expenditure Reforms Commission",
+              "The Expenditure Reforms Commission studied how public spending could be made more efficient."
+            ],
+            [
+              "Budget types and zero-based budgeting",
+              "Budgets come in several types. Zero-based budgeting starts each year's budget from zero rather than from last year's figures."
+            ],
+            [
+              "Union budget: composition and analysis",
+              "The Union budget has a set composition, and its analysis shows what the government spends and how it raises revenue."
+            ]
+          ],
+          "keyModel": "The Union budget is the plan of Indian public spending, and it can be classified and analysed.",
+          "workedExample": "Practicum: analyse one year's Union budget, classifying its expenditure.",
+          "examTip": "Classify each item before judging the total.",
+          "question": {
+            "question": "What does zero-based budgeting do?",
+            "answer": "Starts each budget from zero instead of last year's figures",
+            "distractors": [
+              "Uses only the previous year's figures",
+              "Prepares the budget in the last month of the year",
+              "Covers only capital spending"
+            ],
+            "explanation": "Zero-based budgeting starts from zero rather than from the previous budget."
+          }
+        },
+        {
+          "id": "ipf-m3",
+          "title": "Public Debt and Its Management",
+          "overview": "Public borrowings and debt: meaning and nature of public debt, sources of central government debt, and the main characteristics of Indian public debt. Crowding out of private investment. Causes of public debt in India. The burden of public debt and its management, repayment, and the impact of public debt on the Indian economy.",
+          "subtopics": [
+            [
+              "Meaning and sources of public borrowing",
+              "Public debt is the borrowing of the government. The central government's debt comes from several sources."
+            ],
+            [
+              "Characteristics and causes of public debt in India",
+              "Indian public debt has its own characteristics and causes, which are studied in the syllabus."
+            ],
+            [
+              "Crowding out of private investment",
+              "Crowding out happens when public borrowing raises interest rates and reduces private investment."
+            ],
+            [
+              "Burden, repayment and management",
+              "The burden of debt and how it is repaid and managed show the impact of debt on the Indian economy."
+            ]
+          ],
+          "keyModel": "Public debt is borrowed money; its characteristics, causes and burden decide how it affects private investment and growth.",
+          "workedExample": "Practicum: trace the central government's debt sources in a recent budget.",
+          "examTip": "Explain the source of the debt, then its effect on private investment.",
+          "question": {
+            "question": "What is crowding out?",
+            "answer": "Public borrowing reducing private investment",
+            "distractors": [
+              "Private investment reducing public borrowing",
+              "Tax cuts for the rich",
+              "Export growth"
+            ],
+            "explanation": "Crowding out happens when public borrowing takes funds or raises interest rates, reducing private investment."
+          }
+        },
+        {
+          "id": "ipf-m4",
+          "title": "Fiscal and Monetary Policies and Federal Finance in India",
+          "overview": "Fiscal and monetary policy in India: trends in fiscal deficits, key rates and inflation targeting. Indian federal finance: meaning and importance, allocation of finance, shortcomings of federal financing, and the current Finance Commission.",
+          "subtopics": [
+            [
+              "Fiscal policy and fiscal deficits in India",
+              "Fiscal policy uses the budget to steer the economy. Trends in fiscal deficits show how it has been used."
+            ],
+            [
+              "Monetary policy: key rates and inflation targeting",
+              "Monetary policy uses key interest rates and inflation targeting to manage prices."
+            ],
+            [
+              "Federal finance: allocation and shortcomings",
+              "Federal finance divides money between the central and state governments. It has shortcomings that the syllabus asks students to examine."
+            ],
+            [
+              "The current Finance Commission",
+              "The Finance Commission recommends how tax revenue is shared between the Union and the states."
+            ]
+          ],
+          "keyModel": "Fiscal and monetary policy manage the economy, and federal finance decides how money is shared between levels of government.",
+          "workedExample": "Practicum: compare the current Finance Commission's recommendations with an earlier one.",
+          "examTip": "Name the policy tool, then the level of government it affects.",
+          "question": {
+            "question": "Which body recommends how tax revenue is shared between the Union and the states?",
+            "answer": "Finance Commission",
+            "distractors": [
+              "Reserve Bank of India",
+              "Planning Commission",
+              "Securities and Exchange Board of India"
+            ],
+            "explanation": "The Finance Commission recommends the sharing of tax revenue between the Union and the states."
+          }
+        }
+      ]
+    }
+  ],
+  "specialisations": [
+    {
+      "id": "economics",
+      "name": "Economics",
+      "status": "candidate",
+      "semesters": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "status": "planned",
+      "note": "Not built. Syllabus not read yet."
+    },
+    {
+      "id": "political-science",
+      "name": "Political Science",
+      "status": "planned",
+      "note": "Not built. Syllabus not read yet."
     }
   ]
 }

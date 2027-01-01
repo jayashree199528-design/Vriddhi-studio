@@ -1,6 +1,6 @@
 # BA programme: semester-by-semester research and specialisation design
 
-Status: research and design only. No lessons or packs are generated from this file yet. All units are as printed in the cited syllabi (college or university copies, not official notifications). Each course keeps its university's own course code. No code is invented.
+Status: research and design, plus the Economics pack built from it (`content/external/ba-econ-2026-seed.json`, 139 candidate lessons). Not built: History, Political Science, Semester III/IV alternatives, open electives, the Vijayanagara Karnataka Economy variant, and the BA entry in `syllabus-2026.js`. All units are as printed in the cited syllabi (college or university copies, not official notifications). Each course keeps its university's own course code. No code is invented.
 
 ## 1. Sources
 

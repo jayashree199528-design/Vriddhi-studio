@@ -53,8 +53,8 @@ test('every imported subtopic across all packs has exactly one catalog lesson', 
   const seedDocs = allSeedLessons();
   const lessons = seedDocs.flatMap(({ doc }) => doc.lessons || []);
   // Theory-only engineering (labs, workshops, projects, internships and seminars removed)
-  // + BCA 440 + B.Com 290 + BBA 155 + B.Sc 200 + BA 250 + aptitude 310.
-  assert.equal(subtopicCount, 5235, 'the imported packs contain 5,235 theory subtopics');
+  // + BCA 440 + B.Com 290 + BBA 155 + B.Sc 200 + BA 139 + aptitude 310.
+  assert.equal(subtopicCount, 5324, "the imported packs contain 5,324 theory subtopics");
   assert.equal(lessons.length, subtopicCount, 'one lesson per subtopic, no gaps or duplicates');
   assert.equal(new Set(lessons.map((lesson) => lesson.id)).size, lessons.length, 'lesson ids are unique');
   assert.deepEqual(

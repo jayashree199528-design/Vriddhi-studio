@@ -395,7 +395,9 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
         const [subNameRaw, briefRaw] = modulePool[subIndex];
         const subName = clip(subNameRaw, 100);
         const brief = clean(briefRaw);
-        const idStem = course.courseCode ? course.courseCode.toLowerCase() : course.id;
+        const idStem = course.courseCode
+        ? course.courseCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+        : course.id;
         const id = `${idStem}-m${modIndex + 1}-t${subIndex + 1}`;
         if (approvedIds.has(id)) continue;
 
