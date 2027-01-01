@@ -34,3 +34,9 @@ test('the sheet row carries no name or email', () => {
   const row = source.slice(source.indexOf('appendFeedbackRow(url, token, ['), source.indexOf('console.error', start));
   assert.doesNotMatch(row, /auth\.(uid|token)|email/);
 });
+
+test('the feedback callable is exported from the deployed entry point', () => {
+  // Defined in b2c.js but not exported from index.js means Firebase never deploys it.
+  const index = fs.readFileSync(path.join(__dirname, 'index.js'), 'utf8');
+  assert.match(index, /exports\.submitLessonFeedback\s*=\s*b2c\.submitLessonFeedback/);
+});
