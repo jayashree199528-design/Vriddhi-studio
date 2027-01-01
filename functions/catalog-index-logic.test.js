@@ -4,10 +4,14 @@ const assert = require('node:assert');
 const {
   allLessons,
   applyLessonChange,
+  bucketOf,
+  buildIndex,
   courseKey,
   courseList,
   emptySummary,
   featuredLessons,
+  INDEX_BUCKETS,
+  mergeIndex,
 } = require('./catalog-index-logic');
 
 const lesson = (overrides = {}) => ({
@@ -95,4 +99,26 @@ test('featured cards carry no deck content', () => {
   const card = summary.lessons.a;
   assert.equal(card.scenes, undefined, 'no scenes on the index card');
   assert.ok(card.summary.length <= 120, 'summary is trimmed');
+});
+
+test('a lesson always maps to the same bucket, and buckets cover every index', () => {
+  assert.equal(bucketOf('les-42'), bucketOf('les-42'));
+  const docs = [];
+  for (let index = 0; index < 200; index += 1) {
+    docs.push({ id: `les-${index}`, data: lesson({ subject: `Subject ${index % 4}` }) });
+  }
+  const { summary, buckets } = buildIndex(docs);
+  assert.equal(buckets.length, INDEX_BUCKETS);
+  const merged = mergeIndex(summary, buckets);
+  assert.equal(Object.keys(merged.lessons).length, 200, 'every lesson lands in some bucket');
+  assert.equal(Object.keys(summary.courses).length, 4);
+  assert.equal(Object.keys(summary).includes('lessons'), false, 'the summary carries no lesson cards');
+});
+
+test('an oversized bucket is refused, so a too-large catalogue never half-writes the index', () => {
+  const docs = [];
+  for (let index = 0; index < 20000; index += 1) {
+    docs.push({ id: `big-${index}`, data: lesson({ summary: 'x'.repeat(120), module: 'm'.repeat(200), topic: 't'.repeat(200) }) });
+  }
+  assert.throws(() => buildIndex(docs), /raise INDEX_BUCKETS/);
 });

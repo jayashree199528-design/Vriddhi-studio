@@ -5,21 +5,27 @@
 // the lesson collection. Reading the whole catalogue on every visit was the
 // largest Firestore cost (up to ~1,500 reads per visit).
 //
-// Shape of `catalogIndex/summary`:
-//   courses: { [courseKey]: { program, subject, count } }   published lessons
-//   lessons: { [lessonId]:  entry }                         every published lesson
+// Documents:
+//   catalogIndex/summary      { courses: { [courseKey]: { program, subject, count } } }
+//   catalogIndex/lessons-N    { lessons: { [lessonId]: entry } }   N = 0..INDEX_BUCKETS-1
 //
-// `entry` is the card a browse or search needs (no deck). Free lessons and
-// search both come from `lessons`, so there is one map to keep in step.
+// `entry` is the card a browse or search needs (no deck). Lesson cards are split
+// across INDEX_BUCKETS documents because Firestore caps one document at 1 MiB.
+// An earlier single-document index reached 4.36 MB and could not be written.
+// The browse page reads the summary plus every bucket: 1 + INDEX_BUCKETS reads,
+// once per session, cached by the client.
 //
-// Size: one entry is roughly 300 bytes. Firestore documents are capped at 1 MiB,
-// so this design holds to roughly 3,000 published lessons. Past that, split the
-// lesson entries into chunk documents.
+// Capacity: each bucket must stay under BUCKET_MAX_BYTES. The rebuild refuses
+// to write an oversized bucket, so a too-large catalogue fails loudly instead of
+// half-writing the index. Raise INDEX_BUCKETS (a code change and a rebuild) before
+// that happens.
 
 // Everything here is deterministic. The trigger in b2c.js applies one change
 // per catalogue write; rebuildCatalogIndex recomputes the whole summary once.
 
 const FEATURED_SUMMARY_CHARS = 120;
+const INDEX_BUCKETS = 8;
+const BUCKET_MAX_BYTES = 900_000; // headroom under the 1 MiB document cap
 
 /** A map key that is safe as a Firestore field name (no dots, no slashes). */
 function courseKey(program, subject) {
@@ -33,6 +39,56 @@ function emptySummary() {
 
 function isPublished(lesson) {
   return Boolean(lesson) && lesson.status === 'published';
+}
+
+/** Which bucket document holds a lesson. Stable: a lesson always maps to one bucket. */
+function bucketOf(lessonId) {
+  let hash = 5381;
+  const text = String(lessonId || '');
+  for (let index = 0; index < text.length; index += 1) {
+    hash = ((hash * 33) ^ text.charCodeAt(index)) >>> 0;
+  }
+  return hash % INDEX_BUCKETS;
+}
+
+function bucketName(index) {
+  return `lessons-${index}`;
+}
+
+/**
+ * Full build from every catalogue document. Returns the summary (courses only)
+ * and one lessons map per bucket. Throws if a bucket would exceed its size cap.
+ */
+function buildIndex(documents) {
+  const courses = {};
+  const buckets = Array.from({ length: INDEX_BUCKETS }, () => ({}));
+  for (const { id, data } of documents) {
+    if (!isPublished(data)) continue;
+    const key = courseKey(data.program, data.subject);
+    const current = courses[key] || {
+      program: String(data.program || 'Unfiled').slice(0, 120),
+      subject: String(data.subject || 'Unfiled').slice(0, 180),
+      count: 0,
+    };
+    courses[key] = { ...current, count: current.count + 1 };
+    buckets[bucketOf(id)][id] = lessonEntry(data, id);
+  }
+  buckets.forEach((lessons, index) => {
+    const bytes = Buffer.byteLength(JSON.stringify({ lessons }), 'utf8');
+    if (bytes > BUCKET_MAX_BYTES) {
+      throw new Error(`catalogIndex/${bucketName(index)} is ${bytes} bytes, over the ${BUCKET_MAX_BYTES} cap; raise INDEX_BUCKETS`);
+    }
+  });
+  return { summary: { courses }, buckets: buckets.map(lessons => ({ lessons })) };
+}
+
+/** Combine the summary and the bucket documents into one view for reads. */
+function mergeIndex(summary, bucketDocs) {
+  const lessons = {};
+  for (const bucket of bucketDocs) {
+    Object.assign(lessons, (bucket && bucket.lessons) || {});
+  }
+  return { courses: (summary && summary.courses) || {}, lessons };
 }
 
 function lessonEntry(lesson, id) {
@@ -129,11 +185,17 @@ function allLessons(summary) {
 }
 
 module.exports = {
+  BUCKET_MAX_BYTES,
   FEATURED_SUMMARY_CHARS,
+  INDEX_BUCKETS,
+  bucketName,
+  bucketOf,
+  buildIndex,
   courseKey,
   emptySummary,
   applyLessonChange,
   allLessons,
   courseList,
   featuredLessons,
+  mergeIndex,
 };

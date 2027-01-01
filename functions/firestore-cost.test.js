@@ -13,6 +13,7 @@
 // change the number here on purpose — that is the review gate.
 
 const test = require('node:test');
+const { INDEX_BUCKETS } = require('./catalog-index-logic');
 const assert = require('node:assert');
 const Module = require('node:module');
 
@@ -221,6 +222,17 @@ function loadB2c(fake) {
         // b2c.js also defines the Razorpay webhook with onRequest; it is never
         // invoked here, it only has to exist so the module can load.
         onRequest: (options, handler) => Object.assign(async () => handler, { __options: options }),
+      };
+    }
+    if (has(request, 'firebase-functions/v2/firestore')) {
+      // The index trigger is invoked directly with a before/after pair.
+      return {
+        onDocumentWritten: (options, handler) => {
+          const wrapped = async event => handler(event);
+          wrapped.__options = options;
+          wrapped.__handler = handler;
+          return wrapped;
+        },
       };
     }
     if (has(request, 'firebase-functions/params')) {
@@ -676,7 +688,9 @@ test('the owner coverage dashboard reads the index, not the catalogue', async ()
   assert.equal(coverage.byProgramme['B.Com'], 40);
   assert.equal(coverage.bySubject['Subject 2'], 20);
   assert.equal(coverage.launchReady, true, 'sixty lessons clears the launch threshold');
-  assert.ok(fake.metrics.reads <= 2, `coverage read ${fake.metrics.reads} documents; expected the index and the owner check only`);
+  // Summary + every bucket + the owner check. Never the catalogue.
+  const budget = 1 + INDEX_BUCKETS + 1;
+  assert.ok(fake.metrics.reads <= budget, `coverage read ${fake.metrics.reads} documents; budget is ${budget}`);
   assert.equal(fake.metrics.writes, 0, 'coverage never writes');
 });
 
@@ -699,7 +713,8 @@ test('a missing index rebuilds once, then browsing reads only the index', async 
 
   fake.metrics.reads = 0;
   await browse({ data: {} });
-  assert.ok(fake.metrics.reads <= 2, `a later browse read ${fake.metrics.reads}; expected the index and plans only`);
+  const budget = 1 + INDEX_BUCKETS + 1;
+  assert.ok(fake.metrics.reads <= budget, `a later browse read ${fake.metrics.reads}; budget is ${budget} (summary, buckets, plans)`);
 });
 
 test('the browse page reads one index document, not the catalogue', async () => {
@@ -709,11 +724,14 @@ test('the browse page reads one index document, not the catalogue', async () => 
   for (let index = 0; index < 60; index += 1) {
     lessons[`les-${index}`] = publishedLesson(`les-${index}`, { subject: `Subject ${index % 5}`, freePreview: index < 4 });
   }
+  const { bucketName, bucketOf } = require('./catalog-index-logic');
   const fake = createFirestore({
     prepCatalog: lessons,
     catalogIndex: {
       summary: {
         courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12 } },
+      },
+      [bucketName(bucketOf('les-0'))]: {
         lessons: { 'les-0': { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 } },
       },
     },
@@ -725,8 +743,34 @@ test('the browse page reads one index document, not the catalogue', async () => 
   assert.equal(index.programmes[0].program, 'B.Com', 'the course list comes from the index');
   assert.equal(index.featured.length, 1, 'the free lessons come from the index');
   assert.equal(index.lessons.length, 1, 'search reads the same index document');
-  assert.ok(fake.metrics.reads <= 2, `browse read ${fake.metrics.reads} documents; expected the index plus plans only`);
+  const budget = 1 + INDEX_BUCKETS + 1;
+  assert.ok(fake.metrics.reads <= budget, `browse read ${fake.metrics.reads} documents; budget is ${budget}`);
   assert.equal(fake.metrics.writes, 0, 'browsing never writes');
+});
+
+test('publishing a lesson updates its course count and its one bucket, not the whole index', async () => {
+  const { bucketName, bucketOf } = require('./catalog-index-logic');
+  const fake = createFirestore({
+    catalogIndex: {
+      summary: { courses: {} },
+    },
+    allowedUsers: {},
+  });
+  const { exports } = loadB2c(fake);
+  const trigger = exports.indexCatalogLesson.__handler;
+  assert.equal(typeof trigger, 'function', 'the index trigger is exported');
+
+  const after = publishedLesson('pub-1', { program: 'BA', subject: 'Economics', freePreview: true });
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await trigger({ params: { lessonId: 'pub-1' }, data: { before: null, after: { data: () => after, exists: true } } });
+
+  const summary = fake.store.get('catalogIndex/summary');
+  assert.equal(summary.courses.BA__Economics.count, 1, 'the course count goes up');
+  const bucket = fake.store.get(`catalogIndex/${bucketName(bucketOf('pub-1'))}`);
+  assert.ok(bucket.lessons['pub-1'], 'the lesson card lands in its bucket');
+  assert.ok(fake.metrics.reads <= 4, `publish read ${fake.metrics.reads} documents; expected summary and one bucket`);
+  assert.ok(fake.metrics.writes <= 2, `publish wrote ${fake.metrics.writes} documents; expected summary and one bucket`);
 });
 
 test('the owner rebuild reads each catalogue lesson once and writes the summary', async () => {

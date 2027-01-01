@@ -15,10 +15,14 @@ const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const {
   applyLessonChange,
+  bucketName,
+  bucketOf,
+  buildIndex,
   courseList,
-  emptySummary,
+  INDEX_BUCKETS,
   allLessons,
   featuredLessons,
+  mergeIndex,
 } = require('./catalog-index-logic');
 const { defineSecret } = require('firebase-functions/params');
 const { getAuth } = require('firebase-admin/auth');
@@ -245,11 +249,21 @@ exports.indexCatalogLesson = onDocumentWritten({
   if (!lessonId || (!publishedBefore && !publishedAfter)) return;
 
   const db = getFirestore();
-  const ref = db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC);
+  const summaryRef = db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC);
+  const bucketRef = db.collection(CATALOG_INDEX).doc(bucketName(bucketOf(lessonId)));
   await db.runTransaction(async transaction => {
-    const snapshot = await transaction.get(ref);
-    if (!snapshot.exists) return;
-    transaction.set(ref, applyLessonChange(snapshot.data(), lessonId, before, after));
+    const summarySnap = await transaction.get(summaryRef);
+    if (!summarySnap.exists) return; // not built yet; the first browse builds it
+    const bucketSnap = await transaction.get(bucketRef);
+    const bucket = bucketSnap.exists ? bucketSnap.data() : { lessons: {} };
+    const next = applyLessonChange(
+      { courses: summarySnap.data().courses || {}, lessons: bucket.lessons || {} },
+      lessonId,
+      before,
+      after,
+    );
+    transaction.set(summaryRef, { courses: next.courses });
+    transaction.set(bucketRef, { lessons: next.lessons });
   });
 });
 
@@ -259,27 +273,35 @@ exports.indexCatalogLesson = onDocumentWritten({
 let indexBuild = null;
 
 async function rebuildIndexFromCatalogue(db) {
-  let summary = emptySummary();
-  let scanned = 0;
+  const documents = [];
   let last = null;
   for (;;) {
     let query = db.collection(CATALOGUE).orderBy(FieldPath.documentId()).limit(REBUILD_PAGE);
     if (last) query = query.startAfter(last);
     const page = await query.get();
-    for (const doc of page.docs) {
-      scanned += 1;
-      summary = applyLessonChange(summary, doc.id, null, doc.data());
-    }
+    for (const doc of page.docs) documents.push({ id: doc.id, data: doc.data() });
     if (page.docs.length < REBUILD_PAGE) break;
     last = page.docs[page.docs.length - 1];
   }
-  await db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC).set(summary);
-  return { summary, scanned };
+  // Build everything in memory first: an oversized bucket throws here and writes nothing.
+  const { summary, buckets } = buildIndex(documents);
+  const index = db.collection(CATALOG_INDEX);
+  await index.doc(INDEX_SUMMARY_DOC).set(summary);
+  await Promise.all(buckets.map((bucket, i) => index.doc(bucketName(i)).set(bucket)));
+  return { summary: mergeIndex(summary, buckets), scanned: documents.length };
 }
 
 async function loadIndexSummary(db) {
-  const snapshot = await db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC).get();
-  if (snapshot.exists) return { summary: snapshot.data(), built: false };
+  const index = db.collection(CATALOG_INDEX);
+  const snapshot = await index.doc(INDEX_SUMMARY_DOC).get();
+  if (snapshot.exists) {
+    // One read per bucket, in parallel: INDEX_BUCKETS reads per session, cached by the client.
+    const buckets = await Promise.all(
+      Array.from({ length: INDEX_BUCKETS }, (_, i) => index.doc(bucketName(i)).get()),
+    );
+    const bucketData = buckets.map(bucket => (bucket.exists ? bucket.data() : null));
+    return { summary: mergeIndex(snapshot.data(), bucketData), built: false };
+  }
   if (!indexBuild) indexBuild = rebuildIndexFromCatalogue(db).finally(() => { indexBuild = null; });
   const { summary } = await indexBuild;
   return { summary, built: true };
