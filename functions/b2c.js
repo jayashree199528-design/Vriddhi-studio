@@ -323,6 +323,8 @@ async function loadIndexSummary(db) {
  * The storefront's browse page: the course list and three free lessons, from
  * one document read. Lessons are loaded only when a learner opens a course.
  */
+// The first build reads every lesson in one invocation, so it gets more time than
+// a normal browse. (The setting also makes the deploy treat this function as changed.)
 exports.getCatalogIndex = callable(async request => {
   const db = getFirestore();
   const { summary } = await loadIndexSummary(db);
@@ -334,7 +336,7 @@ exports.getCatalogIndex = callable(async request => {
     indexed: true,
     plans: publicPlanSummary(await effectivePlans(db)),
   };
-});
+}, { timeoutSeconds: 120 });
 
 /**
  * Owner-only: force a full rebuild of the index, for example after a bulk import
