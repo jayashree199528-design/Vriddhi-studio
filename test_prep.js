@@ -1136,9 +1136,9 @@ async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
 }
 
 async function testSemesterSelectIsSentToTheBackendFilter() {
-  // The semester narrows the branch already on the page (same filter the profile
-  // uses), so no listCatalog request carries a semester. A server-side semester
-  // filter left the other semesters empty and showed them as "In production".
+  // The semester narrows the engineering course list already on the page. No
+  // request carries a semester, and the other semester's course is hidden, not
+  // shown as production.
   const catalogue = [
     { id: 's2', topic: 'Binary Trees', subject: 'Data Structures', program: 'B.E. / B.Tech', branch: 'CSE', semester: '2', summary: 's', freePreview: true },
     { id: 's3', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3', summary: 's', freePreview: true },
@@ -1150,12 +1150,11 @@ async function testSemesterSelectIsSentToTheBackendFilter() {
   harness.window.VriddhiPrep.setSemester('3');
   await flush();
   const listCalls = harness.calls.filter((call) => call.name === 'listCatalog');
-  assert.ok(listCalls.length > 0);
   for (const call of listCalls) assert.equal(call.data.semester, undefined, 'no semester is sent to listCatalog');
   assert.equal(harness.window.VriddhiPrep.state.semester, '3');
   const body = harness.document.getElementById('catalogueBody').innerHTML;
-  assert.ok(body.includes('Pointers'), 'the chosen semester shows');
-  assert.ok(!body.includes('Binary Trees'), 'other semesters are hidden, not shown as production');
+  assert.ok(body.includes('course-name">C<'), 'the chosen semester course shows');
+  assert.ok(!body.includes('Data Structures'), 'other semesters are hidden, not shown as production');
   assert.ok(!body.includes('In production'), 'no production rows for the chosen semester');
 }
 
@@ -1749,9 +1748,9 @@ async function testSignedInHeroDiffersAndContinuesTheLastLesson() {
 }
 
 async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
-  // Owner request: the landing page must not be a flat wall of cards. It is a
-  // Semester → Module → Topic drill-down, and inside each topic the scene
-  // titles are the subtopics, each clickable straight to its scene.
+  // Owner request: the drill-down must not be a flat wall of cards. The course
+  // list opens each course to a Semester → Module → Topic drill-down, and inside
+  // each topic the scene titles are the subtopics, each clickable to its scene.
   const catalogue = [
     { id: 'm4a', topic: 'Pointers and arrays', subject: 'C Programming', program: 'B.E. / B.Tech', semester: '1',
       module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 'Addresses, not values.', freePreview: true,
@@ -1771,13 +1770,18 @@ async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
   prep.setFilter('B.E. / B.Tech');
   await flush();
   let html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('course-name">C Programming<') && html.includes('course-name">Mathematics<'), 'the course list shows each course as a row');
+  assert.ok(!html.includes('Module 1 · Algorithms'), 'no module tree loads on the course list');
+  assert.ok(!html.includes('semester-head'), 'the drill-down waits until a course opens');
 
-  assert.ok(html.includes('>Semester 1<'), 'a Semester 1 block renders');
-  assert.ok(html.includes('>Semester 2<'), 'a Semester 2 block renders');
+  prep.openCourse('B.E. / B.Tech', 'C Programming', '');
+  await flush();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('>Semester 1<'), 'the opened course has a Semester 1 block');
+  assert.ok(!html.includes('>Semester 2<'), 'other courses stay out of the opened course');
   assert.ok(html.indexOf('Module 1 · Algorithms') < html.indexOf('Module 4 · Pointers'),
     'modules sort by module number, not catalogue order');
   assert.ok(!html.includes('CSE-BCSE104'), 'course codes are not shown on the module row');
-  assert.ok(html.includes('semester-body" hidden'), 'semester blocks start collapsed except the first');
   assert.ok(html.includes('module-body" hidden'), 'module bodies start collapsed');
   assert.ok(html.includes('Algorithms Fundamentals'), 'the open first semester already lists its topics');
 
@@ -1797,24 +1801,27 @@ async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
   assert.ok(harness.document.getElementById('sheet').classList.contains('open'), 'a subtopic opens the lesson');
   assert.equal(prep.state.sceneIndex, 1, 'the lesson lands on the clicked subtopic scene');
 
-  // Search keeps the flat grid (a list of hits, not a hierarchy).
+  // Search from the course list keeps the flat grid (hits, not a hierarchy).
+  prep.closeCourse();
+  await flush();
   harness.document.getElementById('findInput').value = 'Pointers';
   prep.applyFind();
+  await flush();
   html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('class="cards"'), 'search renders the flat card grid');
   assert.ok(!html.includes('semester-head'), 'search hides the drill-down tree');
 
-  // Back to browse → the tree returns.
+  // Clearing the search returns to the course list.
   prep.clearFind();
+  await flush();
   html = harness.document.getElementById('catalogueBody').innerHTML;
-  assert.ok(html.includes('semester-head'), 'clearing the search restores the drill-down');
+  assert.ok(html.includes('course-rows'), 'clearing the search restores the course list');
 }
 
 async function testSyllabusSkeletonShowsEverySemesterWithProductionRows() {
-  // Owner request: "complete the CSE all 6 sem". The drill-down merges the
-  // CSE 2026 syllabus skeleton: courses still being produced appear as honest
-  // "In production" rows, and semesters without published lessons appear
-  // collapsed — the structure is visible before every lesson is authored.
+  // Owner request: "complete the CSE all 6 sem". The engineering course list shows
+  // skeleton courses still being produced as "In production" rows, so the
+  // structure is visible before every lesson is authored.
   const harness = createHarness({
     repeatCatalogue: true,
     catalogue: [{
@@ -1838,28 +1845,28 @@ async function testSyllabusSkeletonShowsEverySemesterWithProductionRows() {
   await flush();
   harness.window.VriddhiPrep.setFilter('B.E. / B.Tech');
   await flush();
-  const prep = harness.window.VriddhiPrep;
   const html = harness.document.getElementById('catalogueBody').innerHTML;
 
   assert.ok(html.includes('Applied Engineering Physics'), 'a sem-1 course without lessons shows as a production row');
   assert.ok(html.includes('In production'), 'the production badge is shown');
-  assert.ok(html.includes('>Semester 2<'), 'a semester with no published lessons still appears');
-  assert.ok(html.includes('in production'), 'its semester header says in production, not 0 lessons');
-  assert.ok(!html.includes('CSE-BPHY102'), 'course codes are not shown on production rows');
+  assert.ok(html.includes('Semester 2 · '), 'a semester with no published lessons still appears, with its courses');
   assert.ok(html.includes('Engineering Mathematics - II'), 'sem-2 courses are listed');
-  // Published modules win: the C module row is expandable with its topic,
-  // production rows sit below real modules.
-  assert.ok(html.includes('Pointers and arrays'), 'the published lesson keeps its topic row');
-  assert.ok(html.indexOf('Pointers and arrays') < html.indexOf('Applied Engineering Physics'),
-    'production rows sort below published modules');
-  // Without the syllabus global the tree still renders (older cached page).
-  const bare = createHarness({ catalogue: [{ id: 'c1', topic: 'T', subject: 'S', program: 'B.E. / B.Tech', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true }] });
+  assert.ok(!html.includes('CSE-BPHY102'), 'course codes are not shown on production rows');
+  // A course that already has lessons is not shown again as in production.
+  assert.ok(!html.includes('Problem Solving through C Programming'), 'a published course is not shown as in production');
+  assert.ok(html.includes('course-name">C Programming<'), 'the published course keeps its row');
+  assert.ok(html.indexOf('course-name">C Programming<') < html.indexOf('Applied Engineering Physics'),
+    'production rows sort below published courses');
+
+  // Without the syllabus global the list still works, with no production rows.
+  const bare = createHarness({ catalogue: [{ id: 'c1', topic: 'T', subject: 'S', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true }] });
   bare.window.VRIDDHI_SYLLABUS = null;
   await flush();
   bare.window.VriddhiPrep.setFilter('B.E. / B.Tech');
   await flush();
   const bareHtml = bare.document.getElementById('catalogueBody').innerHTML;
-  assert.ok(bareHtml.includes('Pointers'), 'no syllabus skeleton means the plain tree still works');
+  assert.ok(bareHtml.includes('course-name">S<'), 'the published course still lists');
+  assert.ok(!bareHtml.includes('In production'), 'no syllabus means no production rows');
 }
 
 async function testProgrammeScopingFiltersTheShelfToOneProgramme() {
@@ -1885,8 +1892,7 @@ async function testProgrammeScopingFiltersTheShelfToOneProgramme() {
   assert.ok(chips.includes('Showing your programme only'), 'the scoping is explained on the page');
   assert.equal(harness.window.localStorage.getItem('vriddhiProgramme'), 'B.E. / B.Tech',
     'the scoping is remembered across visits');
-  const last = catalogueCalls().slice(-1)[0];
-  assert.equal(last.data.program, 'B.E. / B.Tech', 'the request filters server-side to their programme');
+  assert.equal(catalogueCalls().length, 0, 'the course list reads no lessons');
   assert.ok(!harness.document.getElementById('catalogueBody').innerHTML.includes('Elasticity'),
     'the B.Com card is not on a CSE student\'s shelf');
 
@@ -1989,25 +1995,24 @@ async function testBranchChipsScopeTheShelfToOneBranch() {
   for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
     assert.ok(chips.includes(`>${branch}<`), `the ${branch} branch chip is offered`);
   }
-  assert.equal(listCalls().slice(-1)[0].data.branch, undefined, 'with no branch chosen the shelf asks for every branch');
+  assert.equal(listCalls().length, 0, 'the course list reads no lessons');
 
   const html = harness.document.getElementById('catalogueBody').innerHTML;
-  assert.ok(html.includes('Pointers'), 'the CSE lesson shows');
-  // Each branch is its own drill-down group: MECH rows sit in the MECH group, not CSE.
-  const cseGroup = html.slice(html.indexOf('branch:CSE&quot;'), html.indexOf('branch:ECE&quot;'));
-  const mechGroup = html.slice(html.indexOf('branch:MECH&quot;'), html.indexOf('branch:CIVIL&quot;'));
-  assert.ok(!cseGroup.includes('Engineering Mechanics'), 'another branch skeleton is not merged into the CSE group');
-  assert.ok(mechGroup.includes('Engineering Mechanics'), 'the MECH skeleton sits in its own MECH group');
+  assert.ok(html.includes('course-name">C<'), 'the CSE course shows');
+  // Each branch is its own heading: CSE courses sit under CSE, never under MECH.
+  assert.ok(html.includes('B.E. / B.Tech · CSE'), 'the CSE branch has its own heading');
+  assert.ok(!html.includes('Engineering Mechanics'), 'another branch skeleton is not merged into the CSE list');
   assert.ok(html.includes('CSE Applied Physics'), 'a CSE course without lessons is still a production row');
   assert.ok(!html.includes('Problem Solving through C'),
     'a CSE course that already has lessons is not shown again as in production (BCSE104 matches CSE-BCSE104)');
 
   prep.setBranch('MECH');
   await flush();
-  assert.equal(listCalls().slice(-1)[0].data.branch, 'MECH', 'choosing MECH re-requests the MECH branch');
+  assert.equal(listCalls().length, 0, 'choosing a branch still reads no lessons');
   const mechHtml = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(mechHtml.includes('Engineering Mechanics'), 'the MECH skeleton shows when MECH is chosen');
   assert.ok(!mechHtml.includes('CSE Applied Physics'), 'CSE production rows leave the MECH view');
+  assert.ok(!mechHtml.includes('course-name">C<'), 'CSE courses leave the MECH view');
 
   const before = listCalls().length;
   prep.setFilter('B.Com');
@@ -2095,11 +2100,9 @@ async function testSignInRestoresTheSavedProfileBranchAndSemester() {
   assert.equal(prep.state.myBranchKey, 'CSE', 'the saved branch drives the shelf');
   assert.equal(prep.state.semester, '2', 'the saved semester is selected');
   const listCalls = harness.calls.filter((c) => c.name === 'listCatalog');
-  assert.ok(listCalls.length > 0);
-  for (const call of listCalls) assert.equal(call.data.semester, undefined, 'no server-side semester filter');
-  assert.ok(listCalls.some((c) => c.data.branch === 'CSE'), 'the branch reaches listCatalog');
+  assert.equal(listCalls.length, 0, 'the course list reads no lessons');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('Your branch'), 'the branch is locked to the profile');
-  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Binary Trees'), 'the semester-2 CSE lesson shows');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Data Structures'), 'the semester-2 CSE course shows');
 }
 
 async function testCseSemesterOneShowsNoOtherBranchLessons() {
@@ -2346,8 +2349,8 @@ async function testDrillDownKeepsEveryProgrammeAndBranch() {
   prep.setFilter('B.E. / B.Tech');
   await flush();
   html = harness.document.getElementById('catalogueBody').innerHTML;
-  for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
-    assert.ok(html.includes(`branch:${branch}&quot;`), `the B.E. shelf lists the ${branch} branch`);
+  for (const branch of ['CSE', 'ECE']) {
+    assert.ok(html.includes(`B.E. / B.Tech · ${branch}`), `the B.E. shelf lists the ${branch} branch`);
   }
   assert.ok(!html.includes('Commerce topic'), 'the B.E. shelf shows no B.Com lessons');
 }

@@ -15,6 +15,7 @@ const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { onDocumentWritten } = require('firebase-functions/v2/firestore');
 const {
   applyLessonChange,
+  INDEX_VERSION,
   bucketName,
   bucketOf,
   buildIndex,
@@ -253,7 +254,8 @@ exports.indexCatalogLesson = onDocumentWritten({
   const bucketRef = db.collection(CATALOG_INDEX).doc(bucketName(bucketOf(lessonId)));
   await db.runTransaction(async transaction => {
     const summarySnap = await transaction.get(summaryRef);
-    if (!summarySnap.exists) return; // not built yet; the first browse builds it
+    // Not built, or built by an older version: the next browse rebuilds it.
+    if (!summarySnap.exists || summarySnap.data().version !== INDEX_VERSION) return;
     const bucketSnap = await transaction.get(bucketRef);
     const bucket = bucketSnap.exists ? bucketSnap.data() : { lessons: {} };
     const next = applyLessonChange(
@@ -262,7 +264,7 @@ exports.indexCatalogLesson = onDocumentWritten({
       before,
       after,
     );
-    transaction.set(summaryRef, { courses: next.courses });
+    transaction.set(summaryRef, { version: INDEX_VERSION, courses: next.courses });
     transaction.set(bucketRef, { lessons: next.lessons });
   });
 });
@@ -296,7 +298,7 @@ async function rebuildIndexFromCatalogue(db) {
 async function loadIndexSummary(db) {
   const index = db.collection(CATALOG_INDEX);
   const snapshot = await index.doc(INDEX_SUMMARY_DOC).get();
-  if (snapshot.exists) {
+  if (snapshot.exists && snapshot.data().version === INDEX_VERSION) {
     // One read per bucket, in parallel: INDEX_BUCKETS reads per session, cached by the client.
     const buckets = await Promise.all(
       Array.from({ length: INDEX_BUCKETS }, (_, i) => index.doc(bucketName(i)).get()),

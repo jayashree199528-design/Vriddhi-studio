@@ -11,6 +11,7 @@ const {
   emptySummary,
   featuredLessons,
   INDEX_BUCKETS,
+  INDEX_VERSION,
   mergeIndex,
 } = require('./catalog-index-logic');
 
@@ -121,4 +122,16 @@ test('an oversized bucket is refused, so a too-large catalogue never half-writes
     docs.push({ id: `big-${index}`, data: lesson({ summary: 'x'.repeat(120), module: 'm'.repeat(200), topic: 't'.repeat(200) }) });
   }
   assert.throws(() => buildIndex(docs), /raise INDEX_BUCKETS/);
+});
+
+test('the same engineering subject in two branches stays as two courses', () => {
+  const docs = [
+    { id: 'cse-1', data: lesson({ program: 'B.E. / B.Tech', branch: 'CSE', subject: 'Engineering Mathematics - I' }) },
+    { id: 'ece-1', data: lesson({ program: 'B.E. / B.Tech', branch: 'ECE', subject: 'Engineering Mathematics - I' }) },
+  ];
+  const { summary } = buildIndex(docs);
+  assert.equal(Object.keys(summary.courses).length, 2, 'one course per branch');
+  const list = courseList(summary, ['B.E. / B.Tech']);
+  assert.deepEqual(list[0].courses.map(course => course.branch), ['CSE', 'ECE']);
+  assert.equal(summary.version, INDEX_VERSION);
 });

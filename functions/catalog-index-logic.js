@@ -6,7 +6,7 @@
 // largest Firestore cost (up to ~1,500 reads per visit).
 //
 // Documents:
-//   catalogIndex/summary      { courses: { [courseKey]: { program, subject, count } } }
+//   catalogIndex/summary      { version, courses: { [courseKey]: { program, branch, subject, count } } }
 //   catalogIndex/lessons-N    { lessons: { [lessonId]: entry } }   N = 0..INDEX_BUCKETS-1
 //
 // `entry` is the card a browse or search needs (no deck). Lesson cards are split
@@ -24,13 +24,23 @@
 // per catalogue write; rebuildCatalogIndex recomputes the whole summary once.
 
 const FEATURED_SUMMARY_CHARS = 120;
+// Bump when the summary or card shape changes. A summary with another version is
+// rebuilt on the next browse, so a deploy never needs a manual rebuild step.
+// 2: courses are split by branch (engineering subjects repeat across branches).
+const INDEX_VERSION = 2;
 const INDEX_BUCKETS = 8;
 const BUCKET_MAX_BYTES = 900_000; // headroom under the 1 MiB document cap
 
 /** A map key that is safe as a Firestore field name (no dots, no slashes). */
-function courseKey(program, subject) {
+function courseKey(program, subject, branch = '') {
   const clean = value => String(value || 'Unfiled').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Unfiled';
-  return `${clean(program)}__${clean(subject)}`;
+  const branchPart = branch ? `${clean(branch)}__` : '';
+  return `${clean(program)}__${branchPart}${clean(subject)}`;
+}
+
+/** Engineering lessons carry a branch; other programmes do not. */
+function branchOf(lesson) {
+  return String((lesson && lesson.branch) || '').trim().toUpperCase().slice(0, 20);
 }
 
 function emptySummary() {
@@ -64,9 +74,10 @@ function buildIndex(documents) {
   const buckets = Array.from({ length: INDEX_BUCKETS }, () => ({}));
   for (const { id, data } of documents) {
     if (!isPublished(data)) continue;
-    const key = courseKey(data.program, data.subject);
+    const key = courseKey(data.program, data.subject, branchOf(data));
     const current = courses[key] || {
       program: String(data.program || 'Unfiled').slice(0, 120),
+      branch: branchOf(data),
       subject: String(data.subject || 'Unfiled').slice(0, 180),
       count: 0,
     };
@@ -79,7 +90,7 @@ function buildIndex(documents) {
       throw new Error(`catalogIndex/${bucketName(index)} is ${bytes} bytes, over the ${BUCKET_MAX_BYTES} cap; raise INDEX_BUCKETS`);
     }
   });
-  return { summary: { courses }, buckets: buckets.map(lessons => ({ lessons })) };
+  return { summary: { version: INDEX_VERSION, courses }, buckets: buckets.map(lessons => ({ lessons })) };
 }
 
 /** Combine the summary and the bucket documents into one view for reads. */
@@ -94,6 +105,7 @@ function mergeIndex(summary, bucketDocs) {
 function lessonEntry(lesson, id) {
   return {
     id: String(id || lesson.id || ''),
+    branch: branchOf(lesson),
     slug: String(lesson.slug || '').slice(0, 160),
     topic: String(lesson.topic || '').slice(0, 200),
     subject: String(lesson.subject || '').slice(0, 180),
@@ -122,7 +134,7 @@ function applyLessonChange(summary, lessonId, before, after) {
   };
 
   if (isPublished(before)) {
-    const key = courseKey(before.program, before.subject);
+    const key = courseKey(before.program, before.subject, branchOf(before));
     const current = next.courses[key];
     if (current) {
       const count = (Number(current.count) || 0) - 1;
@@ -133,9 +145,10 @@ function applyLessonChange(summary, lessonId, before, after) {
   }
 
   if (isPublished(after)) {
-    const key = courseKey(after.program, after.subject);
+    const key = courseKey(after.program, after.subject, branchOf(after));
     const current = next.courses[key] || {
       program: String(after.program || 'Unfiled').slice(0, 120),
+      branch: branchOf(after),
       subject: String(after.subject || 'Unfiled').slice(0, 180),
       count: 0,
     };
@@ -154,8 +167,9 @@ function courseList(summary, programmeOrder = []) {
     groups.get(course.program).push({
       subject: course.subject,
       program: course.program,
+      branch: course.branch || '',
       count: Number(course.count) || 0,
-      key: courseKey(course.program, course.subject),
+      key: courseKey(course.program, course.subject, course.branch || ''),
     });
   }
   const rank = programme => {
@@ -167,7 +181,7 @@ function courseList(summary, programmeOrder = []) {
     .map(([program, courses]) => ({
       program,
       total: courses.reduce((sum, course) => sum + course.count, 0),
-      courses: courses.sort((a, b) => a.subject.localeCompare(b.subject)),
+      courses: courses.sort((a, b) => a.branch.localeCompare(b.branch) || a.subject.localeCompare(b.subject)),
     }));
 }
 
@@ -186,6 +200,7 @@ function allLessons(summary) {
 
 module.exports = {
   BUCKET_MAX_BYTES,
+  INDEX_VERSION,
   FEATURED_SUMMARY_CHARS,
   INDEX_BUCKETS,
   bucketName,
