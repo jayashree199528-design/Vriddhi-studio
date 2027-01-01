@@ -22,7 +22,7 @@ const state = {
   plans: null,
   // Semester → module → topic drill-down state (owner request): which blocks
   // are expanded. Keys are strings; values are booleans.
-  treeOpen: { sems: {}, mods: {}, subs: {} },
+  treeOpen: { sems: {}, mods: {}, subs: {}, groups: {} },
   // Translated decks already fetched this session (lessonId_lang → deck), so
   // switching languages back and forth is instant instead of another call.
   translationCache: {},
@@ -647,8 +647,10 @@ function resetAuthDialog() {
 
 /** The branch the shelf is showing, or '' outside the engineering programme. */
 function activeBranch() {
+  // No branch chosen means every branch is visible (drill-down by branch). A
+  // signed-in learner whose profile names a branch sees only that branch.
   if (state.filter !== BRANCH_PROGRAMME) return '';
-  return state.branch || state.myBranchKey || 'CSE';
+  return state.branch || (BRANCHES.includes(state.myBranchKey) ? state.myBranchKey : '');
 }
 
 /** A learner whose profile names a branch sees only that branch (owner: no other branches on their shelf). */
@@ -756,7 +758,7 @@ function setBranch(value) {
   state.branch = branch;
   state.cursor = null;
   state.lessons = [];
-  state.treeOpen = { sems: {}, mods: {}, subs: {} };
+  state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
   renderFilters();
   loadCatalogue(true);
 }
@@ -1036,6 +1038,11 @@ function toggleSemester(key) {
   renderCatalogue();
 }
 
+function toggleGroup(key) {
+  state.treeOpen.groups[key] = !state.treeOpen.groups[key];
+  renderCatalogue();
+}
+
 function toggleModule(key) {
   state.treeOpen.mods[key] = !state.treeOpen.mods[key];
   renderCatalogue();
@@ -1069,19 +1076,22 @@ function syllabusCourseCodes(publishedModules) {
   return codes;
 }
 
-function mergeSyllabusIntoTree(tree) {
+function mergeSyllabusIntoTree(tree, branchKey = '') {
   // A view that holds only placement-aptitude groups has no semester skeleton:
   // adding production semesters there would bury the subject groups.
   if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
-  // Production rows are engineering course codes. A single non-engineering
-  // programme (B.Com, BBA, B.Sc, BA, BCA) must not show them.
-  if (state.filter && state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
+  // Production rows are engineering course rows. Only the B.E. / B.Tech shelf
+  // shows them; All, B.Com, BBA, B.Sc, BA and BCA never do.
+  if (state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
   const legacy = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
+  // A branch group uses its own skeleton only; CSE is the fallback just for an unscoped view.
   const syllabus = registry
-    ? (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null)
+    ? (branchKey
+      ? (registry[branchKey] || null)
+      : (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null))
     : legacy;
   const bySemester = new Map(tree.filter((block) => !block.subjectGroup).map((block) => [String(block.semester), block]));
   const merged = [...tree];
@@ -1104,17 +1114,22 @@ function mergeSyllabusIntoTree(tree) {
   return merged.sort(compareTreeBlocks);
 }
 
-function renderCatalogueTree(lessons, unlocked) {
+/**
+ * One semester → module → topic drill-down. `prefix` keeps open-state keys
+ * unique when the same semester appears under several programmes or branches.
+ */
+function renderSemesterTree(lessons, unlocked, prefix = '', branchKey = '') {
   // Placement aptitude has no semester: its shelf ignores the semester filter
   // and never gets the engineering semester skeleton.
   const onAptitude = state.filter === APTITUDE_SHELF;
   const built = buildCatalogTree(lessons);
-  const tree = (onAptitude ? built : mergeSyllabusIntoTree(built))
+  const tree = (onAptitude ? built : mergeSyllabusIntoTree(built, branchKey))
     .filter((block) => onAptitude || !state.semester || String(block.semester) === state.semester);
   if (!tree.length) return '';
-  const firstSemester = tree[0].semester;
+  const firstSemester = prefix + tree[0].semester;
   return tree.map((semesterBlock) => {
-    const semKey = semesterBlock.semester;
+    const semId = semesterBlock.semester;
+    const semKey = prefix + semId;
     const semOpen = treeSemesterOpen(semKey, firstSemester);
     const lessonTotal = semesterBlock.modules.reduce((total, mod) => total + mod.lessons.length, 0);
     const moduleRows = semesterBlock.modules.map((mod, modIndex) => {
@@ -1159,7 +1174,6 @@ function renderCatalogueTree(lessons, unlocked) {
       <div class="module module-production">
         <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
           <span class="module-title">${esc(mod.production.title || mod.title)}</span>
-          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
           <span class="tag soon">In production</span>
           <span class="module-count">${planned.length} module${planned.length === 1 ? '' : 's'} planned · ${planned.reduce((total, m) => total + (m.subtopics || 0), 0)} subtopics</span>
           <span class="chev">${modOpen ? '▾' : '▸'}</span>
@@ -1171,7 +1185,6 @@ function renderCatalogueTree(lessons, unlocked) {
       <div class="module">
         <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
           <span class="module-title">${mod.no ? `Module ${mod.no}` : 'More lessons'}${mod.title ? ` · ${esc(mod.title)}` : ''}</span>
-          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
           <span class="module-count">${mod.lessons.length} topic${mod.lessons.length === 1 ? '' : 's'}</span>
           <span class="chev">${modOpen ? '▾' : '▸'}</span>
         </button>
@@ -1181,7 +1194,7 @@ function renderCatalogueTree(lessons, unlocked) {
     return `
     <section class="semester${semesterBlock.syllabusOnlySemester ? ' semester-production' : ''}">
       <button class="semester-head" type="button" onclick="toggleSemester(${esc(JSON.stringify(semKey))})">
-        <span class="semester-title">${semesterBlock.subjectGroup ? esc(semesterBlock.label) : `Semester ${esc(semKey)}`}</span>
+        <span class="semester-title">${semesterBlock.subjectGroup ? esc(semesterBlock.label) : `Semester ${esc(semId)}`}</span>
         <span class="semester-count">${lessonTotal ? `${lessonTotal} lesson${lessonTotal === 1 ? '' : 's'}` : 'in production'}</span>
         <span class="chev">${semOpen ? '▾' : '▸'}</span>
       </button>
@@ -1194,6 +1207,66 @@ function renderCatalogueTree(lessons, unlocked) {
  * The semester a lesson belongs to. Some approved lessons were written without a
  * `semester` field, but their module label ("Semester 1 · Module 1 · …") still says it.
  */
+function groupShell(key, title, count, body) {
+  const open = Boolean(state.treeOpen.groups[key]);
+  return `
+    <section class="semester group">
+      <button class="semester-head" type="button" onclick="toggleGroup(${esc(JSON.stringify(key))})">
+        <span class="semester-title">${esc(title)}</span>
+        <span class="semester-count">${count} lesson${count === 1 ? '' : 's'}</span>
+        <span class="chev">${open ? '▾' : '▸'}</span>
+      </button>
+      <div class="semester-body"${open ? '' : ' hidden'}>${body}</div>
+    </section>`;
+}
+
+/** Engineering: B.E. / B.Tech → branch (CSE, ECE, EEE, MECH, CIVIL) → semester → module → topic. */
+function renderBranchGroups(lessons, unlocked, prefix, showEmpty) {
+  const byBranch = new Map();
+  for (const lesson of lessons) {
+    const key = String(lesson.branch || '').toUpperCase() || 'Other';
+    if (!byBranch.has(key)) byBranch.set(key, []);
+    byBranch.get(key).push(lesson);
+  }
+  // The B.E. shelf lists every branch, even one with no lessons yet, so its
+  // syllabus rows stay visible. The All view lists only branches with lessons.
+  const chosen = activeBranch();
+  const pool = showEmpty ? (chosen ? [chosen] : BRANCHES) : [];
+  const branches = [...new Set([...pool, ...byBranch.keys()])];
+  const order = (b) => { const i = BRANCHES.indexOf(b); return i < 0 ? 99 : i; };
+  return branches.sort((a, b) => order(a) - order(b) || a.localeCompare(b)).map((branch) => {
+    const subset = byBranch.get(branch) || [];
+    const key = `${prefix}branch:${branch}`;
+    return groupShell(key, branch, subset.length,
+      renderSemesterTree(subset, unlocked, `${key}|`, branch));
+  }).join('');
+}
+
+/** All view: programme → (branch for engineering) → semester → module → topic. */
+function renderProgrammeGroups(lessons, unlocked) {
+  const byProgramme = new Map();
+  for (const lesson of lessons) {
+    const key = String(lesson.program || 'Other');
+    if (!byProgramme.has(key)) byProgramme.set(key, []);
+    byProgramme.get(key).push(lesson);
+  }
+  const order = (p) => { const i = PROGRAMS.indexOf(p); return i < 0 ? 99 : i; };
+  return [...byProgramme.keys()].sort((a, b) => order(a) - order(b) || a.localeCompare(b)).map((programme) => {
+    const subset = byProgramme.get(programme);
+    const key = `programme:${programme}`;
+    const body = programme === BRANCH_PROGRAMME
+      ? renderBranchGroups(subset, unlocked, `${key}|`, false)
+      : renderSemesterTree(subset, unlocked, `${key}|`);
+    return groupShell(key, programme, subset.length, body);
+  }).join('');
+}
+
+function renderCatalogueTree(lessons, unlocked) {
+  if (state.filter === '') return renderProgrammeGroups(lessons, unlocked);
+  if (state.filter === BRANCH_PROGRAMME) return renderBranchGroups(lessons, unlocked, '', true);
+  return renderSemesterTree(lessons, unlocked, '');
+}
+
 function lessonSemester(lesson) {
   if (lesson && lesson.semester) return String(lesson.semester);
   const parsed = parseModuleLabel(lesson && lesson.module);

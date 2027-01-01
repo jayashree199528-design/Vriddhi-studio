@@ -42,17 +42,19 @@ const packMatches = (lesson, branch, packOptions = {}) => (packOptions.program
 
 test('every imported subtopic across all packs has exactly one catalog lesson', () => {
   let subtopicCount = 0;
-  for (const [, branch, fileName] of generator.PACKS) {
+  for (const [, branch, fileName, packOptions = {}] of generator.PACKS) {
     const pack = readJson(path.join(EXTERNAL_DIR, fileName));
     for (const course of pack.semesters) {
+      // Engineering packs are theory-only: labs, workshops, projects and internships are not lessons.
+      if (!packOptions.program && generator.NON_THEORY_RX.test(course.name)) continue;
       for (const mod of course.modules) subtopicCount += (mod.subtopics || []).length;
     }
   }
   const seedDocs = allSeedLessons();
   const lessons = seedDocs.flatMap(({ doc }) => doc.lessons || []);
-  // CSE 1,035 + ECE 1,030 + EEE 1,030 + ME 1,055 + CV 1,055 (detailed VTU layer for sem 3–7)
-  // + BCA 440 (curator-candidate study pack, 22 courses × 5 modules × 4 subtopics).
-  assert.equal(subtopicCount, 6600, 'the ten imported packs contain 6,600 subtopics');
+  // Theory-only engineering (labs, workshops, projects, internships and seminars removed)
+  // + BCA 440 + B.Com 290 + BBA 155 + B.Sc 200 + BA 139 + aptitude 310.
+  assert.equal(subtopicCount, 5324, "the imported packs contain 5,324 theory subtopics");
   assert.equal(lessons.length, subtopicCount, 'one lesson per subtopic, no gaps or duplicates');
   assert.equal(new Set(lessons.map((lesson) => lesson.id)).size, lessons.length, 'lesson ids are unique');
   assert.deepEqual(
@@ -152,7 +154,7 @@ test('the committed branch files are reproducible from the generator', () => {
 
 test('the seed tool selection and approval gates honour filters and precedence', () => {
   const cseSem1 = seedTool.collectLessons(seedTool.parseArgs(['--all', '--branch=CSE', '--semester=1']));
-  assert.equal(cseSem1.length, 175, 'CSE Sem 1 = 150 generated + 25 approved CSE-BCSE104');
+  assert.equal(cseSem1.length, 125, 'CSE Sem 1 = 99 generated + 26 approved (labs removed)');
   assert.equal(cseSem1.filter((l) => l.status === 'approved').length, 26, 'approved lessons kept on filter');
   const first = seedTool.collectLessons(seedTool.parseArgs(['--all', '--limit=3']));
   assert.equal(first.length, 3);

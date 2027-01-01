@@ -1,0 +1,392 @@
+# Topics that still need explanations, by programme
+
+Source: the lesson files in `content/seed/`, the syllabus registry in `syllabus-2026.js`, and the BA pack in `content/external/ba-econ-2026-seed.json`. Checked on branch `arena/1e7b6c44-vriddhi-studio`.
+
+Engineering is theory only. Labs, workshops, mini and major projects, internships and technical seminars are removed from the syllabus and from the lesson files (`tools/make-syllabus-digest.py`, `tools/build-catalog-seeds.js`).
+
+"Outline-only" means the lesson was generated from a course outline, not a detailed source. Each one needs a verified explainer before student release.
+
+## Summary
+
+| Programme | Status |
+|---|---|
+| B.E. / B.Tech · CSE | Every theory course is detailed. No outline-only topics. |
+| B.E. / B.Tech · ECE, EEE, ME, CV | Sem 3–7 core are detailed. Sem 1–2, 8, electives and open electives: outline-only (listed below). |
+| B.Com | Sem 1–6 covered (290 lessons). No gaps in the repo. |
+| BBA | Sem 1–6 covered (155 lessons). No gaps in the repo. |
+| B.Sc | Sem 1–4 covered (200 lessons). Sem 5–6 have no source pack: topics need to be supplied. |
+| BCA | Sem 1–6 covered (440 lessons). Curator candidate; faculty review before class use. |
+| BA (Economics) | Sem 1 Micro Economics (ECO-DSC-E1) and Sem 2 Macro Economics (ECO-DSC-E2): 10 modules, 50 lessons, from the owner's syllabus text. Curator candidate; faculty review before class use. No worked numbers or formulas asserted. |
+| Placement Aptitude | Quantitative, Logical Reasoning and Verbal, 56 modules, 310 lessons. No gaps. |
+
+## Engineering outline-only topics
+
+### B.E. / B.Tech · CSE
+
+- No outline-only topics.
+
+### B.E. / B.Tech · ECE
+
+- **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
+  - Quantum Mechanics
+  - Lasers & Fiber Optics
+  - Electrical Conductivity
+  - Semiconductors
+  - Dielectric & Magnetic Materials
+- **Semester 1 · Basic Electronics / Basic Electrical Engineering** — 5 module(s) need explanations
+  - PN Junction Diodes
+  - BJT/MOSFET
+  - Op-Amps
+  - Digital Logic Gates
+  - DC/AC Single & 3-Phase Circuits
+- **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
+  - Phonetics
+  - Technical Writing
+  - Presentation Skills
+  - Group Discussions
+  - Email & Report Etiquette
+- **Semester 1 · Engineering Mathematics - I (Calculus & Linear Algebra)** — 5 module(s) need explanations
+  - Matrices
+  - Differential Calculus
+  - Partial Derivatives
+  - Integral Calculus
+  - Vector Calculus
+- **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
+  - Algorithms
+  - Loops & Arrays
+  - Functions & Recursion
+  - Pointers
+  - Structures & File Handling
+- **Semester 2 · Applied Engineering Chemistry** — 5 module(s) need explanations
+  - Energy Storage & Li-ion Batteries
+  - Corrosion Control
+  - Polymers & Nanomaterials
+  - Green Chemistry
+  - E-Waste Management
+- **Semester 2 · Computer Aided Engineering Drawing (CAED)** — 5 module(s) need explanations
+  - Projections of Points
+  - Lines
+  - Planes
+  - Solids
+  - Isometric Views
+- **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
+  - ODEs
+  - Partial Differential Equations
+  - Laplace Transforms
+  - Numerical Methods
+  - Complex Analysis
+- **Semester 2 · Engineering Mechanics & Basic Mechanical/Civil Engg** — 5 module(s) need explanations
+  - Resultant of Forces
+  - Equilibrium
+  - Trusses
+  - Friction
+  - Centroid & Moment of Inertia
+- **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
+  - Python Syntax
+  - Lists/Dictionaries
+  - OOP Basics
+  - Pandas
+  - Matplotlib Data Visualization
+- **Semester 5 · Professional Elective-I (IoT Architecture / Computer Networks / Nanoelectronics)** — 5 module(s) need explanations
+  - OSI & TCP/IP
+  - Routing
+  - Wireless Sensor Networks
+  - MQTT/CoAP
+  - IoT Cloud Integration
+- **Semester 6 · Open Elective-I (Data Structures / Python for AI / Renewable Energy)** — 1 module(s) need explanations
+  - Cross-disciplinary elective chosen by student
+- **Semester 6 · Professional Elective-II (SystemVerilog & Verification / Digital Image Processing / Robotics)** — 5 module(s) need explanations
+  - SystemVerilog OOP
+  - Assertions
+  - Functional Coverage
+  - UVM Testbench Architecture
+  - SystemVerilog OOP, Assertions, Functional Coverage, UVM Testbench Architecture
+- **Semester 7 · Open Elective-II (Cloud Computing / Product Management / Cyber Security)** — 1 module(s) need explanations
+  - Interdisciplinary open elective
+- **Semester 7 · Professional Elective-III (Low Power VLSI / Edge AI & TinyML / Automotive Electronics)** — 4 module(s) need explanations
+  - Deploying ML Models on Microcontrollers TensorFlow Lite Micro
+  - ECU Design
+  - AUTOSAR Basics
+  - Deploying ML Models on Microcontrollers TensorFlow Lite Micro, ECU Design, AUTOSAR Basics
+- **Semester 7 · Professional Elective-IV (MEMS & Sensors / Radar Systems / Speech Processing)** — 1 module(s) need explanations
+  - Advanced specialization elective
+- **Semester 8 · Professional Elective-V (Online NPTEL / SWAYAM / Industry Certification)** — 1 module(s) need explanations
+  - Self-paced / Online advanced specialization course
+
+### B.E. / B.Tech · EEE
+
+- **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
+  - Quantum Mechanics
+  - Lasers & Fiber Optics
+  - Electrical Conductivity
+  - Semiconductors
+  - Dielectric & Magnetic Materials
+- **Semester 1 · Basic Electronics / Basic Electrical Engineering** — 5 module(s) need explanations
+  - PN Junction Diodes
+  - BJT/MOSFET
+  - Op-Amps
+  - Digital Logic Gates
+  - DC/AC Single & 3-Phase Circuits
+- **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
+  - Phonetics
+  - Technical Writing
+  - Presentation Skills
+  - Group Discussions
+  - Email & Report Etiquette
+- **Semester 1 · Engineering Mathematics - I (Calculus & Linear Algebra)** — 5 module(s) need explanations
+  - Matrices
+  - Differential Calculus
+  - Partial Derivatives
+  - Integral Calculus
+  - Vector Calculus
+- **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
+  - Algorithms
+  - Loops & Arrays
+  - Functions & Recursion
+  - Pointers
+  - Structures & File Handling
+- **Semester 2 · Applied Engineering Chemistry** — 5 module(s) need explanations
+  - Energy Storage & Li-ion Batteries
+  - Corrosion Control
+  - Polymers & Nanomaterials
+  - Green Chemistry
+  - E-Waste Management
+- **Semester 2 · Computer Aided Engineering Drawing (CAED)** — 5 module(s) need explanations
+  - Projections of Points
+  - Lines
+  - Planes
+  - Solids
+  - Isometric Views
+- **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
+  - ODEs
+  - Partial Differential Equations
+  - Laplace Transforms
+  - Numerical Methods
+  - Complex Analysis
+- **Semester 2 · Engineering Mechanics & Basic Mechanical/Civil Engg** — 5 module(s) need explanations
+  - Resultant of Forces
+  - Equilibrium
+  - Trusses
+  - Friction
+  - Centroid & Moment of Inertia
+- **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
+  - Python Syntax
+  - Lists/Dictionaries
+  - OOP Basics
+  - Pandas
+  - Matplotlib Data Visualization
+- **Semester 5 · Professional Elective-I (Electric Vehicles Architecture / Renewable Energy Systems / High Voltage Engg)** — 5 module(s) need explanations
+  - EV Topologies
+  - Traction Motors
+  - Charging Standards CCS/CHAdeMO
+  - Solar/Wind Grid Integration
+  - EV Topologies, Traction Motors, Charging Standards CCS/CHAdeMO, Solar/Wind Grid Integration
+- **Semester 6 · Open Elective-I (IoT & Smart Sensors / Python for Data Science / Project Management)** — 1 module(s) need explanations
+  - Cross-disciplinary open elective
+- **Semester 6 · Professional Elective-II (Battery Management Systems (BMS) / Smart Grid / Industrial Electrical Systems)** — 5 module(s) need explanations
+  - Li-ion Cell Modeling
+  - SoC & SoH Estimation
+  - Cell Balancing
+  - Thermal Runaway Protection
+  - MEP Electrical Design
+- **Semester 7 · Open Elective-II** — 1 module(s) need explanations
+  - Interdisciplinary open elective
+- **Semester 7 · Professional Elective-III (Power Quality / AI in Power Systems / MEP Building Services Design)** — 5 module(s) need explanations
+  - Active Power Filters
+  - UPS Design
+  - Commercial Building Electrical Load Calculation
+  - Cable Sizing
+  - Earthing & Lux Design DIALux
+- **Semester 7 · Professional Elective-IV (Wind & Hydrogen Energy / Special Electrical Machines / Traction Systems)** — 1 module(s) need explanations
+  - Advanced specialization elective
+- **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
+  - Self-study / Online course
+
+### B.E. / B.Tech · MECH
+
+- **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
+  - Quantum Mechanics
+  - Lasers & Fiber Optics
+  - Electrical Conductivity
+  - Semiconductors
+  - Dielectric & Magnetic Materials
+- **Semester 1 · Basic Electronics / Basic Electrical Engineering** — 5 module(s) need explanations
+  - PN Junction Diodes
+  - BJT/MOSFET
+  - Op-Amps
+  - Digital Logic Gates
+  - DC/AC Single & 3-Phase Circuits
+- **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
+  - Phonetics
+  - Technical Writing
+  - Presentation Skills
+  - Group Discussions
+  - Email & Report Etiquette
+- **Semester 1 · Engineering Mathematics - I (Calculus & Linear Algebra)** — 5 module(s) need explanations
+  - Matrices
+  - Differential Calculus
+  - Partial Derivatives
+  - Integral Calculus
+  - Vector Calculus
+- **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
+  - Algorithms
+  - Loops & Arrays
+  - Functions & Recursion
+  - Pointers
+  - Structures & File Handling
+- **Semester 2 · Applied Engineering Chemistry** — 5 module(s) need explanations
+  - Energy Storage & Li-ion Batteries
+  - Corrosion Control
+  - Polymers & Nanomaterials
+  - Green Chemistry
+  - E-Waste Management
+- **Semester 2 · Computer Aided Engineering Drawing (CAED)** — 5 module(s) need explanations
+  - Projections of Points
+  - Lines
+  - Planes
+  - Solids
+  - Isometric Views
+- **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
+  - ODEs
+  - Partial Differential Equations
+  - Laplace Transforms
+  - Numerical Methods
+  - Complex Analysis
+- **Semester 2 · Engineering Mechanics & Basic Mechanical/Civil Engg** — 5 module(s) need explanations
+  - Resultant of Forces
+  - Equilibrium
+  - Trusses
+  - Friction
+  - Centroid & Moment of Inertia
+- **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
+  - Python Syntax
+  - Lists/Dictionaries
+  - OOP Basics
+  - Pandas
+  - Matplotlib Data Visualization
+- **Semester 3 · Engineering Mathematics-III (PDEs, Numerical Methods & Statistics)** — 5 module(s) need explanations
+  - Partial Differential Equations Wave/Heat
+  - Numerical Integration
+  - Probability Distributions
+  - SQC
+  - Partial Differential Equations Wave/Heat, Numerical Integration, Probability Distributions, SQC
+- **Semester 5 · Professional Elective-I (Automobile & EV Engineering / Tool Design / Composite Materials)** — 5 module(s) need explanations
+  - Vehicle Chassis
+  - Transmission
+  - Suspension
+  - Braking
+  - Hybrid & Electric Vehicle Architecture
+- **Semester 6 · Open Elective-I (Python & ML for Engineers / Industrial IoT / Entrepreneurship)** — 1 module(s) need explanations
+  - Cross-disciplinary open elective
+- **Semester 6 · Professional Elective-II (Mechatronics & Pneumatics / Refrigeration & HVAC Design / Non-Destructive Testing)** — 5 module(s) need explanations
+  - Sensors
+  - Actuators
+  - Hydraulic & Pneumatic Circuits
+  - PLC in Manufacturing
+  - Electro-Pneumatics
+- **Semester 7 · Open Elective-II** — 1 module(s) need explanations
+  - Interdisciplinary open elective
+- **Semester 7 · Professional Elective-III (EV Thermal Management / Power Plant Engg / Product Lifecycle Mgmt - PLM)** — 5 module(s) need explanations
+  - Liquid/Phase-Change Battery Cooling
+  - BTMS
+  - PLM Siemens Teamcenter / Enovia
+  - DFMEA
+  - Liquid/Phase-Change Battery Cooling, BTMS, PLM Siemens Teamcenter / Enovia, DFMEA
+- **Semester 7 · Professional Elective-IV (Tribology / Cryogenics / Total Quality Management)** — 1 module(s) need explanations
+  - Advanced specialization elective
+- **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
+  - Self-study / Online certification
+
+### B.E. / B.Tech · CIVIL
+
+- **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
+  - Quantum Mechanics
+  - Lasers & Fiber Optics
+  - Electrical Conductivity
+  - Semiconductors
+  - Dielectric & Magnetic Materials
+- **Semester 1 · Basic Electronics / Basic Electrical Engineering** — 5 module(s) need explanations
+  - PN Junction Diodes
+  - BJT/MOSFET
+  - Op-Amps
+  - Digital Logic Gates
+  - DC/AC Single & 3-Phase Circuits
+- **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
+  - Phonetics
+  - Technical Writing
+  - Presentation Skills
+  - Group Discussions
+  - Email & Report Etiquette
+- **Semester 1 · Engineering Mathematics - I (Calculus & Linear Algebra)** — 5 module(s) need explanations
+  - Matrices
+  - Differential Calculus
+  - Partial Derivatives
+  - Integral Calculus
+  - Vector Calculus
+- **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
+  - Algorithms
+  - Loops & Arrays
+  - Functions & Recursion
+  - Pointers
+  - Structures & File Handling
+- **Semester 2 · Applied Engineering Chemistry** — 5 module(s) need explanations
+  - Energy Storage & Li-ion Batteries
+  - Corrosion Control
+  - Polymers & Nanomaterials
+  - Green Chemistry
+  - E-Waste Management
+- **Semester 2 · Computer Aided Engineering Drawing (CAED)** — 5 module(s) need explanations
+  - Projections of Points
+  - Lines
+  - Planes
+  - Solids
+  - Isometric Views
+- **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
+  - ODEs
+  - Partial Differential Equations
+  - Laplace Transforms
+  - Numerical Methods
+  - Complex Analysis
+- **Semester 2 · Engineering Mechanics & Basic Mechanical/Civil Engg** — 5 module(s) need explanations
+  - Resultant of Forces
+  - Equilibrium
+  - Trusses
+  - Friction
+  - Centroid & Moment of Inertia
+- **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
+  - Python Syntax
+  - Lists/Dictionaries
+  - OOP Basics
+  - Pandas
+  - Matplotlib Data Visualization
+- **Semester 3 · Engineering Mathematics-III (Numerical Methods, PDE & Statistics)** — 4 module(s) need explanations
+  - Numerical Solutions of Equations
+  - PDEs
+  - Probability & Statistical Sampling for Civil Quality Control
+  - Numerical Solutions of Equations, PDEs, Probability & Statistical Sampling for Civil Quality Control
+- **Semester 5 · Professional Elective-I (Railways, Harbours & Airports / Remote Sensing & GIS / Precast & Modular Construction)** — 5 module(s) need explanations
+  - Railway Track Geometrics
+  - Points & Crossings
+  - Airport Runway Design
+  - Tunneling & Harbour Structures
+  - Railway Track Geometrics, Points & Crossings, Airport Runway Design, Tunneling & Harbour Structures
+- **Semester 6 · Open Elective-I (Smart Cities & IoT / Environmental Impact Assessment / Data Analytics)** — 1 module(s) need explanations
+  - Cross-disciplinary open elective
+- **Semester 6 · Professional Elective-II (Earthquake Resistant Design IS 1893 & 13920 / Prestressed Concrete / Bridge Engineering)** — 5 module(s) need explanations
+  - Seismic Zones
+  - Response Spectrum Analysis
+  - Ductile Detailing IS 13920
+  - Pre-tensioning & Post-tensioning Losses
+  - Seismic Zones, Response Spectrum Analysis, Ductile Detailing IS 13920, Pre-tensioning & Post-tensioning Losses
+- **Semester 7 · Open Elective-II** — 1 module(s) need explanations
+  - Interdisciplinary open elective
+- **Semester 7 · Professional Elective-III (BIM & Digital Construction / Green Buildings LEED-IGBC / Pavement Evaluation)** — 5 module(s) need explanations
+  - ISO 19650 BIM Standards
+  - Clash Detection
+  - 4D Time & 5D Cost BIM
+  - Green Building Rating Systems IGBC/GRIHA/LEED
+  - ISO 19650 BIM Standards, Clash Detection, 4D Time & 5D Cost BIM, Green Building Rating Systems IGBC/GRIHA/LEED
+- **Semester 7 · Professional Elective-IV (Ground Improvement Techniques / Solid Waste Mgmt / Urban Transport Planning)** — 1 module(s) need explanations
+  - Advanced specialization elective
+- **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
+  - Self-study / Online certification

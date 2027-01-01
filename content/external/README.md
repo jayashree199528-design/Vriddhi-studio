@@ -114,3 +114,32 @@ and stages them with explicit approval gates (`--approve-candidates`,
 
 Course code mapping is 1:1 with our curriculum (`CSE-BMAT101` → BMAT101, …),
 including the labs (`CSE-BPHYL106`, `CSE-BCSEL107`).
+
+## BA in Economics (curator-authored candidate, six semesters)
+
+`ba-econ-2026-seed.json` holds 8 courses across semesters 1–6, 31 modules and 139
+subtopics (139 lessons). Each course is tagged with `specialisation: "economics"`,
+the `university` whose syllabus it follows, and its printed `courseCode`.
+
+| Semester | Course | University source |
+| --- | --- | --- |
+| 1 | Micro Economics (ECO-DSC-E1) | Owner-supplied syllabus, aligned to Mysore |
+| 2 | Macro Economics (ECO-DSC-E2) | Owner-supplied syllabus, aligned to Mysore |
+| 2 | Karnataka Economy (G 102 DC2.2) | Mangalore University model syllabus |
+| 3 | Microeconomics (DSC-3.1) | Bengaluru City University |
+| 4 | Macroeconomics (DSC-4.1) | Bengaluru City University |
+| 5 | Public Economics (ECO C9) | University of Mysore |
+| 5 | Development Economics (ECO C10) | University of Mysore |
+| 6 | Indian Public Finance (no code printed) | University of Mysore (search excerpt; verify) |
+
+`specialisations` lists Economics (built), History and Political Science (planned,
+not built, because their syllabi have not been read). Semester III/IV alternatives,
+open electives and the Vijayanagara Karnataka Economy variant are not built. Scope and
+sources: `docs/BA-PROGRAMME-SCOPE.md`. Every lesson is `candidate`; faculty review
+is required before a class uses it.
+
+**Full explanations (optional).** A subtopic may carry a third element: a plain-text full
+explanation (paragraphs separated by blank lines). When present, the builder uses it for
+the lesson's mechanism slide and its narration, with no clipping. Subtopics without one keep
+the short brief. BA Economics Semester I (ECO-DSC-E1) is the first batch with full explanations.
+

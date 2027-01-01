@@ -39,10 +39,17 @@ const PACKS = [
   ['bcom', 'BCOM', 'bcom-2026-seed.json', { program: 'B.Com', candidateOnly: true }],
   ['bba', 'BBA', 'bba-2026-seed.json', { program: 'BBA', candidateOnly: true }],
   ['bsc', 'BSC', 'bsc-2026-seed.json', { program: 'B.Sc', candidateOnly: true }],
+  // BA in Economics: curator-authored from the owner's syllabus text (ECO-DSC-E1/E2).
+  ['ba', 'BA', 'ba-econ-2026-seed.json', { program: 'BA', candidateOnly: true }],
   // Placement aptitude: applies to every programme, so it has no semester and
   // no branch. Its program value is shown beside each programme's own shelf.
   ['apt', 'APTITUDE', 'aptitude-2026-seed.json', { program: 'Placement Aptitude', candidateOnly: true }],
 ];
+
+// Engineering is theory only: labs, workshops, projects, internships and
+// seminars are not lessons. Keep in step with NON_THEORY_RX in
+// tools/make-syllabus-digest.py.
+const NON_THEORY_RX = /\bLab\b|Workshop|Mini Project|Capstone Project|Project Phase|Internship|Technical Seminar/i;
 
 const ROLES = [
   { short: 'Foundations', focus: 'the definition, the core idea and the first rule' },
@@ -158,7 +165,7 @@ function labelsFor(...items) {
   return labels;
 }
 
-function buildScenes({ title, topic, role, brief, overview, keyModel, workedExample, examTip, prerequisites }) {
+function buildScenes({ title, topic, role, brief, explanation, overview, keyModel, workedExample, examTip, prerequisites }) {
   const briefCore = firstSentence(brief, 220);
   const overviewCore = firstSentence(overview, 240);
   const model = clip(keyModel, 200);
@@ -197,6 +204,13 @@ function buildScenes({ title, topic, role, brief, overview, keyModel, workedExam
     clip(`One exam hall reminder for ${role.short.toLowerCase()}: ${tip} Start from the definition before you calculate anything: ${briefCore}`, 1180),
     clip(`To recap ${topic}: ${briefCore} Keep the key model ${model} ready, and remember: ${tip}`, 1180),
   ];
+
+  // A full explanation (optional third element of a subtopic) replaces the
+  // short mechanism slide and its narration, without clipping.
+  if (explanation) {
+    bodies[1] = explanation;
+    narrations[1] = explanation;
+  }
 
   // Every on-screen body should be substantial enough to teach on its own.
   for (let index = 0; index < bodies.length; index += 1) {
@@ -368,6 +382,8 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
   const allSubtopicNames = pack.semesters.flatMap((course) => course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100))));
 
   for (const course of pack.semesters) {
+    // Engineering packs (no programme override) are theory-only; BCA, B.Com, etc. are unaffected.
+    if (!packOptions.program && NON_THEORY_RX.test(course.name)) continue;
     const courseTitlePool = course.modules.map((mod) => mod.title);
     const courseSubtopicNames = course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100)));
     const courseKeyModelPool = course.modules.map((mod) => mod.keyModel);
@@ -383,10 +399,16 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
       const modulePool = Array.isArray(mod.subtopics) ? mod.subtopics : [];
 
       for (let subIndex = 0; subIndex < modulePool.length; subIndex += 1) {
-        const [subNameRaw, briefRaw] = modulePool[subIndex];
+        const [subNameRaw, briefRaw, explanationRaw] = modulePool[subIndex];
         const subName = clip(subNameRaw, 100);
         const brief = clean(briefRaw);
-        const idStem = course.courseCode ? course.courseCode.toLowerCase() : course.id;
+        // Optional full explanation: plain text, paragraphs separated by blank lines.
+        const explanation = explanationRaw
+          ? String(explanationRaw).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*\n\s*/g, ' ').trim()
+          : '';
+        const idStem = course.courseCode
+        ? course.courseCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+        : course.id;
         const id = `${idStem}-m${modIndex + 1}-t${subIndex + 1}`;
         if (approvedIds.has(id)) continue;
 
@@ -397,6 +419,7 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
           topic,
           role,
           brief,
+          explanation,
           overview: clean(mod.overview),
           keyModel: clean(mod.keyModel),
           workedExample: clean(mod.workedExample),
@@ -528,6 +551,7 @@ function main(argv) {
 }
 
 module.exports = {
+  NON_THEORY_RX,
   PACKS,
   moduleQuality,
   ROLES,
