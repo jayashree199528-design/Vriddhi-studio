@@ -137,3 +137,9 @@ not built, because their syllabi have not been read). Semester III/IV alternativ
 open electives and the Vijayanagara Karnataka Economy variant are not built. Scope and
 sources: `docs/BA-PROGRAMME-SCOPE.md`. Every lesson is `candidate`; faculty review
 is required before a class uses it.
+
+**Full explanations (optional).** A subtopic may carry a third element: a plain-text full
+explanation (paragraphs separated by blank lines). When present, the builder uses it for
+the lesson's mechanism slide and its narration, with no clipping. Subtopics without one keep
+the short brief. BA Economics Semester I (ECO-DSC-E1) is the first batch with full explanations.
+

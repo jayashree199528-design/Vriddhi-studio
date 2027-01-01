@@ -165,7 +165,7 @@ function labelsFor(...items) {
   return labels;
 }
 
-function buildScenes({ title, topic, role, brief, overview, keyModel, workedExample, examTip, prerequisites }) {
+function buildScenes({ title, topic, role, brief, explanation, overview, keyModel, workedExample, examTip, prerequisites }) {
   const briefCore = firstSentence(brief, 220);
   const overviewCore = firstSentence(overview, 240);
   const model = clip(keyModel, 200);
@@ -204,6 +204,13 @@ function buildScenes({ title, topic, role, brief, overview, keyModel, workedExam
     clip(`One exam hall reminder for ${role.short.toLowerCase()}: ${tip} Start from the definition before you calculate anything: ${briefCore}`, 1180),
     clip(`To recap ${topic}: ${briefCore} Keep the key model ${model} ready, and remember: ${tip}`, 1180),
   ];
+
+  // A full explanation (optional third element of a subtopic) replaces the
+  // short mechanism slide and its narration, without clipping.
+  if (explanation) {
+    bodies[1] = explanation;
+    narrations[1] = explanation;
+  }
 
   // Every on-screen body should be substantial enough to teach on its own.
   for (let index = 0; index < bodies.length; index += 1) {
@@ -392,9 +399,13 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
       const modulePool = Array.isArray(mod.subtopics) ? mod.subtopics : [];
 
       for (let subIndex = 0; subIndex < modulePool.length; subIndex += 1) {
-        const [subNameRaw, briefRaw] = modulePool[subIndex];
+        const [subNameRaw, briefRaw, explanationRaw] = modulePool[subIndex];
         const subName = clip(subNameRaw, 100);
         const brief = clean(briefRaw);
+        // Optional full explanation: plain text, paragraphs separated by blank lines.
+        const explanation = explanationRaw
+          ? String(explanationRaw).replace(/[ \t]+/g, ' ').replace(/\s*\n\s*\n\s*/g, ' ').trim()
+          : '';
         const idStem = course.courseCode
         ? course.courseCode.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
         : course.id;
@@ -408,6 +419,7 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
           topic,
           role,
           brief,
+          explanation,
           overview: clean(mod.overview),
           keyModel: clean(mod.keyModel),
           workedExample: clean(mod.workedExample),

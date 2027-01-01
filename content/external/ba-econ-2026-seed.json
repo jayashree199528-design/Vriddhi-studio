@@ -27,23 +27,28 @@
           "subtopics": [
             [
               "Demand and its meaning",
-              "Demand is the quantity of a good that consumers are willing and able to buy at given prices."
+              "Demand is the quantity of a good that consumers are willing and able to buy at given prices.",
+              "Demand is the quantity of a good that consumers are willing and able to buy at given prices, over a period of time. Willingness alone is not demand: the buyer must also be able to pay. Demand depends mainly on price, and also on income, tastes, and the prices of related goods. The demand schedule and the demand curve show how quantity demanded changes as price changes, with the other factors held constant. This idea is the starting point for the rest of the course, because elasticity, forecasting and consumer choice all measure how demand responds to change."
             ],
             [
               "Elasticity of demand and the total expenditure method",
-              "Elasticity shows how quantity demanded responds to a change in price; the total expenditure method reads it from the change in total spending."
+              "Elasticity shows how quantity demanded responds to a change in price; the total expenditure method reads it from the change in total spending.",
+              "Elasticity of demand measures how strongly quantity demanded responds to a change in a factor, most often price. If a small price change causes a large change in quantity, demand is elastic; if quantity hardly changes, demand is inelastic. The total expenditure method reads elasticity from spending. When price falls and total spending rises, demand is elastic; when total spending falls, demand is inelastic; when spending stays the same, elasticity is unitary. Price elasticity is the main type, while income elasticity and cross elasticity measure responses to changes in income and in the price of other goods."
             ],
             [
               "Demand forecasting: survey, statistical and trend methods",
-              "Forecasting estimates future demand. The least squares trend projection fits a trend line to past sales."
+              "Forecasting estimates future demand. The least squares trend projection fits a trend line to past sales.",
+              "Demand forecasting estimates future demand, so that a firm can plan production, stock and staff. The survey method asks buyers about their plans and suits new products. Statistical methods use past data and the relationships between variables. The trend projection method uses the least squares technique to fit a line to past sales and extend it forward, and it suits products with a steady sales history. A good forecast states its assumptions and is checked against actual results as they come in."
             ],
             [
               "Consumer's surplus and indifference curves",
-              "Consumer's surplus is the gain a buyer gets above what they pay. Indifference curves join bundles that give the same satisfaction."
+              "Consumer's surplus is the gain a buyer gets above what they pay. Indifference curves join bundles that give the same satisfaction.",
+              "Consumer's surplus is the difference between what a buyer is willing to pay for a good and what they actually pay. It measures the gain from buying. Its importance is that it shows the benefit consumers receive from consumption. Its limitations include the difficulty of measuring it precisely and its dependence on the assumption that the value of money stays constant. An indifference curve joins all the bundles of goods that give the consumer the same satisfaction. Indifference curves normally slope downward, do not cross one another, and are convex to the origin. A curve further from the origin shows a higher level of satisfaction."
             ],
             [
               "Consumer's equilibrium and sovereignty",
-              "A consumer is in equilibrium when the budget is spent to get the highest satisfaction. Consumer sovereignty means consumers decide what is produced."
+              "A consumer is in equilibrium when the budget is spent to get the highest satisfaction. Consumer sovereignty means consumers decide what is produced.",
+              "A consumer is in equilibrium when the budget is spent so as to reach the highest possible satisfaction, so that no reallocation of spending would raise satisfaction further. On an indifference map, this is the point where the budget line touches the highest indifference curve that the consumer can reach. Consumer sovereignty means that consumers decide what is produced, because firms respond to what buyers choose to purchase. In practice, advertising and the market power of sellers can limit that sovereignty, which is why the idea is debated."
             ]
           ],
           "keyModel": "Demand, elasticity, forecasting, and consumer choice are the tools that explain how markets respond to price.",
@@ -67,23 +72,28 @@
           "subtopics": [
             [
               "Fixed, variable, total, average and marginal cost",
-              "Fixed cost does not change with output; variable cost does. Average and marginal cost are derived from total cost."
+              "Fixed cost does not change with output; variable cost does. Average and marginal cost are derived from total cost.",
+              "Fixed cost is the cost that does not change with the level of output in the short run, such as rent on a building. Variable cost changes as output changes, such as the cost of raw materials. Total cost is the sum of fixed and variable cost. Average cost is total cost per unit of output. Marginal cost is the extra cost of producing one more unit. Marginal cost is the measure a firm watches most closely when it decides whether to increase or reduce output, because it shows how the cost of the next unit compares with what that unit can earn."
             ],
             [
               "Short-run and long-run cost curves",
-              "The short run has at least one fixed input; in the long run all inputs can change, so the cost curves differ."
+              "The short run has at least one fixed input; in the long run all inputs can change, so the cost curves differ.",
+              "In the short run, at least one input is fixed, so costs split into fixed and variable parts, and the short-run cost curves reflect that split. In the long run, every input can be varied, so the firm can choose its plant size. The long-run average cost curve is built from the short-run curves, one for each plant size. It traces the lowest cost of producing each level of output. Short-run curves are shaped by the fixed input, whereas the long-run curve is shaped by the economies and diseconomies of scale that come with changing the size of the firm."
             ],
             [
               "U and L shapes of average cost curves",
-              "Short-run average cost is U-shaped; long-run average cost is L-shaped in the standard treatment."
+              "Short-run average cost is U-shaped; long-run average cost is L-shaped in the standard treatment.",
+              "Short-run average cost curves are usually U-shaped. Average cost falls at first because fixed cost is spread over more units, and then rises because diminishing returns set in as more variable input is added to the fixed input. The long-run average cost curve is often drawn as a U or an L. The U shape reflects economies of scale followed by diseconomies. The L shape shows costs that stop falling beyond a certain size and stay roughly flat. Which shape applies depends on the industry and the technology it uses."
             ],
             [
               "Concepts of revenue and the AR-MR relation",
-              "Average revenue is price per unit. Its relation to marginal revenue depends on the market."
+              "Average revenue is price per unit. Its relation to marginal revenue depends on the market.",
+              "Total revenue is the price multiplied by the quantity sold. Average revenue is revenue per unit sold, and it is equal to the price. Marginal revenue is the extra revenue from selling one more unit. Under perfect competition, the price is the same for every unit, so average revenue and marginal revenue are both equal to the price, and the demand curve facing the firm is horizontal. A firm that sets its own price faces a downward-sloping demand curve. To sell more, it must cut the price on all units, so marginal revenue falls below average revenue."
             ],
             [
               "Equilibrium through cost and revenue approaches",
-              "A firm compares total cost with total revenue, or marginal cost with marginal revenue, to find its best output."
+              "A firm compares total cost with total revenue, or marginal cost with marginal revenue, to find its best output.",
+              "A firm is in equilibrium when it maximises profit. Two approaches are used. In the total approach, profit is the gap between total revenue and total cost, and the firm chooses the output where that gap is largest. In the marginal approach, the firm keeps expanding output while marginal revenue is greater than marginal cost, and it stops where the two are equal. Both approaches lead to the same output decision. The marginal approach is more useful for explaining how a firm responds to small changes in price or cost."
             ]
           ],
           "keyModel": "Cost tells you what it takes to produce; revenue tells you what it earns. Equilibrium is where the two signals point to the same output.",
@@ -107,23 +117,28 @@
           "subtopics": [
             [
               "Production function and iso-quants",
-              "A production function relates inputs to output. An iso-quant joins input combinations that give the same output."
+              "A production function relates inputs to output. An iso-quant joins input combinations that give the same output.",
+              "A production function shows the maximum output that can be obtained from a given set of inputs, such as labour and capital, with a given technology. An isoquant joins all the input combinations that give the same level of output. Isoquants slope downward and do not cross, and an isoquant further from the origin represents a higher level of output. The isoquant shows that inputs can often be substituted for one another, for example more labour in place of capital, while keeping output the same."
             ],
             [
               "Law of variable proportions and returns to scale",
-              "When one input varies and the rest are fixed, returns first rise and then fall. Returns to scale describe what happens when all inputs scale together."
+              "When one input varies and the rest are fixed, returns first rise and then fall. Returns to scale describe what happens when all inputs scale together.",
+              "The law of variable proportions describes what happens when one input is increased while the others are held fixed. Output first rises at an increasing rate, then at a decreasing rate, and may eventually fall. Returns to scale describe what happens when all inputs are increased together in the same proportion. Output may rise more than proportionately, which is increasing returns to scale; rise in the same proportion, which is constant returns; or rise less than proportionately, which is decreasing returns. The law of variable proportions is a short-run idea, while returns to scale is a long-run idea."
             ],
             [
               "Economies and diseconomies of scale",
-              "Internal economies arise within the firm; external economies arise from the industry as a whole."
+              "Internal economies arise within the firm; external economies arise from the industry as a whole.",
+              "Economies of scale lower the average cost of production as the firm grows. They come from specialisation of labour, bulk buying of inputs and greater technical efficiency. Diseconomies of scale raise the average cost when the firm becomes too large, for example because coordination becomes difficult and decisions slow down. Knowing where each of these applies helps to explain why long-run average cost curves take the shape they do, and why there is usually some size at which a firm is most efficient."
             ],
             [
               "Optimal input mix in the short and long run",
-              "In the long run a firm picks the input mix where an isoquant touches the lowest isocost line."
+              "In the long run a firm picks the input mix where an isoquant touches the lowest isocost line.",
+              "A firm chooses the mix of inputs that produces a given output at the least cost. An isocost line shows all the combinations of inputs that have the same total cost. The optimal input mix is the point where the isocost line touches the isoquant for the required output. In the short run, at least one input is fixed, so the choice of mix is constrained. In the long run, all inputs can be adjusted, so the firm can move to the least-cost combination that the market prices allow."
             ],
             [
               "Traditional and modern theories of cost",
-              "The traditional theory gives U-shaped cost curves; the modern theory treats costs differently at different output levels."
+              "The traditional theory gives U-shaped cost curves; the modern theory treats costs differently at different output levels.",
+              "Traditional theory of cost holds that costs are U-shaped, so that every firm has an optimal size at which its average cost is lowest. Modern theory, which is based on observed cost data, suggests that short-run average variable cost is often roughly flat over a wide range of output and rises only as the firm approaches its capacity. The difference matters for pricing and planning. The syllabus asks students to compare the two views and to judge which one fits a given industry."
             ]
           ],
           "keyModel": "Production links inputs to output; the best mix of inputs gives the lowest cost for a target output.",
@@ -147,23 +162,28 @@
           "subtopics": [
             [
               "Perfect competition: short and long run",
-              "Many small firms sell the same product. In the long run, profits push firms to normal profit."
+              "Many small firms sell the same product. In the long run, profits push firms to normal profit.",
+              "Perfect competition has many small sellers of an identical product, free entry and exit from the market, and full information. No single firm can set the price, so each firm is a price taker, and the industry price is set by the interaction of market demand and supply. In the short run a firm can earn a profit or make a loss. In the long run, free entry and exit push firms toward normal profit, where price equals the lowest average cost of production."
             ],
             [
               "Monopoly and price discrimination",
-              "A single seller faces the whole market. Price discrimination charges different buyers different prices."
+              "A single seller faces the whole market. Price discrimination charges different buyers different prices.",
+              "A monopoly is a market with one seller of a product that has no close substitute, with barriers that keep other firms out. The monopolist chooses the output where marginal revenue equals marginal cost, and it can charge a price above marginal cost. Price discrimination means charging different buyers different prices for the same good. It is possible when the market can be separated into groups with different willingness to pay and when resale between the groups is limited. It allows the firm to take more of the consumer's surplus than a single price would."
             ],
             [
               "Monopolistic competition and excess capacity",
-              "Firms sell differentiated products, and in the long run they can operate with excess capacity."
+              "Firms sell differentiated products, and in the long run they can operate with excess capacity.",
+              "Monopolistic competition has many sellers whose products are differentiated, for example by brand, design or location. Each firm faces a downward-sloping demand curve, so it has some control over its price. Entry is free, so in the long run profits are driven to normal levels. Firms then produce at an output below the lowest point of their average cost curve. The gap between actual output and that lowest-cost output is called excess capacity. Advertising and product differentiation are central features of this market."
             ],
             [
               "Oligopoly and the kinked demand curve",
-              "In oligopoly, rivals react to each other's prices. The kinked demand curve explains sticky prices."
+              "In oligopoly, rivals react to each other's prices. The kinked demand curve explains sticky prices.",
+              "An oligopoly has a few large firms, and each must consider how its rivals will react to its own decisions. The kinked demand curve model explains why prices in such markets are often rigid. If a firm raises its price, rivals may not follow, so demand is elastic above the current price. If it cuts its price, rivals may match the cut, so demand is inelastic below it. The kink means that the price tends to stay stable even when costs change, which is one reason oligopoly prices are often sticky."
             ],
             [
               "Theories of factor pricing: rent, wages, interest and profit",
-              "Factors are paid according to marginal productivity. Rent includes scarcity and differential rent; interest has classical and Keynesian theories."
+              "Factors are paid according to marginal productivity. Rent includes scarcity and differential rent; interest has classical and Keynesian theories.",
+              "Factor prices are the incomes of the factors of production. Rent is paid to land, wages to labour, interest to capital and profit to entrepreneurship. Each factor price is set by the demand for and the supply of that factor. The marginal productivity idea says that a factor tends to be paid the value of what it adds at the margin. Taken together, the incomes of the factors make up national income, so the theory of factor pricing also explains how income is distributed in the economy."
             ]
           ],
           "keyModel": "Market structure decides how firms set price and output, and factor markets decide what each input earns.",
@@ -187,23 +207,28 @@
           "subtopics": [
             [
               "Measuring welfare and consumer surplus",
-              "Welfare is hard to measure directly. Neo-classical welfare economics uses consumer surplus as one measure."
+              "Welfare is hard to measure directly. Neo-classical welfare economics uses consumer surplus as one measure.",
+              "Welfare economics asks how well off society is, and how resources should be allocated to make it better off. Consumer surplus is one measure of welfare: the gain that buyers receive above what they pay. Changes in consumer surplus can show whether a policy improves or harms consumers. It is only a partial measure, because it looks at one market and does not capture every effect on society."
             ],
             [
               "Pareto's criteria",
-              "A change is a Pareto improvement when at least one person gains and no one loses."
+              "A change is a Pareto improvement when at least one person gains and no one loses.",
+              "A Pareto improvement is a change that makes at least one person better off without making anyone worse off. An allocation is Pareto optimal when no such improvement is possible. Pareto's criteria are useful for reasoning about clear gains, but they are limited. Many real policies make some people better off and others worse off, and the criteria say nothing about how to compare those gains and losses."
             ],
             [
               "Compensation principle and the Kaldor-Hicks criterion",
-              "A change passes the Kaldor-Hicks test when winners could compensate losers and still gain."
+              "A change passes the Kaldor-Hicks test when winners could compensate losers and still gain.",
+              "The compensation principle says a change is an improvement if the winners could compensate the losers and still be better off. The Kaldor-Hicks criterion uses this idea: a change is accepted when the total gains exceed the total losses, even if no compensation is actually paid. Critics note that without real compensation the losers may remain worse off, so the criterion can recommend changes that many people would not accept."
             ],
             [
               "Scitovsky paradox and double criterion",
-              "The Scitovsky paradox is a case where the compensation tests give conflicting answers; the double criterion resolves it."
+              "The Scitovsky paradox is a case where the compensation tests give conflicting answers; the double criterion resolves it.",
+              "The Scitovsky paradox shows that the compensation principle can rank two states of the economy in a circular way, so that a change passes the test in both directions. To avoid this, Scitovsky proposed a double criterion. A change counts as an improvement only if it passes the compensation test in its own direction and the reverse change fails it. The paradox shows the limits of judging changes by the compensation test alone."
             ],
             [
               "Social welfare function and Bergson-Samuelson",
-              "A social welfare function ranks social states using individual welfare. The Bergson-Samuelson function is the standard form."
+              "A social welfare function ranks social states using individual welfare. The Bergson-Samuelson function is the standard form.",
+              "A social welfare function combines the welfare of individuals into a single measure of the well-being of society. Bergson and Samuelson developed it as a framework that lets economists rank different states of the economy. It depends on value judgements about how to weigh the welfare of different people, so it cannot be fixed by economic analysis alone. Its use shows why welfare analysis needs both economics and ethics."
             ]
           ],
           "keyModel": "Welfare economics asks when one state of the economy is better than another, and how to judge that fairly.",
