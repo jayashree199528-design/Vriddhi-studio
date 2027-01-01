@@ -748,6 +748,38 @@ test('the browse page reads one index document, not the catalogue', async () => 
   assert.equal(fake.metrics.writes, 0, 'browsing never writes');
 });
 
+test('a failed index build is not retried by every visitor', async () => {
+  // The bug in production: each browse rebuilt the index from the whole catalogue,
+  // the write failed, and the next visitor did it all again.
+  const lessons = {};
+  for (let index = 0; index < 30; index += 1) {
+    lessons[`f-${index}`] = publishedLesson(`f-${index}`, { subject: 'Subject' });
+  }
+  const fake = createFirestore({ prepCatalog: lessons });
+  // Make the index write fail, as the oversized document did.
+  fake.db.collection = name => {
+    const api = fake.collectionApi(name);
+    if (name === 'catalogIndex') {
+      const doc = api.doc;
+      api.doc = id => {
+        const ref = doc(id);
+        ref.set = async () => { throw new Error('document too large'); };
+        return ref;
+      };
+    }
+    return api;
+  };
+  const { exports } = loadB2c(fake);
+  const browse = callableNamed(exports, 'getCatalogIndex');
+
+  await assert.rejects(browse({ data: {} }), 'the first browse fails');
+  const readsAfterFirst = fake.metrics.reads;
+  await assert.rejects(browse({ data: {} }), /being rebuilt/);
+  await assert.rejects(browse({ data: {} }), /being rebuilt/);
+  // One summary read per blocked visitor at most; no catalogue scan.
+  assert.ok(fake.metrics.reads - readsAfterFirst <= 2, `blocked visitors read ${fake.metrics.reads - readsAfterFirst} documents; expected at most the summary read`);
+});
+
 test('publishing a lesson updates its course count and its one bucket, not the whole index', async () => {
   const { bucketName, bucketOf } = require('./catalog-index-logic');
   const fake = createFirestore({

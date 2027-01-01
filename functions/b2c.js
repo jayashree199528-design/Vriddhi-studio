@@ -271,6 +271,8 @@ exports.indexCatalogLesson = onDocumentWritten({
 // after deploy. Concurrent callers share one scan (per instance), so a burst of
 // visitors cannot each pay for a full read of the catalogue.
 let indexBuild = null;
+let indexRetryAfter = 0;
+const INDEX_RETRY_MS = 5 * 60 * 1000;
 
 async function rebuildIndexFromCatalogue(db) {
   const documents = [];
@@ -302,7 +304,17 @@ async function loadIndexSummary(db) {
     const bucketData = buckets.map(bucket => (bucket.exists ? bucket.data() : null));
     return { summary: mergeIndex(snapshot.data(), bucketData), built: false };
   }
-  if (!indexBuild) indexBuild = rebuildIndexFromCatalogue(db).finally(() => { indexBuild = null; });
+  // A failed build must not be retried by every visitor: each retry scans the whole
+  // catalogue. After a failure, this instance refuses to rebuild for five minutes.
+  if (Date.now() < indexRetryAfter) throw new HttpsError('unavailable', 'The catalogue index is being rebuilt. Please retry shortly.');
+  if (!indexBuild) {
+    indexBuild = rebuildIndexFromCatalogue(db)
+      .catch(error => {
+        indexRetryAfter = Date.now() + INDEX_RETRY_MS;
+        throw error;
+      })
+      .finally(() => { indexBuild = null; });
+  }
   const { summary } = await indexBuild;
   return { summary, built: true };
 }
