@@ -221,17 +221,171 @@ const MAX_UNLOCKED = 500;
  * than throwing — a corrupted document must never grant paid access, and must
  * never crash a learner's request either.
  */
+// ── passes: several can run at once ──────────────────────────────────────────
+// A learner can hold Subject Passes for several subjects, a Semester Pass and an
+// Annual Pass together. A purchase adds a pass; it never shortens or replaces one
+// that is still running. Documents written before this existed carry a single
+// pass in their top-level fields, which allPasses reads as one pass.
+
+const PASS_TIER = { subject_pass: 1, semester: 2, annual: 3 };
+const MAX_PASSES = 40;
+const MAX_SUBJECTS_PER_ORDER = 10;
+
+function normalizePass(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const planId = text(source.planId || source.plan, 40);
+  const validFrom = toMillis(source.validFrom);
+  const validUntil = toMillis(source.validUntil);
+  if (!isPaidPlan(planId) || validFrom === null || validUntil === null) return null;
+  return {
+    planId,
+    subject: text(source.subject || source.scopeSubject, 180),
+    programme: text(source.programme || source.scopeProgramme, 120),
+    semester: text(source.semester || source.scopeSemester, 40),
+    branch: text(source.branch || source.scopeBranch, 20),
+    validFrom,
+    validUntil,
+  };
+}
+
+/** Every pass on an entitlement document, running or not. */
+function allPasses(source) {
+  const src = source && typeof source === 'object' ? source : {};
+  if (Array.isArray(src.passes)) {
+    return src.passes.map(normalizePass).filter(Boolean);
+  }
+  const legacy = normalizePass(src);
+  return legacy ? [legacy] : [];
+}
+
+function passIsActive(pass, now) {
+  return now >= pass.validFrom && now < pass.validUntil;
+}
+
+/** The strongest running pass: a higher tier wins, then the later expiry. */
+function bestPass(passes) {
+  return passes.reduce((best, pass) => {
+    if (!best) return pass;
+    const tier = PASS_TIER[pass.planId] || 0;
+    const bestTier = PASS_TIER[best.planId] || 0;
+    if (tier !== bestTier) return tier > bestTier ? pass : best;
+    return pass.validUntil > best.validUntil ? pass : best;
+  }, null);
+}
+
+function passKey(pass) {
+  return [
+    pass.planId,
+    String(pass.subject || '').toLowerCase(),
+    String(pass.programme || '').toLowerCase(),
+    String(pass.semester || ''),
+    String(pass.branch || '').toUpperCase(),
+  ].join('|');
+}
+
+/**
+ * The passes a paid order grants. A subject order grants one pass per subject;
+ * a semester or annual order grants one pass.
+ */
+function passesForOrder(order, plan) {
+  const source = order && typeof order === 'object' ? order : {};
+  if (plan.scope === 'subject') {
+    const subjects = Array.isArray(source.subjects) && source.subjects.length
+      ? source.subjects
+      : [source.subject];
+    return subjects
+      .map(subject => ({ planId: plan.id, subject: text(subject, 180), durationDays: plan.durationDays }))
+      .filter(pass => pass.subject);
+  }
+  if (plan.scope === 'programme') {
+    return [{
+      planId: plan.id,
+      programme: text(source.programme, 120),
+      semester: text(source.semester, 40),
+      branch: text(source.branch, 20),
+      durationDays: plan.durationDays,
+    }];
+  }
+  return [{ planId: plan.id, durationDays: plan.durationDays }];
+}
+
+/** Distinct, trimmed subjects for one purchase (case-insensitive). */
+function normalizeSubjectList(value, fallback = '') {
+  const items = Array.isArray(value) ? value.slice(0, 50) : [];
+  const seen = new Set();
+  const list = [];
+  for (const raw of [...items, fallback]) {
+    const subject = text(raw, 180).trim();
+    if (!subject) continue;
+    const key = subject.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    list.push(subject);
+  }
+  if (list.length > MAX_SUBJECTS_PER_ORDER) {
+    throw new Error(`Choose up to ${MAX_SUBJECTS_PER_ORDER} subjects per purchase.`);
+  }
+  return list;
+}
+
+/**
+ * The entitlement fields after purchased passes are added. Expired passes are
+ * dropped here. A pass identical to one still running is extended from its end
+ * date, so buying the same subject again adds time rather than wasting money.
+ */
+function mergePasses(raw, purchased, now = Date.now()) {
+  const passes = allPasses(raw).filter(pass => pass.validUntil > now);
+  for (const item of purchased) {
+    const durationMs = Number(item.durationDays) * 86_400_000;
+    const match = passes.find(pass => passKey(pass) === passKey(item) && passIsActive(pass, now));
+    if (match) {
+      match.validUntil += durationMs;
+      continue;
+    }
+    passes.push({
+      planId: item.planId,
+      subject: text(item.subject, 180),
+      programme: text(item.programme, 120),
+      semester: text(item.semester, 40),
+      branch: text(item.branch, 20),
+      validFrom: now,
+      validUntil: now + durationMs,
+    });
+  }
+
+  const kept = passes.sort((a, b) => b.validUntil - a.validUntil).slice(0, MAX_PASSES);
+  const headline = bestPass(kept.filter(pass => passIsActive(pass, now)));
+  return {
+    passes: kept.map(pass => ({ ...pass })),
+    plan: headline.planId,
+    validFrom: new Date(headline.validFrom),
+    validUntil: new Date(headline.validUntil),
+    scopeSubject: headline.subject,
+    scopeProgramme: headline.programme,
+    scopeSemester: headline.semester,
+    scopeBranch: headline.branch,
+    lastPlanId: purchased[purchased.length - 1].planId,
+    // A purchase resets the free counter: nothing worse than paying and still
+    // seeing "1 of 3 free lessons used".
+    usedThisMonth: 0,
+    updatedAt: new Date(now),
+  };
+}
+
 function resolveAccount(raw, now = Date.now()) {
   const source = raw && typeof raw === 'object' ? raw : {};
-  const plan = getPlan(source.plan) || PLANS.free;
 
-  const startedAt = toMillis(source.validFrom);
-  const validUntil = toMillis(source.validUntil);
-  const hasPaidWindow = isPaidPlan(plan.id) && startedAt !== null && validUntil !== null;
-  const withinWindow = hasPaidWindow && now >= startedAt && now < validUntil;
-  // An expired plan still records WHICH plan lapsed — useful on the paywall and
-  // for win-back messaging — but grants nothing.
-  const effectivePlan = withinWindow ? plan : PLANS.free;
+  // Every pass on the entitlement. The headline (plan, expiry, scope) is the
+  // strongest pass still running, so older readers keep working.
+  const all = allPasses(source);
+  const active = all.filter(pass => passIsActive(pass, now));
+  const headline = bestPass(active);
+  const lapsedLatest = all
+    .filter(pass => !passIsActive(pass, now))
+    .sort((a, b) => b.validUntil - a.validUntil)[0] || null;
+
+  const plan = headline ? getPlan(headline.planId) : PLANS.free;
+  const effectivePlan = plan;
 
   const period = periodKey(now);
   const samePeriod = source.periodKey === period;
@@ -245,24 +399,35 @@ function resolveAccount(raw, now = Date.now()) {
     planName: effectivePlan.name,
     scope: effectivePlan.scope,
     monthlyLessonLimit: effectivePlan.monthlyLessonLimit,
-    // True when a paid window exists but has lapsed — drives the "renew" copy.
-    expiredPlanId: hasPaidWindow && !withinWindow ? plan.id : null,
+    // Set only when nothing is running: drives the "renew" copy.
+    expiredPlanId: headline ? null : (lapsedLatest ? lapsedLatest.planId : null),
     active: effectivePlan.id !== 'free' || false,
-    validFrom: startedAt,
-    validUntil: withinWindow ? validUntil : null,
-    daysRemaining: withinWindow ? Math.max(0, Math.ceil((validUntil - now) / 86_400_000)) : 0,
+    validFrom: headline ? headline.validFrom : null,
+    validUntil: headline ? headline.validUntil : null,
+    daysRemaining: headline ? Math.max(0, Math.ceil((headline.validUntil - now) / 86_400_000)) : 0,
     periodKey: period,
     usedThisMonth,
     unlockedLessonIds: unlocked,
     usedThisMonthRatio: effectivePlan.monthlyLessonLimit
       ? Math.min(1, usedThisMonth / effectivePlan.monthlyLessonLimit)
       : 0,
-    // Scope targets are copied only for paid plans so a stale subject from a
-    // lapsed plan cannot be reused to justify access.
-    scopeSubject: withinWindow ? text(source.scopeSubject, 180) : '',
-    scopeProgramme: withinWindow ? text(source.scopeProgramme, 120) : '',
-    scopeSemester: withinWindow ? text(source.scopeSemester, 40) : '',
-    scopeBranch: withinWindow ? text(source.scopeBranch, 20) : '',
+    // Headline scope. Lapsed passes copy nothing, so a stale subject cannot
+    // justify access.
+    scopeSubject: headline ? headline.subject : '',
+    scopeProgramme: headline ? headline.programme : '',
+    scopeSemester: headline ? headline.semester : '',
+    scopeBranch: headline ? headline.branch : '',
+    // Every running pass. Access is granted by any one of them.
+    passes: active.map(pass => ({
+      planId: pass.planId,
+      planName: getPlan(pass.planId).name,
+      subject: pass.subject,
+      programme: pass.programme,
+      semester: pass.semester,
+      branch: pass.branch,
+      validUntil: pass.validUntil,
+      daysRemaining: Math.max(0, Math.ceil((pass.validUntil - now) / 86_400_000)),
+    })),
     updatedAt: toMillis(source.updatedAt),
   };
 }
@@ -319,30 +484,45 @@ function lessonScope(lesson) {
  * silently becomes an all-access subscription.
  */
 function planCoversLesson(account, lesson) {
-  const plan = getPlan(account.planId);
+  const passes = account && Array.isArray(account.passes) ? account.passes : [];
+  for (const pass of passes) {
+    const covering = passCovers(pass, lesson);
+    if (covering) return covering;
+  }
+  return null;
+}
+
+/**
+ * Does one pass cover this lesson? The scope vocabulary is fixed:
+ *  - `subject` passes name a subject,
+ *  - `programme` passes name a programme (and optionally a semester/branch),
+ *  - `all` passes cover everything.
+ */
+function passCovers(pass, lesson) {
+  const plan = getPlan(pass.planId);
   if (!plan || !isPaidPlan(plan.id)) return null;
 
   if (plan.scope === 'all') return plan.id;
 
   if (plan.scope === 'subject') {
-    const target = text(account.scopeSubject, 180).toLowerCase();
+    const target = text(pass.subject, 180).toLowerCase();
     if (!target) return null;
     return target === lesson.subject ? plan.id : null;
   }
 
   if (plan.scope === 'programme') {
-    const programme = text(account.scopeProgramme, 120).toLowerCase();
+    const programme = text(pass.programme, 120).toLowerCase();
     if (!programme) return null;
     if (programme !== lesson.programme) return null;
     // A semester pass is scoped to one semester when the purchase recorded one.
-    const semester = text(account.scopeSemester, 40).toLowerCase();
+    const semester = text(pass.semester, 40).toLowerCase();
     // Only enforce when the lesson actually declares a semester. A catalogue
     // entry with no semester metadata must not become silently unopenable for
     // someone who paid for its programme.
     if (semester && lesson.semester && semester !== lesson.semester) return null;
     // A branch-scoped engineering pass covers only that branch. Passes bought
     // before branches existed have no branch and keep covering all of them.
-    const branch = text(account.scopeBranch, 20).toUpperCase();
+    const branch = text(pass.branch, 20).toUpperCase();
     if (branch && lesson.branch && branch !== lesson.branch) return null;
     return plan.id;
   }
@@ -817,6 +997,11 @@ module.exports = {
   validateLessonFeedback,
   normalizeBranch,
   ENGINEERING_BRANCHES,
+  normalizeSubjectList,
+  passesForOrder,
+  mergePasses,
+  allPasses,
+  MAX_SUBJECTS_PER_ORDER,
   MAX_UNLOCKED,
   PAID_PLAN_IDS,
   PLANS,

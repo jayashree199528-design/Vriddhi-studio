@@ -830,6 +830,7 @@ const tests = [
   testPlanCopyClaimsOnlyWhatIsBuilt,
   testPlanCardsSayWhoEachPlanIsFor,
   testSubjectPickerFiltersTheFullList,
+  testSubjectCartTotalsAndUpsellsAnnualForTwoSubjects,
   testEngineeringPurchaseAsksForBranch,
   testNonEngineeringPurchaseHasNoBranchPicker,
   testFreePlanNeverThreatensACharge,
@@ -1184,6 +1185,34 @@ async function testPurchaseDialogReplacesBrowserPrompts() {
   assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), false);
 }
 
+async function testSubjectCartTotalsAndUpsellsAnnualForTwoSubjects() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+    { id: 'l2', topic: 'Ledgers', subject: 'Financial Accounting', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const doc = harness.document;
+  prep.startPurchase('subject_pass');
+  doc.getElementById('purchaseSubject').value = 'Microeconomics';
+  prep.addPurchaseSubject();
+  assert.equal(doc.getElementById('purchaseUpsell').hidden, true, 'no upsell for one subject');
+  assert.match(doc.getElementById('purchaseTotal').textContent, /1 subject/);
+  doc.getElementById('purchaseSubject').value = 'Financial Accounting';
+  prep.addPurchaseSubject();
+  assert.equal(doc.getElementById('purchaseUpsell').hidden, false, 'upsell appears at two subjects');
+  assert.match(doc.getElementById('purchaseTotal').textContent, /2 subjects × ₹199 = ₹398/);
+  assert.match(doc.getElementById('purchaseUpsell').innerHTML, /₹899/);
+  // Duplicates are refused, not double-charged.
+  doc.getElementById('purchaseSubject').value = 'Microeconomics';
+  prep.addPurchaseSubject();
+  assert.match(doc.getElementById('purchaseError').textContent, /already in your cart/);
+  prep.removePurchaseSubject(0);
+  assert.match(doc.getElementById('purchaseTotal').textContent, /1 subject/);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false, 'nothing ordered yet');
+}
+
 async function testSubjectPickerFiltersTheFullList() {
   const catalogue = [
     { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
@@ -1213,7 +1242,7 @@ async function testPurchaseDialogValidatesScopeBeforeOrder() {
   harness.document.getElementById('purchaseSubject').value = '   ';
   prep.confirmPurchaseScope();
   await flush();
-  assert.match(harness.document.getElementById('purchaseError').textContent, /enter the subject/i);
+  assert.match(harness.document.getElementById('purchaseError').textContent, /choose a subject/i);
   assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false);
 }
 

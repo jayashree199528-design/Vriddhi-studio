@@ -59,6 +59,10 @@ const {
   isUnlimitedFreeEmail,
   validateLessonFeedback,
   normalizeBranch,
+  normalizeSubjectList,
+  passesForOrder,
+  mergePasses,
+  MAX_SUBJECTS_PER_ORDER,
 } = require('./b2c-logic');
 
 // App Check: anonymous browse endpoints reject requests without a valid App Check
@@ -672,8 +676,17 @@ exports.createPlanOrder = callable(async request => {
     throw new HttpsError('invalid-argument', 'Choose a paid plan.');
   }
 
+  let subjects = [];
+  try {
+    subjects = plan.scope === 'subject'
+      ? normalizeSubjectList(data.subjects, data.subject)
+      : [];
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message);
+  }
   const scope = {
-    subject: text(data.subject, 180),
+    subject: subjects[0] || text(data.subject, 180),
+    subjects,
     programme: text(data.programme, 120),
     semester: text(data.semester, 40),
   };
@@ -684,7 +697,12 @@ exports.createPlanOrder = callable(async request => {
     throw new HttpsError('invalid-argument', error.message);
   }
 
-  const amountPaise = plan.pricePaise;
+  // One Subject Pass per subject, so the total is the price times the count.
+  const quantity = plan.scope === 'subject' ? Math.max(1, subjects.length) : 1;
+  if (quantity > MAX_SUBJECTS_PER_ORDER) {
+    throw new HttpsError('invalid-argument', `Choose up to ${MAX_SUBJECTS_PER_ORDER} subjects per purchase.`);
+  }
+  const amountPaise = plan.pricePaise * quantity;
   const orderRef = db.collection(ORDERS).doc();
 
   // Razorpay's own order id comes back from their API. The amount and currency
@@ -717,6 +735,7 @@ exports.createPlanOrder = callable(async request => {
     currency: 'INR',
     status: razorpayOrderId ? 'awaiting_payment' : 'created',
     razorpayOrderId,
+    quantity,
     ...scope,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
@@ -739,6 +758,7 @@ exports.createPlanOrder = callable(async request => {
     planName: plan.name,
     amountPaise,
     currency: 'INR',
+    quantity,
     ...scope,
   };
 }, { secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET] });
@@ -900,27 +920,14 @@ async function activateOrder(db, orderId, payment) {
     if (!plan) throw new Error('Unknown plan on order');
 
     const now = Date.now();
-    const validUntil = new Date(now + plan.durationDays * 86_400_000);
     const entitlementRef = db.collection(ENTITLEMENTS).doc(order.uid);
-
-    transaction.set(
-      entitlementRef,
-      {
-        plan: plan.id,
-        validFrom: new Date(now),
-        validUntil,
-        scopeSubject: order.subject || '',
-        scopeProgramme: order.programme || '',
-        scopeSemester: order.semester || '',
-        scopeBranch: order.branch || '',
-        // A purchase resets the free counter: nothing worse than paying and
-        // still seeing "1 of 3 free lessons used".
-        usedThisMonth: 0,
-        lastPlanId: plan.id,
-        updatedAt: new Date(now),
-      },
-      { merge: true }
+    const entitlementSnapshot = await transaction.get(entitlementRef);
+    const merged = mergePasses(
+      entitlementSnapshot.exists ? entitlementSnapshot.data() : null,
+      passesForOrder(order, plan),
+      now
     );
+    transaction.set(entitlementRef, merged, { merge: true });
 
     transaction.update(orderRef, {
       status: 'paid',
@@ -1014,26 +1021,17 @@ exports.redeemAccessCode = callable(async request => {
     }
 
     const now = Date.now();
+    const entitlementSnapshot = await transaction.get(entitlementRef);
     transaction.update(codeRef, {
       redeemedByUid: auth.uid,
       redeemedAt: new Date(now),
     });
-    transaction.set(
-      entitlementRef,
-      {
-        plan: plan.id,
-        validFrom: new Date(now),
-        validUntil: new Date(now + plan.durationDays * 86_400_000),
-        scopeSubject: record.subject || '',
-        scopeProgramme: record.programme || '',
-        scopeSemester: record.semester || '',
-        scopeBranch: '',
-        usedThisMonth: 0,
-        lastPlanId: plan.id,
-        updatedAt: new Date(now),
-      },
-      { merge: true }
+    const merged = mergePasses(
+      entitlementSnapshot.exists ? entitlementSnapshot.data() : null,
+      passesForOrder({ subject: record.subject, programme: record.programme, semester: record.semester }, plan),
+      now
     );
+    transaction.set(entitlementRef, merged, { merge: true });
     return plan.id;
   });
 
