@@ -1,6 +1,6 @@
 // functions/b2c-logic.js
 //
-// Pure decision logic for the Vriddhi Prep B2C module.
+// Pure decision logic for the Vriddhi Lesson Studio B2C module.
 //
 // Nothing in this file touches Firestore, network or the clock: every function
 // takes the data and the current time as arguments. That keeps the paid-access

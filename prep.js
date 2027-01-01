@@ -1,4 +1,4 @@
-/* Vriddhi Prep — B2C storefront client.
+/* Vriddhi Lesson Studio — B2C storefront client.
  *
  * Security posture: this file is untrusted by design. It never decides access;
  * it asks `getLesson` and renders whatever the server allows. Any check here is
@@ -3069,7 +3069,7 @@ async function launchCheckout(order) {
     key,
     amount: order.amountPaise,
     currency: order.currency,
-    name: 'Vriddhi Prep',
+    name: 'Vriddhi Lesson Studio',
     description: `${order.planName}${order.subject ? ' · ' + order.subject : order.programme ? ' · ' + order.programme : ''}`,
     order_id: order.razorpayOrderId,
     prefill: { email: state.user.email || '' },

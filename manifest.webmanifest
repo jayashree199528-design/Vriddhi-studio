@@ -1,6 +1,6 @@
 {
-  "name": "Vriddhi Prep",
-  "short_name": "Vriddhi Prep",
+  "name": "Vriddhi Lesson Studio",
+  "short_name": "Vriddhi Lesson Studio",
   "description": "Four-minute animated concept explainers for Indian degree courses.",
   "start_url": "./prep.html",
   "scope": "./",

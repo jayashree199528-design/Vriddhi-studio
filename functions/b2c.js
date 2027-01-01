@@ -1,6 +1,6 @@
 // functions/b2c.js
 //
-// The Vriddhi Prep B2C module: catalogue reads, plan purchase, lesson access,
+// The Vriddhi Lesson Studio B2C module: catalogue reads, plan purchase, lesson access,
 // entitlements and launch-day access codes.
 //
 // Everything here is a callable because the browser never gets to decide what

@@ -220,7 +220,7 @@ exports.generateAnimatedLesson = callable(async request => {
   }
 }, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
 
-// ── Vriddhi Prep — B2C module ────────────────────────────────────────────────
+// ── Vriddhi Lesson Studio — B2C module ────────────────────────────────────────────────
 // The catalogue, entitlement, purchase and access-code callables live in their
 // own file so the internal authoring workflow stays readable. Re-exporting them
 // here keeps a single deployable entry point (`functions/index.js`).

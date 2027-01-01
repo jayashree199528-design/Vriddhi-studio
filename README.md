@@ -1,10 +1,10 @@
-# Vriddhi Prep
+# Vriddhi Lesson Studio
 
-Vriddhi Prep has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
+Vriddhi Lesson Studio has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
 
 - **Content Studio** (`studio.html`) — curriculum catalogue: levels, programmes, specialisations, institutions, curriculum versions, terms, courses, modules, topics and subtopics, with draft/publish versioning and an audit trail.
 - **Lesson builder** (`index.html`) — turns prepared notes into a seven-scene lesson, then routes it through internal authoring and review.
-- **Vriddhi Prep** (`prep.html`) — the B2C storefront and player: free tier, subject/semester/annual plans, practice, revision and campus access codes.
+- **Vriddhi Lesson Studio** (`prep.html`) — the B2C storefront and player: free tier, subject/semester/annual plans, practice, revision and campus access codes.
 
 Published content is a copy, not a status flag on a draft: a curriculum is compiled into an immutable snapshot, and a lesson becomes a catalogue entry. Nothing is published from a browser. Gemini may simplify explanations and propose a storyboard; the browser draws animation from safe, built-in vector scenes.
 
@@ -149,9 +149,9 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 - Pause, resume, stop, manual next/previous, single-scene narration, and speech cleanup when closing or signing out.
 - Auto/Female/Male browser voice preference where a matching English voice is available.
 - Campus, Notebook, and Midnight slide themes; Gentle rise, Fade, Slide in, and None transitions; reduced-motion preferences are respected.
-- Internal-only Firebase email/password authentication and role-gated shared drafts; legacy private drafts remain user-scoped. The student storefront is separate: see **Vriddhi Prep** below.
+- Internal-only Firebase email/password authentication and role-gated shared drafts; legacy private drafts remain user-scoped. The student storefront is separate: see **Vriddhi Lesson Studio** below.
 
-## Vriddhi Prep (student storefront)
+## Vriddhi Lesson Studio (student storefront)
 
 `prep.html` and `prep.js` are the student-facing storefront. Students browse the catalogue, open free lessons, and buy access.
 
