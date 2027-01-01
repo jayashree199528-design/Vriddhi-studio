@@ -13,7 +13,7 @@
 // change the number here on purpose — that is the review gate.
 
 const test = require('node:test');
-const { INDEX_BUCKETS } = require('./catalog-index-logic');
+const { INDEX_BUCKETS, INDEX_VERSION } = require('./catalog-index-logic');
 const assert = require('node:assert');
 const Module = require('node:module');
 
@@ -671,6 +671,7 @@ test('the owner coverage dashboard reads the index, not the catalogue', async ()
     prepCatalog: lessons,
     catalogIndex: {
       summary: {
+        version: INDEX_VERSION,
         courses: {
           B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 20 },
           B_Com__Subject_1: { program: 'B.Com', subject: 'Subject 1', count: 20 },
@@ -729,6 +730,7 @@ test('the browse page reads one index document, not the catalogue', async () => 
     prepCatalog: lessons,
     catalogIndex: {
       summary: {
+        version: INDEX_VERSION,
         courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12 } },
       },
       [bucketName(bucketOf('les-0'))]: {
@@ -746,6 +748,23 @@ test('the browse page reads one index document, not the catalogue', async () => 
   const budget = 1 + INDEX_BUCKETS + 1;
   assert.ok(fake.metrics.reads <= budget, `browse read ${fake.metrics.reads} documents; budget is ${budget}`);
   assert.equal(fake.metrics.writes, 0, 'browsing never writes');
+});
+
+test('an index built by an older version is rebuilt on the next browse', async () => {
+  // The branch split changed the course keys. An old summary must not be served:
+  // the browse rebuilds once, and the result carries the current version.
+  const lessons = {};
+  for (let index = 0; index < 6; index += 1) {
+    lessons[`v-${index}`] = publishedLesson(`v-${index}`, { subject: 'Subject', freePreview: index < 1 });
+  }
+  const fake = createFirestore({
+    prepCatalog: lessons,
+    catalogIndex: { summary: { courses: { stale: { program: 'X', subject: 'Y', count: 99 } } } },
+  });
+  const { exports } = loadB2c(fake);
+  const result = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
+  assert.equal(result.lessons.length, 6, 'the stale summary was not served');
+  assert.equal(fake.store.get('catalogIndex/summary').version, INDEX_VERSION);
 });
 
 test('a failed index build is not retried by every visitor', async () => {
@@ -784,7 +803,7 @@ test('publishing a lesson updates its course count and its one bucket, not the w
   const { bucketName, bucketOf } = require('./catalog-index-logic');
   const fake = createFirestore({
     catalogIndex: {
-      summary: { courses: {} },
+      summary: { version: INDEX_VERSION, courses: {} },
     },
     allowedUsers: {},
   });

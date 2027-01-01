@@ -39,6 +39,7 @@ const state = {
   // the course list is showing instead of lessons.
   course: '',
   courseProgramme: '',
+  courseBranch: '',
   // Course list and free lessons from getCatalogIndex (one document read).
   index: null,
   // Branch chip (B.E. / B.Tech only). Empty means the learner's branch.
@@ -739,6 +740,7 @@ function applyProfileProgramme(profile) {
   state.filter = programme;
   state.course = '';
   state.courseProgramme = '';
+  state.courseBranch = '';
   state.cursor = null;
   state.lessons = [];
   renderFilters();
@@ -773,6 +775,7 @@ function setFilter(value) {
   state.filter = value;
   state.course = '';
   state.courseProgramme = '';
+  state.courseBranch = '';
   state.cursor = null;
   state.lessons = [];
   renderFilters();
@@ -786,6 +789,7 @@ function setBranch(value) {
   state.branch = branch;
   state.course = '';
   state.courseProgramme = '';
+  state.courseBranch = '';
   state.cursor = null;
   state.lessons = [];
   state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
@@ -925,7 +929,9 @@ function searchHits() {
   const index = state.index && Array.isArray(state.index.lessons) ? state.index.lessons : [];
   // On All, search reaches every programme (engineering included, since a
   // search hit names its programme). Other chips keep their own scope.
+  const branch = state.filter === BRANCH_PROGRAMME ? activeBranch() : '';
   return index.filter(lesson => (state.filter === '' || courseScopeAllows(lesson.program))
+    && (!branch || branchKeyOf(lesson) === branch)
     && matchesQuery(lesson, state.query));
 }
 
@@ -1007,12 +1013,24 @@ function loadCatalogIndex() {
 
 /** True when the shelf shows courses (everything except the B.E. branch shelf). */
 function isCourseView() {
-  return state.filter !== BRANCH_PROGRAMME;
+  // Every shelf is course-first now, engineering included: the course list comes
+  // from the index, and lessons load only when a course opens.
+  return true;
+}
+
+/** The branch of an engineering lesson or course, upper-cased ('' for others). */
+function branchKeyOf(value) {
+  return String((value && value.branch) || '').trim().toUpperCase();
+}
+
+/** Identity of a course across programme, branch and subject (subjects repeat across branches). */
+function courseIdentity(program, branch, subject) {
+  return `${program}\u0000${branch || ''}\u0000${subject}`;
 }
 
 /** Which programmes a course list shows for the chip on screen. */
 function courseScopeAllows(programme) {
-  if (programme === BRANCH_PROGRAMME) return false;
+  if (programme === BRANCH_PROGRAMME) return state.filter === BRANCH_PROGRAMME;
   if (state.filter === UG_GROUP) return UG_PROGRAMS.includes(programme);
   if (state.filter === '') return true;
   if (state.filter === APTITUDE_SHELF) return programme === APTITUDE_SHELF;
@@ -1026,7 +1044,7 @@ function catalogueScope() {
 
 /** Stale-response guard: a response is shown only if its view is still on screen. */
 function viewScope() {
-  return `${catalogueScope()}#${state.course}#${state.courseProgramme}`;
+  return `${catalogueScope()}#${state.course}#${state.courseProgramme}#${state.courseBranch}`;
 }
 
 async function loadCatalogue(reset = false) {
@@ -1063,31 +1081,15 @@ async function loadCatalogue(reset = false) {
         cursor = data.nextCursor;
       } while (cursor && fetched.length < CATALOGUE_BROWSE_CAP);
       if (scope !== viewScope()) return;
-      state.lessons = fetched.filter(lesson => String(lesson.program || '') === state.courseProgramme);
+      state.lessons = fetched.filter(lesson => String(lesson.program || '') === state.courseProgramme
+        && (!state.courseBranch || branchKeyOf(lesson) === state.courseBranch));
       state.cursor = null;
       renderCatalogue();
       return;
     }
-    // B.E. / B.Tech: the branch shelf, as before.
-    const data = await listCatalogCached({
-      limit: CATALOGUE_PAGE,
-      program: state.filter || undefined,
-      branch: activeBranch() || undefined,
-      cursor: state.cursor || undefined,
-    });
-    if (scope !== viewScope()) return;
-    state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
-    state.cursor = data.nextCursor;
-    if (Array.isArray(data.plans)) {
-      state.plans = data.plans;
-      renderPlans();
-    }
+    // Every shelf is course-first (isCourseView is always true), so nothing below
+    // this point loads lessons for the list.
     renderCatalogue();
-    // The branch drill-down needs every module (owner report: a paginated tree
-    // stopped mid-way). The branch is bounded, so quietly pull the rest.
-    if (!state.query && state.cursor && state.lessons.length < CATALOGUE_BROWSE_CAP) {
-      await loadCatalogue(false);
-    }
   } catch (error) {
     if (scope !== viewScope()) return;
     body.innerHTML = `
@@ -1099,8 +1101,9 @@ async function loadCatalogue(reset = false) {
 }
 
 /** Open one course: load only its lessons. */
-function openCourse(programme, subject) {
+function openCourse(programme, subject, branch = '') {
   state.courseProgramme = String(programme || '');
+  state.courseBranch = String(branch || '').toUpperCase();
   state.course = String(subject || '');
   state.cursor = null;
   state.lessons = [];
@@ -1115,6 +1118,7 @@ function openCourse(programme, subject) {
 function closeCourse() {
   state.course = '';
   state.courseProgramme = '';
+  state.courseBranch = '';
   state.cursor = null;
   state.lessons = [];
   state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
@@ -1126,7 +1130,7 @@ function courseBackHtml() {
   return `<div class="course-head">
       <button class="btn btn-ghost btn-sm" type="button" onclick="closeCourse()">← All courses</button>
       <strong>${esc(state.course)}</strong>
-      <span class="dot-sep"></span><span>${esc(state.courseProgramme)}</span>
+      <span class="dot-sep"></span><span>${esc(state.courseProgramme)}${state.courseBranch ? ` · ${esc(state.courseBranch)}` : ''}</span>
     </div>`;
 }
 
@@ -1141,7 +1145,7 @@ function courseSemesterCounts(lessons) {
     // the field is absent (older lessons carry it only in the module text).
     const semester = lessonSemester(lesson);
     if (!semester) continue;
-    const key = `${lesson.program}\u0000${lesson.subject}`;
+    const key = courseIdentity(lesson.program, branchKeyOf(lesson), lesson.subject);
     if (!counts.has(key)) counts.set(key, {});
     const bySemester = counts.get(key);
     bySemester[semester] = (bySemester[semester] || 0) + 1;
@@ -1153,6 +1157,29 @@ function courseSemesterCounts(lessons) {
 function semesterLabel(bySemester) {
   const semesters = Object.keys(bySemester || {}).sort((a, b) => Number(a) - Number(b));
   return semesters.length ? `Semester ${semesters.join(', ')}` : '';
+}
+
+/** One course as a compact row (a list, not a box: the page stays short). */
+function courseRowHtml(program, course) {
+  if (course.production) {
+    return `<li>
+      <div class="course-row pending">
+        <span class="course-name">${esc(course.subject)}</span>
+        <span class="course-meta">Semester ${esc(course.semester)} · <span class="tag">In production</span></span>
+      </div>
+    </li>`;
+  }
+  const semesters = semesterLabel(course.bySemester);
+  const branchTag = course.branch ? `<span class="course-branch">${esc(course.branch)}</span>` : '';
+  const lessons = `${esc(String(course.shown))} lesson${course.shown === 1 ? '' : 's'}`;
+  return `<li>
+      <button class="course-row" type="button" onclick="openCourse(${esc(JSON.stringify(program))}, ${esc(JSON.stringify(course.subject))}, ${esc(JSON.stringify(course.branch || ''))})">
+        <span class="course-name">${esc(course.subject)}</span>
+        ${branchTag}
+        <span class="course-meta">${semesters ? `${esc(semesters)} · ` : ''}${lessons}</span>
+        <span class="card-go">Open →</span>
+      </button>
+    </li>`;
 }
 
 /** The browse page: three free lessons, then the course list by programme. */
@@ -1170,18 +1197,30 @@ function renderCourseIndex() {
   // The semester dropdown narrows the course list too. Placement aptitude has no
   // semester, so its shelf ignores the filter (as the lesson view does).
   const semesterFilter = state.semester && state.filter !== APTITUDE_SHELF ? String(state.semester) : '';
+  // Engineering is one programme with five branches: the chip picks one, or
+  // every branch shows under its own heading.
+  const branch = state.filter === BRANCH_PROGRAMME ? activeBranch() : '';
+  // Production rows follow the chosen branch, or CSE (the live branch) when none is chosen.
+  const productionBranch = branch || (state.filter === BRANCH_PROGRAMME ? 'CSE' : '');
   const semesterCounts = courseSemesterCounts(data.lessons);
   const groups = (data.programmes || [])
     .filter(group => courseScopeAllows(group.program))
     .map(group => {
       const courses = (group.courses || [])
         .map(course => {
-          const bySemester = semesterCounts.get(`${group.program}\u0000${course.subject}`) || {};
+          const bySemester = semesterCounts.get(courseIdentity(group.program, course.branch, course.subject)) || {};
           const shown = semesterFilter ? (bySemester[semesterFilter] || 0) : Number(course.count) || 0;
           return { ...course, bySemester, shown };
         })
-        .filter(course => !semesterFilter || course.shown > 0);
-      const total = courses.reduce((sum, course) => sum + course.shown, 0);
+        .filter(course => !semesterFilter || course.shown > 0)
+        .filter(course => !branch || course.branch === branch);
+      if (group.program === BRANCH_PROGRAMME && productionBranch) {
+        for (const row of productionCourseRows(productionBranch, data.lessons)) {
+          if (semesterFilter && row.semester !== semesterFilter) continue;
+          courses.push({ ...row, shown: 0 });
+        }
+      }
+      const total = courses.reduce((sum, course) => sum + (course.shown || 0), 0);
       return { program: group.program, courses, total };
     })
     .filter(group => group.courses.length);
@@ -1189,11 +1228,12 @@ function renderCourseIndex() {
   // included. The course list below stays programme by programme.
   const featured = (data.featured || [])
     .filter(card => state.filter === '' || courseScopeAllows(card.program))
+    .filter(card => !branch || branchKeyOf(card) === branch)
     .filter(card => !semesterFilter || lessonSemester(card) === semesterFilter);
-  const courseTotal = groups.reduce((sum, group) => sum + group.courses.length, 0);
+  const courseTotal = groups.reduce((sum, group) => sum + group.courses.filter(course => !course.production).length, 0);
   const info = $('catalogueInfo');
   if (info) {
-    const scope = [state.filter, semesterFilter ? `Semester ${semesterFilter}` : ''].filter(Boolean).join(', ');
+    const scope = [state.filter, branch, semesterFilter ? `Semester ${semesterFilter}` : ''].filter(Boolean).join(', ');
     info.textContent = `${courseTotal} course${courseTotal === 1 ? '' : 's'}${scope ? ` in ${scope}` : ''}.`;
   }
 
@@ -1212,22 +1252,26 @@ function renderCourseIndex() {
       </section>`;
   }
   for (const group of groups) {
-    html += `<section class="course-group">
-        <h3>${esc(group.program)} <span class="dot-sep"></span> <span>${esc(String(group.total || 0))} lessons</span></h3>
-        <div class="cards">${group.courses.map(course => `
-          <button class="card" type="button" onclick="openCourse(${esc(JSON.stringify(group.program))}, ${esc(JSON.stringify(course.subject))})">
-            <div class="card-top"><span class="tag">${esc(course.subject)}</span></div>
-            <h3>${esc(course.subject)}</h3>
-            <div class="card-meta">${semesterLabel(course.bySemester) ? `<span>${esc(semesterLabel(course.bySemester))}</span><span class="dot-sep"></span>` : ''}<span>${esc(String(course.shown))} lesson${course.shown === 1 ? '' : 's'}</span></div>
-            <div class="card-foot"><span></span><span class="card-go">Open course →</span></div>
-          </button>`).join('')}</div>
+    // Engineering lists each branch under its own heading, in branch order.
+    const sections = group.program === BRANCH_PROGRAMME
+      ? BRANCHES.map(name => ({ name, courses: group.courses.filter(course => course.branch === name) }))
+        .concat([{ name: 'Other', courses: group.courses.filter(course => !BRANCHES.includes(course.branch)) }])
+        .filter(section => section.courses.length)
+      : [{ name: '', courses: group.courses }];
+    for (const section of sections) {
+      const total = section.courses.reduce((sum, course) => sum + (course.shown || 0), 0);
+      const heading = section.name ? `${esc(group.program)} · ${esc(section.name)}` : esc(group.program);
+      html += `<section class="course-group">
+        <h3>${heading} <span class="dot-sep"></span> <span>${esc(String(total))} lessons</span></h3>
+        <ul class="course-rows">${section.courses.map(course => courseRowHtml(group.program, course)).join('')}</ul>
       </section>`;
+    }
   }
   if (!html) {
     body.innerHTML = `<div class="state"><strong>No courses published yet.</strong><p>The catalogue is being filled ahead of the 1 January launch. Check back shortly.</p></div>`;
     return;
   }
-  // Engineering is opened by branch, because subjects repeat across branches.
+  // The engineering branch picker sits above the list, so no extra card is needed.
   if (state.filter === '') {
     html += `<section class="course-group">
         <h3>B.E. / B.Tech</h3>
@@ -1368,6 +1412,42 @@ function syllabusCourseCodes(publishedModules) {
   return codes;
 }
 
+/**
+ * The skeleton for one branch. A branch group uses its own skeleton only; CSE is
+ * the fallback just for an unscoped view, because it is the branch that is live.
+ */
+function syllabusForBranch(branchKey = '') {
+  const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
+  const legacy = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
+  if (!registry) return legacy;
+  return branchKey
+    ? (registry[branchKey] || null)
+    : (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null);
+}
+
+/**
+ * "In production" course rows for one engineering branch: skeleton courses with
+ * no published lesson yet. Codes are read from the lesson modules in the index.
+ */
+function productionCourseRows(branchKey, lessons) {
+  const syllabus = syllabusForBranch(branchKey);
+  if (!syllabus || !Array.isArray(syllabus.semesters)) return [];
+  const published = new Set();
+  for (const lesson of lessons || []) {
+    if (String(lesson.program || '') !== BRANCH_PROGRAMME || branchKeyOf(lesson) !== branchKey) continue;
+    const match = /\(([^)]+)\)\s*$/.exec(String(lesson.module || ''));
+    if (match) published.add(courseKey(match[1]));
+  }
+  const rows = [];
+  for (const entry of syllabus.semesters) {
+    for (const course of entry.courses || []) {
+      if (published.has(courseKey(course.code))) continue;
+      rows.push({ semester: String(entry.semester), subject: course.name, branch: branchKey, production: true });
+    }
+  }
+  return rows;
+}
+
 function mergeSyllabusIntoTree(tree, branchKey = '') {
   // A view that holds only placement-aptitude groups has no semester skeleton:
   // adding production semesters there would bury the subject groups.
@@ -1377,14 +1457,7 @@ function mergeSyllabusIntoTree(tree, branchKey = '') {
   if (state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
-  const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
-  const legacy = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABUS) || null;
-  // A branch group uses its own skeleton only; CSE is the fallback just for an unscoped view.
-  const syllabus = registry
-    ? (branchKey
-      ? (registry[branchKey] || null)
-      : (registry[activeBranch() || state.myBranchKey || 'CSE'] || registry.CSE || null))
-    : legacy;
+  const syllabus = syllabusForBranch(branchKey);
   const bySemester = new Map(tree.filter((block) => !block.subjectGroup).map((block) => [String(block.semester), block]));
   const merged = [...tree];
   if (!syllabus || !Array.isArray(syllabus.semesters)) return merged;
@@ -1572,7 +1645,8 @@ function lessonSemester(lesson) {
 function lessonInScope(lesson) {
   if (state.course) {
     return String(lesson.subject || '') === state.course
-      && String(lesson.program || '') === state.courseProgramme;
+      && String(lesson.program || '') === state.courseProgramme
+      && (!state.courseBranch || branchKeyOf(lesson) === state.courseBranch);
   }
   if (state.filter === UG_GROUP) {
     if (!UG_PROGRAMS.includes(String(lesson.program || ''))) return false;

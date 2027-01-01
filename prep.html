@@ -387,6 +387,16 @@
     }
     .card-inside { font-variant-numeric: tabular-nums; }
     .card-go { font-weight: 650; color: var(--forest); white-space: nowrap; }
+    /* Course list as compact rows: one line per course, so the page stays short. */
+    .course-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .course-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: #fffefa; border: 1px solid var(--line, #e2ddd0); border-radius: 10px; padding: 10px 14px; cursor: pointer; font: inherit; color: inherit; }
+    .course-row:hover { border-color: var(--forest); }
+    .course-name { font-weight: 650; flex: 1 1 auto; min-width: 0; }
+    .course-branch { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: #e8efe9; color: var(--forest); }
+    .course-meta { font-size: 13px; color: #5b6660; white-space: nowrap; }
+    .course-row .card-go { white-space: nowrap; }
+    .course-row.pending { cursor: default; opacity: .8; }
+    .course-row.pending:hover { border-color: var(--line, #e2ddd0); }
     .card:hover .card-go { text-decoration: underline; }
     .card-owned { border-color: #cfdcd2; background: #fbfdfa; }
 
