@@ -293,6 +293,8 @@ async function testCourseListNarrowsToTheChosenSemester() {
     { id: 'm2', topic: 'Supply curve', subject: 'Microeconomics', program: 'B.Com', semester: '3', freePreview: false, durationLabel: '4m', summary: 'Supply.' },
     { id: 'm3', topic: 'Market forms', subject: 'Microeconomics', program: 'B.Com', semester: '4', freePreview: false, durationLabel: '4m', summary: 'Markets.' },
     { id: 'c1', topic: 'Cash flow', subject: 'Corporate Finance', program: 'B.Com', semester: '4', freePreview: false, durationLabel: '4m', summary: 'Cash.' },
+    // Real catalogue lessons can carry the semester only in the module label.
+    { id: 'f1', topic: 'T-Bills', subject: 'Financial Markets', program: 'B.Com', module: 'Semester 5 · Module 1 · Money market', freePreview: false, durationLabel: '4m', summary: 'Bills.' },
   ];
   const { document, api } = createHarness({ catalogue });
   await flush();
@@ -301,6 +303,7 @@ async function testCourseListNarrowsToTheChosenSemester() {
   let html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('Corporate Finance') && html.includes('Microeconomics'), 'both courses are listed with no semester chosen');
   assert.ok(html.includes('Semester 3, 4'), 'a course card names every semester it covers');
+  assert.ok(html.includes('Semester 5'), 'a semester given only in the module label still shows');
 
   prep.setSemester('3');
   await flush();
@@ -309,6 +312,10 @@ async function testCourseListNarrowsToTheChosenSemester() {
   assert.ok(!html.includes('Corporate Finance'), 'a course with no semester-3 lessons is hidden');
   assert.ok(html.includes('2 lessons'), 'the card counts only the chosen semester');
   assert.ok(document.getElementById('catalogueInfo').textContent.includes('Semester 3'), 'the count line says which semester');
+  prep.setSemester('5');
+  await flush();
+  html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Financial Markets') && !html.includes('Microeconomics'), 'the filter also reads the module label');
 }
 
 async function testCatalogueCardShowsWhatIsInside() {
