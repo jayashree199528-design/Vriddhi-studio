@@ -267,7 +267,20 @@ exports.indexCatalogLesson = onDocumentWritten({
     transaction.set(summaryRef, { version: INDEX_VERSION, courses: next.courses });
     transaction.set(bucketRef, { lessons: next.lessons });
   });
+  clearBrowseCache();
 });
+
+// Per-instance cache of the browse response. Without it every visitor costs one
+// read per index document (summary, every bucket) plus the plan overrides. Five
+// minutes bounds how long a new lesson or price can stay hidden on an instance
+// that did not make the change; a publish or price change on the same instance
+// clears the cache at once.
+const BROWSE_CACHE_MS = 5 * 60 * 1000;
+let browseCache = null; // { until, body }
+
+function clearBrowseCache() {
+  browseCache = null;
+}
 
 // One scan of the catalogue, shared by the owner's rebuild and the first browse
 // after deploy. Concurrent callers share one scan (per instance), so a burst of
@@ -330,9 +343,11 @@ async function loadIndexSummary(db) {
 // 1 GiB: the first build (and any rebuild) holds every published lesson in memory.
 // At 256 MiB the build ran out of memory on the live catalogue.
 exports.getCatalogIndex = callable(async request => {
+  const now = Date.now();
+  if (browseCache && now < browseCache.until) return browseCache.body;
   const db = getFirestore();
   const { summary } = await loadIndexSummary(db);
-  return {
+  const body = {
     programmes: courseList(summary, PROGRAMME_ORDER),
     featured: featuredLessons(summary, 3),
     // Every published lesson's card, for search. Same document, so no extra read.
@@ -340,6 +355,8 @@ exports.getCatalogIndex = callable(async request => {
     indexed: true,
     plans: publicPlanSummary(await effectivePlans(db)),
   };
+  browseCache = { until: now + BROWSE_CACHE_MS, body };
+  return body;
 }, { timeoutSeconds: 120, memory: '1GiB' });
 
 /**
@@ -1452,6 +1469,7 @@ exports.setPlanOverrides = callable(async request => {
     updatedBy: auth.uid,
     updatedByEmail: auth.token?.email || '',
   });
+  clearBrowseCache();
   const plans = applyPlanOverrides(PLANS, applied);
   return { ok: true, applied, plans: publicPlanSummary(plans) };
 }, { memory: '256MiB' });

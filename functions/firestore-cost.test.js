@@ -847,3 +847,30 @@ test('the owner rebuild reads each catalogue lesson once and writes the summary'
   const summary = fake.store.get('catalogIndex/summary');
   assert.ok(summary && Object.keys(summary.courses).length === 6, 'the summary document is written');
 });
+
+test('a repeat browse within five minutes reads nothing, and a publish clears it', async () => {
+  // Every visitor used to cost one read per index document. The browse response is
+  // now cached per instance; a publish on the same instance shows at once.
+  const lessons = {};
+  for (let index = 0; index < 5; index += 1) {
+    lessons[`c-${index}`] = publishedLesson(`c-${index}`, { subject: 'Subject', freePreview: index < 2 });
+  }
+  const fake = createFirestore({ prepCatalog: lessons });
+  const { exports } = loadB2c(fake);
+  const browse = callableNamed(exports, 'getCatalogIndex');
+  const trigger = exports.indexCatalogLesson.__handler;
+
+  const first = await browse({ data: {} });
+  assert.equal(first.lessons.length, 5);
+
+  fake.metrics.reads = 0;
+  const second = await browse({ data: {} });
+  assert.equal(fake.metrics.reads, 0, 'the repeat browse is served from the instance cache');
+  assert.equal(second.lessons.length, 5);
+
+  const added = publishedLesson('c-new', { subject: 'Subject', freePreview: false });
+  fake.store.set('prepCatalog/c-new', added);
+  await trigger({ params: { lessonId: 'c-new' }, data: { before: null, after: { data: () => added, exists: true } } });
+  const third = await browse({ data: {} });
+  assert.equal(third.lessons.length, 6, 'a publish on this instance shows on the next browse');
+});
