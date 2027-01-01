@@ -13,11 +13,9 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ALLOWED_SCANS = {
-  // Owner-only; the result is memoised for ten minutes, so it runs at most
-  // once per window regardless of how often the dashboard opens.
-  'b2c.js:getCatalogCoverage': 'memoised 10 min, owner-only',
-};
+// No known full scans. The one scan of the catalogue (the index rebuild) is
+// paged with a limit, and it runs once per build, not per request.
+const ALLOWED_SCANS = {};
 
 function findUnboundedScans(source) {
   const found = [];

@@ -1,4 +1,5 @@
 // test_prep.js
+const { allLessons, applyLessonChange, courseList, emptySummary, featuredLessons } = require('./functions/catalog-index-logic');
 // Run: node test_prep.js
 //
 // Exercises prep.js in a minimal DOM/canvas harness. The point is not pixel
@@ -113,13 +114,39 @@ function createHarness({
   // calls return the (already complete) catalogue with no cursor — otherwise
   // the drill-down's auto-loader would loop forever against the stub.
   let catalogueCalls = 0;
+  // The storefront's course index is built from the same fixture with the real
+  // index logic, so these tests see the shape the server returns.
+  const indexFixture = () => {
+    let summary = emptySummary();
+    for (const lesson of catalogue) {
+      summary = applyLessonChange(summary, lesson.id, null, { status: 'published', ...lesson, slug: lesson.slug || lesson.id });
+    }
+    return {
+      programmes: courseList(summary, ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech', 'Placement Aptitude']),
+      featured: featuredLessons(summary, 3),
+      lessons: allLessons(summary),
+      indexed: true,
+      ...(catalogPlans ? { plans: catalogPlans } : {}),
+    };
+  };
   const responses = {
-    listCatalog: () => {
+    getCatalogIndex: () => indexFixture(),
+    // Teaser scenes are fetched one lesson at a time, by slug, as the server does.
+    getLessonPreview: ({ slug } = {}) => {
+      const lesson = catalogue.find(item => (item.slug || item.id) === slug);
+      return { previewScenes: lesson && Array.isArray(lesson.previewScenes) ? lesson.previewScenes : [] };
+    },
+    listCatalog: (data = {}) => {
       catalogueCalls += 1;
-      const more = catalogue.length && catalogueCalls === 1;
+      // Honour the subject filter the way the server does (subject-only query).
+      const pool = catalogue.filter(lesson => !data.subject || lesson.subject === data.subject);
+      if (repeatCatalogue) {
+        return { lessons: pool, nextCursor: null, ...(catalogPlans ? { plans: catalogPlans } : {}) };
+      }
+      const firstPage = !data.cursor;
       return {
-        lessons: more || (repeatCatalogue && catalogue.length) ? catalogue : [],
-        nextCursor: more ? 'cursor-2' : null,
+        lessons: firstPage ? pool : [],
+        nextCursor: firstPage && pool.length ? 'cursor-2' : null,
         ...(catalogPlans ? { plans: catalogPlans } : {}),
       };
     },
@@ -233,6 +260,12 @@ async function testEscapesUntrustedCatalogueText() {
   assert.ok(escaped.includes('&quot;'), 'quotes must be escaped');
 }
 
+/** Open one course on the storefront (what a learner's tap does). */
+async function openCourseIn(harness, programme, subject) {
+  harness.window.VriddhiPrep.openCourse(programme, subject);
+  await flush();
+}
+
 async function testCatalogueRendersOnBoot() {
   const catalogue = [
     { id: 'l1', topic: 'Price elasticity', subject: 'Microeconomics', program: 'B.Com', semester: '3', durationLabel: '4m 12s', summary: 'Elasticity is responsiveness.', freePreview: true },
@@ -241,16 +274,14 @@ async function testCatalogueRendersOnBoot() {
   const { document, calls, api } = createHarness({ catalogue });
   await flush();
 
-  assert.ok(calls.some((call) => call.name === 'listCatalog'), 'the storefront must fetch the catalogue');
+  // Cost: the browse page reads the course index, never the lesson collection.
+  assert.ok(calls.some((call) => call.name === 'getCatalogIndex'), 'the storefront reads the course index');
+  assert.equal(calls.filter((call) => call.name === 'listCatalog').length, 0, 'no lesson is read on boot');
   const html = document.getElementById('catalogueBody').innerHTML;
-  assert.ok(html.includes('Price elasticity'), 'lesson must appear');
-  assert.ok(html.includes('Ohm’s law'), 'second lesson must appear');
-  assert.equal(api.state.lessons.length, 2);
-  // The drill-down auto-loads every page (owner report: a paginated tree
-  // stopped mid-way and modules looked missing), so no cursor remains.
-  assert.equal(api.state.cursor, null, 'the browse tree loads the full catalogue');
+  assert.ok(html.includes('Microeconomics') && html.includes('Physics'), 'each course is listed');
+  assert.ok(html.includes('Price elasticity'), 'the free lessons are featured');
+  assert.equal(api.state.lessons.length, 0, 'no lesson cards are loaded until a course opens');
   assert.equal(document.getElementById('moreButton').hidden, true, 'load more is retired for the browse view');
-  assert.ok(calls.filter((call) => call.name === 'listCatalog').length >= 2, 'the auto-loader followed the cursor');
 }
 
 async function testCatalogueCardShowsWhatIsInside() {
@@ -281,8 +312,9 @@ async function testCatalogueCardSaysNothingItDoesNotKnow() {
     id: 'l1', topic: 'Ohm law', subject: 'Physics', program: 'B.Sc',
     semester: '2', durationLabel: '3m', summary: 'V equals IR.', freePreview: true, sceneCount: 7,
   }];
-  const { document, api } = createHarness({ catalogue });
+  const harness = createHarness({ catalogue });
   await flush();
+  const { document, api } = harness;
   document.getElementById('findInput').value = 'Ohm';
   api.applyFind();
   const html = document.getElementById('catalogueBody').innerHTML;
@@ -297,7 +329,7 @@ async function testAnUnlockedLessonIsMarkedAsOwned() {
     { id: 'l1', topic: 'Owned lesson', subject: 'Microeconomics', program: 'B.Com', semester: '3', durationLabel: '4m', summary: 's', freePreview: true },
     { id: 'l2', topic: 'Not owned', subject: 'Physics', program: 'B.Sc', semester: '2', durationLabel: '3m', summary: 's', freePreview: true },
   ];
-  const { document } = createHarness({
+  const harness = createHarness({
     catalogue,
     user: { uid: 'u1', email: 'a@b.c' },
     entitlements: {
@@ -306,6 +338,8 @@ async function testAnUnlockedLessonIsMarkedAsOwned() {
     },
   });
   await flush();
+  await openCourseIn(harness, 'B.Com', 'Microeconomics');
+  const document = harness.document;
   const html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('Unlocked'), 'an owned lesson must be marked');
   assert.ok(html.includes('Re-watch'), 'an owned lesson offers re-watching, which is free');
@@ -316,7 +350,7 @@ async function testEmptyCatalogueShowsLaunchCopy() {
   const { document } = createHarness({ catalogue: [] });
   await flush();
   const html = document.getElementById('catalogueBody').innerHTML;
-  assert.ok(/No lessons published yet/i.test(html), 'an empty catalogue must explain itself');
+  assert.ok(/No courses published yet/i.test(html), 'an empty catalogue must explain itself');
   assert.ok(/1 January/i.test(html), 'launch date should be acknowledged, not hidden');
 }
 
@@ -1061,8 +1095,9 @@ async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
   assert.match(harness.document.getElementById('catalogueInfo').innerHTML, /1 matching lesson/);
   harness.window.VriddhiPrep.clearFind();
   const all = harness.document.getElementById('catalogueBody').innerHTML;
-  assert.match(all, /Price elasticity of demand/);
-  assert.match(all, /Depreciation/);
+  assert.match(all, /Microeconomics/, 'clearing the search returns to the course list');
+  assert.match(all, /Financial Accounting/);
+  assert.doesNotMatch(all, /Price elasticity of demand/, 'no lesson cards once the search is cleared');
 }
 
 async function testSemesterSelectIsSentToTheBackendFilter() {
@@ -1074,6 +1109,8 @@ async function testSemesterSelectIsSentToTheBackendFilter() {
     { id: 's3', topic: 'Pointers', subject: 'C', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3', summary: 's', freePreview: true },
   ];
   const harness = createHarness({ catalogue });
+  await flush();
+  harness.window.VriddhiPrep.setFilter('B.E. / B.Tech');
   await flush();
   harness.window.VriddhiPrep.setSemester('3');
   await flush();
@@ -1696,6 +1733,8 @@ async function testCatalogueDrillsDownSemesterModuleTopicSubtopic() {
   const harness = createHarness({ catalogue });
   await flush();
   const prep = harness.window.VriddhiPrep;
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
   let html = harness.document.getElementById('catalogueBody').innerHTML;
 
   assert.ok(html.includes('>Semester 1<'), 'a Semester 1 block renders');
@@ -1779,8 +1818,10 @@ async function testSyllabusSkeletonShowsEverySemesterWithProductionRows() {
   assert.ok(html.indexOf('Pointers and arrays') < html.indexOf('Applied Engineering Physics'),
     'production rows sort below published modules');
   // Without the syllabus global the tree still renders (older cached page).
-  const bare = createHarness({ catalogue: [{ id: 'c1', topic: 'T', subject: 'S', program: 'P', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true }] });
+  const bare = createHarness({ catalogue: [{ id: 'c1', topic: 'T', subject: 'S', program: 'B.E. / B.Tech', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true }] });
   bare.window.VRIDDHI_SYLLABUS = null;
+  await flush();
+  bare.window.VriddhiPrep.setFilter('B.E. / B.Tech');
   await flush();
   const bareHtml = bare.document.getElementById('catalogueBody').innerHTML;
   assert.ok(bareHtml.includes('Pointers'), 'no syllabus skeleton means the plain tree still works');
@@ -1933,9 +1974,13 @@ async function testBranchChipsScopeTheShelfToOneBranch() {
   assert.ok(mechHtml.includes('Engineering Mechanics'), 'the MECH skeleton shows when MECH is chosen');
   assert.ok(!mechHtml.includes('CSE Applied Physics'), 'CSE production rows leave the MECH view');
 
+  const before = listCalls().length;
   prep.setFilter('B.Com');
   await flush();
-  assert.equal(listCalls().slice(-1)[0].data.branch, undefined, 'the branch filter is not sent outside B.E. / B.Tech');
+  assert.equal(listCalls().length, before, 'the B.Com course list reads no lessons');
+  prep.openCourse('B.Com', 'Subject');
+  await flush();
+  assert.equal(listCalls().slice(-1)[0].data.branch, undefined, 'a course never sends the branch filter');
   assert.ok(!harness.document.getElementById('filters').innerHTML.includes('>MECH<'), 'branch chips hide for other programmes');
 }
 
@@ -2078,8 +2123,8 @@ async function testAnonymousVisitorGetsOneFreeTeaserPerDevice() {
 }
 
 async function testBcaIsAProgrammeOfItsOwn() {
-  // BCA is a programme with no branches: its chip requests BCA lessons and
-  // never the engineering branch filter.
+  // BCA is a programme with no branches. Its chip shows BCA courses, and opening
+  // one asks for that course's subject with no engineering branch.
   const catalogue = [
     { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
   ];
@@ -2087,15 +2132,18 @@ async function testBcaIsAProgrammeOfItsOwn() {
   await flush();
   harness.window.VriddhiPrep.setFilter('BCA');
   await flush();
-  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
-  assert.equal(listCall.data.program, 'BCA', 'the BCA chip asks for the BCA programme');
-  assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('>BCA<'), 'the BCA chip is offered');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Programming Fundamentals with C'), 'the BCA course list shows its subject');
+  await openCourseIn(harness, 'BCA', 'Programming Fundamentals with C');
+  const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
+  assert.equal(listCall.data.subject, 'Programming Fundamentals with C', 'opening the course asks for its subject');
+  assert.equal(listCall.data.branch, undefined, 'no engineering branch is sent for BCA');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Pointers in C'), 'the course lessons show');
 }
 
 async function testUgGroupOpensItsProgrammesAsSubChips() {
-  // The UG chip groups B.Com, B.Sc, BBA and BA; BCA stays on its own chip. It asks for each of them
-  // separately (no engineering branch), and engineering lessons never show in it.
+  // The UG chip lists the UG courses (B.Com, B.Sc, BBA, BA). BCA has its own
+  // chip, and engineering is never part of UG.
   const catalogue = [
     { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
     { id: 'bcom1', topic: 'Accounting basics', subject: 'Financial Accounting', program: 'B.Com', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Accounting basics', summary: 's', freePreview: true },
@@ -2110,19 +2158,14 @@ async function testUgGroupOpensItsProgrammesAsSubChips() {
   for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA']) {
     assert.ok(chips.includes(`>${programme}<`), `${programme} is a UG sub-chip`);
   }
-  const requested = harness.calls.filter((c) => c.name === 'listCatalog').map((c) => c.data.program);
-  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA']) {
-    assert.ok(requested.includes(programme), `the UG view asks for ${programme}`);
-  }
-  for (const call of harness.calls.filter((c) => c.name === 'listCatalog')) {
-    assert.equal(call.data.branch, undefined, 'no engineering branch is sent to the UG view');
-  }
-  const body = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(!chips.includes('>BCA<', chips.indexOf('UG programmes')), 'BCA is not a UG sub-chip');
-  assert.ok(!requested.includes('BCA'), 'the UG view does not ask for BCA');
-  assert.ok(!body.includes('Pointers in C'), 'BCA lessons stay out of the UG view');
-  assert.ok(body.includes('B.Com'), 'B.Com lessons show in the UG view');
-  assert.ok(!body.includes('B.E. / B.Tech'), 'engineering lessons stay out of the UG view');
+  const body = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(body.includes('Financial Accounting'), 'the UG course list shows B.Com courses');
+  assert.ok(!body.includes('Programming Fundamentals with C'), 'BCA courses stay out of the UG list');
+  assert.ok(!body.includes('Engineering Physics'), 'engineering courses stay out of the UG list');
+  assert.equal(harness.calls.filter((c) => c.name === 'listCatalog').length, 0, 'the UG list reads no lessons');
+  await openCourseIn(harness, 'B.Com', 'Financial Accounting');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Accounting basics'), 'an opened UG course shows its lessons');
 }
 
 async function testAptitudeShelfIsOpenToEveryProgramme() {
@@ -2141,8 +2184,10 @@ async function testAptitudeShelfIsOpenToEveryProgramme() {
   assert.ok(chips.includes('>B.Com<'), 'their own programme chip is still there');
   prep.setFilter('Placement Aptitude');
   await flush();
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Quantitative Aptitude'), 'the aptitude course list shows its subjects');
+  await openCourseIn(harness, 'Placement Aptitude', 'Quantitative Aptitude');
   const listCall = harness.calls.filter((c) => c.name === 'listCatalog').slice(-1)[0];
-  assert.equal(listCall.data.program, 'Placement Aptitude', 'the aptitude shelf asks for the aptitude programme value');
+  assert.equal(listCall.data.subject, 'Quantitative Aptitude', 'opening an aptitude course asks for its subject');
   assert.ok(harness.document.getElementById('filters').innerHTML.includes('Open to every programme'),
     'the aptitude shelf says it is open to every programme');
   const signup = fs.readFileSync(path.join(__dirname, 'prep.html'), 'utf8');
@@ -2250,14 +2295,18 @@ async function testDrillDownKeepsEveryProgrammeAndBranch() {
   prep.setFilter('');
   await flush();
   let html = harness.document.getElementById('catalogueBody').innerHTML;
-  for (const key of ['programme:B.Com', 'programme:BA', 'programme:B.E. / B.Tech']) {
-    assert.ok(html.includes(`toggleGroup(&quot;${key}&quot;)`), `All view has a ${key} group`);
-  }
-  assert.ok(html.includes('branch:CSE'), 'the CSE branch group exists inside the engineering programme');
-  assert.ok(html.includes('branch:ECE'), 'the ECE branch group exists');
-  assert.ok(!html.includes('branch:EEE'), 'the All view lists only branches that have lessons');
-  assert.ok(html.includes('programme:B.Com|1'), 'B.Com Semester 1 has its own key');
-  assert.ok(html.includes('programme:BA|1'), 'BA Semester 1 has its own key');
+  assert.ok(html.includes('B.Com') && html.includes('BA'), 'the All view lists each programme as a course group');
+  assert.ok(html.includes('Choose a branch'), 'engineering is offered as a branch choice on All');
+  assert.ok(!html.includes('Commerce topic'), 'no lessons load on the course list');
+  await openCourseIn(harness, 'B.Com', 'Subject');
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('programme:B.Com|1'), 'an opened B.Com course keeps its semester key');
+  assert.ok(html.includes('Commerce topic'), 'the opened course shows its lessons');
+  assert.ok(!html.includes('Arts topic'), 'other programmes stay out of the opened course');
+  prep.setFilter('');
+  await flush();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Choose a branch'), 'back on All, the course list returns');
 
   prep.setFilter('B.E. / B.Tech');
   await flush();
@@ -2269,25 +2318,23 @@ async function testDrillDownKeepsEveryProgrammeAndBranch() {
 }
 
 async function testChipSwitchReusesCachedCatalogue() {
-  // Browse cost guard: switching back to a chip already loaded must not
-  // re-request the catalogue. Each request can read up to the browse cap.
+  // Browse cost guard: opening a course again must not re-request its lessons.
+  // Each request can read a full page, and the same course is opened often.
   const catalogue = [
     { id: 'bcom1', topic: 'Accounting basics', subject: 'Financial Accounting', program: 'B.Com', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Accounting basics', summary: 's', freePreview: true },
   ];
   const harness = createHarness({ catalogue, repeatCatalogue: true });
   await flush();
   const prep = harness.window.VriddhiPrep;
-  prep.setFilter('B.Com');
+  const listCount = () => harness.calls.filter(call => call.name === 'listCatalog').length;
+  await openCourseIn(harness, 'B.Com', 'Financial Accounting');
+  const first = listCount();
+  assert.ok(first >= 1, 'the course fetched its lessons');
+  prep.closeCourse();
   await flush();
-  const before = harness.calls.filter(call => call.name === 'listCatalog').length;
-  prep.setFilter('');
-  await flush();
-  prep.setFilter('B.Com');
-  await flush();
-  const after = harness.calls.filter(call => call.name === 'listCatalog').length;
-  assert.ok(before >= 1, 'the B.Com shelf fetched its catalogue');
-  assert.equal(after, before, `switching back to a loaded chip refetched ${after - before} time(s); it must reuse the cache`);
-  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Accounting basics'), 'the cached shelf still renders');
+  await openCourseIn(harness, 'B.Com', 'Financial Accounting');
+  assert.equal(listCount(), first, 'opening the same course again reuses the cache');
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Accounting basics'), 'the cached course still renders');
 }
 
 async function testMobileFieldClampsToTenDigits() {

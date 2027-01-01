@@ -564,11 +564,11 @@ exports.processAgentJob = onDocumentCreated({
 });
 
 /**
- * Safety net every minute: release leases whose worker died and run any job
+ * Safety net every five minutes: release leases whose worker died and run any job
  * whose retry delay has come due (the create-trigger only fires on creation).
  */
 exports.agentSweeper = onSchedule({
-  schedule: 'every 1 minutes',
+  schedule: 'every 5 minutes',
   region: REGION,
   timeoutSeconds: 120,
   memory: '256MiB',

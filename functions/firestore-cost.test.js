@@ -96,8 +96,8 @@ function createFirestore(seed = {}, metrics = createMetrics()) {
       if (this.ordering) {
         const [field, direction] = this.ordering;
         rows.sort((a, b) => {
-          const left = a.data[field];
-          const right = b.data[field];
+          const left = field === '__id__' ? a.id : a.data[field];
+          const right = field === '__id__' ? b.id : b.data[field];
           const compared = left < right ? -1 : left > right ? 1 : 0;
           return direction === 'desc' ? -compared : compared;
         });
@@ -199,6 +199,7 @@ function loadB2c(fake) {
           serverTimestamp: () => '__serverTimestamp__',
           increment: by => ({ __increment: by }),
         },
+        FieldPath: { documentId: () => '__id__' },
       };
     }
     if (has(request, 'firebase-functions/v2/https')) {
@@ -647,30 +648,107 @@ test('no callable writes before it has authorised the caller', async () => {
   }
 });
 
-test('the owner coverage dashboard reads the catalogue once per ten minutes', async () => {
-  // getCatalogCoverage scans every published lesson (one read each). The
-  // dashboard asks for it on every open, so a repeat inside the window must
-  // be served from memory, not billed again.
+test('the owner coverage dashboard reads the index, not the catalogue', async () => {
+  // Coverage used to scan every published lesson on each open. It now reads the
+  // catalogue index document, so it costs one read however large the catalogue.
   const lessons = {};
-  for (let index = 0; index < 12; index += 1) {
-    lessons[`cov-${index}`] = publishedLesson(`cov-${index}`);
+  for (let index = 0; index < 60; index += 1) {
+    lessons[`cov-${index}`] = publishedLesson(`cov-${index}`, { subject: `Subject ${index % 3}` });
+  }
+  const fake = createFirestore({
+    prepCatalog: lessons,
+    catalogIndex: {
+      summary: {
+        courses: {
+          B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 20 },
+          B_Com__Subject_1: { program: 'B.Com', subject: 'Subject 1', count: 20 },
+          BA__Subject_2: { program: 'BA', subject: 'Subject 2', count: 20 },
+        },
+        lessons: {},
+      },
+    },
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+
+  const coverage = await callableNamed(exports, 'getCatalogCoverage')({ data: {}, auth: OWNER });
+  assert.equal(coverage.total, 60, 'totals come from the index');
+  assert.equal(coverage.byProgramme['B.Com'], 40);
+  assert.equal(coverage.bySubject['Subject 2'], 20);
+  assert.equal(coverage.launchReady, true, 'sixty lessons clears the launch threshold');
+  assert.ok(fake.metrics.reads <= 2, `coverage read ${fake.metrics.reads} documents; expected the index and the owner check only`);
+  assert.equal(fake.metrics.writes, 0, 'coverage never writes');
+});
+
+test('a missing index rebuilds once, then browsing reads only the index', async () => {
+  // After deploy the index does not exist yet. The first browse builds it once
+  // (one read per lesson); every later browse reads the single document.
+  const lessons = {};
+  for (let index = 0; index < 30; index += 1) {
+    lessons[`b-${index}`] = publishedLesson(`b-${index}`, { subject: 'Subject', freePreview: index < 3 });
+  }
+  const fake = createFirestore({ prepCatalog: lessons });
+  const { exports } = loadB2c(fake);
+  const browse = callableNamed(exports, 'getCatalogIndex');
+
+  const first = await browse({ data: {} });
+  assert.equal(first.indexed, true);
+  assert.equal(first.lessons.length, 30, 'the rebuild indexed every lesson');
+  assert.equal(first.featured.length, 3);
+  assert.ok(fake.metrics.reads >= 30, 'the first browse paid for the one-time build');
+
+  fake.metrics.reads = 0;
+  await browse({ data: {} });
+  assert.ok(fake.metrics.reads <= 2, `a later browse read ${fake.metrics.reads}; expected the index and plans only`);
+});
+
+test('the browse page reads one index document, not the catalogue', async () => {
+  // The storefront used to read every lesson on each visit (up to ~1,500 reads).
+  // The course list and free lessons now come from one summary document.
+  const lessons = {};
+  for (let index = 0; index < 60; index += 1) {
+    lessons[`les-${index}`] = publishedLesson(`les-${index}`, { subject: `Subject ${index % 5}`, freePreview: index < 4 });
+  }
+  const fake = createFirestore({
+    prepCatalog: lessons,
+    catalogIndex: {
+      summary: {
+        courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12 } },
+        lessons: { 'les-0': { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 } },
+      },
+    },
+  });
+  const { exports } = loadB2c(fake);
+
+  const index = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
+  assert.equal(index.indexed, true);
+  assert.equal(index.programmes[0].program, 'B.Com', 'the course list comes from the index');
+  assert.equal(index.featured.length, 1, 'the free lessons come from the index');
+  assert.equal(index.lessons.length, 1, 'search reads the same index document');
+  assert.ok(fake.metrics.reads <= 2, `browse read ${fake.metrics.reads} documents; expected the index plus plans only`);
+  assert.equal(fake.metrics.writes, 0, 'browsing never writes');
+});
+
+test('the owner rebuild reads each catalogue lesson once and writes the summary', async () => {
+  const lessons = {};
+  for (let index = 0; index < 450; index += 1) {
+    lessons[`r-${String(index).padStart(3, '0')}`] = publishedLesson(`r-${String(index).padStart(3, '0')}`, {
+      program: index % 2 ? 'B.Com' : 'BA',
+      subject: `Subject ${index % 3}`,
+      freePreview: index < 3,
+    });
   }
   const fake = createFirestore({
     prepCatalog: lessons,
     allowedUsers: { 'owner-1': { role: 'owner' } },
   });
   const { exports } = loadB2c(fake);
-  const coverage = callableNamed(exports, 'getCatalogCoverage');
 
-  const first = await coverage({ data: {}, auth: OWNER });
-  assert.equal(first.total, 12);
-  const readsAfterFirst = fake.metrics.reads;
-  assert.ok(readsAfterFirst >= 12, 'the first call reads each published lesson');
-
-  const second = await coverage({ data: {}, auth: OWNER });
-  assert.equal(second.total, 12, 'the repeat call returns the same answer');
-  // Only the owner-role check reads again (one allowedUsers document); the
-  // catalogue scan itself is served from memory.
-  assert.equal(fake.metrics.reads, readsAfterFirst + 1, 'the repeat call reads only the owner check, not the catalogue');
-  assert.equal(fake.metrics.writes, 0, 'coverage never writes');
+  const result = await callableNamed(exports, 'rebuildCatalogIndex')({ data: {}, auth: OWNER });
+  assert.equal(result.scanned, 450, 'every lesson is scanned');
+  assert.equal(result.courses, 6, 'two programmes by three subjects');
+  assert.equal(result.featured, 3, 'three free lessons are featured');
+  assert.ok(fake.metrics.reads >= 450 && fake.metrics.reads <= 460, `rebuild read ${fake.metrics.reads}; expected one read per lesson plus the owner check`);
+  const summary = fake.store.get('catalogIndex/summary');
+  assert.ok(summary && Object.keys(summary.courses).length === 6, 'the summary document is written');
 });

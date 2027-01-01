@@ -257,6 +257,21 @@ else
 fi
 rm -f "$catalogue_body"
 
+# The storefront browse page reads one catalogue index document (getCatalogIndex).
+# The first call after deploy builds it from the catalogue if it is missing, so
+# this check also performs the one-time build. Until it answers, browse shows
+# "indexed:false" and the page falls back to the empty state.
+index_body="/tmp/vriddhi-catalog-index.json"
+index_code="$(curl -s -o "$index_body" -w '%{http_code}' --max-time 60 -X POST \
+  "https://asia-south1-${PROJECT}.cloudfunctions.net/getCatalogIndex" \
+  -H 'content-type: application/json' -d '{"data":{}}' || echo 000)"
+if [ "$index_code" = "200" ] && grep -q '"indexed": *true' "$index_body"; then
+  ok "getCatalogIndex answers (catalogue index is built)"
+else
+  fail "getCatalogIndex answered ${index_code}; check the functions logs, then run rebuildCatalogIndex as the owner"
+fi
+rm -f "$index_body"
+
 # The owner console's gate is server-side; anonymous callers must be refused.
 admin_code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 -X POST   "https://asia-south1-${PROJECT}.cloudfunctions.net/adminOverview"   -H 'content-type: application/json' -d '{"data":{}}' || echo 000)"
 if [ "$admin_code" = "401" ] || [ "$admin_code" = "403" ]; then

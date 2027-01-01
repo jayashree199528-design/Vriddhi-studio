@@ -247,6 +247,9 @@ exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
 exports.getPublishReviewGate = b2c.getPublishReviewGate;
 exports.setPublishReviewGate = b2c.setPublishReviewGate;
 exports.getCatalogCoverage = b2c.getCatalogCoverage;
+exports.getCatalogIndex = b2c.getCatalogIndex;
+exports.rebuildCatalogIndex = b2c.rebuildCatalogIndex;
+exports.indexCatalogLesson = b2c.indexCatalogLesson;
 exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;
 
 // Internal AI agent: a queued storyboard/practice drafts generator with rate
