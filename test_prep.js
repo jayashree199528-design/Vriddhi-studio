@@ -162,6 +162,7 @@ function createHarness({
     reexplainScene: (data) => (reexplainResponse || { error: `unexpected reexplainScene ${data.mode}` }),
     solveDoubt: (data) => (solveDoubtResponse || { error: 'unexpected solveDoubt' }),
     saveLearnerProfile: () => ({ ok: true }),
+    submitLessonFeedback: () => ({ ok: true, duplicate: false }),
   };
 
   const firebase = {
@@ -887,6 +888,7 @@ const tests = [
   testEngineeringCodesStayOnEngineeringShelf,
   testDrillDownKeepsEveryProgrammeAndBranch,
   testFreeLessonsShowOnePerGroupAndCoursesSortBySemester,
+  testLessonFeedbackSendsARatingAndSuggestion,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2401,6 +2403,45 @@ async function testFreeLessonsShowOnePerGroupAndCoursesSortBySemester() {
   const bcom = html.indexOf('Business Communication');
   const cost = html.indexOf('Cost Accounting');
   assert.ok(bcom > 0 && cost > bcom, 'semester 1 courses come before semester 3');
+}
+
+async function testLessonFeedbackSendsARatingAndSuggestion() {
+  // Owner request: after each lesson, ask for a 1 to 5 star rating and a suggestion.
+  // Nothing is sent until a rating is chosen, and the thank-you stays after reopening.
+  const scenes = [
+    { kind: 'concept', kicker: 'THE CORE IDEA', title: 'Sorting', body: 'Order the list.', narration: 'Order the list.', animation: { visualType: 'concept-map', visualLabels: ['a'] } },
+  ];
+  const harness = createHarness({
+    user: { uid: 'u1', email: 's@example.com' },
+    entitlements: { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
+    lessonResult: { allowed: true, lesson: { id: 'l1', topic: 'Sorting', scenes }, consumedFreeCredit: false },
+    catalogue: [{ id: 'l1', topic: 'Sorting', subject: 'Algorithms', program: 'B.E. / B.Tech', freePreview: true, previewScenes: scenes }],
+  });
+  await flush();
+  const openLesson = harness.sandbox.openLesson || harness.window.openLesson;
+  const setRating = harness.sandbox.setLessonRating || harness.window.setLessonRating;
+  const submit = harness.sandbox.submitLessonFeedback || harness.window.submitLessonFeedback;
+  await openLesson('l1');
+  await flush();
+  const doc = harness.document;
+  assert.equal(doc.getElementById('lessonFeedback').hidden, false, 'the feedback question shows after a lesson opens');
+  assert.match(doc.getElementById('lessonFeedback').innerHTML, /id="feedbackSubmit"[^>]*disabled/, 'a rating is needed before sending');
+
+  setRating(4);
+  assert.equal(doc.getElementById('feedbackSubmit').disabled, false, 'sending unlocks once a star is chosen');
+  doc.getElementById('feedbackSuggestion').value = '  More worked examples  ';
+  await submit();
+  await flush();
+  const sent = harness.calls.find((c) => c.name === 'submitLessonFeedback');
+  assert.ok(sent, 'the feedback is sent to the server');
+  assert.equal(sent.data.lessonId, 'l1');
+  assert.equal(sent.data.rating, 4);
+  assert.equal(sent.data.suggestion, 'More worked examples', 'the suggestion is trimmed');
+  assert.ok(doc.getElementById('lessonFeedback').innerHTML.includes('Thank you'), 'the learner sees a thank-you');
+
+  await openLesson('l1');
+  await flush();
+  assert.ok(doc.getElementById('lessonFeedback').innerHTML.includes('Thank you'), 'reopening the lesson does not ask again');
 }
 
 async function testMobileFieldClampsToTenDigits() {

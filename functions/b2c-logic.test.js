@@ -645,3 +645,20 @@ test('the public catalogue list carries no teaser text unless asked', () => {
   assert.equal(list.slug, 'x-slug', 'the slug stays so the teaser can be fetched by lesson');
   assert.equal(list.sceneCount, 2, 'the scene count stays');
 });
+
+test('lesson feedback needs a lesson and a whole-number rating from 1 to 5', () => {
+  const { validateLessonFeedback } = require('./b2c-logic');
+  assert.deepEqual(
+    validateLessonFeedback({ lessonId: 'les-1', rating: 4, suggestion: '  More examples  ' }),
+    { lessonId: 'les-1', rating: 4, suggestion: 'More examples' },
+  );
+  assert.deepEqual(validateLessonFeedback({ lessonId: 'les-1', rating: 5 }), { lessonId: 'les-1', rating: 5, suggestion: '' });
+  assert.throws(() => validateLessonFeedback({ rating: 4 }), /lesson/);
+  assert.throws(() => validateLessonFeedback({ lessonId: 'les-1', rating: 0 }), /1 to 5/);
+  assert.throws(() => validateLessonFeedback({ lessonId: 'les-1', rating: 6 }), /1 to 5/);
+  assert.throws(() => validateLessonFeedback({ lessonId: 'les-1', rating: 3.5 }), /1 to 5/);
+  assert.throws(() => validateLessonFeedback({ lessonId: 'les-1', rating: '5 stars' }), /1 to 5/);
+  assert.throws(() => validateLessonFeedback(null), /lesson/);
+  assert.ok(validateLessonFeedback({ lessonId: 'les-1', rating: 2, suggestion: 'x'.repeat(900) }).suggestion.length <= 500,
+    'a long suggestion is capped before it reaches the sheet');
+});

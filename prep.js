@@ -1860,6 +1860,7 @@ async function openLesson(lessonId) {
     applyPendingSceneIndex();
     renderScene();
     loadPractice(lessonId);
+    renderLessonFeedback(lessonId);
     if (data.consumedFreeCredit) {
       refreshEntitlement();
       refreshRevisionButton();
@@ -3253,6 +3254,69 @@ async function refreshEntitlement() {
 /* Questions arrive from the server with answers already stripped, so this
  * module cannot "know" the right option until the attempt is graded. That is
  * the point: the UI must not be the source of truth for grading. */
+
+// ── lesson feedback ──────────────────────────────────────────────────────────
+// After each lesson: a 1 to 5 star rating and an optional suggestion. The server
+// checks it and writes it to the team's sheet. Sent lessons are remembered for
+// this visit so the thank-you stays after closing and reopening the lesson.
+const FEEDBACK_SENT = new Set();
+
+function renderLessonFeedback(lessonId) {
+  const box = $('lessonFeedback');
+  if (!box) return;
+  box.hidden = false;
+  box.dataset.lessonId = lessonId;
+  if (FEEDBACK_SENT.has(lessonId)) {
+    box.innerHTML = feedbackThanksHtml();
+    return;
+  }
+  state.feedbackRating = 0;
+  box.innerHTML = `
+    <div class="feedback-head"><h4>How was this lesson?</h4><span class="feedback-note">Your rating helps us improve the next lessons.</span></div>
+    <div class="stars" role="radiogroup" aria-label="Rating, from 1 to 5 stars">
+      ${[1, 2, 3, 4, 5].map(n => `<button class="star" type="button" role="radio" aria-checked="false" aria-label="${n} star${n === 1 ? '' : 's'}" data-rating="${n}" onclick="setLessonRating(${n})">★</button>`).join('')}
+    </div>
+    <label class="feedback-label" for="feedbackSuggestion">What should we improve? (optional)</label>
+    <textarea id="feedbackSuggestion" maxlength="500" rows="3" placeholder="For example: a worked example for the second formula"></textarea>
+    <div class="feedback-actions">
+      <button class="btn btn-primary btn-sm" type="button" id="feedbackSubmit" onclick="submitLessonFeedback()" disabled>Send feedback</button>
+      <span class="error-text" id="feedbackError" role="alert"></span>
+    </div>`;
+}
+
+function feedbackThanksHtml() {
+  return '<div class="feedback-head"><h4>Thank you</h4><span class="feedback-note">Your feedback is saved. It helps us choose the next lessons.</span></div>';
+}
+
+function setLessonRating(rating) {
+  state.feedbackRating = rating;
+  document.querySelectorAll('#lessonFeedback .star').forEach(button => {
+    const value = Number(button.dataset.rating);
+    button.classList.toggle('on', value <= rating);
+    button.setAttribute('aria-checked', String(value === rating));
+  });
+  $('feedbackSubmit').disabled = false;
+}
+
+async function submitLessonFeedback() {
+  const box = $('lessonFeedback');
+  const lessonId = box && box.dataset.lessonId;
+  if (!lessonId || !state.feedbackRating) return;
+  $('feedbackError').textContent = '';
+  $('feedbackSubmit').disabled = true;
+  try {
+    await call('submitLessonFeedback', {
+      lessonId,
+      rating: state.feedbackRating,
+      suggestion: $('feedbackSuggestion').value.trim(),
+    });
+    FEEDBACK_SENT.add(lessonId);
+    box.innerHTML = feedbackThanksHtml();
+  } catch (error) {
+    $('feedbackError').textContent = friendlyError(error);
+    $('feedbackSubmit').disabled = false;
+  }
+}
 
 async function loadPractice(lessonId) {
   const panel = $('practice');

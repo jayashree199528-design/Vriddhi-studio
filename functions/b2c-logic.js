@@ -769,8 +769,26 @@ function assertAccessCodeShape(code) {
   return value;
 }
 
+/**
+ * A learner's rating and suggestion after a lesson. The rating must be a whole
+ * number from 1 to 5; the suggestion is optional and capped, so nothing long or
+ * malformed reaches the sheet.
+ */
+function validateLessonFeedback(data) {
+  const source = data && typeof data === 'object' ? data : {};
+  const lessonId = text(source.lessonId, 160);
+  if (!lessonId) throw new Error('Choose the lesson you are rating.');
+  const rating = Number(source.rating);
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new Error('Choose a rating from 1 to 5 stars.');
+  }
+  const suggestion = text(source.suggestion, 500);
+  return { lessonId, rating, suggestion };
+}
+
 module.exports = {
   LESSON_SCOPE_FIELDS,
+  validateLessonFeedback,
   MAX_UNLOCKED,
   PAID_PLAN_IDS,
   PLANS,

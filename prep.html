@@ -76,14 +76,14 @@
       border-bottom: 1px solid var(--line);
     }
     .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; color: var(--ink); }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 11px 11px 11px 4px;
       background: var(--forest); color: #f3f8f1;
       display: grid; place-items: center;
     }
     .brand-mark svg { width: 18px; height: 18px; }
-    .brand-icon { width: 34px; height: 34px; border-radius: 9px; display: block; }
+    .brand-icon { width: 56px; height: 56px; border-radius: 12px; display: block; }
     .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
     .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
     .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -418,6 +418,16 @@
 
     /* practice */
     .practice { margin: 6px 22px 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .feedback { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .feedback-head h4 { margin: 0 0 2px; font-size: 16px; }
+    .feedback-note { font-size: 13px; color: var(--muted); }
+    .stars { display: flex; gap: 4px; margin: 10px 0 12px; }
+    .star { background: none; border: 0; font-size: 28px; line-height: 1; color: #cfc9b8; cursor: pointer; padding: 2px; }
+    .star.on { color: #e0a528; }
+    .star:focus-visible { outline: 2px solid var(--brand, #315b49); outline-offset: 2px; border-radius: 4px; }
+    .feedback-label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--ink); }
+    #feedbackSuggestion { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; background: #fff; resize: vertical; }
+    .feedback-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
     .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .practice-head h3 { font-size: 18px; }
     .mastery {
@@ -597,7 +607,7 @@
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="./prep.html">
-      <img class="brand-icon" src="./art/brand/app-icon-256.png" alt="" width="34" height="34">
+      <img class="brand-icon" src="./art/brand/header-mark.png" alt="" width="56" height="56">
       <span><strong>Vriddhi Lesson Studio</strong><small>Concept explainers</small></span>
     </a>
     <div class="top-actions">
@@ -799,6 +809,7 @@
         <span class="mastery" id="practiceMastery"></span>
       </div>
       <div id="practiceBody"></div>
+      <div class="feedback" id="lessonFeedback" hidden></div>
     </section>
     <div class="paywall" id="paywall" hidden>
       <h3 id="paywallHeadline"></h3>
