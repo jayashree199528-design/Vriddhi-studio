@@ -886,6 +886,7 @@ const tests = [
   testAptitudeIgnoresSemesterFilter,
   testEngineeringCodesStayOnEngineeringShelf,
   testDrillDownKeepsEveryProgrammeAndBranch,
+  testFreeLessonsShowOnePerGroupAndCoursesSortBySemester,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2373,6 +2374,33 @@ async function testChipSwitchReusesCachedCatalogue() {
   await openCourseIn(harness, 'B.Com', 'Financial Accounting');
   assert.equal(listCount(), first, 'opening the same course again reuses the cache');
   assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Accounting basics'), 'the cached course still renders');
+}
+
+async function testFreeLessonsShowOnePerGroupAndCoursesSortBySemester() {
+  // Owner request: the All view shows one free lesson from non-tech, one from tech
+  // and one from aptitude. Course rows run semester 1 to 8, not A to Z.
+  const catalogue = [
+    { id: 'n1', topic: 'Newest commerce lesson', subject: 'Accounts', program: 'B.Com', semester: '1', summary: 's', freePreview: true, publishedAt: 50 },
+    { id: 't1', topic: 'Tech lesson', subject: 'Zoology Basics', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', module: 'Semester 1 · Module 1 · Tech lesson (CSE-X1)', summary: 's', freePreview: true, publishedAt: 40 },
+    { id: 'a1', topic: 'Aptitude lesson', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', semester: '', module: 'Module 1 · Percentages (APT-1)', summary: 's', freePreview: true, publishedAt: 30 },
+    { id: 'n2', topic: 'Older commerce lesson', subject: 'Accounts', program: 'B.Com', semester: '1', summary: 's', freePreview: true, publishedAt: 10 },
+    { id: 'c3', topic: 'Sem three course', subject: 'Cost Accounting', program: 'B.Com', semester: '3', summary: 's', freePreview: false, publishedAt: 5 },
+    { id: 'c1', topic: 'Sem one course', subject: 'Business Communication', program: 'B.Com', semester: '1', summary: 's', freePreview: false, publishedAt: 4 },
+  ];
+  const harness = createHarness({ catalogue });
+  await flush();
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  const freeStart = html.indexOf('Start with free lessons');
+  const freeEnd = html.indexOf('course-group', freeStart + 10);
+  const free = html.slice(freeStart, freeEnd > 0 ? freeEnd : undefined);
+  assert.ok(free.includes('Newest commerce lesson') && !free.includes('Older commerce lesson'), 'one non-tech lesson: the newest');
+  assert.ok(free.includes('Tech lesson'), 'one tech lesson');
+  assert.ok(free.includes('Aptitude lesson'), 'one aptitude lesson');
+  assert.ok(free.indexOf('Newest commerce lesson') < free.indexOf('Tech lesson')
+    && free.indexOf('Tech lesson') < free.indexOf('Aptitude lesson'), 'non-tech, then tech, then aptitude');
+  const bcom = html.indexOf('Business Communication');
+  const cost = html.indexOf('Cost Accounting');
+  assert.ok(bcom > 0 && cost > bcom, 'semester 1 courses come before semester 3');
 }
 
 async function testMobileFieldClampsToTenDigits() {
