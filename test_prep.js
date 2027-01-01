@@ -2093,7 +2093,7 @@ async function testBcaIsAProgrammeOfItsOwn() {
 }
 
 async function testUgGroupOpensItsProgrammesAsSubChips() {
-  // The UG chip groups B.Com, B.Sc, BBA, BA and BCA. It asks for each of them
+  // The UG chip groups B.Com, B.Sc, BBA and BA; BCA stays on its own chip. It asks for each of them
   // separately (no engineering branch), and engineering lessons never show in it.
   const catalogue = [
     { id: 'bca1', topic: 'Pointers in C', subject: 'Programming Fundamentals with C', program: 'BCA', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Computing systems and program structure', summary: 's', freePreview: true },
@@ -2106,18 +2106,20 @@ async function testUgGroupOpensItsProgrammesAsSubChips() {
   await flush();
   const chips = harness.document.getElementById('filters').innerHTML;
   assert.match(chips, /aria-pressed="true"[^>]*>UG</, 'the UG chip is pressed');
-  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA']) {
+  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA']) {
     assert.ok(chips.includes(`>${programme}<`), `${programme} is a UG sub-chip`);
   }
   const requested = harness.calls.filter((c) => c.name === 'listCatalog').map((c) => c.data.program);
-  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA']) {
+  for (const programme of ['B.Com', 'B.Sc', 'BBA', 'BA']) {
     assert.ok(requested.includes(programme), `the UG view asks for ${programme}`);
   }
   for (const call of harness.calls.filter((c) => c.name === 'listCatalog')) {
     assert.equal(call.data.branch, undefined, 'no engineering branch is sent to the UG view');
   }
   const body = harness.document.getElementById('catalogueBody').innerHTML;
-  assert.ok(body.includes('BCA'), 'BCA lessons show in the UG view');
+  assert.ok(!chips.includes('>BCA<', chips.indexOf('UG programmes')), 'BCA is not a UG sub-chip');
+  assert.ok(!requested.includes('BCA'), 'the UG view does not ask for BCA');
+  assert.ok(!body.includes('Pointers in C'), 'BCA lessons stay out of the UG view');
   assert.ok(body.includes('B.Com'), 'B.Com lessons show in the UG view');
   assert.ok(!body.includes('B.E. / B.Tech'), 'engineering lessons stay out of the UG view');
 }

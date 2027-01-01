@@ -544,7 +544,7 @@ const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
 // Undergraduate group: one top-level chip that opens its programmes as sub-chips.
 // It is a view, not a catalogue programme: lessons keep their own programme.
 const UG_GROUP = 'UG';
-const UG_PROGRAMS = ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA'];
+const UG_PROGRAMS = ['B.Com', 'B.Sc', 'BBA', 'BA'];
 // Placement aptitude applies to every programme, so it is a shelf of its own
 // beside the programme chips. It is not a programme: signup never offers it.
 const APTITUDE_SHELF = 'Placement Aptitude';
@@ -700,6 +700,7 @@ function renderFilters() {
   const onUg = state.filter === UG_GROUP || UG_PROGRAMS.includes(state.filter);
   el.innerHTML = programChip('All', '', state.filter === '')
     + programChip('UG', UG_GROUP, onUg)
+    + programChip('BCA', 'BCA', state.filter === 'BCA')
     + programChip(BRANCH_PROGRAMME, BRANCH_PROGRAMME, state.filter === BRANCH_PROGRAMME)
     + aptitudeChip
     + (onUg ? renderUgChips() : '')
