@@ -2054,7 +2054,7 @@ function renderPaywall(data) {
   const cta = $('paywallCta');
   const plan = data.paywall?.suggestedPlan;
   const hint = data.paywall?.scopeHint;
-  cta.textContent = plan === 'subject_pass' ? `Unlock ${hint || 'this subject'} — ₹99` : 'See plans';
+  cta.textContent = plan === 'subject_pass' ? `Unlock ${hint || 'this subject'} — ${planPriceLabel('subject_pass').price}` : 'See plans';
   cta.dataset.plan = plan || '';
   cta.dataset.scope = hint || '';
   // Go straight to a prefilled scope dialog rather than making the learner
@@ -2842,21 +2842,21 @@ const PLAN_COPY = {
   },
   subject_pass: {
     name: 'Subject Pass',
-    price: '₹99',
-    unit: 'for 90 days',
+    price: '₹199',
+    unit: 'for 45 days',
     features: [
-      'Every lesson in one subject, for 90 days',
+      'Every lesson in one subject, for 45 days',
       'Practice questions, graded with explanations',
       'Revision queue built from what you got wrong',
-      'Works out at about ₹1 a day',
+      'Works out at about ₹4 a day',
     ],
     note: 'One subject standing between you and the exam.',
     cta: 'Unlock a subject',
   },
   semester: {
     name: 'Semester',
-    price: '₹199',
-    unit: 'for one semester',
+    price: '₹499',
+    unit: 'for 120 days',
     features: [
       'Every lesson in one programme and semester',
       'Practice, grading and revision included',
@@ -2868,7 +2868,7 @@ const PLAN_COPY = {
   },
   annual: {
     name: 'Annual',
-    price: '₹499',
+    price: '₹899',
     unit: 'for a full year',
     features: [
       'Every lesson in the catalogue for a year',

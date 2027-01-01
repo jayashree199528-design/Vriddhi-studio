@@ -266,9 +266,9 @@ test('the overview reports the prices actually in force', async () => {
 
   const semester = result.plans.find((plan) => plan.id === 'semester');
   assert.ok(semester, 'paid plans are listed');
-  assert.equal(semester.pricePaise, 19900);
-  assert.equal(semester.priceLabel, '₹199');
-  assert.equal(semester.durationDays, 150);
+  assert.equal(semester.pricePaise, 49900);
+  assert.equal(semester.priceLabel, '₹499');
+  assert.equal(semester.durationDays, 120);
   const free = result.plans.find((plan) => plan.id === 'free');
   assert.equal(free.priceLabel, 'Free');
   assert.equal(free.monthlyLessonLimit, 3);

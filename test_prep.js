@@ -153,7 +153,7 @@ function createHarness({
     getLesson: () => lessonResult || { allowed: false, reason: 'free_limit_reached', paywall: { headline: 'Limit', detail: 'Buy' }, lesson: { topic: 'T', previewScenes: [] } },
     getMyProfile: () => ({ profile: learnerProfile }),
     getMyEntitlement: () => entitlements || { planId: 'free', planName: 'Free', monthlyLessonLimit: 3, usedThisMonth: 0, unlockedLessonIds: [], plans: [] },
-    createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 19900, currency: 'INR' }),
+    createPlanOrder: (data) => ({ orderId: 'order-1', planId: data.planId, planName: 'Semester', amountPaise: 49900, currency: 'INR' }),
     redeemAccessCode: () => ({ ok: true, planId: 'subject_pass', planName: 'Subject Pass' }),
     getLessonPractice: () => practiceResponse,
     submitPracticeAttempt: (data) => gradeResponse(data),
@@ -401,9 +401,9 @@ async function testPlansRenderWithPricesAndFreeDisabled() {
   const { document } = createHarness();
   await flush();
   const html = document.getElementById('plansBody').innerHTML;
-  assert.ok(html.includes('₹99'), 'Subject Pass price must be visible');
-  assert.ok(html.includes('₹199'), 'Semester price must be visible');
-  assert.ok(html.includes('₹499'), 'Annual price must be visible');
+  assert.ok(html.includes('₹199'), 'Subject Pass price must be visible');
+  assert.ok(html.includes('₹499'), 'Semester price must be visible');
+  assert.ok(html.includes('₹899'), 'Annual price must be visible');
   assert.ok(html.includes('Most students pick this'), 'the recommended plan must be marked');
   // Free is not purchasable.
   const freeDisabled = /Free[\s\S]*?disabled/.test(html);
@@ -472,7 +472,7 @@ async function testPaywallShowsForRefusedLesson() {
     reason: 'free_limit_reached',
     paywall: {
       headline: 'You have used your 3 free lessons this month.',
-      detail: 'Unlock this subject for 90 days, or take the whole semester.',
+      detail: 'Unlock this subject for 45 days, or take the whole semester.',
       suggestedPlan: 'subject_pass',
       scopeHint: 'Microeconomics',
     },
@@ -489,7 +489,7 @@ async function testPaywallShowsForRefusedLesson() {
   assert.equal(paywall.hidden, false, 'the paywall must be shown');
   assert.match(harness.document.getElementById('paywallHeadline').textContent, /3 free lessons/);
   const cta = harness.document.getElementById('paywallCta');
-  assert.match(cta.textContent, /₹99/, 'the CTA must name the real price');
+  assert.match(cta.textContent, /₹199/, 'the CTA must name the real price');
   assert.match(cta.textContent, /Microeconomics/, 'the CTA must name the subject being unlocked');
 }
 
@@ -688,7 +688,7 @@ async function testPlanCardsSayWhoEachPlanIsFor() {
   const { document } = createHarness();
   await flush();
   const html = document.getElementById('plansBody').innerHTML;
-  for (const word of ['90 days', 'programme and semester', 'for a year']) {
+  for (const word of ['45 days', 'programme and semester', 'for a year']) {
     assert.ok(html.includes(word), `plan copy must state its duration: "${word}"`);
   }
   const notes = (html.match(/plan-note/g) || []).length;
@@ -756,7 +756,7 @@ async function testDemoCheckoutDoesNotCallRazorpay() {
     orderId: 'order-demo-1',
     planId: 'semester',
     planName: 'Semester',
-    amountPaise: 19900,
+    amountPaise: 49900,
     demoCheckout: true,
   };
 
@@ -764,7 +764,7 @@ async function testDemoCheckoutDoesNotCallRazorpay() {
 
   assert.ok(document.getElementById('demoPayDialog').classList.contains('open'), 'the sandbox panel must open');
   assert.ok(
-    document.getElementById('demoPaySummary').innerHTML.includes('₹199'),
+    document.getElementById('demoPaySummary').innerHTML.includes('₹499'),
     'the sandbox panel must show the real price'
   );
   assert.ok(

@@ -521,7 +521,7 @@ exports.getMyEntitlement = callable(async request => {
  * claim we could not win. `test_prep.js` asserts price-card copy stays truthful.
  */
 function describePlan(plan) {
-  if (plan.scope === 'subject') return 'Every lesson in one subject for 90 days, with practice and revision.';
+  if (plan.scope === 'subject') return 'Every lesson in one subject for 45 days, with practice and revision.';
   if (plan.scope === 'programme') return 'Every lesson in one programme and semester, with practice and revision.';
   return 'Every lesson in the catalogue for a year, with practice and revision.';
 }
@@ -615,7 +615,7 @@ function paywallFor(reason, entry, account = null) {
   if (reason === 'free_limit_reached') {
     return {
       headline: 'You have used your 3 free lessons this month.',
-      detail: 'Unlock this subject for 90 days, or take the whole semester.',
+      detail: 'Unlock this subject for 45 days, or take the whole semester.',
       suggestedPlan: 'subject_pass',
       scopeHint: entry.subject || '',
     };

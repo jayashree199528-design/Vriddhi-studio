@@ -2923,7 +2923,7 @@ class Handler(BaseHTTPRequestHandler):
             if reason == "free_limit_reached":
                 paywall = {
                     "headline": "You have used your 3 free lessons this month.",
-                    "detail": "Unlock this subject for 90 days, or take the whole semester.",
+                    "detail": "Unlock this subject for 45 days, or take the whole semester.",
                     "suggestedPlan": "subject_pass",
                     "scopeHint": entry.get("subject", ""),
                 }
@@ -3109,8 +3109,8 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     # money ---------------------------------------------------------------
-    PLANS = {"subject_pass": (9900, 90, "subject"), "semester": (19900, 150, "programme"),
-             "annual": (49900, 365, "all")}
+    PLANS = {"subject_pass": (19900, 45, "subject"), "semester": (49900, 120, "programme"),
+             "annual": (89900, 365, "all")}
 
     def create_order(self, data):
         uid = self.bearer_uid()

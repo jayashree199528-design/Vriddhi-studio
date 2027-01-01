@@ -104,9 +104,9 @@ Sign up with any email and any password of six characters or more.
    that decides whether the product converts — look at it critically.
 6. **Practise.** Open any unlocked lesson, tap *Practise*, answer five questions.
    Wrong answers come back with explanations. Your score and mastery show.
-7. **Buy a Subject Pass.** ₹99. The sandbox panel shows the order and amount; the
+7. **Buy a Subject Pass.** ₹199. The sandbox panel shows the order and amount; the
    *Simulate successful payment* button runs the same confirmation endpoint a real
-   payment would. Your plan becomes Subject Pass for 90 days.
+   payment would. Your plan becomes Subject Pass for 45 days.
 8. **Confirm the scope.** The Microeconomics lesson still opens. A Physics lesson
    is refused with `out_of_scope` — not silently downgraded to a free credit.
 9. **Check the revision badge.** Nothing is due today, because a wrong answer

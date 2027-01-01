@@ -33,23 +33,23 @@ const PLANS = {
   subject_pass: {
     id: 'subject_pass',
     name: 'Subject Pass',
-    pricePaise: 9_900,
-    durationDays: 90,
+    pricePaise: 19_900,
+    durationDays: 45,
     monthlyLessonLimit: null,
     scope: 'subject',
   },
   semester: {
     id: 'semester',
     name: 'Semester',
-    pricePaise: 19_900,
-    durationDays: 150,
+    pricePaise: 49_900,
+    durationDays: 120,
     monthlyLessonLimit: null,
     scope: 'programme',
   },
   annual: {
     id: 'annual',
     name: 'Annual',
-    pricePaise: 49_900,
+    pricePaise: 89_900,
     durationDays: 365,
     monthlyLessonLimit: null,
     scope: 'all',
@@ -294,7 +294,7 @@ function lessonScope(lesson) {
  * The decision switches on the plan's `scope`, not on its id: ids
  * (`subject_pass`, `semester`, `annual`) and scopes (`subject`, `programme`,
  * `all`) are deliberately different vocabularies — one is a product name, the
- * other is an access rule — and mixing them up is exactly how a ₹99 pass
+ * other is an access rule — and mixing them up is exactly how a ₹199 pass
  * silently becomes an all-access subscription.
  */
 function planCoversLesson(account, lesson) {

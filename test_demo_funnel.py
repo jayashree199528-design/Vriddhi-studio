@@ -192,7 +192,7 @@ def run(base: str) -> None:
 
     print("\n5. buying a subject pass")
     order = learner.post("/api/createPlanOrder", {"planId": "subject_pass", "subject": "Microeconomics"})
-    check("order carries the server price", order["amountPaise"] == 9900)
+    check("order carries the server price", order["amountPaise"] == 19900)
     check("order id returned", bool(order["orderId"]))
 
     bad_order = Client(base)
@@ -207,13 +207,13 @@ def run(base: str) -> None:
     check("payment activates the plan", confirmed["ok"] is True)
     after = learner.post("/api/getMyEntitlement")
     check("plan is now subject_pass", after["planId"] == "subject_pass")
-    check("ninety days", after["daysRemaining"] == 90)
+    check("forty-five days", after["daysRemaining"] == 45)
     check("scoped to the subject bought", after["scopeSubject"] == "Microeconomics")
 
     replay = learner.post("/api/confirmCheckoutPayment", {"orderId": order["orderId"]})
     check("a replayed payment is idempotent", replay.get("alreadyPaid") is True)
     still = learner.post("/api/getMyEntitlement")
-    check("replay did not extend the window", still["daysRemaining"] == 90)
+    check("replay did not extend the window", still["daysRemaining"] == 45)
 
     print("\n6. the pass is scoped, not a blanket unlock")
     physics = learner.post("/api/getLesson", {"lessonId": "les-ohms-law"})
