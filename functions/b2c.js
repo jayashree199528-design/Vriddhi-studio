@@ -58,6 +58,7 @@ const {
   validatePlanOverrides,
   isUnlimitedFreeEmail,
   validateLessonFeedback,
+  normalizeBranch,
 } = require('./b2c-logic');
 
 // App Check: anonymous browse endpoints reject requests without a valid App Check
@@ -678,6 +679,7 @@ exports.createPlanOrder = callable(async request => {
   };
   try {
     assertScopeForPlan(plan.scope, scope);
+    scope.branch = normalizeBranch(data.branch, scope.programme);
   } catch (error) {
     throw new HttpsError('invalid-argument', error.message);
   }
@@ -910,6 +912,7 @@ async function activateOrder(db, orderId, payment) {
         scopeSubject: order.subject || '',
         scopeProgramme: order.programme || '',
         scopeSemester: order.semester || '',
+        scopeBranch: order.branch || '',
         // A purchase resets the free counter: nothing worse than paying and
         // still seeing "1 of 3 free lessons used".
         usedThisMonth: 0,
@@ -1024,6 +1027,7 @@ exports.redeemAccessCode = callable(async request => {
         scopeSubject: record.subject || '',
         scopeProgramme: record.programme || '',
         scopeSemester: record.semester || '',
+        scopeBranch: '',
         usedThisMonth: 0,
         lastPlanId: plan.id,
         updatedAt: new Date(now),

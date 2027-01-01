@@ -2980,6 +2980,13 @@ function startPurchase(planId, hints = {}) {
     $('purchaseSemester').innerHTML = '<option value="">Any semester</option>'
       + semesters.map((semester) => `<option value="${esc(semester)}">Semester ${esc(semester)}</option>`).join('');
     $('purchaseSemester').value = /^\d{1,2}$/.test(String(hints.semester || '')) ? String(hints.semester) : '';
+    $('purchaseBranch').innerHTML = '<option value="">Select your branch</option>'
+      + BRANCHES.map((branch) => `<option value="${esc(branch)}">${esc(branch)}</option>`).join('');
+    // Prefer the branch this learner chose at sign-up, then the last purchase.
+    const profileBranch = BRANCHES.includes(state.myBranchKey) ? state.myBranchKey : '';
+    $('purchaseBranch').value = BRANCHES.includes(hints.branch) ? hints.branch
+      : (BRANCHES.includes(state.entitlement?.scopeBranch) ? state.entitlement.scopeBranch : profileBranch);
+    syncPurchaseBranch();
   }
 
   $('purchaseDialog').classList.add('open');
@@ -3017,9 +3024,17 @@ function confirmPurchaseScope(event) {
       $('purchaseError').textContent = 'Choose a semester number, or leave it on Any semester.';
       return;
     }
+    if (scope.programme === BRANCH_PROGRAMME) {
+      scope.branch = $('purchaseBranch').value.trim();
+      if (!BRANCHES.includes(scope.branch)) {
+        $('purchaseError').textContent = 'Choose your branch: CSE, ECE, EEE, MECH or CIVIL.';
+        $('purchaseBranch').focus();
+        return;
+      }
+    }
   }
 
-  closePurchase();
+  $('purchaseError').textContent = '';
   startPurchaseOrder(current.planId, scope);
 }
 
@@ -3027,10 +3042,23 @@ function confirmPurchaseScope(event) {
 async function startPurchaseOrder(planId, scope) {
   try {
     const order = await call('createPlanOrder', { planId, ...scope });
+    closePurchase();
     await launchCheckout(order);
   } catch (error) {
-    toast(friendlyError(error));
+    // The server's payment messages are written for learners; show them as-is.
+    const message = error && error.message && String(error.code || '').includes('unavailable')
+      ? error.message
+      : friendlyError(error);
+    // Keep the dialog open so the learner sees why, and can correct the choice.
+    if ($('purchaseDialog').classList.contains('open')) $('purchaseError').textContent = message;
+    else toast(message);
   }
+}
+
+/** The branch picker only applies to engineering, where branches are the unit. */
+function syncPurchaseBranch() {
+  const engineering = $('purchaseProgramme').value === BRANCH_PROGRAMME;
+  $('purchaseBranchField').hidden = !engineering;
 }
 
 /**
@@ -3071,7 +3099,7 @@ async function launchCheckout(order) {
     amount: order.amountPaise,
     currency: order.currency,
     name: 'Vriddhi Lesson Studio',
-    description: `${order.planName}${order.subject ? ' · ' + order.subject : order.programme ? ' · ' + order.programme : ''}`,
+    description: `${order.planName}${order.subject ? ' · ' + order.subject : order.programme ? ' · ' + order.programme + (order.branch ? ' · ' + order.branch : '') : ''}`,
     order_id: order.razorpayOrderId,
     prefill: { email: state.user.email || '' },
     notes: { orderId: order.orderId, uid: state.user.uid },

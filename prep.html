@@ -962,7 +962,11 @@
       </div>
       <div class="field" id="purchaseProgrammeField" hidden>
         <label for="purchaseProgramme">Which programme?</label>
-        <select id="purchaseProgramme"></select>
+        <select id="purchaseProgramme" onchange="syncPurchaseBranch()"></select>
+      </div>
+      <div class="field" id="purchaseBranchField" hidden>
+        <label for="purchaseBranch">Which branch?</label>
+        <select id="purchaseBranch"></select>
       </div>
       <div class="field" id="purchaseSemesterField" hidden>
         <label for="purchaseSemester">Which semester?</label>

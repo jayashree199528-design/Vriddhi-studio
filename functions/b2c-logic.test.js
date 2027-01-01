@@ -34,6 +34,7 @@ const {
   slugify,
   toCatalogEntry,
   verifyRazorpaySignature,
+  normalizeBranch,
 } = require('./b2c-logic');
 
 const DAY = 86_400_000;
@@ -661,4 +662,27 @@ test('lesson feedback needs a lesson and a whole-number rating from 1 to 5', () 
   assert.throws(() => validateLessonFeedback(null), /lesson/);
   assert.ok(validateLessonFeedback({ lessonId: 'les-1', rating: 2, suggestion: 'x'.repeat(900) }).suggestion.length <= 500,
     'a long suggestion is capped before it reaches the sheet');
+});
+
+// ── engineering branches ─────────────────────────────────────────────────────
+
+test('only engineering purchases carry a branch, and it must be a real one', () => {
+  assert.equal(normalizeBranch('', 'B.Com'), '', 'non-engineering has no branch');
+  assert.equal(normalizeBranch('cse', 'B.E. / B.Tech'), 'CSE', 'branch is normalised to upper case');
+  assert.throws(() => normalizeBranch('', 'B.E. / B.Tech'), /Choose your branch/);
+  assert.throws(() => normalizeBranch('BIOTECH', 'B.E. / B.Tech'), /Choose your branch/);
+});
+
+test('a branch-scoped semester pass unlocks only its own branch', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.E. / B.Tech', scopeSemester: '3', scopeBranch: 'CSE' });
+  const cse = lesson({ id: 'cse-1', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3' });
+  const ece = lesson({ id: 'ece-1', program: 'B.E. / B.Tech', branch: 'ECE', semester: '3' });
+  assert.equal(decideLessonAccess(account, cse, NOW).allowed, true);
+  assert.equal(decideLessonAccess(account, ece, NOW).allowed, false, 'another branch is outside the pass');
+});
+
+test('a semester pass with no branch (bought before branches existed) still covers every branch', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.E. / B.Tech', scopeSemester: '3', scopeBranch: '' });
+  const ece = lesson({ id: 'ece-1', program: 'B.E. / B.Tech', branch: 'ECE', semester: '3' });
+  assert.equal(decideLessonAccess(account, ece, NOW).allowed, true);
 });

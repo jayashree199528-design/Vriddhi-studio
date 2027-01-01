@@ -58,6 +58,25 @@ const PLANS = {
 
 const PAID_PLAN_IDS = ['subject_pass', 'semester', 'annual'];
 
+// Engineering is bought per branch. Each catalogue lesson carries its branch, so
+// a semester pass bought with a branch unlocks only that branch's lessons.
+const ENGINEERING_PROGRAMME = 'B.E. / B.Tech';
+const ENGINEERING_BRANCHES = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL'];
+
+/**
+ * Branch for a purchase. Only engineering has branches; for engineering a
+ * branch is required. Other programmes return '' (no branch scope).
+ */
+function normalizeBranch(value, programme) {
+  const isEngineering = String(programme || '').trim().toLowerCase() === ENGINEERING_PROGRAMME.toLowerCase();
+  if (!isEngineering) return '';
+  const branch = text(value, 20).toUpperCase();
+  if (!ENGINEERING_BRANCHES.includes(branch)) {
+    throw new Error('Choose your branch: CSE, ECE, EEE, MECH or CIVIL.');
+  }
+  return branch;
+}
+
 // ── owner-managed price overrides (planConfig/overrides) ────────────────────
 //
 // Defaults live here in code; the owner may override a paid plan's price and
@@ -243,6 +262,7 @@ function resolveAccount(raw, now = Date.now()) {
     scopeSubject: withinWindow ? text(source.scopeSubject, 180) : '',
     scopeProgramme: withinWindow ? text(source.scopeProgramme, 120) : '',
     scopeSemester: withinWindow ? text(source.scopeSemester, 40) : '',
+    scopeBranch: withinWindow ? text(source.scopeBranch, 20) : '',
     updatedAt: toMillis(source.updatedAt),
   };
 }
@@ -269,6 +289,7 @@ function lessonScope(lesson) {
     slug: text(source.slug, 160),
     subject: text(source.subject, 180).toLowerCase(),
     programme: (text(source.program, 120) || text(source.programme, 120)).toLowerCase(),
+    branch: text(source.branch, 20).toUpperCase(),
     // Derive the semester from the module name when it is not stored
     // explicitly, using the same parser as toCatalogEntry, so the access
     // decision and the published entry can never disagree about it.
@@ -319,6 +340,10 @@ function planCoversLesson(account, lesson) {
     // entry with no semester metadata must not become silently unopenable for
     // someone who paid for its programme.
     if (semester && lesson.semester && semester !== lesson.semester) return null;
+    // A branch-scoped engineering pass covers only that branch. Passes bought
+    // before branches existed have no branch and keep covering all of them.
+    const branch = text(account.scopeBranch, 20).toUpperCase();
+    if (branch && lesson.branch && branch !== lesson.branch) return null;
     return plan.id;
   }
 
@@ -717,6 +742,7 @@ function planFromPayment(payment, { now = Date.now() } = {}) {
     subject: text(source.subject, 180),
     programme: text(source.programme, 120),
     semester: text(source.semester, 40),
+    branch: text(source.branch, 20),
     validFrom: new Date(now),
     validUntil: new Date(addDays(now, plan.durationDays)),
     amountPaise: amount,
@@ -789,6 +815,8 @@ function validateLessonFeedback(data) {
 module.exports = {
   LESSON_SCOPE_FIELDS,
   validateLessonFeedback,
+  normalizeBranch,
+  ENGINEERING_BRANCHES,
   MAX_UNLOCKED,
   PAID_PLAN_IDS,
   PLANS,

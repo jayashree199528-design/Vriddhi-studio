@@ -829,6 +829,8 @@ const tests = [
   testPracticeWithoutABankExplainsRatherThanFailing,
   testPlanCopyClaimsOnlyWhatIsBuilt,
   testPlanCardsSayWhoEachPlanIsFor,
+  testEngineeringPurchaseAsksForBranch,
+  testNonEngineeringPurchaseHasNoBranchPicker,
   testFreePlanNeverThreatensACharge,
   testDemoModeIsNeverEnteredOnARealDomain,
   testDemoModeIsEnteredOnlyOnLocalHosts,
@@ -1208,6 +1210,38 @@ async function testSemesterPurchaseDialogProducesValidScope() {
   assert.equal(order.data.planId, 'semester');
   assert.equal(order.data.programme, 'B.Com');
   assert.equal(order.data.semester, '3');
+}
+
+async function testEngineeringPurchaseAsksForBranch() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'B.E. / B.Tech', semester: '3' });
+  const doc = harness.document;
+  assert.equal(doc.getElementById('purchaseBranchField').hidden, false, 'engineering shows the branch picker');
+  const options = doc.getElementById('purchaseBranch').innerHTML;
+  for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
+    assert.ok(options.includes(`value="${branch}"`), `the ${branch} branch is offered`);
+  }
+
+  prep.confirmPurchaseScope();
+  await flush();
+  assert.match(doc.getElementById('purchaseError').textContent, /choose your branch/i);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false, 'no order without a branch');
+
+  doc.getElementById('purchaseBranch').value = 'ECE';
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.programme, 'B.E. / B.Tech');
+  assert.equal(order.data.branch, 'ECE');
+}
+
+async function testNonEngineeringPurchaseHasNoBranchPicker() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  harness.window.VriddhiPrep.startPurchase('semester', { programme: 'B.Com', semester: '3' });
+  assert.equal(harness.document.getElementById('purchaseBranchField').hidden, true);
 }
 
 async function testCreditPillShowsRemainingFreeLessons() {
