@@ -918,6 +918,28 @@ function renderCatalogueInfo(count) {
 }
 
 /**
+ * Browse cost guard. Every chip click re-requested the whole catalogue (the
+ * browse tree pages to the cap), so each click re-billed up to 1,500 reads.
+ * Pages are cached in memory for a short time, keyed by what was asked for.
+ * The cache holds promises, so requests that are still in flight are shared,
+ * and a failed request is dropped so the next attempt goes to the server.
+ */
+const CATALOGUE_CACHE_TTL_MS = 10 * 60 * 1000;
+const catalogueCache = new Map();
+
+function listCatalogCached(params) {
+  const key = JSON.stringify([params.program || '', params.branch || '', params.cursor || '', params.limit || 0]);
+  const hit = catalogueCache.get(key);
+  if (hit && Date.now() - hit.at < CATALOGUE_CACHE_TTL_MS) return hit.promise;
+  const promise = call('listCatalog', params);
+  catalogueCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => {
+    if (catalogueCache.get(key)?.promise === promise) catalogueCache.delete(key);
+  });
+  return promise;
+}
+
+/**
  * UG group: one listCatalog stream per UG programme, merged. Each programme pages
  * on its own, so a large programme cannot push the others out of the browse cap.
  */
@@ -933,7 +955,7 @@ async function loadUgCatalogue(reset) {
       const lessons = [];
       let cursor;
       do {
-        const data = await call('listCatalog', { limit: CATALOGUE_PAGE, program: programme, cursor: cursor || undefined });
+        const data = await listCatalogCached({ limit: CATALOGUE_PAGE, program: programme, cursor: cursor || undefined });
         lessons.push(...(data.lessons || []));
         if (Array.isArray(data.plans)) plans = data.plans;
         cursor = data.nextCursor;
@@ -974,7 +996,7 @@ async function loadCatalogue(reset = false) {
   if (state.filter === UG_GROUP) return loadUgCatalogue(reset);
   const scope = catalogueScope();
   try {
-    const data = await call('listCatalog', {
+    const data = await listCatalogCached({
       limit: CATALOGUE_PAGE,
       program: state.filter || undefined,
       branch: activeBranch() || undefined,

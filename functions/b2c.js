@@ -897,9 +897,16 @@ exports.publishLessonToCatalog = callable(async request => {
  * Convenience for the dashboard: how many published lessons per subject, so the
  * team can see coverage before launch rather than guessing.
  */
+// Owner-only full scan of the published catalogue (one read per lesson). The
+// dashboard asks for this on every open, so the answer is kept for a short
+// time: coverage counts do not need to be live to the second.
+const COVERAGE_TTL_MS = 10 * 60 * 1000;
+let coverageMemo = null;
+
 exports.getCatalogCoverage = callable(async request => {
   const db = getFirestore();
   await requireOwner(request, db);
+  if (coverageMemo && Date.now() - coverageMemo.at < COVERAGE_TTL_MS) return coverageMemo.value;
 
   const snapshot = await db.collection(CATALOGUE).where('status', '==', 'published').get();
   const bySubject = {};
@@ -912,13 +919,15 @@ exports.getCatalogCoverage = callable(async request => {
     minutes += (Number(data.durationSeconds) || 0) / 60;
   });
 
-  return {
+  const value = {
     total: snapshot.size,
     minutes: Math.round(minutes),
     bySubject,
     byProgramme,
     launchReady: snapshot.size >= 50,
   };
+  coverageMemo = { at: Date.now(), value };
+  return value;
 });
 
 // ── practice & revision ──────────────────────────────────────────────────────

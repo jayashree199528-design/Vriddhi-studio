@@ -646,3 +646,31 @@ test('no callable writes before it has authorised the caller', async () => {
     assert.equal(fake.metrics.writes, 0, `${name} must not write before authenticating`);
   }
 });
+
+test('the owner coverage dashboard reads the catalogue once per ten minutes', async () => {
+  // getCatalogCoverage scans every published lesson (one read each). The
+  // dashboard asks for it on every open, so a repeat inside the window must
+  // be served from memory, not billed again.
+  const lessons = {};
+  for (let index = 0; index < 12; index += 1) {
+    lessons[`cov-${index}`] = publishedLesson(`cov-${index}`);
+  }
+  const fake = createFirestore({
+    prepCatalog: lessons,
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+  const coverage = callableNamed(exports, 'getCatalogCoverage');
+
+  const first = await coverage({ data: {}, auth: OWNER });
+  assert.equal(first.total, 12);
+  const readsAfterFirst = fake.metrics.reads;
+  assert.ok(readsAfterFirst >= 12, 'the first call reads each published lesson');
+
+  const second = await coverage({ data: {}, auth: OWNER });
+  assert.equal(second.total, 12, 'the repeat call returns the same answer');
+  // Only the owner-role check reads again (one allowedUsers document); the
+  // catalogue scan itself is served from memory.
+  assert.equal(fake.metrics.reads, readsAfterFirst + 1, 'the repeat call reads only the owner check, not the catalogue');
+  assert.equal(fake.metrics.writes, 0, 'coverage never writes');
+});

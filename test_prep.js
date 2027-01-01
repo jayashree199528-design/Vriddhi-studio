@@ -811,6 +811,7 @@ const tests = [
   testAnonymousVisitorGetsOneFreeTeaserPerDevice,
   testBcaIsAProgrammeOfItsOwn,
   testUgGroupOpensItsProgrammesAsSubChips,
+  testChipSwitchReusesCachedCatalogue,
   testAptitudeShelfIsOpenToEveryProgramme,
   testAptitudeGroupsBySubject,
   testAptitudeIgnoresSemesterFilter,
@@ -2265,6 +2266,28 @@ async function testDrillDownKeepsEveryProgrammeAndBranch() {
     assert.ok(html.includes(`branch:${branch}&quot;`), `the B.E. shelf lists the ${branch} branch`);
   }
   assert.ok(!html.includes('Commerce topic'), 'the B.E. shelf shows no B.Com lessons');
+}
+
+async function testChipSwitchReusesCachedCatalogue() {
+  // Browse cost guard: switching back to a chip already loaded must not
+  // re-request the catalogue. Each request can read up to the browse cap.
+  const catalogue = [
+    { id: 'bcom1', topic: 'Accounting basics', subject: 'Financial Accounting', program: 'B.Com', branch: null, semester: '1', module: 'Semester 1 · Module 1 · Accounting basics', summary: 's', freePreview: true },
+  ];
+  const harness = createHarness({ catalogue, repeatCatalogue: true });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setFilter('B.Com');
+  await flush();
+  const before = harness.calls.filter(call => call.name === 'listCatalog').length;
+  prep.setFilter('');
+  await flush();
+  prep.setFilter('B.Com');
+  await flush();
+  const after = harness.calls.filter(call => call.name === 'listCatalog').length;
+  assert.ok(before >= 1, 'the B.Com shelf fetched its catalogue');
+  assert.equal(after, before, `switching back to a loaded chip refetched ${after - before} time(s); it must reuse the cache`);
+  assert.ok(harness.document.getElementById('catalogueBody').innerHTML.includes('Accounting basics'), 'the cached shelf still renders');
 }
 
 async function testMobileFieldClampsToTenDigits() {
