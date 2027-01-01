@@ -1,4 +1,4 @@
-# Vriddhi Studio — internal animated-lesson prototype
+# Vriddhi Studio
 
 Vriddhi Studio has two staff surfaces and one student surface, all in this repository and all on the `vriddhi-studio` Firebase project:
 
@@ -149,7 +149,25 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 - Pause, resume, stop, manual next/previous, single-scene narration, and speech cleanup when closing or signing out.
 - Auto/Female/Male browser voice preference where a matching English voice is available.
 - Campus, Notebook, and Midnight slide themes; Gentle rise, Fade, Slide in, and None transitions; reduced-motion preferences are respected.
-- Internal-only Firebase email/password authentication and role-gated shared drafts; legacy private drafts remain user-scoped. There is no student/B2C route in this prototype.
+- Internal-only Firebase email/password authentication and role-gated shared drafts; legacy private drafts remain user-scoped. The student storefront is separate: see **Vriddhi Prep** below.
+
+## Vriddhi Prep (student storefront)
+
+`prep.html` and `prep.js` are the student-facing storefront. Students browse the catalogue, open free lessons, and buy access.
+
+- **Browse:** `getCatalogIndex` returns the course list, one free lesson per group, and every lesson card for search, from a small index (`catalogIndex`). It is cached on each function instance for five minutes, and in the browser for ten.
+- **Lessons:** `getLesson` returns a lesson's full deck only after an entitlement check. Lesson lists load when a course is opened.
+- **Plans:** Subject Pass, Semester and Annual. Prices come from `functions/b2c-logic.js`, and owners can change them with `setPlanOverrides`. The browser never sets a price.
+- **Payments:** Razorpay orders are created on the server, and `confirmCheckoutPayment` plus the signed webhook activate the plan. Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set as function secrets, purchases show a "Payments are being switched on" message.
+- **Access codes:** owners issue campus codes with `createAccessCodes`. Codes are stored hashed.
+- **Cost:** `functions/firestore-cost.test.js` asserts per-endpoint read and write budgets. Run it before adding any Firestore read to a browse or learner path.
+
+Deploy the storefront with functions and hosting together:
+
+```powershell
+firebase deploy --only functions --project vriddhi-studio
+firebase deploy --only hosting --project vriddhi-studio
+```
 
 ## Tests
 
@@ -158,6 +176,7 @@ python -m unittest discover -v
 python -m py_compile server.py test_server.py
 node --check app.js
 node test_app.js
+node test_prep.js
 node tools/validate-curriculum.js
 node --check studio.js
 node test_studio.js
@@ -167,10 +186,14 @@ node test_portal.js
 npm ci --prefix functions
 npm --prefix functions test
 npm --prefix functions run check
+python test_demo_funnel.py --spawn
+python check_legal.py
 ```
+
+`functions/firestore-cost.test.js` is part of `npm --prefix functions test`. It fails the build if a Firestore read or write budget is exceeded.
 
 The backend tests mock Gemini responses and do not require a real API key or make external model calls.
 
 ## GitHub PR and CI
 
-`.github/workflows/ci.yml` runs Python tests and syntax checks, frontend playback/scene tests, and the Firebase Functions validation tests on pushes to `main` and pull requests targeting `main`. `.github/pull_request_template.md` is included.
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests targeting `main`. It covers the Python tests, every browser suite (playback, storefront, Content Studio, owner console, lesson pipeline, catalogue seeds), the Functions tests and dependency audit, the Firestore read and write budgets, and the demo funnel. The legal check reports placeholders as a warning; `deploy.sh` is the hard gate. `.github/pull_request_template.md` is included.
