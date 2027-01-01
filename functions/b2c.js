@@ -327,6 +327,8 @@ async function loadIndexSummary(db) {
  */
 // The first build reads every lesson in one invocation, so it gets more time than
 // a normal browse. (The setting also makes the deploy treat this function as changed.)
+// 1 GiB: the first build (and any rebuild) holds every published lesson in memory.
+// At 256 MiB the build ran out of memory on the live catalogue.
 exports.getCatalogIndex = callable(async request => {
   const db = getFirestore();
   const { summary } = await loadIndexSummary(db);
@@ -338,7 +340,7 @@ exports.getCatalogIndex = callable(async request => {
     indexed: true,
     plans: publicPlanSummary(await effectivePlans(db)),
   };
-}, { timeoutSeconds: 120 });
+}, { timeoutSeconds: 120, memory: '1GiB' });
 
 /**
  * Owner-only: force a full rebuild of the index, for example after a bulk import
@@ -353,7 +355,7 @@ exports.rebuildCatalogIndex = callable(async request => {
     courses: Object.keys(summary.courses).length,
     featured: featuredLessons(summary, Number.MAX_SAFE_INTEGER).length,
   };
-});
+}, { timeoutSeconds: 120, memory: '1GiB' });
 
 /** One public lesson page: metadata + teaser scenes, still no full deck. */
 exports.getLessonPreview = callable(async request => {
