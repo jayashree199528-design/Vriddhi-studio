@@ -1073,9 +1073,9 @@ function mergeSyllabusIntoTree(tree) {
   // A view that holds only placement-aptitude groups has no semester skeleton:
   // adding production semesters there would bury the subject groups.
   if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
-  // Production rows are engineering course codes. A single non-engineering
-  // programme (B.Com, BBA, B.Sc, BA, BCA) must not show them.
-  if (state.filter && state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
+  // Production rows are engineering course rows. Only the B.E. / B.Tech shelf
+  // shows them; All, B.Com, BBA, B.Sc, BA and BCA never do.
+  if (state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;
@@ -1159,7 +1159,6 @@ function renderCatalogueTree(lessons, unlocked) {
       <div class="module module-production">
         <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
           <span class="module-title">${esc(mod.production.title || mod.title)}</span>
-          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
           <span class="tag soon">In production</span>
           <span class="module-count">${planned.length} module${planned.length === 1 ? '' : 's'} planned · ${planned.reduce((total, m) => total + (m.subtopics || 0), 0)} subtopics</span>
           <span class="chev">${modOpen ? '▾' : '▸'}</span>
@@ -1171,7 +1170,6 @@ function renderCatalogueTree(lessons, unlocked) {
       <div class="module">
         <button class="module-head" type="button" onclick="toggleModule(${esc(JSON.stringify(modKey))})">
           <span class="module-title">${mod.no ? `Module ${mod.no}` : 'More lessons'}${mod.title ? ` · ${esc(mod.title)}` : ''}</span>
-          ${mod.code ? `<span class="module-code">${esc(mod.code)}</span>` : ''}
           <span class="module-count">${mod.lessons.length} topic${mod.lessons.length === 1 ? '' : 's'}</span>
           <span class="chev">${modOpen ? '▾' : '▸'}</span>
         </button>
