@@ -1073,6 +1073,9 @@ function mergeSyllabusIntoTree(tree) {
   // A view that holds only placement-aptitude groups has no semester skeleton:
   // adding production semesters there would bury the subject groups.
   if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
+  // Production rows are engineering course codes. A single non-engineering
+  // programme (B.Com, BBA, B.Sc, BA, BCA) must not show them.
+  if (state.filter && state.filter !== BRANCH_PROGRAMME) return [...tree].sort(compareTreeBlocks);
   // The learner's branch picks the skeleton (owner: CSE, ECE, EEE, MECH and
   // CIVIL packs all ship); CSE is the default because it is what is live.
   const registry = (typeof window !== 'undefined' && window.VRIDDHI_SYLLABI) || null;

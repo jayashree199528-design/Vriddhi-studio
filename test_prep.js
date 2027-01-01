@@ -813,6 +813,7 @@ const tests = [
   testAptitudeShelfIsOpenToEveryProgramme,
   testAptitudeGroupsBySubject,
   testAptitudeIgnoresSemesterFilter,
+  testEngineeringCodesStayOnEngineeringShelf,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -2147,6 +2148,32 @@ async function testAptitudeIgnoresSemesterFilter() {
   assert.ok(!/in production/.test(html), 'no engineering production rows on the aptitude shelf');
   assert.ok(!/CSE-/.test(html), 'no engineering course codes on the aptitude shelf');
   prep.state.semester = '';
+  prep.state.filter = '';
+}
+
+async function testEngineeringCodesStayOnEngineeringShelf() {
+  // CSE course rows (production syllabus) must appear only on the B.E. / B.Tech shelf.
+  const lesson = (id, program, semester, module, topic) => ({
+    id, subject: 'Accounting', program, semester, module, topic, freePreview: false, subtopics: [],
+  });
+  const harness = createHarness({ catalogue: [], repeatCatalogue: false });
+  harness.window.VRIDDHI_SYLLABI = {
+    CSE: { programme: 'B.E. / B.Tech', branch: 'CSE', semesters: [{ semester: 1, courses: [{ code: 'CSE-BMAT101', name: 'Engineering Mathematics - I', modules: [] }] }] },
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const bcomLessons = [lesson('b1', 'B.Com', '1', 'Module 1', 'Accounting Principles')];
+  prep.state.filter = 'B.Com';
+  prep.state.semester = '';
+  const bcomHtml = prep.renderCatalogueTree(bcomLessons, new Set());
+  assert.ok(!/CSE-/.test(bcomHtml), 'B.Com must not show CSE course codes');
+  assert.ok(!/in production/.test(bcomHtml), 'B.Com must not show engineering production rows');
+  prep.state.filter = 'BA';
+  const baHtml = prep.renderCatalogueTree([], new Set());
+  assert.ok(!/CSE-/.test(baHtml), 'BA must not show CSE course codes');
+  prep.state.filter = 'B.E. / B.Tech';
+  const engHtml = prep.renderCatalogueTree([], new Set());
+  assert.ok(/CSE-/.test(engHtml), 'the engineering shelf keeps its production rows');
   prep.state.filter = '';
 }
 
