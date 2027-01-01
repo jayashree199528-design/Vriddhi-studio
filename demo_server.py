@@ -2734,6 +2734,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/demo/signup": self.signup,
             "/api/demo/reset": self.reset,
             "/api/listCatalog": self.list_catalog,
+            "/api/getCatalogIndex": self.get_catalog_index,
             "/api/getMyEntitlement": self.get_entitlement,
             "/api/getLesson": self.get_lesson,
             "/api/getLessonPractice": self.get_practice,
@@ -2793,6 +2794,57 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, {"ok": True, "note": "Demo mode: no email is sent. Create a new account if you forget the password."})
 
     # catalogue -----------------------------------------------------------
+    def get_catalog_index(self, _data):
+        """Mirror of getCatalogIndex: course list, free lessons and search cards.
+
+        Built from the same published entries as listCatalog, so the local preview
+        shows the same shelf production shows (one request, no lesson pages).
+        """
+        with LOCK:
+            entries = [e for e in STATE["catalog"].values() if e.get("status") == "published"]
+
+        def card(e):
+            summary = str(e.get("summary") or "")[:120]
+            out = {
+                "id": e.get("id", ""),
+                "slug": e.get("slug", ""),
+                "topic": e.get("topic", ""),
+                "subject": e.get("subject", ""),
+                "program": e.get("program", ""),
+                "semester": str(e.get("semester") or ""),
+                "module": str(e.get("module") or "")[:200],
+                "durationLabel": str(e.get("durationLabel") or ""),
+                "summary": summary,
+                "freePreview": e.get("freePreview") is True,
+                "publishedAt": e.get("publishedAt") or 0,
+            }
+            if e.get("sceneCount"):
+                out["sceneCount"] = e["sceneCount"]
+            if e.get("practiceCount"):
+                out["practiceCount"] = e["practiceCount"]
+            return out
+
+        cards = [card(e) for e in entries]
+        courses = {}
+        for c in cards:
+            key = (c["program"], c["subject"])
+            courses[key] = courses.get(key, 0) + 1
+        order = ["B.Com", "B.Sc", "BBA", "BA", "BCA", "B.E. / B.Tech", "Placement Aptitude"]
+        programmes = {}
+        for (program, subject), count in courses.items():
+            programmes.setdefault(program, []).append({"program": program, "subject": subject, "count": count, "key": f"{program}__{subject}"})
+        groups = []
+        for program in sorted(programmes, key=lambda p: (order.index(p) if p in order else len(order), p)):
+            items = sorted(programmes[program], key=lambda c: c["subject"])
+            groups.append({"program": program, "total": sum(c["count"] for c in items), "courses": items})
+        featured = sorted((c for c in cards if c["freePreview"]), key=lambda c: c["publishedAt"], reverse=True)[:3]
+        self.send_json(200, {
+            "programmes": groups,
+            "featured": featured,
+            "lessons": cards,
+            "indexed": True,
+        })
+
     def list_catalog(self, data):
         """Catalogue listing, mirroring listCatalog's filter semantics.
 

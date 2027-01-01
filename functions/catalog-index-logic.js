@@ -1,0 +1,139 @@
+// functions/catalog-index-logic.js
+//
+// Pure helpers for the catalogue index: one small summary document that lets
+// the storefront show the course list and three free lessons without reading
+// the lesson collection. Reading the whole catalogue on every visit was the
+// largest Firestore cost (up to ~1,500 reads per visit).
+//
+// Shape of `catalogIndex/summary`:
+//   courses: { [courseKey]: { program, subject, count } }   published lessons
+//   lessons: { [lessonId]:  entry }                         every published lesson
+//
+// `entry` is the card a browse or search needs (no deck). Free lessons and
+// search both come from `lessons`, so there is one map to keep in step.
+//
+// Size: one entry is roughly 300 bytes. Firestore documents are capped at 1 MiB,
+// so this design holds to roughly 3,000 published lessons. Past that, split the
+// lesson entries into chunk documents.
+
+// Everything here is deterministic. The trigger in b2c.js applies one change
+// per catalogue write; rebuildCatalogIndex recomputes the whole summary once.
+
+const FEATURED_SUMMARY_CHARS = 120;
+
+/** A map key that is safe as a Firestore field name (no dots, no slashes). */
+function courseKey(program, subject) {
+  const clean = value => String(value || 'Unfiled').trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Unfiled';
+  return `${clean(program)}__${clean(subject)}`;
+}
+
+function emptySummary() {
+  return { courses: {}, lessons: {} };
+}
+
+function isPublished(lesson) {
+  return Boolean(lesson) && lesson.status === 'published';
+}
+
+function lessonEntry(lesson, id) {
+  return {
+    id: String(id || lesson.id || ''),
+    slug: String(lesson.slug || '').slice(0, 160),
+    topic: String(lesson.topic || '').slice(0, 200),
+    subject: String(lesson.subject || '').slice(0, 180),
+    program: String(lesson.program || '').slice(0, 120),
+    semester: lesson.semester ? String(lesson.semester).slice(0, 40) : '',
+    module: String(lesson.module || '').slice(0, 200),
+    durationLabel: String(lesson.durationLabel || '').slice(0, 40),
+    summary: String(lesson.summary || '').slice(0, FEATURED_SUMMARY_CHARS),
+    freePreview: lesson.freePreview === true,
+    publishedAt: Number(lesson.publishedAt) || 0,
+    // Only when known: the card stays silent rather than invent a count.
+    ...(Number(lesson.sceneCount) > 0 ? { sceneCount: Number(lesson.sceneCount) } : {}),
+    ...(Number(lesson.practiceCount) > 0 ? { practiceCount: Number(lesson.practiceCount) } : {}),
+    ...(Number(lesson.durationSeconds) > 0 ? { durationSeconds: Number(lesson.durationSeconds) } : {}),
+  };
+}
+
+/**
+ * Apply one catalogue write to a summary. `before` and `after` are the lesson
+ * documents (or null). Returns a new summary; the input is not mutated.
+ */
+function applyLessonChange(summary, lessonId, before, after) {
+  const next = {
+    courses: { ...(summary && summary.courses ? summary.courses : {}) },
+    lessons: { ...(summary && summary.lessons ? summary.lessons : {}) },
+  };
+
+  if (isPublished(before)) {
+    const key = courseKey(before.program, before.subject);
+    const current = next.courses[key];
+    if (current) {
+      const count = (Number(current.count) || 0) - 1;
+      if (count > 0) next.courses[key] = { ...current, count };
+      else delete next.courses[key];
+    }
+    delete next.lessons[lessonId];
+  }
+
+  if (isPublished(after)) {
+    const key = courseKey(after.program, after.subject);
+    const current = next.courses[key] || {
+      program: String(after.program || 'Unfiled').slice(0, 120),
+      subject: String(after.subject || 'Unfiled').slice(0, 180),
+      count: 0,
+    };
+    next.courses[key] = { ...current, count: (Number(current.count) || 0) + 1 };
+    next.lessons[lessonId] = lessonEntry(after, lessonId);
+  }
+
+  return next;
+}
+
+/** Programmes in a fixed order, each with its courses sorted by subject. */
+function courseList(summary, programmeOrder = []) {
+  const groups = new Map();
+  for (const course of Object.values((summary && summary.courses) || {})) {
+    if (!groups.has(course.program)) groups.set(course.program, []);
+    groups.get(course.program).push({
+      subject: course.subject,
+      program: course.program,
+      count: Number(course.count) || 0,
+      key: courseKey(course.program, course.subject),
+    });
+  }
+  const rank = programme => {
+    const index = programmeOrder.indexOf(programme);
+    return index === -1 ? programmeOrder.length : index;
+  };
+  return [...groups.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([program, courses]) => ({
+      program,
+      total: courses.reduce((sum, course) => sum + course.count, 0),
+      courses: courses.sort((a, b) => a.subject.localeCompare(b.subject)),
+    }));
+}
+
+/** The newest free-preview lessons, newest first. */
+function featuredLessons(summary, limit = 3) {
+  return Object.values((summary && summary.lessons) || {})
+    .filter(entry => entry.freePreview)
+    .sort((a, b) => (Number(b.publishedAt) || 0) - (Number(a.publishedAt) || 0))
+    .slice(0, limit);
+}
+
+/** Every published lesson's card, for search and the course lists. */
+function allLessons(summary) {
+  return Object.values((summary && summary.lessons) || {});
+}
+
+module.exports = {
+  FEATURED_SUMMARY_CHARS,
+  courseKey,
+  emptySummary,
+  applyLessonChange,
+  allLessons,
+  courseList,
+  featuredLessons,
+};

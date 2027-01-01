@@ -35,6 +35,12 @@ const state = {
   // skeleton the drill-down merges (owner: every branch, not just CSE).
   myBranchKey: '',
   filter: '',
+  // Course the learner opened (subject name within courseProgramme). Empty means
+  // the course list is showing instead of lessons.
+  course: '',
+  courseProgramme: '',
+  // Course list and free lessons from getCatalogIndex (one document read).
+  index: null,
   // Branch chip (B.E. / B.Tech only). Empty means the learner's branch.
   branch: '',
   semester: '',
@@ -541,6 +547,10 @@ function friendlyError(error) {
 
 // ── catalogue ───────────────────────────────────────────────────────────────
 const PROGRAMS = ['All', 'B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech'];
+// Undergraduate group: one top-level chip that opens its programmes as sub-chips.
+// It is a view, not a catalogue programme: lessons keep their own programme.
+const UG_GROUP = 'UG';
+const UG_PROGRAMS = ['B.Com', 'B.Sc', 'BBA', 'BA'];
 // Placement aptitude applies to every programme, so it is a shelf of its own
 // beside the programme chips. It is not a programme: signup never offers it.
 const APTITUDE_SHELF = 'Placement Aptitude';
@@ -669,6 +679,16 @@ function renderBranchChips() {
   return `<span class="scope-note">Branch</span>${chips}`;
 }
 
+function programChip(label, value, active) {
+  return `<button class="chip" type="button" aria-pressed="${active}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(label)}</button>`;
+}
+
+function renderUgChips() {
+  const current = state.filter;
+  return `<span class="scope-note">UG programmes</span>${programChip('All UG', UG_GROUP, current === UG_GROUP)}`
+    + UG_PROGRAMS.map((programme) => programChip(programme, programme, current === programme)).join('');
+}
+
 function renderFilters() {
   const el = $('filters');
   const aptitudeChip = `<button class="chip" type="button" aria-pressed="${state.filter === APTITUDE_SHELF}" title="Quantitative, reasoning and verbal aptitude. Open to every programme." onclick="setFilter(${esc(JSON.stringify(APTITUDE_SHELF))})">${esc(APTITUDE_SHELF)}</button>`;
@@ -683,10 +703,14 @@ function renderFilters() {
       + (!onAptitude && state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
     return;
   }
-  el.innerHTML = PROGRAMS.map((program) => {
-    const value = program === 'All' ? '' : program;
-    return `<button class="chip" type="button" aria-pressed="${state.filter === value}" onclick="setFilter(${esc(JSON.stringify(value))})">${esc(program)}</button>`;
-  }).join('') + aptitudeChip + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
+  const onUg = state.filter === UG_GROUP || UG_PROGRAMS.includes(state.filter);
+  el.innerHTML = programChip('All', '', state.filter === '')
+    + programChip('UG', UG_GROUP, onUg)
+    + programChip('BCA', 'BCA', state.filter === 'BCA')
+    + programChip(BRANCH_PROGRAMME, BRANCH_PROGRAMME, state.filter === BRANCH_PROGRAMME)
+    + aptitudeChip
+    + (onUg ? renderUgChips() : '')
+    + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
 }
 
 /**
@@ -713,6 +737,8 @@ function applyProfileProgramme(profile) {
     if (window.localStorage) window.localStorage.setItem('vriddhiProgramme', programme);
   } catch (_) { /* private mode: the scoping lives for the session */ }
   state.filter = programme;
+  state.course = '';
+  state.courseProgramme = '';
   state.cursor = null;
   state.lessons = [];
   renderFilters();
@@ -745,6 +771,8 @@ async function restoreLearnerProfile() {
 
 function setFilter(value) {
   state.filter = value;
+  state.course = '';
+  state.courseProgramme = '';
   state.cursor = null;
   state.lessons = [];
   renderFilters();
@@ -756,6 +784,8 @@ function setBranch(value) {
   const branch = BRANCHES.includes(value) ? value : '';
   if (!branch || branch === activeBranch()) return;
   state.branch = branch;
+  state.course = '';
+  state.courseProgramme = '';
   state.cursor = null;
   state.lessons = [];
   state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
@@ -873,6 +903,7 @@ function applyFind(event) {
   if (event && event.preventDefault) event.preventDefault();
   const input = $('findInput');
   state.query = input ? input.value.trim() : '';
+  refreshSearch();
   renderCatalogue();
   scrollToCatalogue();
 }
@@ -881,7 +912,40 @@ function clearFind() {
   state.query = '';
   const input = $('findInput');
   if (input) input.value = '';
+  refreshSearch();
   renderCatalogue();
+}
+
+/**
+ * Search on a course view runs over the course index (one read, already
+ * loaded for the browse page), not over every lesson. Hits become the shelf's
+ * lessons, so the cards keep their badges.
+ */
+function searchHits() {
+  const index = state.index && Array.isArray(state.index.lessons) ? state.index.lessons : [];
+  // On All, search reaches every programme (engineering included, since a
+  // search hit names its programme). Other chips keep their own scope.
+  return index.filter(lesson => (state.filter === '' || courseScopeAllows(lesson.program))
+    && matchesQuery(lesson, state.query));
+}
+
+function refreshSearch() {
+  if (!isCourseView() || state.course) return;
+  if (!state.query) {
+    state.lessons = [];
+    return;
+  }
+  if (state.index) {
+    state.lessons = searchHits();
+    return;
+  }
+  const query = state.query;
+  loadCatalogIndex().then((data) => {
+    if (state.query !== query || state.course || !isCourseView()) return;
+    state.index = data;
+    state.lessons = searchHits();
+    renderCatalogue();
+  }).catch(() => {});
 }
 
 function renderCatalogueInfo(count) {
@@ -899,51 +963,236 @@ function renderCatalogueInfo(count) {
   }
 }
 
+/**
+ * Browse cost guard. Every chip click re-requested the whole catalogue (the
+ * browse tree pages to the cap), so each click re-billed up to 1,500 reads.
+ * Pages are cached in memory for a short time, keyed by what was asked for.
+ * The cache holds promises, so requests that are still in flight are shared,
+ * and a failed request is dropped so the next attempt goes to the server.
+ */
+const CATALOGUE_CACHE_TTL_MS = 10 * 60 * 1000;
+const catalogueCache = new Map();
+
+function listCatalogCached(params) {
+  const key = JSON.stringify([params.program || '', params.subject || '', params.branch || '', params.cursor || '', params.limit || 0]);
+  const hit = catalogueCache.get(key);
+  if (hit && Date.now() - hit.at < CATALOGUE_CACHE_TTL_MS) return hit.promise;
+  const promise = call('listCatalog', params);
+  catalogueCache.set(key, { at: Date.now(), promise });
+  promise.catch(() => {
+    if (catalogueCache.get(key)?.promise === promise) catalogueCache.delete(key);
+  });
+  return promise;
+}
+
+// ── course-first browse ─────────────────────────────────────────────────────
+//
+// Browse no longer loads the whole catalogue. The All, UG, BCA and Aptitude
+// views show the course list (one read: getCatalogIndex) and three free lessons.
+// A learner opens a course, and only that course's lessons are read. The B.E.
+// chip stays on the branch path, because subjects repeat across branches.
+
+const INDEX_CACHE_TTL_MS = 10 * 60 * 1000;
+let catalogIndexCache = null;
+
+function loadCatalogIndex() {
+  if (catalogIndexCache && Date.now() - catalogIndexCache.at < INDEX_CACHE_TTL_MS) return catalogIndexCache.promise;
+  const promise = call('getCatalogIndex', {});
+  catalogIndexCache = { at: Date.now(), promise };
+  promise.catch(() => {
+    if (catalogIndexCache && catalogIndexCache.promise === promise) catalogIndexCache = null;
+  });
+  return promise;
+}
+
+/** True when the shelf shows courses (everything except the B.E. branch shelf). */
+function isCourseView() {
+  return state.filter !== BRANCH_PROGRAMME;
+}
+
+/** Which programmes a course list shows for the chip on screen. */
+function courseScopeAllows(programme) {
+  if (programme === BRANCH_PROGRAMME) return false;
+  if (state.filter === UG_GROUP) return UG_PROGRAMS.includes(programme);
+  if (state.filter === '') return true;
+  if (state.filter === APTITUDE_SHELF) return programme === APTITUDE_SHELF;
+  return programme === state.filter;
+}
+
 /** The programme and branch the shelf is scoped to right now. */
 function catalogueScope() {
   return `${state.filter || ''}|${activeBranch() || ''}`;
 }
 
+/** Stale-response guard: a response is shown only if its view is still on screen. */
+function viewScope() {
+  return `${catalogueScope()}#${state.course}#${state.courseProgramme}`;
+}
+
 async function loadCatalogue(reset = false) {
   const body = $('catalogueBody');
   if (reset) {
-    body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching published lessons.</p></div>';
+    body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching courses.</p></div>';
   }
-  // A response is only shown if the scope it was requested for is still the
-  // scope on screen. Otherwise a boot-time load (not yet scoped to the profile)
-  // could land after the profile load and put every branch back on the shelf.
-  const scope = catalogueScope();
+  const scope = viewScope();
   try {
-    const data = await call('listCatalog', {
+    if (isCourseView() && !state.course) {
+      const data = await loadCatalogIndex();
+      if (scope !== viewScope()) return;
+      state.index = data;
+      if (Array.isArray(data.plans)) {
+        state.plans = data.plans;
+        renderPlans();
+      }
+      renderCatalogue();
+      return;
+    }
+    if (state.course) {
+      // One course: its subject across programmes, then kept to this programme.
+      // Bounded by the subject's size, and cached for a short time.
+      const fetched = [];
+      let cursor;
+      do {
+        const data = await listCatalogCached({ limit: CATALOGUE_PAGE, subject: state.course, cursor: cursor || undefined });
+        if (scope !== viewScope()) return;
+        fetched.push(...(data.lessons || []));
+        if (Array.isArray(data.plans)) {
+          state.plans = data.plans;
+          renderPlans();
+        }
+        cursor = data.nextCursor;
+      } while (cursor && fetched.length < CATALOGUE_BROWSE_CAP);
+      if (scope !== viewScope()) return;
+      state.lessons = fetched.filter(lesson => String(lesson.program || '') === state.courseProgramme);
+      state.cursor = null;
+      renderCatalogue();
+      return;
+    }
+    // B.E. / B.Tech: the branch shelf, as before.
+    const data = await listCatalogCached({
       limit: CATALOGUE_PAGE,
       program: state.filter || undefined,
       branch: activeBranch() || undefined,
       cursor: state.cursor || undefined,
     });
-    if (scope !== catalogueScope()) return;
+    if (scope !== viewScope()) return;
     state.lessons = reset ? data.lessons : state.lessons.concat(data.lessons);
     state.cursor = data.nextCursor;
-    // Prices actually in force (owner overrides applied) ride along on every
-    // catalogue page; the plan cards re-render if they changed.
     if (Array.isArray(data.plans)) {
       state.plans = data.plans;
       renderPlans();
     }
     renderCatalogue();
-    // The drill-down must show every module (owner report: with pagination the
-    // Semester 1 tree stopped mid-way and modules looked missing). While the
-    // learner is browsing (not searching), quietly pull the remaining pages.
+    // The branch drill-down needs every module (owner report: a paginated tree
+    // stopped mid-way). The branch is bounded, so quietly pull the rest.
     if (!state.query && state.cursor && state.lessons.length < CATALOGUE_BROWSE_CAP) {
       await loadCatalogue(false);
     }
   } catch (error) {
-    if (scope !== catalogueScope()) return;
+    if (scope !== viewScope()) return;
     body.innerHTML = `
       <div class="state">
         <strong>The catalogue could not load.</strong>
         <p>${esc(friendlyError(error))}</p>
       </div>`;
   }
+}
+
+/** Open one course: load only its lessons. */
+function openCourse(programme, subject) {
+  state.courseProgramme = String(programme || '');
+  state.course = String(subject || '');
+  state.cursor = null;
+  state.lessons = [];
+  state.query = '';
+  const input = $('findInput');
+  if (input) input.value = '';
+  loadCatalogue(true);
+  scrollToCatalogue();
+}
+
+/** Back to the course list. */
+function closeCourse() {
+  state.course = '';
+  state.courseProgramme = '';
+  state.cursor = null;
+  state.lessons = [];
+  state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
+  loadCatalogue(true);
+}
+
+function courseBackHtml() {
+  if (!state.course) return '';
+  return `<div class="course-head">
+      <button class="btn btn-ghost btn-sm" type="button" onclick="closeCourse()">← All courses</button>
+      <strong>${esc(state.course)}</strong>
+      <span class="dot-sep"></span><span>${esc(state.courseProgramme)}</span>
+    </div>`;
+}
+
+/** The browse page: three free lessons, then the course list by programme. */
+function renderCourseIndex() {
+  const body = $('catalogueBody');
+  const more = $('moreButton');
+  if (more) more.hidden = true;
+  renderPassBanner();
+  const data = state.index;
+  if (!data) {
+    body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching courses.</p></div>';
+    renderCatalogueInfo(0);
+    return;
+  }
+  const groups = (data.programmes || [])
+    .filter(group => courseScopeAllows(group.program))
+    .filter(group => (group.courses || []).length);
+  // Free lessons are a sample, so All shows them from every programme, engineering
+  // included. The course list below stays programme by programme.
+  const featured = (data.featured || []).filter(card => state.filter === '' || courseScopeAllows(card.program));
+  const courseTotal = groups.reduce((sum, group) => sum + group.courses.length, 0);
+  const info = $('catalogueInfo');
+  if (info) {
+    info.textContent = `${courseTotal} course${courseTotal === 1 ? '' : 's'}${state.filter ? ` in ${state.filter}` : ''}.`;
+  }
+
+  let html = '';
+  if (featured.length) {
+    html += `<section class="course-group">
+        <h3>Start with free lessons</h3>
+        <div class="cards">${featured.slice(0, 3).map(card => `
+          <button class="card" type="button" onclick="openLesson(${esc(JSON.stringify(card.id))})">
+            <div class="card-top"><span class="tag free">Free lesson</span></div>
+            <h3>${esc(card.topic)}</h3>
+            <p>${esc(card.summary || 'A focused concept explainer.')}</p>
+            <div class="card-meta"><span>${esc(card.program || '')}</span><span class="dot-sep"></span><span>${esc(card.subject || '')}</span></div>
+            <div class="card-foot"><span></span><span class="card-go">Open →</span></div>
+          </button>`).join('')}</div>
+      </section>`;
+  }
+  for (const group of groups) {
+    html += `<section class="course-group">
+        <h3>${esc(group.program)} <span class="dot-sep"></span> <span>${esc(String(group.total || 0))} lessons</span></h3>
+        <div class="cards">${group.courses.map(course => `
+          <button class="card" type="button" onclick="openCourse(${esc(JSON.stringify(group.program))}, ${esc(JSON.stringify(course.subject))})">
+            <div class="card-top"><span class="tag">${esc(course.subject)}</span></div>
+            <h3>${esc(course.subject)}</h3>
+            <div class="card-meta"><span>${esc(String(course.count))} lesson${course.count === 1 ? '' : 's'}</span></div>
+            <div class="card-foot"><span></span><span class="card-go">Open course →</span></div>
+          </button>`).join('')}</div>
+      </section>`;
+  }
+  if (!html) {
+    body.innerHTML = `<div class="state"><strong>No courses published yet.</strong><p>The catalogue is being filled ahead of the 1 January launch. Check back shortly.</p></div>`;
+    return;
+  }
+  // Engineering is opened by branch, because subjects repeat across branches.
+  if (state.filter === '') {
+    html += `<section class="course-group">
+        <h3>B.E. / B.Tech</h3>
+        <p>Choose your branch to see its courses.</p>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="setFilter(${esc(JSON.stringify(BRANCH_PROGRAMME))})">Choose a branch →</button>
+      </section>`;
+  }
+  body.innerHTML = html;
 }
 
 function loadMore() {
@@ -1262,7 +1511,7 @@ function renderProgrammeGroups(lessons, unlocked) {
 }
 
 function renderCatalogueTree(lessons, unlocked) {
-  if (state.filter === '') return renderProgrammeGroups(lessons, unlocked);
+  if (state.filter === '' || state.filter === UG_GROUP) return renderProgrammeGroups(lessons, unlocked);
   if (state.filter === BRANCH_PROGRAMME) return renderBranchGroups(lessons, unlocked, '', true);
   return renderSemesterTree(lessons, unlocked, '');
 }
@@ -1278,7 +1527,15 @@ function lessonSemester(lesson) {
  * programme or branch never shows, even if it was loaded before the scope changed.
  */
 function lessonInScope(lesson) {
-  if (state.filter && String(lesson.program || '') !== state.filter) return false;
+  if (state.course) {
+    return String(lesson.subject || '') === state.course
+      && String(lesson.program || '') === state.courseProgramme;
+  }
+  if (state.filter === UG_GROUP) {
+    if (!UG_PROGRAMS.includes(String(lesson.program || ''))) return false;
+  } else if (state.filter && String(lesson.program || '') !== state.filter) {
+    return false;
+  }
   const branch = activeBranch();
   if (state.filter === BRANCH_PROGRAMME && branch) {
     return String(lesson.branch || '').toUpperCase() === branch;
@@ -1287,6 +1544,7 @@ function lessonInScope(lesson) {
 }
 
 function renderCatalogue() {
+  if (isCourseView() && !state.course && !state.query) return renderCourseIndex();
   const body = $('catalogueBody');
   const more = $('moreButton');
   const visible = state.lessons.filter((lesson) => matchesQuery(lesson, state.query)
@@ -1297,7 +1555,7 @@ function renderCatalogue() {
   if (!visible.length) {
     renderCatalogueInfo(0);
     if (state.query && state.lessons.length) {
-      body.innerHTML = `
+      body.innerHTML = courseBackHtml() + `
         <div class="state">
           <strong>No lesson matches “${esc(state.query)}” yet.</strong>
           <p>Try a shorter word such as “elasticity” or “depreciation”, change the semester, or <button class="btn btn-ghost btn-sm" type="button" onclick="clearFind()" style="min-height:0;padding:0 4px;text-decoration:underline">show all loaded lessons</button>.</p>
@@ -1310,12 +1568,12 @@ function renderCatalogue() {
     if (!state.query) {
       const skeleton = renderCatalogueTree([], new Set());
       if (skeleton) {
-        body.innerHTML = `<div class="tree">${skeleton}</div>`;
+        body.innerHTML = courseBackHtml() + `<div class="tree">${skeleton}</div>`;
         more.hidden = !state.cursor;
         return;
       }
     }
-    body.innerHTML = `
+    body.innerHTML = courseBackHtml() + `
       <div class="state">
         <strong>No lessons published yet.</strong>
         <p>The catalogue is being filled ahead of the 1 January launch. Check back shortly — or sign in and we will keep your place.</p>
@@ -1374,9 +1632,9 @@ function renderCatalogue() {
   if (!state.query) {
     // Default browse: the semester drill-down (owner request). Search keeps
     // the flat card grid — a list of hits, not a hierarchy to walk.
-    body.innerHTML = `<div class="tree">${renderCatalogueTree(visible, unlocked)}</div>`;
+    body.innerHTML = courseBackHtml() + `<div class="tree">${renderCatalogueTree(visible, unlocked)}</div>`;
   } else {
-    body.innerHTML = `<div class="cards">${visible.map(lessonCardHtml).join('')}</div>`;
+    body.innerHTML = courseBackHtml() + `<div class="cards">${visible.map(lessonCardHtml).join('')}</div>`;
   }
 
   more.hidden = !state.cursor;
@@ -1499,7 +1757,7 @@ function rememberedTeaserLesson() {
 }
 
 async function openTeaser(lessonId) {
-  const lesson = state.lessons.find((item) => item.id === lessonId);
+  const lesson = lessonById(lessonId);
   const remembered = rememberedTeaserLesson();
   if (remembered && remembered !== lessonId) {
     state.pendingLessonId = lessonId;
@@ -1560,12 +1818,36 @@ function continueLastLesson() {
   try {
     last = window.localStorage ? window.localStorage.getItem('vriddhiLastLesson') : null;
   } catch (_) { /* private mode */ }
-  if (last && state.lessons.some((lesson) => lesson.id === last)) openLesson(last);
+  if (last && lessonById(last)) openLesson(last);
   else openFirstFreeLesson();
 }
 
-function openFirstFreeLesson() {
-  const lesson = state.lessons.find((item) => item.freePreview !== false) || state.lessons[0];
+/**
+ * A lesson's card, wherever it is on screen: the open course, or the course
+ * index's free lessons. Opening a lesson never needs the whole catalogue.
+ */
+function lessonById(id) {
+  return knownLessons().find((item) => item.id === id) || null;
+}
+
+/** Every lesson card on hand: the open course, and the index (free lessons and search). */
+function knownLessons() {
+  const index = state.index && Array.isArray(state.index.lessons) ? state.index.lessons : [];
+  return state.lessons.concat(index);
+}
+
+async function openFirstFreeLesson() {
+  let index = state.index;
+  if (!index) {
+    try {
+      index = await loadCatalogIndex();
+      state.index = index;
+    } catch (_) {
+      index = null;
+    }
+  }
+  const featured = index && Array.isArray(index.featured) ? index.featured : [];
+  const lesson = featured[0] || state.lessons.find((item) => item.freePreview !== false) || state.lessons[0];
   if (!lesson) {
     scrollToCatalogue();
     return;
@@ -2520,9 +2802,10 @@ function startPurchase(planId, hints = {}) {
   summary.innerHTML = `<b>${esc(plan.name)} · ${esc(label.price)} ${esc(label.unit)}</b>${esc(plan.note)}`;
   $('purchaseError').textContent = '';
 
-  const subjects = [...new Set(state.lessons.map((lesson) => lesson.subject).filter(Boolean))].sort();
-  const programmes = [...new Set(PROGRAMS.slice(1).concat(state.lessons.map((lesson) => lesson.program).filter(Boolean)))];
-  const semesters = [...new Set(SEMESTERS.concat(state.lessons.map((lesson) => String(lesson.semester || '')).filter(Boolean)))];
+  const known = knownLessons();
+  const subjects = [...new Set(known.map((lesson) => lesson.subject).filter(Boolean))].sort();
+  const programmes = [...new Set(PROGRAMS.slice(1).concat(known.map((lesson) => lesson.program).filter(Boolean)))];
+  const semesters = [...new Set(SEMESTERS.concat(known.map((lesson) => String(lesson.semester || '')).filter(Boolean)))];
 
   const needsSubject = planId === 'subject_pass';
   const needsSemester = planId === 'semester';
@@ -3101,7 +3384,7 @@ function boot() {
   } catch (_) { /* private mode */ }
   try {
     const remembered = window.localStorage ? window.localStorage.getItem('vriddhiProgramme') : '';
-    if (remembered && PROGRAMS.includes(remembered)) {
+    if (remembered && (PROGRAMS.includes(remembered) || remembered === UG_GROUP)) {
       state.myProgramme = remembered;
       state.filter = remembered;
     }
@@ -3277,6 +3560,9 @@ if (document.readyState === 'loading') {
 // Exposed for tests and for the inline handlers in prep.html.
 window.VriddhiPrep = {
   state,
+  openCourse,
+  closeCourse,
+  renderCourseIndex,
   drawStage,
   initBackend,
   loadPractice,

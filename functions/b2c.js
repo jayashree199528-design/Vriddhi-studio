@@ -10,8 +10,16 @@
 // accepts a payment signature or an owner-issued access code.
 
 const crypto = require('node:crypto');
-const { FieldValue, getFirestore } = require('firebase-admin/firestore');
+const { FieldPath, FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
+const { onDocumentWritten } = require('firebase-functions/v2/firestore');
+const {
+  applyLessonChange,
+  courseList,
+  emptySummary,
+  allLessons,
+  featuredLessons,
+} = require('./catalog-index-logic');
 const { defineSecret } = require('firebase-functions/params');
 const { getAuth } = require('firebase-admin/auth');
 
@@ -71,6 +79,13 @@ const PROGRESS = 'prepProgress';
 // Public listing is cheap and cacheable; a learner may scroll a lot of it.
 const CATALOGUE_PAGE_SIZE = 20;
 const CATALOGUE_MAX_PAGE_SIZE = 50;
+// One summary document holds the course list and the free lessons (see
+// catalog-index-logic.js). Kept apart from the lesson collection so a visit
+// reads one document, not the whole catalogue.
+const CATALOG_INDEX = 'catalogIndex';
+const INDEX_SUMMARY_DOC = 'summary';
+const PROGRAMME_ORDER = ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech', 'Placement Aptitude'];
+const REBUILD_PAGE = 200;
 
 // Upper bound on the per-learner dashboard scan. Costs one read per lesson, so
 // it is bounded rather than unbounded: a learner who practises 500 lessons must
@@ -205,6 +220,100 @@ exports.listCatalog = callable(async request => {
     // Prices actually in force (owner overrides applied), so the storefront
     // cards can never show a price the charge would not honour.
     plans: publicPlanSummary(await effectivePlans(db)),
+  };
+});
+
+/**
+ * Keep `catalogIndex/summary` in step with the catalogue. Runs once per write
+ * and only when a published lesson is involved, so drafts cost nothing. If the
+ * summary has never been built, the trigger leaves it alone: the owner's
+ * rebuild reads everything, and a partial summary would show a wrong course list.
+ */
+exports.indexCatalogLesson = onDocumentWritten({
+  region: 'asia-south1',
+  document: `${CATALOGUE}/{lessonId}`,
+  timeoutSeconds: 60,
+  memory: '256MiB',
+}, async event => {
+  const lessonId = event.params?.lessonId;
+  const beforeSnap = event.data?.before;
+  const afterSnap = event.data?.after;
+  const before = beforeSnap && beforeSnap.exists ? beforeSnap.data() : null;
+  const after = afterSnap && afterSnap.exists ? afterSnap.data() : null;
+  const publishedBefore = before && before.status === 'published';
+  const publishedAfter = after && after.status === 'published';
+  if (!lessonId || (!publishedBefore && !publishedAfter)) return;
+
+  const db = getFirestore();
+  const ref = db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists) return;
+    transaction.set(ref, applyLessonChange(snapshot.data(), lessonId, before, after));
+  });
+});
+
+// One scan of the catalogue, shared by the owner's rebuild and the first browse
+// after deploy. Concurrent callers share one scan (per instance), so a burst of
+// visitors cannot each pay for a full read of the catalogue.
+let indexBuild = null;
+
+async function rebuildIndexFromCatalogue(db) {
+  let summary = emptySummary();
+  let scanned = 0;
+  let last = null;
+  for (;;) {
+    let query = db.collection(CATALOGUE).orderBy(FieldPath.documentId()).limit(REBUILD_PAGE);
+    if (last) query = query.startAfter(last);
+    const page = await query.get();
+    for (const doc of page.docs) {
+      scanned += 1;
+      summary = applyLessonChange(summary, doc.id, null, doc.data());
+    }
+    if (page.docs.length < REBUILD_PAGE) break;
+    last = page.docs[page.docs.length - 1];
+  }
+  await db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC).set(summary);
+  return { summary, scanned };
+}
+
+async function loadIndexSummary(db) {
+  const snapshot = await db.collection(CATALOG_INDEX).doc(INDEX_SUMMARY_DOC).get();
+  if (snapshot.exists) return { summary: snapshot.data(), built: false };
+  if (!indexBuild) indexBuild = rebuildIndexFromCatalogue(db).finally(() => { indexBuild = null; });
+  const { summary } = await indexBuild;
+  return { summary, built: true };
+}
+
+/**
+ * The storefront's browse page: the course list and three free lessons, from
+ * one document read. Lessons are loaded only when a learner opens a course.
+ */
+exports.getCatalogIndex = callable(async request => {
+  const db = getFirestore();
+  const { summary } = await loadIndexSummary(db);
+  return {
+    programmes: courseList(summary, PROGRAMME_ORDER),
+    featured: featuredLessons(summary, 3),
+    // Every published lesson's card, for search. Same document, so no extra read.
+    lessons: allLessons(summary),
+    indexed: true,
+    plans: publicPlanSummary(await effectivePlans(db)),
+  };
+});
+
+/**
+ * Owner-only: force a full rebuild of the index, for example after a bulk import
+ * or if the counts ever drift. The index also rebuilds itself once if missing.
+ */
+exports.rebuildCatalogIndex = callable(async request => {
+  const db = getFirestore();
+  await requireOwner(request, db);
+  const { summary, scanned } = await rebuildIndexFromCatalogue(db);
+  return {
+    scanned,
+    courses: Object.keys(summary.courses).length,
+    featured: featuredLessons(summary, Number.MAX_SAFE_INTEGER).length,
   };
 });
 
@@ -897,27 +1006,31 @@ exports.publishLessonToCatalog = callable(async request => {
  * Convenience for the dashboard: how many published lessons per subject, so the
  * team can see coverage before launch rather than guessing.
  */
+// Owner coverage: counts from the catalogue index (one read), not a scan of every
+// lesson. The index is the same data the browse page uses, so the dashboard and
+// the storefront cannot disagree about what is published.
 exports.getCatalogCoverage = callable(async request => {
   const db = getFirestore();
   await requireOwner(request, db);
-
-  const snapshot = await db.collection(CATALOGUE).where('status', '==', 'published').get();
+  const { summary } = await loadIndexSummary(db);
   const bySubject = {};
   const byProgramme = {};
-  let minutes = 0;
-  snapshot.forEach(doc => {
-    const data = doc.data();
-    bySubject[data.subject || 'Unfiled'] = (bySubject[data.subject || 'Unfiled'] || 0) + 1;
-    byProgramme[data.program || 'Unfiled'] = (byProgramme[data.program || 'Unfiled'] || 0) + 1;
-    minutes += (Number(data.durationSeconds) || 0) / 60;
-  });
-
+  let total = 0;
+  for (const course of Object.values(summary.courses || {})) {
+    const count = Number(course.count) || 0;
+    total += count;
+    const subject = course.subject || 'Unfiled';
+    const programme = course.program || 'Unfiled';
+    bySubject[subject] = (bySubject[subject] || 0) + count;
+    byProgramme[programme] = (byProgramme[programme] || 0) + count;
+  }
+  const seconds = allLessons(summary).reduce((sum, lesson) => sum + (Number(lesson.durationSeconds) || 0), 0);
   return {
-    total: snapshot.size,
-    minutes: Math.round(minutes),
+    total,
+    minutes: Math.round(seconds / 60),
     bySubject,
     byProgramme,
-    launchReady: snapshot.size >= 50,
+    launchReady: total >= 50,
   };
 });
 
@@ -1311,9 +1424,11 @@ exports.setPlanOverrides = callable(async request => {
 exports.listLearnerProfiles = callable(async request => {
   await requireOwner(request, getFirestore());
   const db = getFirestore();
+  // The latest 200 leads. Each row is a read, so the dashboard shows recent
+  // sign-ups rather than the whole list on every open.
   const snapshot = await db.collection('learnerProfiles')
     .orderBy('createdAt', 'desc')
-    .limit(1000)
+    .limit(200)
     .get();
   const profiles = snapshot.docs.map((doc) => {
     const data = doc.data() || {};
