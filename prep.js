@@ -1130,6 +1130,29 @@ function courseBackHtml() {
     </div>`;
 }
 
+/**
+ * Semester counts per course, read from the lesson cards the index already
+ * carries: { "program\u0000subject" -> { "3": 2, "4": 1 } }. No extra read.
+ */
+function courseSemesterCounts(lessons) {
+  const counts = new Map();
+  for (const lesson of lessons || []) {
+    const semester = String((lesson && lesson.semester) || '').trim();
+    if (!semester) continue;
+    const key = `${lesson.program}\u0000${lesson.subject}`;
+    if (!counts.has(key)) counts.set(key, {});
+    const bySemester = counts.get(key);
+    bySemester[semester] = (bySemester[semester] || 0) + 1;
+  }
+  return counts;
+}
+
+/** "Semester 3, 4" for a course, or '' when its lessons carry no semester. */
+function semesterLabel(bySemester) {
+  const semesters = Object.keys(bySemester || {}).sort((a, b) => Number(a) - Number(b));
+  return semesters.length ? `Semester ${semesters.join(', ')}` : '';
+}
+
 /** The browse page: three free lessons, then the course list by programme. */
 function renderCourseIndex() {
   const body = $('catalogueBody');
@@ -1142,16 +1165,34 @@ function renderCourseIndex() {
     renderCatalogueInfo(0);
     return;
   }
+  // The semester dropdown narrows the course list too. Placement aptitude has no
+  // semester, so its shelf ignores the filter (as the lesson view does).
+  const semesterFilter = state.semester && state.filter !== APTITUDE_SHELF ? String(state.semester) : '';
+  const semesterCounts = courseSemesterCounts(data.lessons);
   const groups = (data.programmes || [])
     .filter(group => courseScopeAllows(group.program))
-    .filter(group => (group.courses || []).length);
+    .map(group => {
+      const courses = (group.courses || [])
+        .map(course => {
+          const bySemester = semesterCounts.get(`${group.program}\u0000${course.subject}`) || {};
+          const shown = semesterFilter ? (bySemester[semesterFilter] || 0) : Number(course.count) || 0;
+          return { ...course, bySemester, shown };
+        })
+        .filter(course => !semesterFilter || course.shown > 0);
+      const total = courses.reduce((sum, course) => sum + course.shown, 0);
+      return { program: group.program, courses, total };
+    })
+    .filter(group => group.courses.length);
   // Free lessons are a sample, so All shows them from every programme, engineering
   // included. The course list below stays programme by programme.
-  const featured = (data.featured || []).filter(card => state.filter === '' || courseScopeAllows(card.program));
+  const featured = (data.featured || [])
+    .filter(card => state.filter === '' || courseScopeAllows(card.program))
+    .filter(card => !semesterFilter || String(card.semester || '') === semesterFilter);
   const courseTotal = groups.reduce((sum, group) => sum + group.courses.length, 0);
   const info = $('catalogueInfo');
   if (info) {
-    info.textContent = `${courseTotal} course${courseTotal === 1 ? '' : 's'}${state.filter ? ` in ${state.filter}` : ''}.`;
+    const scope = [state.filter, semesterFilter ? `Semester ${semesterFilter}` : ''].filter(Boolean).join(', ');
+    info.textContent = `${courseTotal} course${courseTotal === 1 ? '' : 's'}${scope ? ` in ${scope}` : ''}.`;
   }
 
   let html = '';
@@ -1175,7 +1216,7 @@ function renderCourseIndex() {
           <button class="card" type="button" onclick="openCourse(${esc(JSON.stringify(group.program))}, ${esc(JSON.stringify(course.subject))})">
             <div class="card-top"><span class="tag">${esc(course.subject)}</span></div>
             <h3>${esc(course.subject)}</h3>
-            <div class="card-meta"><span>${esc(String(course.count))} lesson${course.count === 1 ? '' : 's'}</span></div>
+            <div class="card-meta">${semesterLabel(course.bySemester) ? `<span>${esc(semesterLabel(course.bySemester))}</span><span class="dot-sep"></span>` : ''}<span>${esc(String(course.shown))} lesson${course.shown === 1 ? '' : 's'}</span></div>
             <div class="card-foot"><span></span><span class="card-go">Open course →</span></div>
           </button>`).join('')}</div>
       </section>`;

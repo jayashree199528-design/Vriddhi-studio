@@ -284,6 +284,33 @@ async function testCatalogueRendersOnBoot() {
   assert.equal(document.getElementById('moreButton').hidden, true, 'load more is retired for the browse view');
 }
 
+async function testCourseListNarrowsToTheChosenSemester() {
+  // UG students pick a semester; the course list must show which semesters each
+  // course covers and narrow to the chosen one. (Before this, the dropdown did
+  // nothing on the course list and the semester was invisible.)
+  const catalogue = [
+    { id: 'm1', topic: 'Demand curve', subject: 'Microeconomics', program: 'B.Com', semester: '3', freePreview: true, durationLabel: '4m', summary: 'Demand.' },
+    { id: 'm2', topic: 'Supply curve', subject: 'Microeconomics', program: 'B.Com', semester: '3', freePreview: false, durationLabel: '4m', summary: 'Supply.' },
+    { id: 'm3', topic: 'Market forms', subject: 'Microeconomics', program: 'B.Com', semester: '4', freePreview: false, durationLabel: '4m', summary: 'Markets.' },
+    { id: 'c1', topic: 'Cash flow', subject: 'Corporate Finance', program: 'B.Com', semester: '4', freePreview: false, durationLabel: '4m', summary: 'Cash.' },
+  ];
+  const { document, api } = createHarness({ catalogue });
+  await flush();
+  const prep = api;
+
+  let html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Corporate Finance') && html.includes('Microeconomics'), 'both courses are listed with no semester chosen');
+  assert.ok(html.includes('Semester 3, 4'), 'a course card names every semester it covers');
+
+  prep.setSemester('3');
+  await flush();
+  html = document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Microeconomics'), 'the semester-3 course stays');
+  assert.ok(!html.includes('Corporate Finance'), 'a course with no semester-3 lessons is hidden');
+  assert.ok(html.includes('2 lessons'), 'the card counts only the chosen semester');
+  assert.ok(document.getElementById('catalogueInfo').textContent.includes('Semester 3'), 'the count line says which semester');
+}
+
 async function testCatalogueCardShowsWhatIsInside() {
   // A card that shows only subject, title and duration is a bibliography entry.
   // It must say what the lesson contains, so two lessons are distinguishable
@@ -772,6 +799,7 @@ const tests = [
   testEscapesUntrustedCatalogueText,
   testCatalogueRendersOnBoot,
   testCatalogueCardShowsWhatIsInside,
+  testCourseListNarrowsToTheChosenSemester,
   testCatalogueCardSaysNothingItDoesNotKnow,
   testAnUnlockedLessonIsMarkedAsOwned,
   testEmptyCatalogueShowsLaunchCopy,
