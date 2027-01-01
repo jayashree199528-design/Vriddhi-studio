@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#315b49">
   <!-- SEO: this is the page that has to rank. The catalogue pages are the
        product; anonymous access is what makes them findable. -->
   <title>Vriddhi Prep — Four-minute animated concept explainers for Indian degree courses</title>
@@ -14,7 +14,12 @@
   <meta property="og:site_name" content="Vriddhi Prep">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://vriddhi-studio.web.app/prep.html">
-  <link rel="icon" href="data:,">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vriddhi Prep">
+  <link rel="apple-touch-icon" href="./art/brand/icon-192.png">
+  <link rel="icon" href="./art/brand/app-icon-256.png" type="image/png">
   <style>
     /* JS toggles element.hidden throughout this page; author display rules
        would otherwise keep hidden elements on screen. */
@@ -78,6 +83,7 @@
       display: grid; place-items: center;
     }
     .brand-mark svg { width: 18px; height: 18px; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 9px; display: block; }
     .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
     .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
     .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -568,7 +574,12 @@
       * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
       html { scroll-behavior: auto; }
     }
-  </style>
+      /* mobile app view: notch-safe header, no pull-to-refresh bounce, no tap flash */
+    html { -webkit-tap-highlight-color: transparent; }
+    body { overscroll-behavior-y: none; }
+    .top, header.top { padding-top: env(safe-area-inset-top); }
+    body { padding-bottom: env(safe-area-inset-bottom); }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#catalogue">Skip to the lessons</a>
@@ -576,9 +587,7 @@
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="./prep.html">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 12 4l8 15H4Z"/><path d="M8.5 15h7M12 11l4 8"/></svg>
-      </span>
+      <img class="brand-icon" src="./art/brand/app-icon-256.png" alt="" width="34" height="34">
       <span><strong>Vriddhi Prep</strong><small>Concept explainers</small></span>
     </a>
     <div class="top-actions">
@@ -985,5 +994,6 @@
 <script src="/firebase-config.js" defer></script>
 <script src="/syllabus-2026.js" defer></script>
 <script src="/prep.js" defer></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
 </body>
 </html>
