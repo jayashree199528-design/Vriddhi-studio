@@ -1,6 +1,6 @@
 // functions/b2c.js
 //
-// The Vriddhi Prep B2C module: catalogue reads, plan purchase, lesson access,
+// The Vriddhi Lesson Studio B2C module: catalogue reads, plan purchase, lesson access,
 // entitlements and launch-day access codes.
 //
 // Everything here is a callable because the browser never gets to decide what
@@ -57,6 +57,7 @@ const {
   applyPlanOverrides,
   validatePlanOverrides,
   isUnlimitedFreeEmail,
+  validateLessonFeedback,
 } = require('./b2c-logic');
 
 // App Check: anonymous browse endpoints reject requests without a valid App Check
@@ -78,6 +79,11 @@ const B2C_CALLABLE_OPTIONS = {
 const RAZORPAY_WEBHOOK_SECRET = defineSecret('RAZORPAY_WEBHOOK_SECRET');
 const RAZORPAY_KEY_ID = defineSecret('RAZORPAY_KEY_ID');
 const RAZORPAY_KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
+// The Apps Script web app that appends feedback rows to the Google Sheet, and its
+// shared token. Both stay on the server; the browser never sees them.
+const FEEDBACK_SHEET_URL = defineSecret('FEEDBACK_SHEET_URL');
+const FEEDBACK_SHEET_TOKEN = defineSecret('FEEDBACK_SHEET_TOKEN');
+const LESSON_FEEDBACK = 'lessonFeedback';
 
 const CATALOGUE = 'prepCatalog';
 const PLAN_CONFIG = 'planConfig';
@@ -379,6 +385,72 @@ exports.rebuildCatalogIndex = callable(async request => {
     featured: featuredLessons(summary, Number.MAX_SAFE_INTEGER).length,
   };
 }, { timeoutSeconds: 120, memory: '1GiB' });
+
+/**
+ * Append one feedback row to the Google Sheet through its Apps Script web app.
+ * Throws when the sheet does not confirm the row, so the learner can try again
+ * and nothing is recorded as saved that the sheet did not receive.
+ */
+async function appendFeedbackRow(url, token, row) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token, row }),
+    redirect: 'follow',
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`Sheet returned HTTP ${response.status}`);
+  const body = await response.json().catch(() => null);
+  if (!body || body.ok !== true) throw new Error('Sheet did not accept the feedback row');
+}
+
+/**
+ * A learner rates a lesson (1 to 5 stars) and may add a suggestion. One rating is
+ * kept per learner per lesson: the document id makes a repeat a no-op, so the
+ * sheet never gets a duplicate from a double tap. No name or email is sent.
+ */
+exports.submitLessonFeedback = callable(async request => {
+  const auth = requireLearner(request);
+  let feedback;
+  try {
+    feedback = validateLessonFeedback(request.data);
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message);
+  }
+  const url = FEEDBACK_SHEET_URL.value();
+  const token = FEEDBACK_SHEET_TOKEN.value();
+  if (!url || !token) {
+    throw new HttpsError('failed-precondition', 'Feedback is not connected yet. Please try again later.');
+  }
+
+  const db = getFirestore();
+  const lessonSnap = await db.collection(CATALOGUE).doc(feedback.lessonId).get();
+  if (!lessonSnap.exists || lessonSnap.data().status !== 'published') {
+    throw new HttpsError('not-found', 'That lesson is not published.');
+  }
+  const lesson = lessonSnap.data();
+
+  const ref = db.collection(LESSON_FEEDBACK).doc(`${auth.uid}__${feedback.lessonId}`);
+  if ((await ref.get()).exists) return { ok: true, duplicate: true };
+
+  try {
+    await appendFeedbackRow(url, token, [
+      new Date().toISOString(),
+      feedback.lessonId,
+      lesson.topic || '',
+      lesson.subject || '',
+      lesson.program || '',
+      lesson.semester || '',
+      feedback.rating,
+      feedback.suggestion,
+    ]);
+  } catch (error) {
+    console.error('Lesson feedback was not saved to the sheet:', error.message);
+    throw new HttpsError('unavailable', 'Could not save your feedback. Please try again in a moment.');
+  }
+  await ref.set({ rating: feedback.rating, createdAt: FieldValue.serverTimestamp() });
+  return { ok: true, duplicate: false };
+}, { secrets: [FEEDBACK_SHEET_URL, FEEDBACK_SHEET_TOKEN] });
 
 /** One public lesson page: metadata + teaser scenes, still no full deck. */
 exports.getLessonPreview = callable(async request => {

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
-  <title>Vriddhi Prep — the concept you're stuck on</title>
+  <title>Vriddhi Lesson Studio — the concept you're stuck on</title>
   <meta name="theme-color" content="#315b49">
   <meta name="description" content="Short, illustrated lessons for B.Com, BBA, B.Sc, BCA, engineering and placement aptitude. Three free lessons every month.">
   <link rel="canonical" href="https://vriddhi-studio.web.app/">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Vriddhi Prep">
+  <meta name="apple-mobile-web-app-title" content="Vriddhi Lesson Studio">
   <link rel="apple-touch-icon" href="./art/brand/icon-192.png">
   <link rel="icon" href="./art/brand/app-icon-256.png" type="image/png">
   <style>
@@ -35,8 +35,12 @@
     /* header */
     .top { position: sticky; top: 0; z-index: 20; background: rgba(247, 245, 239, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
     .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; color: var(--ink); }
+    .brand img { width: 56px; height: 56px; border-radius: 12px; }
+    .voices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 18px; }
+    .voices figure { margin: 0; background: #fffefa; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    .voices blockquote { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
+    .voices figcaption { font-size: 13px; color: var(--muted); }
     .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
     .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
     .top-nav { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 600; }
@@ -153,8 +157,8 @@
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="./index.html">
-        <img src="./art/brand/app-icon-256.png" alt="" width="36" height="36">
-        <span><strong>Vriddhi Prep</strong><small>Concept explainers</small></span>
+        <img src="./art/brand/header-mark.png" alt="" width="56" height="56">
+        <span><strong>Vriddhi Lesson Studio</strong><small>Concept explainers</small></span>
       </a>
       <nav class="top-nav">
         <a href="#topics">Topics</a>
@@ -215,7 +219,7 @@
   <section class="section" id="how" style="padding-top:0">
     <div class="wrap how">
       <div>
-        <div class="card" role="region" aria-label="How Vriddhi Prep works, animated walkthrough">
+        <div class="card" role="region" aria-label="How Vriddhi Lesson Studio works, animated walkthrough">
           <div class="screen" id="screen">
             <div class="scene s1 on"><span class="scene-no">01 / 03</span><h4>Pick your subject</h4><p>Choose your programme and semester.</p></div>
             <div class="scene s2"><span class="scene-no">02 / 03</span><h4>Watch a seven-scene lesson</h4><p>Idea, formula, worked example, memory trick, recap.</p></div>
@@ -232,6 +236,14 @@
         <li><b>2. Watch it, scene by scene</b><span>Short scenes with narration and visuals.</span></li>
         <li><b>3. Practise, then ask</b><span>Questions with explanations, and a doubt box for anything missed.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <!-- Shown only when real student quotes exist: see the STUDENT_VOICES list below. -->
+  <section class="section" id="voices" style="padding-top:0" hidden>
+    <div class="wrap">
+      <h2>What students say</h2>
+      <div class="voices" id="voicesList"></div>
     </div>
   </section>
 
@@ -310,7 +322,7 @@
 
   <footer>
     <div class="wrap">
-      <span>© Vriddhi Prep · Mysuru, Karnataka</span>
+      <span>© Vriddhi Lesson Studio · Mysuru, Karnataka</span>
       <span><a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a> · <a href="./staff-login.html">Lesson builder sign-in</a></span>
     </div>
   </footer>
@@ -339,6 +351,28 @@
       } else { start(); }
     })();
   </script>
+<script>
+// Real student quotes only, with each student's permission. Add one object per quote:
+// { quote: "...", name: "First name", programme: "B.Com, Semester 3" }
+// While this list is empty the section stays hidden.
+window.STUDENT_VOICES = [];
+(function () {
+  var voices = window.STUDENT_VOICES || [];
+  if (!voices.length) return;
+  var list = document.getElementById('voicesList');
+  voices.forEach(function (voice) {
+    var card = document.createElement('figure');
+    var quote = document.createElement('blockquote');
+    quote.textContent = '“' + voice.quote + '”';
+    var who = document.createElement('figcaption');
+    who.textContent = voice.name + ' · ' + voice.programme;
+    card.appendChild(quote);
+    card.appendChild(who);
+    list.appendChild(card);
+  });
+  document.getElementById('voices').hidden = false;
+})();
+</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>
 </body>
 </html>

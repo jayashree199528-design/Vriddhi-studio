@@ -78,7 +78,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ── Vriddhi Prep — B2C module ───────────────────────────────────────────
+    // ── Vriddhi Lesson Studio — B2C module ───────────────────────────────────────────
 
     // The public catalogue is readable by anyone, signed in or not: it is the
     // shop window and the surface search engines index.

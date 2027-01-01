@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy.sh — build, verify, then deploy Vriddhi Prep.
+# deploy.sh — build, verify, then deploy Vriddhi Lesson Studio.
 #
 # Usage:
 #   ./deploy.sh                 # verify, then deploy rules + functions + hosting

@@ -1,4 +1,4 @@
-// Vriddhi Prep service worker.
+// Vriddhi Lesson Studio service worker.
 // Caches the app shell so the app opens quickly and shows a friendly page when
 // offline. Firebase, Functions, payment and other cross-origin requests are
 // never cached, so learner data and access checks always come from the network.

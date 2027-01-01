@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#315b49">
   <!-- SEO: this is the page that has to rank. The catalogue pages are the
        product; anonymous access is what makes them findable. -->
-  <title>Vriddhi Prep — Four-minute animated concept explainers for Indian degree courses</title>
+  <title>Vriddhi Lesson Studio — Four-minute animated concept explainers for Indian degree courses</title>
   <meta name="description" content="Every concept you are stuck on, explained in about four minutes, by an animated lesson our team checks before it ships. B.Com, B.Sc, BBA, BCA and BA — semester-wise.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Vriddhi Prep — the concept you're stuck on, explained in four minutes">
+  <meta property="og:title" content="Vriddhi Lesson Studio — the concept you're stuck on, explained in four minutes">
   <meta property="og:description" content="Animated, human-checked concept explainers for Indian undergraduate syllabi. Three free lessons every month.">
-  <meta property="og:site_name" content="Vriddhi Prep">
+  <meta property="og:site_name" content="Vriddhi Lesson Studio">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://vriddhi-studio.web.app/prep.html">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Vriddhi Prep">
+  <meta name="apple-mobile-web-app-title" content="Vriddhi Lesson Studio">
   <link rel="apple-touch-icon" href="./art/brand/icon-192.png">
   <link rel="icon" href="./art/brand/app-icon-256.png" type="image/png">
   <style>
@@ -76,14 +76,14 @@
       border-bottom: 1px solid var(--line);
     }
     .top-inner { display: flex; align-items: center; gap: 16px; min-height: 64px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; color: var(--ink); }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 11px 11px 11px 4px;
       background: var(--forest); color: #f3f8f1;
       display: grid; place-items: center;
     }
     .brand-mark svg { width: 18px; height: 18px; }
-    .brand-icon { width: 34px; height: 34px; border-radius: 9px; display: block; }
+    .brand-icon { width: 56px; height: 56px; border-radius: 12px; display: block; }
     .brand strong { display: block; font-size: 15px; letter-spacing: -.2px; }
     .brand small { display: block; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
     .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -418,6 +418,16 @@
 
     /* practice */
     .practice { margin: 6px 22px 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .feedback { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .feedback-head h4 { margin: 0 0 2px; font-size: 16px; }
+    .feedback-note { font-size: 13px; color: var(--muted); }
+    .stars { display: flex; gap: 4px; margin: 10px 0 12px; }
+    .star { background: none; border: 0; font-size: 28px; line-height: 1; color: #cfc9b8; cursor: pointer; padding: 2px; }
+    .star.on { color: #e0a528; }
+    .star:focus-visible { outline: 2px solid var(--brand, #315b49); outline-offset: 2px; border-radius: 4px; }
+    .feedback-label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--ink); }
+    #feedbackSuggestion { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; background: #fff; resize: vertical; }
+    .feedback-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
     .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
     .practice-head h3 { font-size: 18px; }
     .mastery {
@@ -597,8 +607,8 @@
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="./prep.html">
-      <img class="brand-icon" src="./art/brand/app-icon-256.png" alt="" width="34" height="34">
-      <span><strong>Vriddhi Prep</strong><small>Concept explainers</small></span>
+      <img class="brand-icon" src="./art/brand/header-mark.png" alt="" width="56" height="56">
+      <span><strong>Vriddhi Lesson Studio</strong><small>Concept explainers</small></span>
     </a>
     <div class="top-actions">
       <span class="who" id="whoLabel" hidden></span>
@@ -799,6 +809,7 @@
         <span class="mastery" id="practiceMastery"></span>
       </div>
       <div id="practiceBody"></div>
+      <div class="feedback" id="lessonFeedback" hidden></div>
     </section>
     <div class="paywall" id="paywall" hidden>
       <h3 id="paywallHeadline"></h3>
@@ -818,7 +829,7 @@
       <span class="brand-mark auth-rail-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 12 4l8 15H4Z"/><path d="M8.5 15h7M12 11l4 8"/></svg>
       </span>
-      <h3>Learn with Vriddhi Prep</h3>
+      <h3>Learn with Vriddhi Lesson Studio</h3>
       <ul>
         <li><svg class="tick" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg><span><b>3 free lessons every month.</b> No card needed.</span></li>
         <li><svg class="tick" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg><span><b>Five Indian languages.</b> Read and hear every scene.</span></li>
@@ -986,7 +997,7 @@
 
 <footer>
   <div class="wrap footer-inner">
-    <div>© 2027 Vriddhi Prep · Built in Karnataka · Every lesson is checked before publication.</div>
+    <div>© 2027 Vriddhi Lesson Studio · Built in Karnataka · Every lesson is checked before publication.</div>
     <div class="footer-links">
       <a href="./privacy.html">Privacy</a>
       <a href="./terms.html">Terms and refunds</a>

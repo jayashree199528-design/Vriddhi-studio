@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sandbox demo backend for the Vriddhi Prep storefront.
+"""Sandbox demo backend for the Vriddhi Lesson Studio storefront.
 
 WHY THIS EXISTS
     The real storefront talks to Firebase callables that are not deployed in
@@ -3198,7 +3198,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"Vriddhi Prep demo running at http://{HOST}:{PORT}")
+    print(f"Vriddhi Lesson Studio demo running at http://{HOST}:{PORT}")
     print("Demo mode: Firebase Auth and Razorpay are simulated. Every access rule is real.")
     try:
         server.serve_forever()
