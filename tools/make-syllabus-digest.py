@@ -8,12 +8,16 @@ Run from the repo root:
 """
 import json
 import os
+import re
 import sys
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Theory only: labs, workshops, projects, internships and seminars are not shown.
+# Keep in step with NON_THEORY_RX in tools/build-catalog-seeds.js.
+NON_THEORY_RX = re.compile(r"\bLab\b|Workshop|Mini Project|Capstone Project|Project Phase|Internship|Technical Seminar", re.I)
 TRACKS = [
     ("cse-2026-seed.json", "CSE"),
     ("ece-2026-seed.json", "ECE"),
@@ -29,6 +33,8 @@ for filename, key in TRACKS:
         seed = json.load(handle)
     semesters = {}
     for course in seed["semesters"]:
+        if NON_THEORY_RX.search(course["name"]):
+            continue
         semesters.setdefault(course["semester"], []).append({
             "code": course["courseCode"],
             "name": course["name"],

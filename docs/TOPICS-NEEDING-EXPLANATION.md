@@ -1,29 +1,29 @@
 # Topics that still need explanations, by programme
 
-Source: the lesson files in `content/seed/` and the engineering syllabus in `syllabus-2026.js`. Checked on branch `arena/1e7b6c44-vriddhi-studio`.
+Source: the lesson files in `content/seed/`, the syllabus registry in `syllabus-2026.js`, and the BA pack in `content/external/ba-econ-2026-seed.json`. Checked on branch `arena/1e7b6c44-vriddhi-studio`.
 
-"Outline-only" means the lesson was generated from a course outline, not a detailed source. Each one needs a verified explainer before student release (see `content/external/README.md`).
+Engineering is theory only. Labs, workshops, mini and major projects, internships and technical seminars are removed from the syllabus and from the lesson files (`tools/make-syllabus-digest.py`, `tools/build-catalog-seeds.js`).
+
+"Outline-only" means the lesson was generated from a course outline, not a detailed source. Each one needs a verified explainer before student release.
 
 ## Summary
 
 | Programme | Status |
 |---|---|
-| B.E. / B.Tech · CSE | Sem 3–7 detailed. Sem 1 "Problem Solving through C Programming" (CSE-BCSE104) has no lessons: 5 modules. Sem 1–2 and 8 outline-only lessons are not in the list below because CSE has none. |
-| B.E. / B.Tech · ECE, EEE, ME, CV | Sem 3–7 core and labs detailed. Sem 1–2, 8, electives and projects are outline-only (listed below). |
+| B.E. / B.Tech · CSE | Every theory course is detailed. No outline-only topics. |
+| B.E. / B.Tech · ECE, EEE, ME, CV | Sem 3–7 core are detailed. Sem 1–2, 8, electives and open electives: outline-only (listed below). |
 | B.Com | Sem 1–6 covered (290 lessons). No gaps in the repo. |
 | BBA | Sem 1–6 covered (155 lessons). No gaps in the repo. |
 | B.Sc | Sem 1–4 covered (200 lessons). Sem 5–6 have no source pack: topics need to be supplied. |
-| BCA | Sem 1–6 covered (440 lessons). Flagged candidate; faculty review before class use. |
-| BA | No content at all. Needs a syllabus and source pack. |
+| BCA | Sem 1–6 covered (440 lessons). Curator candidate; faculty review before class use. |
+| BA (Economics) | Sem 1 Micro Economics (ECO-DSC-E1) and Sem 2 Macro Economics (ECO-DSC-E2): 10 modules, 50 lessons, from the owner's syllabus text. Curator candidate; faculty review before class use. No worked numbers or formulas asserted. |
 | Placement Aptitude | Quantitative, Logical Reasoning and Verbal, 56 modules, 310 lessons. No gaps. |
 
-## Engineering outline-only modules
+## Engineering outline-only topics
 
 ### B.E. / B.Tech · CSE
 
-No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming" (CSE-BCSE104) has no lessons at all.
-
-- No outline-only courses.
+- No outline-only topics.
 
 ### B.E. / B.Tech · ECE
 
@@ -39,12 +39,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Op-Amps
   - Digital Logic Gates
   - DC/AC Single & 3-Phase Circuits
-- **Semester 1 · C Programming Lab** — 5 module(s) need explanations
-  - 12 Programming Experiments covering Arrays
-  - Strings
-  - Pointers
-  - Sorting
-  - Searching
 - **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
   - Phonetics
   - Technical Writing
@@ -57,12 +51,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Partial Derivatives
   - Integral Calculus
   - Vector Calculus
-- **Semester 1 · Engineering Physics Lab** — 5 module(s) need explanations
-  - 10 Experiments on Lasers
-  - Optical Fibers
-  - Transistor Characteristics
-  - Planck's Constant
-  - Resonance
 - **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
   - Algorithms
   - Loops & Arrays
@@ -81,12 +69,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Planes
   - Solids
   - Isometric Views
-- **Semester 2 · Engineering Chemistry Lab** — 5 module(s) need explanations
-  - 10 Experiments on Potentiometry
-  - Conductometry
-  - Water Hardness
-  - Colorimetry
-  - pH Titration
 - **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
   - ODEs
   - Partial Differential Equations
@@ -99,28 +81,18 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Trusses
   - Friction
   - Centroid & Moment of Inertia
-- **Semester 2 · Engineering Workshop & Digital Fabrication Practice** — 5 module(s) need explanations
-  - Fitting
-  - Carpentry
-  - Welding
-  - Sheet Metal
-  - Electrical Wiring
 - **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
   - Python Syntax
   - Lists/Dictionaries
   - OOP Basics
   - Pandas
   - Matplotlib Data Visualization
-- **Semester 5 · Mini Project - I (Hardware / Embedded / VLSI)** — 1 module(s) need explanations
-  - Team hardware or RTL design project solving a real-world electronics problem
 - **Semester 5 · Professional Elective-I (IoT Architecture / Computer Networks / Nanoelectronics)** — 5 module(s) need explanations
   - OSI & TCP/IP
   - Routing
   - Wireless Sensor Networks
   - MQTT/CoAP
   - IoT Cloud Integration
-- **Semester 6 · Mini Project - II & Mandatory Summer Internship** — 1 module(s) need explanations
-  - 4-6 Weeks Industry Internship between Sem 6 & Sem 7
 - **Semester 6 · Open Elective-I (Data Structures / Python for AI / Renewable Energy)** — 1 module(s) need explanations
   - Cross-disciplinary elective chosen by student
 - **Semester 6 · Professional Elective-II (SystemVerilog & Verification / Digital Image Processing / Robotics)** — 5 module(s) need explanations
@@ -129,11 +101,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Functional Coverage
   - UVM Testbench Architecture
   - SystemVerilog OOP, Assertions, Functional Coverage, UVM Testbench Architecture
-- **Semester 7 · Major Capstone Project Phase - I & Technical Seminar** — 4 module(s) need explanations
-  - Literature Survey
-  - Problem Definition
-  - Architecture Design & Prototype Phase 1
-  - Literature Survey, Problem Definition, Architecture Design & Prototype Phase 1
 - **Semester 7 · Open Elective-II (Cloud Computing / Product Management / Cyber Security)** — 1 module(s) need explanations
   - Interdisciplinary open elective
 - **Semester 7 · Professional Elective-III (Low Power VLSI / Edge AI & TinyML / Automotive Electronics)** — 4 module(s) need explanations
@@ -143,13 +110,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Deploying ML Models on Microcontrollers TensorFlow Lite Micro, ECU Design, AUTOSAR Basics
 - **Semester 7 · Professional Elective-IV (MEMS & Sensors / Radar Systems / Speech Processing)** — 1 module(s) need explanations
   - Advanced specialization elective
-- **Semester 8 · Full-Semester Industry Internship / Core Placement Track** — 1 module(s) need explanations
-  - 16-Week Industry Internship in Core / Tech Company
-- **Semester 8 · Major Capstone Project Phase - II** — 4 module(s) need explanations
-  - Final Hardware/Chip Verification
-  - Testing
-  - Thesis Report & External Viva Voce
-  - Final Hardware/Chip Verification, Testing, Thesis Report & External Viva Voce
 - **Semester 8 · Professional Elective-V (Online NPTEL / SWAYAM / Industry Certification)** — 1 module(s) need explanations
   - Self-paced / Online advanced specialization course
 
@@ -167,12 +127,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Op-Amps
   - Digital Logic Gates
   - DC/AC Single & 3-Phase Circuits
-- **Semester 1 · C Programming Lab** — 5 module(s) need explanations
-  - 12 Programming Experiments covering Arrays
-  - Strings
-  - Pointers
-  - Sorting
-  - Searching
 - **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
   - Phonetics
   - Technical Writing
@@ -185,12 +139,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Partial Derivatives
   - Integral Calculus
   - Vector Calculus
-- **Semester 1 · Engineering Physics Lab** — 5 module(s) need explanations
-  - 10 Experiments on Lasers
-  - Optical Fibers
-  - Transistor Characteristics
-  - Planck's Constant
-  - Resonance
 - **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
   - Algorithms
   - Loops & Arrays
@@ -209,12 +157,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Planes
   - Solids
   - Isometric Views
-- **Semester 2 · Engineering Chemistry Lab** — 5 module(s) need explanations
-  - 10 Experiments on Potentiometry
-  - Conductometry
-  - Water Hardness
-  - Colorimetry
-  - pH Titration
 - **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
   - ODEs
   - Partial Differential Equations
@@ -227,35 +169,18 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Trusses
   - Friction
   - Centroid & Moment of Inertia
-- **Semester 2 · Engineering Workshop & Digital Fabrication Practice** — 5 module(s) need explanations
-  - Fitting
-  - Carpentry
-  - Welding
-  - Sheet Metal
-  - Electrical Wiring
 - **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
   - Python Syntax
   - Lists/Dictionaries
   - OOP Basics
   - Pandas
   - Matplotlib Data Visualization
-- **Semester 5 · Mini Project - I (Power Electronics / PLC / Solar)** — 4 module(s) need explanations
-  - Hardware/Simulation project on Power Converters
-  - Solar MPPT
-  - or PLC Automation
-  - Hardware/Simulation project on Power Converters, Solar MPPT, or PLC Automation
 - **Semester 5 · Professional Elective-I (Electric Vehicles Architecture / Renewable Energy Systems / High Voltage Engg)** — 5 module(s) need explanations
   - EV Topologies
   - Traction Motors
   - Charging Standards CCS/CHAdeMO
   - Solar/Wind Grid Integration
   - EV Topologies, Traction Motors, Charging Standards CCS/CHAdeMO, Solar/Wind Grid Integration
-- **Semester 6 · Mini Project - II & Mandatory Summer Internship** — 5 module(s) need explanations
-  - 4-6 Weeks Internship in Power Utility
-  - EV
-  - Automation
-  - or Manufacturing Plant
-  - 4-6 Weeks Internship in Power Utility, EV, Automation, or Manufacturing Plant
 - **Semester 6 · Open Elective-I (IoT & Smart Sensors / Python for Data Science / Project Management)** — 1 module(s) need explanations
   - Cross-disciplinary open elective
 - **Semester 6 · Professional Elective-II (Battery Management Systems (BMS) / Smart Grid / Industrial Electrical Systems)** — 5 module(s) need explanations
@@ -264,8 +189,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Cell Balancing
   - Thermal Runaway Protection
   - MEP Electrical Design
-- **Semester 7 · Major Capstone Project Phase - I & Technical Seminar** — 1 module(s) need explanations
-  - Design & Hardware/Simulation Phase 1 of Final Year Project
 - **Semester 7 · Open Elective-II** — 1 module(s) need explanations
   - Interdisciplinary open elective
 - **Semester 7 · Professional Elective-III (Power Quality / AI in Power Systems / MEP Building Services Design)** — 5 module(s) need explanations
@@ -276,17 +199,10 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Earthing & Lux Design DIALux
 - **Semester 7 · Professional Elective-IV (Wind & Hydrogen Energy / Special Electrical Machines / Traction Systems)** — 1 module(s) need explanations
   - Advanced specialization elective
-- **Semester 8 · Full-Semester Industry Internship / Core Placement Track** — 1 module(s) need explanations
-  - 16-Week Industry Internship
-- **Semester 8 · Major Capstone Project Phase - II** — 4 module(s) need explanations
-  - Hardware Implementation
-  - Testing
-  - Thesis & External Viva
-  - Hardware Implementation, Testing, Thesis & External Viva
 - **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
   - Self-study / Online course
 
-### B.E. / B.Tech · ME
+### B.E. / B.Tech · MECH
 
 - **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
   - Quantum Mechanics
@@ -300,12 +216,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Op-Amps
   - Digital Logic Gates
   - DC/AC Single & 3-Phase Circuits
-- **Semester 1 · C Programming Lab** — 5 module(s) need explanations
-  - 12 Programming Experiments covering Arrays
-  - Strings
-  - Pointers
-  - Sorting
-  - Searching
 - **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
   - Phonetics
   - Technical Writing
@@ -318,12 +228,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Partial Derivatives
   - Integral Calculus
   - Vector Calculus
-- **Semester 1 · Engineering Physics Lab** — 5 module(s) need explanations
-  - 10 Experiments on Lasers
-  - Optical Fibers
-  - Transistor Characteristics
-  - Planck's Constant
-  - Resonance
 - **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
   - Algorithms
   - Loops & Arrays
@@ -342,12 +246,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Planes
   - Solids
   - Isometric Views
-- **Semester 2 · Engineering Chemistry Lab** — 5 module(s) need explanations
-  - 10 Experiments on Potentiometry
-  - Conductometry
-  - Water Hardness
-  - Colorimetry
-  - pH Titration
 - **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
   - ODEs
   - Partial Differential Equations
@@ -360,12 +258,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Trusses
   - Friction
   - Centroid & Moment of Inertia
-- **Semester 2 · Engineering Workshop & Digital Fabrication Practice** — 5 module(s) need explanations
-  - Fitting
-  - Carpentry
-  - Welding
-  - Sheet Metal
-  - Electrical Wiring
 - **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
   - Python Syntax
   - Lists/Dictionaries
@@ -378,16 +270,12 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Probability Distributions
   - SQC
   - Partial Differential Equations Wave/Heat, Numerical Integration, Probability Distributions, SQC
-- **Semester 5 · Mini Project - I (Product Design & CAE Simulation)** — 1 module(s) need explanations
-  - 3D CAD Modeling + FEA Stress/Thermal Validation of an Engineering Assembly
 - **Semester 5 · Professional Elective-I (Automobile & EV Engineering / Tool Design / Composite Materials)** — 5 module(s) need explanations
   - Vehicle Chassis
   - Transmission
   - Suspension
   - Braking
   - Hybrid & Electric Vehicle Architecture
-- **Semester 6 · Mini Project - II & Mandatory Summer Internship** — 1 module(s) need explanations
-  - 4-6 Weeks Shop-Floor or R&D Design Internship
 - **Semester 6 · Open Elective-I (Python & ML for Engineers / Industrial IoT / Entrepreneurship)** — 1 module(s) need explanations
   - Cross-disciplinary open elective
 - **Semester 6 · Professional Elective-II (Mechatronics & Pneumatics / Refrigeration & HVAC Design / Non-Destructive Testing)** — 5 module(s) need explanations
@@ -396,11 +284,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Hydraulic & Pneumatic Circuits
   - PLC in Manufacturing
   - Electro-Pneumatics
-- **Semester 7 · Major Capstone Project Phase - I & Technical Seminar** — 4 module(s) need explanations
-  - Conceptual Design
-  - CAD Assembly
-  - CAE Validation & BOM of Final Project
-  - Conceptual Design, CAD Assembly, CAE Validation & BOM of Final Project
 - **Semester 7 · Open Elective-II** — 1 module(s) need explanations
   - Interdisciplinary open elective
 - **Semester 7 · Professional Elective-III (EV Thermal Management / Power Plant Engg / Product Lifecycle Mgmt - PLM)** — 5 module(s) need explanations
@@ -411,18 +294,10 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Liquid/Phase-Change Battery Cooling, BTMS, PLM Siemens Teamcenter / Enovia, DFMEA
 - **Semester 7 · Professional Elective-IV (Tribology / Cryogenics / Total Quality Management)** — 1 module(s) need explanations
   - Advanced specialization elective
-- **Semester 8 · Full-Semester Industry Internship / Core Placement Track** — 1 module(s) need explanations
-  - 16-Week Industry Internship
-- **Semester 8 · Major Capstone Project Phase - II** — 5 module(s) need explanations
-  - Fabrication
-  - Testing
-  - CAE Correlation
-  - Thesis & Viva Voce
-  - Fabrication, Testing, CAE Correlation, Thesis & Viva Voce
 - **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
   - Self-study / Online certification
 
-### B.E. / B.Tech · CV
+### B.E. / B.Tech · CIVIL
 
 - **Semester 1 · Applied Engineering Physics** — 5 module(s) need explanations
   - Quantum Mechanics
@@ -436,12 +311,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Op-Amps
   - Digital Logic Gates
   - DC/AC Single & 3-Phase Circuits
-- **Semester 1 · C Programming Lab** — 5 module(s) need explanations
-  - 12 Programming Experiments covering Arrays
-  - Strings
-  - Pointers
-  - Sorting
-  - Searching
 - **Semester 1 · Communicative & Technical English** — 5 module(s) need explanations
   - Phonetics
   - Technical Writing
@@ -454,12 +323,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Partial Derivatives
   - Integral Calculus
   - Vector Calculus
-- **Semester 1 · Engineering Physics Lab** — 5 module(s) need explanations
-  - 10 Experiments on Lasers
-  - Optical Fibers
-  - Transistor Characteristics
-  - Planck's Constant
-  - Resonance
 - **Semester 1 · Problem Solving through C Programming** — 5 module(s) need explanations
   - Algorithms
   - Loops & Arrays
@@ -478,12 +341,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Planes
   - Solids
   - Isometric Views
-- **Semester 2 · Engineering Chemistry Lab** — 5 module(s) need explanations
-  - 10 Experiments on Potentiometry
-  - Conductometry
-  - Water Hardness
-  - Colorimetry
-  - pH Titration
 - **Semester 2 · Engineering Mathematics - II (Differential Equations & Transforms)** — 5 module(s) need explanations
   - ODEs
   - Partial Differential Equations
@@ -496,12 +353,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Trusses
   - Friction
   - Centroid & Moment of Inertia
-- **Semester 2 · Engineering Workshop & Digital Fabrication Practice** — 5 module(s) need explanations
-  - Fitting
-  - Carpentry
-  - Welding
-  - Sheet Metal
-  - Electrical Wiring
 - **Semester 2 · Introduction to Python Programming & Data Analysis** — 5 module(s) need explanations
   - Python Syntax
   - Lists/Dictionaries
@@ -513,22 +364,12 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - PDEs
   - Probability & Statistical Sampling for Civil Quality Control
   - Numerical Solutions of Equations, PDEs, Probability & Statistical Sampling for Civil Quality Control
-- **Semester 5 · Mini Project - I (Extensive Survey Camp / BIM & Structural Modeling)** — 4 module(s) need explanations
-  - 7-Day Survey Camp Highway
-  - Tank
-  - Town Planning OR Complete Revit + ETABS Model of a Commercial Building
-  - 7-Day Survey Camp Highway, Tank, Town Planning OR Complete Revit + ETABS Model of a Commercial Building
 - **Semester 5 · Professional Elective-I (Railways, Harbours & Airports / Remote Sensing & GIS / Precast & Modular Construction)** — 5 module(s) need explanations
   - Railway Track Geometrics
   - Points & Crossings
   - Airport Runway Design
   - Tunneling & Harbour Structures
   - Railway Track Geometrics, Points & Crossings, Airport Runway Design, Tunneling & Harbour Structures
-- **Semester 6 · Mini Project - II & Mandatory Summer Site/Design Internship** — 4 module(s) need explanations
-  - 4-6 Weeks Internship at Construction Site
-  - Structural Consultancy
-  - or BIM Firm
-  - 4-6 Weeks Internship at Construction Site, Structural Consultancy, or BIM Firm
 - **Semester 6 · Open Elective-I (Smart Cities & IoT / Environmental Impact Assessment / Data Analytics)** — 1 module(s) need explanations
   - Cross-disciplinary open elective
 - **Semester 6 · Professional Elective-II (Earthquake Resistant Design IS 1893 & 13920 / Prestressed Concrete / Bridge Engineering)** — 5 module(s) need explanations
@@ -537,12 +378,6 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - Ductile Detailing IS 13920
   - Pre-tensioning & Post-tensioning Losses
   - Seismic Zones, Response Spectrum Analysis, Ductile Detailing IS 13920, Pre-tensioning & Post-tensioning Losses
-- **Semester 7 · Major Capstone Project Phase - I & Technical Seminar** — 5 module(s) need explanations
-  - Architectural
-  - Structural
-  - Geotechnical
-  - and BOQ Planning of a Major Infrastructure Project
-  - Architectural, Structural, Geotechnical, and BOQ Planning of a Major Infrastructure Project
 - **Semester 7 · Open Elective-II** — 1 module(s) need explanations
   - Interdisciplinary open elective
 - **Semester 7 · Professional Elective-III (BIM & Digital Construction / Green Buildings LEED-IGBC / Pavement Evaluation)** — 5 module(s) need explanations
@@ -553,13 +388,5 @@ No outline-only lessons. Gap: Semester 1 "Problem Solving through C Programming"
   - ISO 19650 BIM Standards, Clash Detection, 4D Time & 5D Cost BIM, Green Building Rating Systems IGBC/GRIHA/LEED
 - **Semester 7 · Professional Elective-IV (Ground Improvement Techniques / Solid Waste Mgmt / Urban Transport Planning)** — 1 module(s) need explanations
   - Advanced specialization elective
-- **Semester 8 · Full-Semester Industry Internship / Core Placement Track** — 1 module(s) need explanations
-  - 16-Week Industry Internship
-- **Semester 8 · Major Capstone Project Phase - II** — 5 module(s) need explanations
-  - Final Structural Drawings
-  - BIM Model
-  - Schedule
-  - BOQ
-  - Thesis & Viva Voce
 - **Semester 8 · Professional Elective-V (Online / NPTEL / Industry Certification)** — 1 module(s) need explanations
   - Self-study / Online certification

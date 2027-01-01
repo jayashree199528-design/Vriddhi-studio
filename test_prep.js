@@ -814,6 +814,7 @@ const tests = [
   testAptitudeGroupsBySubject,
   testAptitudeIgnoresSemesterFilter,
   testEngineeringCodesStayOnEngineeringShelf,
+  testDrillDownKeepsEveryProgrammeAndBranch,
   testMobileFieldClampsToTenDigits,
 ];
 
@@ -1910,11 +1911,15 @@ async function testBranchChipsScopeTheShelfToOneBranch() {
   for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
     assert.ok(chips.includes(`>${branch}<`), `the ${branch} branch chip is offered`);
   }
-  assert.equal(listCalls().slice(-1)[0].data.branch, 'CSE', 'the shelf asks the server for one branch (default CSE)');
+  assert.equal(listCalls().slice(-1)[0].data.branch, undefined, 'with no branch chosen the shelf asks for every branch');
 
   const html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('Pointers'), 'the CSE lesson shows');
-  assert.ok(!html.includes('Engineering Mechanics'), 'another branch skeleton is not merged into CSE');
+  // Each branch is its own drill-down group: MECH rows sit in the MECH group, not CSE.
+  const cseGroup = html.slice(html.indexOf('branch:CSE&quot;'), html.indexOf('branch:ECE&quot;'));
+  const mechGroup = html.slice(html.indexOf('branch:MECH&quot;'), html.indexOf('branch:CIVIL&quot;'));
+  assert.ok(!cseGroup.includes('Engineering Mechanics'), 'another branch skeleton is not merged into the CSE group');
+  assert.ok(mechGroup.includes('Engineering Mechanics'), 'the MECH skeleton sits in its own MECH group');
   assert.ok(html.includes('CSE Applied Physics'), 'a CSE course without lessons is still a production row');
   assert.ok(!html.includes('Problem Solving through C'),
     'a CSE course that already has lessons is not shown again as in production (BCSE104 matches CSE-BCSE104)');
@@ -2184,6 +2189,49 @@ async function testEngineeringCodesStayOnEngineeringShelf() {
   const engHtml = prep.renderCatalogueTree([], new Set());
   assert.ok(/In production/.test(engHtml), 'the engineering shelf keeps its production rows');
   prep.state.filter = '';
+}
+
+async function testDrillDownKeepsEveryProgrammeAndBranch() {
+  // All → programme → branch (engineering) → semester → module → topic.
+  // Every branch stays visible on the B.E. shelf; semester keys are unique per programme.
+  const lesson = (id, program, branch, semester, topic) => ({
+    id, topic, subject: 'Subject', program, branch, semester, module: `Semester ${semester} · Module 1 · Unit (X)`,
+    summary: 's', freePreview: false, subtopics: [],
+  });
+  const harness = createHarness({
+    repeatCatalogue: true,
+    catalogue: [
+      lesson('c1', 'B.E. / B.Tech', 'CSE', '1', 'Cse topic'),
+      lesson('e1', 'B.E. / B.Tech', 'ECE', '1', 'Ece topic'),
+      lesson('m1', 'B.Com', null, '1', 'Commerce topic'),
+      lesson('a1', 'BA', null, '1', 'Arts topic'),
+    ],
+  });
+  harness.window.VRIDDHI_SYLLABI = {
+    CSE: { programme: 'B.E. / B.Tech', branch: 'CSE', semesters: [{ semester: 1, courses: [{ code: 'CSE-BMAT101', name: 'Maths', modules: [] }] }] },
+    EEE: { programme: 'B.E. / B.Tech', branch: 'EEE', semesters: [{ semester: 1, courses: [{ code: 'EEE-BMAT101', name: 'EEE Maths', modules: [] }] }] },
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setFilter('');
+  await flush();
+  let html = harness.document.getElementById('catalogueBody').innerHTML;
+  for (const key of ['programme:B.Com', 'programme:BA', 'programme:B.E. / B.Tech']) {
+    assert.ok(html.includes(`toggleGroup(&quot;${key}&quot;)`), `All view has a ${key} group`);
+  }
+  assert.ok(html.includes('branch:CSE'), 'the CSE branch group exists inside the engineering programme');
+  assert.ok(html.includes('branch:ECE'), 'the ECE branch group exists');
+  assert.ok(!html.includes('branch:EEE'), 'the All view lists only branches that have lessons');
+  assert.ok(html.includes('programme:B.Com|1'), 'B.Com Semester 1 has its own key');
+  assert.ok(html.includes('programme:BA|1'), 'BA Semester 1 has its own key');
+
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+  html = harness.document.getElementById('catalogueBody').innerHTML;
+  for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
+    assert.ok(html.includes(`branch:${branch}&quot;`), `the B.E. shelf lists the ${branch} branch`);
+  }
+  assert.ok(!html.includes('Commerce topic'), 'the B.E. shelf shows no B.Com lessons');
 }
 
 async function testMobileFieldClampsToTenDigits() {

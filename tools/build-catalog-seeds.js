@@ -39,10 +39,17 @@ const PACKS = [
   ['bcom', 'BCOM', 'bcom-2026-seed.json', { program: 'B.Com', candidateOnly: true }],
   ['bba', 'BBA', 'bba-2026-seed.json', { program: 'BBA', candidateOnly: true }],
   ['bsc', 'BSC', 'bsc-2026-seed.json', { program: 'B.Sc', candidateOnly: true }],
+  // BA in Economics: curator-authored from the owner's syllabus text (ECO-DSC-E1/E2).
+  ['ba', 'BA', 'ba-econ-2026-seed.json', { program: 'BA', candidateOnly: true }],
   // Placement aptitude: applies to every programme, so it has no semester and
   // no branch. Its program value is shown beside each programme's own shelf.
   ['apt', 'APTITUDE', 'aptitude-2026-seed.json', { program: 'Placement Aptitude', candidateOnly: true }],
 ];
+
+// Engineering is theory only: labs, workshops, projects, internships and
+// seminars are not lessons. Keep in step with NON_THEORY_RX in
+// tools/make-syllabus-digest.py.
+const NON_THEORY_RX = /\bLab\b|Workshop|Mini Project|Capstone Project|Project Phase|Internship|Technical Seminar/i;
 
 const ROLES = [
   { short: 'Foundations', focus: 'the definition, the core idea and the first rule' },
@@ -368,6 +375,8 @@ function buildBranchLessons(branchKey, pack, approvedIds, packOptions = {}) {
   const allSubtopicNames = pack.semesters.flatMap((course) => course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100))));
 
   for (const course of pack.semesters) {
+    // Engineering packs (no programme override) are theory-only; BCA, B.Com, etc. are unaffected.
+    if (!packOptions.program && NON_THEORY_RX.test(course.name)) continue;
     const courseTitlePool = course.modules.map((mod) => mod.title);
     const courseSubtopicNames = course.modules.flatMap((mod) => (mod.subtopics || []).map((entry) => clean(entry[0], 100)));
     const courseKeyModelPool = course.modules.map((mod) => mod.keyModel);
@@ -528,6 +537,7 @@ function main(argv) {
 }
 
 module.exports = {
+  NON_THEORY_RX,
   PACKS,
   moduleQuality,
   ROLES,

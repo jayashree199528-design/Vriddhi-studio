@@ -1,0 +1,433 @@
+{
+  "provenance": {
+    "sourceFile": "BA in Economics syllabus supplied by the owner (ECO-DSC-E1 Micro Economics, ECO-DSC-E2 Macro Economics; first and second semester)",
+    "extractedOn": "2026-12-31",
+    "status": "candidate — curator-authored from the owner's BA in Economics syllabus text. Faculty review required before a class uses it. Course codes ECO-DSC-E1 and ECO-DSC-E2 are as printed in the supplied syllabus. Questions and worked-example text are grounded in the syllabus wording; no numerical values or formulas are asserted.",
+    "programme": "BA",
+    "omitted": [
+      "Practicum items are summarised as worked-example prompts, not solved problems."
+    ]
+  },
+  "semesters": [
+    {
+      "id": "eco-dsc-e1",
+      "name": "Micro Economics",
+      "semester": 1,
+      "order": 1,
+      "courseCode": "ECO-DSC-E1",
+      "description": "Demand analysis, cost and revenue, theory of production, market structures and factor pricing, and welfare economics. 4 credits theory plus 1 practicum; 75 contact hours.",
+      "modules": [
+        {
+          "id": "eco1-m1",
+          "title": "Demand Analysis and Consumer Behaviour",
+          "overview": "Demand: meaning. Elasticity of demand: types, measurement, and the total expenditure method. Demand forecasting: meaning, objectives, importance, and the survey, statistical and trend projection (least squares) methods. Consumer's surplus: importance and limitations. Indifference curve analysis: meaning and properties. Consumer's equilibrium and consumer sovereignty.",
+          "subtopics": [
+            [
+              "Demand and its meaning",
+              "Demand is the quantity of a good that consumers are willing and able to buy at given prices."
+            ],
+            [
+              "Elasticity of demand and the total expenditure method",
+              "Elasticity shows how quantity demanded responds to a change in price; the total expenditure method reads it from the change in total spending."
+            ],
+            [
+              "Demand forecasting: survey, statistical and trend methods",
+              "Forecasting estimates future demand. The least squares trend projection fits a trend line to past sales."
+            ],
+            [
+              "Consumer's surplus and indifference curves",
+              "Consumer's surplus is the gain a buyer gets above what they pay. Indifference curves join bundles that give the same satisfaction."
+            ],
+            [
+              "Consumer's equilibrium and sovereignty",
+              "A consumer is in equilibrium when the budget is spent to get the highest satisfaction. Consumer sovereignty means consumers decide what is produced."
+            ]
+          ],
+          "keyModel": "Demand, elasticity, forecasting, and consumer choice are the tools that explain how markets respond to price.",
+          "workedExample": "Practicum: solve a simple problem with the total expenditure method, then fit a trend line by least squares and project the next period.",
+          "examTip": "Define the term first, then apply it to one simple price change.",
+          "question": {
+            "question": "Which method reads elasticity of demand from the change in total spending?",
+            "answer": "Total expenditure method",
+            "distractors": [
+              "Least squares method",
+              "Survey method",
+              "Cost-plus method"
+            ],
+            "explanation": "The total expenditure method compares total spending before and after a price change to judge elasticity."
+          }
+        },
+        {
+          "id": "eco1-m2",
+          "title": "Concept of Cost and Revenue",
+          "overview": "Economic analysis of cost: fixed, variable, total, average and marginal cost. Short-run and long-run cost curves, and the U and L shapes of the average cost curves. Revenue concepts, the relation between average and marginal revenue, and equilibrium through the total cost and total revenue approach and the marginal cost and marginal revenue approach.",
+          "subtopics": [
+            [
+              "Fixed, variable, total, average and marginal cost",
+              "Fixed cost does not change with output; variable cost does. Average and marginal cost are derived from total cost."
+            ],
+            [
+              "Short-run and long-run cost curves",
+              "The short run has at least one fixed input; in the long run all inputs can change, so the cost curves differ."
+            ],
+            [
+              "U and L shapes of average cost curves",
+              "Short-run average cost is U-shaped; long-run average cost is L-shaped in the standard treatment."
+            ],
+            [
+              "Concepts of revenue and the AR-MR relation",
+              "Average revenue is price per unit. Its relation to marginal revenue depends on the market."
+            ],
+            [
+              "Equilibrium through cost and revenue approaches",
+              "A firm compares total cost with total revenue, or marginal cost with marginal revenue, to find its best output."
+            ]
+          ],
+          "keyModel": "Cost tells you what it takes to produce; revenue tells you what it earns. Equilibrium is where the two signals point to the same output.",
+          "workedExample": "Practicum: compare the cost structures of two industries and solve cost and revenue problems of increasing difficulty.",
+          "examTip": "Write the cost or revenue definition, then draw the curve it produces.",
+          "question": {
+            "question": "In the standard treatment, what shape does the short-run average cost curve have?",
+            "answer": "U-shaped",
+            "distractors": [
+              "Straight and upward",
+              "Flat at all output levels",
+              "Inverted L"
+            ],
+            "explanation": "The short-run average cost curve falls, reaches a minimum, and rises, which gives a U shape."
+          }
+        },
+        {
+          "id": "eco1-m3",
+          "title": "Theory of Production and Costs",
+          "overview": "Production: meaning and decisions. Production function, iso-quants, factor substitution, the law of variable proportions, returns to scale, and internal and external economies of scale. Optimising behaviour in the short run (product curves, stages of production) and the long run (isoquants, isocost line, optimal combination). Traditional and modern theories of cost.",
+          "subtopics": [
+            [
+              "Production function and iso-quants",
+              "A production function relates inputs to output. An iso-quant joins input combinations that give the same output."
+            ],
+            [
+              "Law of variable proportions and returns to scale",
+              "When one input varies and the rest are fixed, returns first rise and then fall. Returns to scale describe what happens when all inputs scale together."
+            ],
+            [
+              "Economies and diseconomies of scale",
+              "Internal economies arise within the firm; external economies arise from the industry as a whole."
+            ],
+            [
+              "Optimal input mix in the short and long run",
+              "In the long run a firm picks the input mix where an isoquant touches the lowest isocost line."
+            ],
+            [
+              "Traditional and modern theories of cost",
+              "The traditional theory gives U-shaped cost curves; the modern theory treats costs differently at different output levels."
+            ]
+          ],
+          "keyModel": "Production links inputs to output; the best mix of inputs gives the lowest cost for a target output.",
+          "workedExample": "Practicum: compare total, average and marginal cost curves from production data and debate traditional against modern cost theory.",
+          "examTip": "Sketch the isoquant or product curve first, then explain the stage it shows.",
+          "question": {
+            "question": "What does an iso-quant join?",
+            "answer": "Input combinations that give the same output",
+            "distractors": [
+              "Prices that clear the market",
+              "Costs that are equal at every output",
+              "Firms with the same profit"
+            ],
+            "explanation": "An iso-quant is the set of input combinations that produce one level of output."
+          }
+        },
+        {
+          "id": "eco1-m4",
+          "title": "Market Structures and Factor Pricing",
+          "overview": "Perfect competition: features, and short-run and long-run equilibrium of the firm and industry. Monopoly: features, equilibrium, comparison with perfect competition, welfare cost, and price discrimination. Monopolistic competition, excess capacity, and the kinked demand curve of oligopoly. Factor pricing: marginal productivity, wages and collective bargaining, rent, interest and profit theories.",
+          "subtopics": [
+            [
+              "Perfect competition: short and long run",
+              "Many small firms sell the same product. In the long run, profits push firms to normal profit."
+            ],
+            [
+              "Monopoly and price discrimination",
+              "A single seller faces the whole market. Price discrimination charges different buyers different prices."
+            ],
+            [
+              "Monopolistic competition and excess capacity",
+              "Firms sell differentiated products, and in the long run they can operate with excess capacity."
+            ],
+            [
+              "Oligopoly and the kinked demand curve",
+              "In oligopoly, rivals react to each other's prices. The kinked demand curve explains sticky prices."
+            ],
+            [
+              "Theories of factor pricing: rent, wages, interest and profit",
+              "Factors are paid according to marginal productivity. Rent includes scarcity and differential rent; interest has classical and Keynesian theories."
+            ]
+          ],
+          "keyModel": "Market structure decides how firms set price and output, and factor markets decide what each input earns.",
+          "workedExample": "Practicum: trace the adjustment to long-run equilibrium in a perfectly competitive market, and build a monopoly cost and revenue schedule to find its profit-maximising output.",
+          "examTip": "Name the market structure first, then state the condition for equilibrium.",
+          "question": {
+            "question": "Which market structure has a single seller facing the whole market?",
+            "answer": "Monopoly",
+            "distractors": [
+              "Perfect competition",
+              "Monopolistic competition",
+              "Oligopoly"
+            ],
+            "explanation": "A monopoly is a market with one seller, which is why it can set price above marginal cost."
+          }
+        },
+        {
+          "id": "eco1-m5",
+          "title": "Welfare Economics",
+          "overview": "Problems in measuring welfare. Neo-classical welfare economics and consumer surplus. Pareto's criteria. The new welfare economics: compensation principle, Kaldor-Hicks criterion, Scitovsky paradox and double criterion. Social welfare function, including the Bergson-Samuelson social welfare function.",
+          "subtopics": [
+            [
+              "Measuring welfare and consumer surplus",
+              "Welfare is hard to measure directly. Neo-classical welfare economics uses consumer surplus as one measure."
+            ],
+            [
+              "Pareto's criteria",
+              "A change is a Pareto improvement when at least one person gains and no one loses."
+            ],
+            [
+              "Compensation principle and the Kaldor-Hicks criterion",
+              "A change passes the Kaldor-Hicks test when winners could compensate losers and still gain."
+            ],
+            [
+              "Scitovsky paradox and double criterion",
+              "The Scitovsky paradox is a case where the compensation tests give conflicting answers; the double criterion resolves it."
+            ],
+            [
+              "Social welfare function and Bergson-Samuelson",
+              "A social welfare function ranks social states using individual welfare. The Bergson-Samuelson function is the standard form."
+            ]
+          ],
+          "keyModel": "Welfare economics asks when one state of the economy is better than another, and how to judge that fairly.",
+          "workedExample": "Practicum: compare welfare indicators such as GDP per capita and income distribution across countries or regions.",
+          "examTip": "State the criterion, then test one case against it.",
+          "question": {
+            "question": "When is a change a Pareto improvement?",
+            "answer": "When at least one person gains and no one loses",
+            "distractors": [
+              "When total output rises",
+              "When the average income rises",
+              "When the government approves it"
+            ],
+            "explanation": "The Pareto criterion asks that no one is made worse off while someone is made better off."
+          }
+        }
+      ]
+    },
+    {
+      "id": "eco-dsc-e2",
+      "name": "Macro Economics",
+      "semester": 2,
+      "order": 2,
+      "courseCode": "ECO-DSC-E2",
+      "description": "National income accounting, classical and Keynesian macroeconomics, money and monetary policy, IS-LM analysis, and inflation and trade cycles. 4 credits theory plus 1 practicum; 75 contact hours.",
+      "modules": [
+        {
+          "id": "eco2-m1",
+          "title": "Introduction and National Income Accounting",
+          "overview": "Nature and significance of macroeconomics. Indicators of macroeconomic activity, and stock and flow variables. National income accounting: GNP, GDP, NNP, NDP, NI, PI and DPI. Real and nominal GDP, the GDP deflator, and the expenditure, income and value-added methods. Difficulties in national income accounting, GDP trends in India, and welfare measures: GNP and quality of life, net economic welfare, and green income.",
+          "subtopics": [
+            [
+              "Nature of macroeconomics and its indicators",
+              "Macroeconomics studies the economy as a whole. Indicators measure its activity and performance."
+            ],
+            [
+              "Stock and flow variables",
+              "A stock is measured at one point in time; a flow is measured over a period."
+            ],
+            [
+              "National income concepts: GDP, GNP, NNP, NDP, NI, PI, DPI",
+              "These aggregates differ by whether they include depreciation, net foreign income, and taxes or transfers."
+            ],
+            [
+              "Real and nominal GDP, and the three methods",
+              "Real GDP removes price change using the GDP deflator. GDP can be measured by expenditure, income or value added."
+            ],
+            [
+              "Welfare measures and difficulties",
+              "GDP does not capture leisure or quality of life; net economic welfare and green income try to adjust for this."
+            ]
+          ],
+          "keyModel": "National income is the economy's output measured in money; real and nominal measures separate growth from price change.",
+          "workedExample": "Practicum: calculate GDP by the expenditure method, compute real and nominal GDP from a price index, and debate green income.",
+          "examTip": "Write the definition, then name the adjustment that turns one aggregate into another.",
+          "question": {
+            "question": "Which measure of national income does the GDP deflator help convert?",
+            "answer": "Nominal GDP into real GDP",
+            "distractors": [
+              "Real GDP into nominal GDP",
+              "Net income into gross income",
+              "Personal income into disposable income"
+            ],
+            "explanation": "The deflator removes the effect of price change, turning nominal GDP into real GDP."
+          }
+        },
+        {
+          "id": "eco2-m2",
+          "title": "Classical and Keynesian Macroeconomics",
+          "overview": "Classical theory of employment: assumptions, Say's law, determinants of output, employment, saving, investment, wages, prices and interest, and the full-employment model. Keynesian macroeconomics: aggregate demand and supply curves, the principle of effective demand, two-, three- and four-sector models, consumption theories, the multiplier and accelerator, marginal efficiency of capital, and a critique.",
+          "subtopics": [
+            [
+              "Classical theory and Say's law",
+              "Classical economists hold that supply creates its own demand, so the economy tends to full employment."
+            ],
+            [
+              "Aggregate demand and supply",
+              "The AD curve and AS curve determine the price level and output, and shift with their sources."
+            ],
+            [
+              "Keynesian income and output in multi-sector models",
+              "Equilibrium income is found in two-, three- and four-sector models, and the multiplier scales the effect of spending."
+            ],
+            [
+              "Consumption theories",
+              "Keynes' psychological law, and the absolute, relative, permanent income and life-cycle hypotheses, explain saving and spending."
+            ],
+            [
+              "Marginal efficiency of capital and the critique",
+              "Investment depends on the marginal efficiency of capital; the Keynesian framework is weighed against its critics."
+            ]
+          ],
+          "keyModel": "Classical theory sees full employment as the norm; Keynesian theory explains how demand can fall short of full employment.",
+          "workedExample": "Practicum: compare the classical and Keynesian theories of employment, and show the adjustment to equilibrium with the income-expenditure approach.",
+          "examTip": "State the assumption first, then show how the conclusion depends on it.",
+          "question": {
+            "question": "What does Say's law state in the classical theory?",
+            "answer": "Supply creates its own demand",
+            "distractors": [
+              "Demand creates its own supply in the long run only",
+              "Prices never change",
+              "Saving always equals investment at zero interest"
+            ],
+            "explanation": "Say's law is the classical claim that production generates the income needed to buy it."
+          }
+        },
+        {
+          "id": "eco2-m3",
+          "title": "Money, Interest and Monetary Policy",
+          "overview": "Meaning and nature of money; primary and secondary functions. The Cambridge quantity theory of money. Classical, loanable funds and Keynesian liquidity preference theories of interest, and the liquidity trap. Credit creation, the money multiplier and the monetary base. Determination of money supply and demand, and the tools of monetary policy.",
+          "subtopics": [
+            [
+              "Meaning and functions of money",
+              "Money is anything generally accepted as payment; its functions are primary and secondary."
+            ],
+            [
+              "Cambridge quantity theory of money",
+              "The Cambridge version links money holdings to income and the desire to hold money."
+            ],
+            [
+              "Theories of interest and the liquidity trap",
+              "Classical, loanable funds and Keynesian liquidity preference theories explain interest; the liquidity trap is a special case."
+            ],
+            [
+              "Credit creation and the money multiplier",
+              "Banks create credit from the monetary base, and the money multiplier links base money to money supply."
+            ],
+            [
+              "Tools of monetary policy",
+              "Central banks use policy tools to influence money supply, inflation and growth."
+            ]
+          ],
+          "keyModel": "Money supply, money demand and interest rates are linked; monetary policy works by changing the supply.",
+          "workedExample": "Practicum: debate how changes in the money supply affect inflation, and explain how central banks use their tools for price stability and growth.",
+          "examTip": "Define the term, then trace how the tool changes the money supply.",
+          "question": {
+            "question": "What does the money multiplier link?",
+            "answer": "The monetary base to the money supply",
+            "distractors": [
+              "Interest rates to inflation",
+              "Exports to imports",
+              "Wages to prices"
+            ],
+            "explanation": "The money multiplier shows how a given monetary base supports a larger money supply through credit creation."
+          }
+        },
+        {
+          "id": "eco2-m4",
+          "title": "IS-LM Analysis and Aggregate Demand",
+          "overview": "Goods market and money market. Graphical derivation of the Hicks-Hansen model (IS and LM functions). Properties of the IS and LM curves, and the factors that shift them. Equilibrium income and interest rate. The impact of fiscal and monetary policy in the IS-LM framework. Macro policy in a global setting and in developing countries.",
+          "subtopics": [
+            [
+              "Goods market and money market",
+              "The IS curve comes from the goods market; the LM curve comes from the money market."
+            ],
+            [
+              "Derivation of the IS and LM curves",
+              "Graphical derivation shows how each curve is built from the underlying market functions."
+            ],
+            [
+              "Properties and shifts of IS and LM",
+              "Factors that change spending or money demand shift the curves and change their slope."
+            ],
+            [
+              "Equilibrium income and interest rate",
+              "Equilibrium is where the IS and LM curves intersect."
+            ],
+            [
+              "Fiscal and monetary policy in a global setting",
+              "The IS-LM framework shows the effect of each policy, and open economy and developing country settings change the result."
+            ]
+          ],
+          "keyModel": "The IS and LM curves together determine equilibrium income and the interest rate; policy moves one or both curves.",
+          "workedExample": "Practicum: solve for the intersection of the IS and LM curves, and discuss historical events such as financial crises using the framework.",
+          "examTip": "Sketch both curves, mark the intersection, then shift one curve to trace the policy effect.",
+          "question": {
+            "question": "Where do the IS and LM curves intersect?",
+            "answer": "The equilibrium income and interest rate",
+            "distractors": [
+              "The point where inflation is zero",
+              "The level of full employment only",
+              "The break-even point of the firm"
+            ],
+            "explanation": "The intersection gives the income and interest rate at which the goods and money markets both clear."
+          }
+        },
+        {
+          "id": "eco2-m5",
+          "title": "Inflation and Trade Cycle",
+          "overview": "Inflation: meaning, demand-side and supply-side factors, the natural rate theory, and the monetarist view of monetary policy. The Phillips curve in the short run and the long run. Trade cycles: nature and characteristics, Hawtrey's monetary theory, Hayek's over-investment theory, Keynes' view, and control of trade cycles.",
+          "subtopics": [
+            [
+              "Inflation: meaning and causes",
+              "Inflation is a sustained rise in the general price level, driven by demand-side or supply-side factors."
+            ],
+            [
+              "Natural rate theory and the Phillips curve",
+              "The Phillips curve links inflation and unemployment; in the long run the natural rate theory limits the trade-off."
+            ],
+            [
+              "Monetarist view of inflation",
+              "Monetarists hold that money supply growth drives inflation over time."
+            ],
+            [
+              "Nature of trade cycles and Hawtrey's theory",
+              "A trade cycle moves through boom and recession; Hawtrey explains it through money and credit."
+            ],
+            [
+              "Hayek, Keynes and control of trade cycles",
+              "Hayek links cycles to over-investment; Keynes sees them as demand-driven; both lead to policy controls."
+            ]
+          ],
+          "keyModel": "Inflation and the trade cycle are both about how money, demand and supply move the economy through booms and slumps.",
+          "workedExample": "Practicum: study a country with inflation, separate its demand-side and supply-side factors, and present case studies of the business cycle phases.",
+          "examTip": "Name the factor, then say whether it is on the demand side or the supply side.",
+          "question": {
+            "question": "In the Phillips curve, what is the short-run relation between?",
+            "answer": "Inflation and unemployment",
+            "distractors": [
+              "Interest rate and saving",
+              "Exports and imports",
+              "Wages and profits"
+            ],
+            "explanation": "The Phillips curve shows an inverse relation between inflation and unemployment in the short run."
+          }
+        }
+      ]
+    }
+  ]
+}
