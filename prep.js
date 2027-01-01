@@ -2969,9 +2969,18 @@ function startPurchase(planId, hints = {}) {
   $('purchaseSemesterField').hidden = !needsSemester;
 
   if (needsSubject) {
-    $('purchaseSubjectOptions').innerHTML = subjects
-      .map((subject) => `<option value="${esc(subject)}"></option>`).join('');
-    $('purchaseSubject').value = hints.subject || state.entitlement?.scopeSubject || '';
+    purchaseSubjectList = subjects;
+    $('purchaseSubjectFilter').value = '';
+    renderPurchaseSubjects(hints.subject || state.entitlement?.scopeSubject || '');
+    // The browsed page may not contain every subject. Load the full catalogue
+    // index (cached after the first read) and refresh the list when it arrives.
+    if (!state.index) {
+      loadCatalogIndex().then((index) => {
+        state.index = index;
+        purchaseSubjectList = [...new Set(knownLessons().map((lesson) => lesson.subject).filter(Boolean))].sort();
+        renderPurchaseSubjects();
+      }).catch(() => {});
+    }
   }
   if (needsSemester) {
     $('purchaseProgramme').innerHTML = programmes
@@ -2993,6 +3002,25 @@ function startPurchase(planId, hints = {}) {
   if (needsSubject) $('purchaseSubject').focus();
   else if (needsSemester) $('purchaseProgramme').focus();
   else $('purchaseConfirm').focus();
+}
+
+let purchaseSubjectList = [];
+
+/** Filterable subject dropdown. Typing narrows the list; the choice is kept if it still matches. */
+function renderPurchaseSubjects(selected = '') {
+  const select = $('purchaseSubject');
+  const query = $('purchaseSubjectFilter').value.trim().toLowerCase();
+  const all = purchaseSubjectList.slice();
+  const chosen = selected || select.value;
+  if (chosen && !all.includes(chosen)) all.push(chosen);
+  all.sort();
+  const shown = query ? all.filter((subject) => subject.toLowerCase().includes(query)) : all;
+  select.innerHTML = '<option value="">Choose a subject</option>'
+    + shown.map((subject) => `<option value="${esc(subject)}">${esc(subject)}</option>`).join('');
+  if (chosen && shown.includes(chosen)) select.value = chosen;
+  $('purchaseSubjectCount').textContent = shown.length === all.length
+    ? `${all.length} subjects`
+    : `${shown.length} of ${all.length} subjects match`;
 }
 
 function closePurchase() {
@@ -3894,6 +3922,7 @@ window.VriddhiPrep = {
   startPurchase,
   closePurchase,
   confirmPurchaseScope,
+  renderPurchaseSubjects,
   PLAN_COPY,
   TEMPLATE_PALETTES,
 };

@@ -829,6 +829,7 @@ const tests = [
   testPracticeWithoutABankExplainsRatherThanFailing,
   testPlanCopyClaimsOnlyWhatIsBuilt,
   testPlanCardsSayWhoEachPlanIsFor,
+  testSubjectPickerFiltersTheFullList,
   testEngineeringPurchaseAsksForBranch,
   testNonEngineeringPurchaseHasNoBranchPicker,
   testFreePlanNeverThreatensACharge,
@@ -1174,13 +1175,34 @@ async function testPurchaseDialogReplacesBrowserPrompts() {
   assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), true);
   assert.equal(harness.document.getElementById('purchaseSubjectField').hidden, false);
   assert.equal(harness.document.getElementById('purchaseSubject').value, 'Microeconomics');
-  assert.match(harness.document.getElementById('purchaseSubjectOptions').innerHTML, /Microeconomics/);
+  assert.match(harness.document.getElementById('purchaseSubject').innerHTML, /Microeconomics/);
   prep.confirmPurchaseScope();
   await flush();
   const order = harness.calls.find((call) => call.name === 'createPlanOrder');
   assert.equal(order.data.planId, 'subject_pass');
   assert.equal(order.data.subject, 'Microeconomics');
   assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), false);
+}
+
+async function testSubjectPickerFiltersTheFullList() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+    { id: 'l2', topic: 'Ledgers', subject: 'Financial Accounting', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass');
+  const doc = harness.document;
+  assert.match(doc.getElementById('purchaseSubject').innerHTML, /Financial Accounting/, 'every subject is offered');
+  assert.match(doc.getElementById('purchaseSubject').innerHTML, /Microeconomics/);
+
+  doc.getElementById('purchaseSubjectFilter').value = 'fin';
+  prep.renderPurchaseSubjects();
+  const filtered = doc.getElementById('purchaseSubject').innerHTML;
+  assert.match(filtered, /Financial Accounting/);
+  assert.ok(!filtered.includes('Microeconomics'), 'the filter hides subjects that do not match');
+  assert.match(doc.getElementById('purchaseSubjectCount').textContent, /1 of 2/);
 }
 
 async function testPurchaseDialogValidatesScopeBeforeOrder() {

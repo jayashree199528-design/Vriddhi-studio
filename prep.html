@@ -957,8 +957,9 @@
     <form onsubmit="confirmPurchaseScope(event)">
       <div class="field" id="purchaseSubjectField" hidden>
         <label for="purchaseSubject">Which subject?</label>
-        <input id="purchaseSubject" list="purchaseSubjectOptions" placeholder="e.g. Microeconomics" required autocomplete="off">
-        <datalist id="purchaseSubjectOptions"></datalist>
+        <input id="purchaseSubjectFilter" type="search" placeholder="Type to filter, e.g. eco" autocomplete="off" oninput="renderPurchaseSubjects()" aria-label="Filter subjects">
+        <select id="purchaseSubject" size="8" aria-label="Subjects"></select>
+        <p class="muted" id="purchaseSubjectCount"></p>
       </div>
       <div class="field" id="purchaseProgrammeField" hidden>
         <label for="purchaseProgramme">Which programme?</label>
