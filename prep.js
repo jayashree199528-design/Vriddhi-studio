@@ -2921,8 +2921,8 @@ function renderPlans() {
         <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--forest);flex:0 0 auto;margin-top:3px"><path d="m4 12 5 5L20 6"/></svg><span>${esc(feature)}</span></li>`).join('')}
       </ul>
       <button class="btn ${id === featured ? 'btn-primary' : ''} btn-block" type="button"
-        ${id === 'free' || current ? 'disabled' : ''}
-        onclick="startPurchase('${id}')">${current ? 'Your current plan' : esc(plan.cta)}</button>
+        ${id === 'free' || (current && id !== 'subject_pass') ? 'disabled' : ''}
+        onclick="startPurchase('${id}')">${current && id !== 'subject_pass' ? 'Your current plan' : esc(plan.cta)}</button>
     </div>`;
   }).join('');
 }
@@ -2969,9 +2969,20 @@ function startPurchase(planId, hints = {}) {
   $('purchaseSemesterField').hidden = !needsSemester;
 
   if (needsSubject) {
-    $('purchaseSubjectOptions').innerHTML = subjects
-      .map((subject) => `<option value="${esc(subject)}"></option>`).join('');
-    $('purchaseSubject').value = hints.subject || state.entitlement?.scopeSubject || '';
+    purchaseSubjectList = subjects;
+    $('purchaseSubjectFilter').value = '';
+    renderPurchaseSubjects(hints.subject || '');
+    purchaseCartSubjects = hints.subject && purchaseSubjectList.includes(hints.subject) ? [hints.subject] : [];
+    renderPurchaseCart();
+    // The browsed page may not contain every subject. Load the full catalogue
+    // index (cached after the first read) and refresh the list when it arrives.
+    if (!state.index) {
+      loadCatalogIndex().then((index) => {
+        state.index = index;
+        purchaseSubjectList = [...new Set(knownLessons().map((lesson) => lesson.subject).filter(Boolean))].sort();
+        renderPurchaseSubjects();
+      }).catch(() => {});
+    }
   }
   if (needsSemester) {
     $('purchaseProgramme').innerHTML = programmes
@@ -2980,12 +2991,103 @@ function startPurchase(planId, hints = {}) {
     $('purchaseSemester').innerHTML = '<option value="">Any semester</option>'
       + semesters.map((semester) => `<option value="${esc(semester)}">Semester ${esc(semester)}</option>`).join('');
     $('purchaseSemester').value = /^\d{1,2}$/.test(String(hints.semester || '')) ? String(hints.semester) : '';
+    $('purchaseBranch').innerHTML = '<option value="">Select your branch</option>'
+      + BRANCHES.map((branch) => `<option value="${esc(branch)}">${esc(branch)}</option>`).join('');
+    // Prefer the branch this learner chose at sign-up, then the last purchase.
+    const profileBranch = BRANCHES.includes(state.myBranchKey) ? state.myBranchKey : '';
+    $('purchaseBranch').value = BRANCHES.includes(hints.branch) ? hints.branch
+      : (BRANCHES.includes(state.entitlement?.scopeBranch) ? state.entitlement.scopeBranch : profileBranch);
+    syncPurchaseBranch();
   }
 
   $('purchaseDialog').classList.add('open');
   if (needsSubject) $('purchaseSubject').focus();
   else if (needsSemester) $('purchaseProgramme').focus();
   else $('purchaseConfirm').focus();
+}
+
+let purchaseSubjectList = [];
+
+/** Filterable subject dropdown. Typing narrows the list; the choice is kept if it still matches. */
+function renderPurchaseSubjects(selected = '') {
+  const select = $('purchaseSubject');
+  const query = $('purchaseSubjectFilter').value.trim().toLowerCase();
+  const all = purchaseSubjectList.slice();
+  const chosen = selected || select.value;
+  if (chosen && !all.includes(chosen)) all.push(chosen);
+  all.sort();
+  const shown = query ? all.filter((subject) => subject.toLowerCase().includes(query)) : all;
+  select.innerHTML = '<option value="">Choose a subject</option>'
+    + shown.map((subject) => `<option value="${esc(subject)}">${esc(subject)}</option>`).join('');
+  if (chosen && shown.includes(chosen)) select.value = chosen;
+  $('purchaseSubjectCount').textContent = shown.length === all.length
+    ? `${all.length} subjects`
+    : `${shown.length} of ${all.length} subjects match`;
+}
+
+/** Subject cart: each pick is added, the total is shown, and 2+ subjects suggest the annual pass. */
+let purchaseCartSubjects = [];
+const MAX_CART_SUBJECTS = 10;
+
+function planRupees(planId) {
+  const server = serverPlan(planId);
+  if (server && Number.isFinite(server.pricePaise)) return server.pricePaise / 100;
+  const copy = PLAN_COPY[planId];
+  return copy ? Number(String(copy.price).replace(/[^\d.]/g, '')) || 0 : 0;
+}
+
+function addPurchaseSubject() {
+  const picked = $('purchaseSubject').value.trim();
+  if (!picked) {
+    $('purchaseError').textContent = 'Choose a subject from the list first.';
+    return;
+  }
+  if (purchaseCartSubjects.includes(picked)) {
+    $('purchaseError').textContent = `${picked} is already in your cart.`;
+    return;
+  }
+  if (purchaseCartSubjects.length >= MAX_CART_SUBJECTS) {
+    $('purchaseError').textContent = `You can add up to ${MAX_CART_SUBJECTS} subjects in one purchase.`;
+    return;
+  }
+  purchaseCartSubjects.push(picked);
+  $('purchaseError').textContent = '';
+  $('purchaseSubject').value = '';
+  renderPurchaseCart();
+}
+
+function removePurchaseSubject(index) {
+  purchaseCartSubjects.splice(index, 1);
+  $('purchaseError').textContent = '';
+  renderPurchaseCart();
+}
+
+function renderPurchaseCart() {
+  const list = $('purchaseCart');
+  list.innerHTML = purchaseCartSubjects.map((subject, index) => `
+    <li><span>${esc(subject)}</span>
+      <button class="btn btn-ghost" type="button" aria-label="Remove ${esc(subject)}" onclick="removePurchaseSubject(${index})">Remove</button></li>`).join('');
+  const count = purchaseCartSubjects.length;
+  const perSubject = planRupees('subject_pass');
+  const total = count * perSubject;
+  $('purchaseTotal').textContent = count
+    ? `${count} subject${count === 1 ? '' : 's'} × ₹${perSubject} = ₹${total}`
+    : '';
+  const annual = planRupees('annual');
+  const upsell = $('purchaseUpsell');
+  upsell.hidden = count < 2;
+  if (count >= 2) {
+    // Only claim a saving when the annual pass really costs less than this cart.
+    const saving = total - annual;
+    upsell.innerHTML = `<strong>Buying ${count} subjects?</strong>
+      <span>The annual pass (₹${annual} for 365 days) covers every subject in every semester, including ones you add later.${saving > 0 ? ` It costs ₹${saving} less than this cart.` : ` It costs ₹${-saving} more than this cart today, and it keeps working for a full year.`}</span>
+      <button class="btn" type="button" onclick="switchPurchaseToAnnual()">See the annual pass</button>`;
+  }
+}
+
+function switchPurchaseToAnnual() {
+  closePurchase();
+  startPurchase('annual');
 }
 
 function closePurchase() {
@@ -3000,12 +3102,16 @@ function confirmPurchaseScope(event) {
   const scope = {};
 
   if (current.planId === 'subject_pass') {
-    scope.subject = $('purchaseSubject').value.trim();
-    if (!scope.subject) {
-      $('purchaseError').textContent = 'Enter the subject you want to unlock (for example Microeconomics).';
+    // A subject still selected in the list counts as part of the cart.
+    const pending = $('purchaseSubject').value.trim();
+    if (pending && !purchaseCartSubjects.includes(pending)) purchaseCartSubjects.push(pending);
+    if (!purchaseCartSubjects.length) {
+      $('purchaseError').textContent = 'Choose a subject and add it to your cart.';
       $('purchaseSubject').focus();
       return;
     }
+    scope.subjects = purchaseCartSubjects.slice();
+    scope.subject = scope.subjects[0];
   } else if (current.planId === 'semester') {
     scope.programme = $('purchaseProgramme').value.trim();
     scope.semester = $('purchaseSemester').value.trim();
@@ -3017,9 +3123,17 @@ function confirmPurchaseScope(event) {
       $('purchaseError').textContent = 'Choose a semester number, or leave it on Any semester.';
       return;
     }
+    if (scope.programme === BRANCH_PROGRAMME) {
+      scope.branch = $('purchaseBranch').value.trim();
+      if (!BRANCHES.includes(scope.branch)) {
+        $('purchaseError').textContent = 'Choose your branch: CSE, ECE, EEE, MECH or CIVIL.';
+        $('purchaseBranch').focus();
+        return;
+      }
+    }
   }
 
-  closePurchase();
+  $('purchaseError').textContent = '';
   startPurchaseOrder(current.planId, scope);
 }
 
@@ -3027,10 +3141,23 @@ function confirmPurchaseScope(event) {
 async function startPurchaseOrder(planId, scope) {
   try {
     const order = await call('createPlanOrder', { planId, ...scope });
+    closePurchase();
     await launchCheckout(order);
   } catch (error) {
-    toast(friendlyError(error));
+    // The server's payment messages are written for learners; show them as-is.
+    const message = error && error.message && String(error.code || '').includes('unavailable')
+      ? error.message
+      : friendlyError(error);
+    // Keep the dialog open so the learner sees why, and can correct the choice.
+    if ($('purchaseDialog').classList.contains('open')) $('purchaseError').textContent = message;
+    else toast(message);
   }
+}
+
+/** The branch picker only applies to engineering, where branches are the unit. */
+function syncPurchaseBranch() {
+  const engineering = $('purchaseProgramme').value === BRANCH_PROGRAMME;
+  $('purchaseBranchField').hidden = !engineering;
 }
 
 /**
@@ -3071,7 +3198,7 @@ async function launchCheckout(order) {
     amount: order.amountPaise,
     currency: order.currency,
     name: 'Vriddhi Lesson Studio',
-    description: `${order.planName}${order.subject ? ' · ' + order.subject : order.programme ? ' · ' + order.programme : ''}`,
+    description: `${order.planName}${order.subject ? ' · ' + order.subject : order.programme ? ' · ' + order.programme + (order.branch ? ' · ' + order.branch : '') : ''}`,
     order_id: order.razorpayOrderId,
     prefill: { email: state.user.email || '' },
     notes: { orderId: order.orderId, uid: state.user.uid },
@@ -3866,6 +3993,10 @@ window.VriddhiPrep = {
   startPurchase,
   closePurchase,
   confirmPurchaseScope,
+  renderPurchaseSubjects,
+  addPurchaseSubject,
+  removePurchaseSubject,
+  renderPurchaseCart,
   PLAN_COPY,
   TEMPLATE_PALETTES,
 };

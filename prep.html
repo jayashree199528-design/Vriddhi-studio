@@ -102,6 +102,11 @@
     .btn-primary { background: var(--forest); border-color: var(--forest); color: #fff; }
     .btn-primary:hover { background: var(--forest-dark); }
     .btn-ghost { background: transparent; }
+    .subject-cart { list-style: none; padding: 0; margin: 10px 0 4px; display: grid; gap: 6px; }
+    .subject-cart li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line, #ddd); border-radius: 8px; }
+    .purchase-total { font-weight: 600; margin: 8px 0; }
+    .upsell { display: grid; gap: 6px; padding: 12px; border-radius: 10px; border: 1px dashed currentColor; margin-top: 8px; }
+    .upsell[hidden] { display: none; }
     .btn-block { width: 100%; }
     .btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
 
@@ -957,12 +962,21 @@
     <form onsubmit="confirmPurchaseScope(event)">
       <div class="field" id="purchaseSubjectField" hidden>
         <label for="purchaseSubject">Which subject?</label>
-        <input id="purchaseSubject" list="purchaseSubjectOptions" placeholder="e.g. Microeconomics" required autocomplete="off">
-        <datalist id="purchaseSubjectOptions"></datalist>
+        <input id="purchaseSubjectFilter" type="search" placeholder="Type to filter, e.g. eco" autocomplete="off" oninput="renderPurchaseSubjects()" aria-label="Filter subjects">
+        <select id="purchaseSubject" size="8" aria-label="Subjects"></select>
+        <p class="muted" id="purchaseSubjectCount"></p>
+        <button class="btn" type="button" id="purchaseAddSubject" onclick="addPurchaseSubject()">Add to my cart</button>
+        <ul class="subject-cart" id="purchaseCart" aria-label="Subjects in your cart"></ul>
+        <p id="purchaseTotal" class="purchase-total" aria-live="polite"></p>
+        <div class="upsell" id="purchaseUpsell" hidden></div>
       </div>
       <div class="field" id="purchaseProgrammeField" hidden>
         <label for="purchaseProgramme">Which programme?</label>
-        <select id="purchaseProgramme"></select>
+        <select id="purchaseProgramme" onchange="syncPurchaseBranch()"></select>
+      </div>
+      <div class="field" id="purchaseBranchField" hidden>
+        <label for="purchaseBranch">Which branch?</label>
+        <select id="purchaseBranch"></select>
       </div>
       <div class="field" id="purchaseSemesterField" hidden>
         <label for="purchaseSemester">Which semester?</label>

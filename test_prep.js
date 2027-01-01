@@ -829,6 +829,10 @@ const tests = [
   testPracticeWithoutABankExplainsRatherThanFailing,
   testPlanCopyClaimsOnlyWhatIsBuilt,
   testPlanCardsSayWhoEachPlanIsFor,
+  testSubjectPickerFiltersTheFullList,
+  testSubjectCartTotalsAndUpsellsAnnualForTwoSubjects,
+  testEngineeringPurchaseAsksForBranch,
+  testNonEngineeringPurchaseHasNoBranchPicker,
   testFreePlanNeverThreatensACharge,
   testDemoModeIsNeverEnteredOnARealDomain,
   testDemoModeIsEnteredOnlyOnLocalHosts,
@@ -1172,13 +1176,62 @@ async function testPurchaseDialogReplacesBrowserPrompts() {
   assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), true);
   assert.equal(harness.document.getElementById('purchaseSubjectField').hidden, false);
   assert.equal(harness.document.getElementById('purchaseSubject').value, 'Microeconomics');
-  assert.match(harness.document.getElementById('purchaseSubjectOptions').innerHTML, /Microeconomics/);
+  assert.match(harness.document.getElementById('purchaseSubject').innerHTML, /Microeconomics/);
   prep.confirmPurchaseScope();
   await flush();
   const order = harness.calls.find((call) => call.name === 'createPlanOrder');
   assert.equal(order.data.planId, 'subject_pass');
   assert.equal(order.data.subject, 'Microeconomics');
   assert.equal(harness.document.getElementById('purchaseDialog').classList.contains('open'), false);
+}
+
+async function testSubjectCartTotalsAndUpsellsAnnualForTwoSubjects() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+    { id: 'l2', topic: 'Ledgers', subject: 'Financial Accounting', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const doc = harness.document;
+  prep.startPurchase('subject_pass');
+  doc.getElementById('purchaseSubject').value = 'Microeconomics';
+  prep.addPurchaseSubject();
+  assert.equal(doc.getElementById('purchaseUpsell').hidden, true, 'no upsell for one subject');
+  assert.match(doc.getElementById('purchaseTotal').textContent, /1 subject/);
+  doc.getElementById('purchaseSubject').value = 'Financial Accounting';
+  prep.addPurchaseSubject();
+  assert.equal(doc.getElementById('purchaseUpsell').hidden, false, 'upsell appears at two subjects');
+  assert.match(doc.getElementById('purchaseTotal').textContent, /2 subjects × ₹199 = ₹398/);
+  assert.match(doc.getElementById('purchaseUpsell').innerHTML, /₹899/);
+  // Duplicates are refused, not double-charged.
+  doc.getElementById('purchaseSubject').value = 'Microeconomics';
+  prep.addPurchaseSubject();
+  assert.match(doc.getElementById('purchaseError').textContent, /already in your cart/);
+  prep.removePurchaseSubject(0);
+  assert.match(doc.getElementById('purchaseTotal').textContent, /1 subject/);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false, 'nothing ordered yet');
+}
+
+async function testSubjectPickerFiltersTheFullList() {
+  const catalogue = [
+    { id: 'l1', topic: 'Elasticity', subject: 'Microeconomics', program: 'B.Com', summary: 'x' },
+    { id: 'l2', topic: 'Ledgers', subject: 'Financial Accounting', program: 'B.Com', summary: 'x' },
+  ];
+  const harness = createHarness({ user: { uid: 'u1' }, catalogue });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('subject_pass');
+  const doc = harness.document;
+  assert.match(doc.getElementById('purchaseSubject').innerHTML, /Financial Accounting/, 'every subject is offered');
+  assert.match(doc.getElementById('purchaseSubject').innerHTML, /Microeconomics/);
+
+  doc.getElementById('purchaseSubjectFilter').value = 'fin';
+  prep.renderPurchaseSubjects();
+  const filtered = doc.getElementById('purchaseSubject').innerHTML;
+  assert.match(filtered, /Financial Accounting/);
+  assert.ok(!filtered.includes('Microeconomics'), 'the filter hides subjects that do not match');
+  assert.match(doc.getElementById('purchaseSubjectCount').textContent, /1 of 2/);
 }
 
 async function testPurchaseDialogValidatesScopeBeforeOrder() {
@@ -1189,7 +1242,7 @@ async function testPurchaseDialogValidatesScopeBeforeOrder() {
   harness.document.getElementById('purchaseSubject').value = '   ';
   prep.confirmPurchaseScope();
   await flush();
-  assert.match(harness.document.getElementById('purchaseError').textContent, /enter the subject/i);
+  assert.match(harness.document.getElementById('purchaseError').textContent, /choose a subject/i);
   assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false);
 }
 
@@ -1208,6 +1261,38 @@ async function testSemesterPurchaseDialogProducesValidScope() {
   assert.equal(order.data.planId, 'semester');
   assert.equal(order.data.programme, 'B.Com');
   assert.equal(order.data.semester, '3');
+}
+
+async function testEngineeringPurchaseAsksForBranch() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'B.E. / B.Tech', semester: '3' });
+  const doc = harness.document;
+  assert.equal(doc.getElementById('purchaseBranchField').hidden, false, 'engineering shows the branch picker');
+  const options = doc.getElementById('purchaseBranch').innerHTML;
+  for (const branch of ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL']) {
+    assert.ok(options.includes(`value="${branch}"`), `the ${branch} branch is offered`);
+  }
+
+  prep.confirmPurchaseScope();
+  await flush();
+  assert.match(doc.getElementById('purchaseError').textContent, /choose your branch/i);
+  assert.equal(harness.calls.some((call) => call.name === 'createPlanOrder'), false, 'no order without a branch');
+
+  doc.getElementById('purchaseBranch').value = 'ECE';
+  prep.confirmPurchaseScope();
+  await flush();
+  const order = harness.calls.find((call) => call.name === 'createPlanOrder');
+  assert.equal(order.data.programme, 'B.E. / B.Tech');
+  assert.equal(order.data.branch, 'ECE');
+}
+
+async function testNonEngineeringPurchaseHasNoBranchPicker() {
+  const harness = createHarness({ user: { uid: 'u1' } });
+  await flush();
+  harness.window.VriddhiPrep.startPurchase('semester', { programme: 'B.Com', semester: '3' });
+  assert.equal(harness.document.getElementById('purchaseBranchField').hidden, true);
 }
 
 async function testCreditPillShowsRemainingFreeLessons() {

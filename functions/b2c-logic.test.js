@@ -34,6 +34,11 @@ const {
   slugify,
   toCatalogEntry,
   verifyRazorpaySignature,
+  normalizeBranch,
+  normalizeSubjectList,
+  passesForOrder,
+  mergePasses,
+  MAX_SUBJECTS_PER_ORDER,
 } = require('./b2c-logic');
 
 const DAY = 86_400_000;
@@ -661,4 +666,99 @@ test('lesson feedback needs a lesson and a whole-number rating from 1 to 5', () 
   assert.throws(() => validateLessonFeedback(null), /lesson/);
   assert.ok(validateLessonFeedback({ lessonId: 'les-1', rating: 2, suggestion: 'x'.repeat(900) }).suggestion.length <= 500,
     'a long suggestion is capped before it reaches the sheet');
+});
+
+// ── engineering branches ─────────────────────────────────────────────────────
+
+test('only engineering purchases carry a branch, and it must be a real one', () => {
+  assert.equal(normalizeBranch('', 'B.Com'), '', 'non-engineering has no branch');
+  assert.equal(normalizeBranch('cse', 'B.E. / B.Tech'), 'CSE', 'branch is normalised to upper case');
+  assert.throws(() => normalizeBranch('', 'B.E. / B.Tech'), /Choose your branch/);
+  assert.throws(() => normalizeBranch('BIOTECH', 'B.E. / B.Tech'), /Choose your branch/);
+});
+
+test('a branch-scoped semester pass unlocks only its own branch', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.E. / B.Tech', scopeSemester: '3', scopeBranch: 'CSE' });
+  const cse = lesson({ id: 'cse-1', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3' });
+  const ece = lesson({ id: 'ece-1', program: 'B.E. / B.Tech', branch: 'ECE', semester: '3' });
+  assert.equal(decideLessonAccess(account, cse, NOW).allowed, true);
+  assert.equal(decideLessonAccess(account, ece, NOW).allowed, false, 'another branch is outside the pass');
+});
+
+test('a semester pass with no branch (bought before branches existed) still covers every branch', () => {
+  const account = paidAccount('semester', { scopeProgramme: 'B.E. / B.Tech', scopeSemester: '3', scopeBranch: '' });
+  const ece = lesson({ id: 'ece-1', program: 'B.E. / B.Tech', branch: 'ECE', semester: '3' });
+  assert.equal(decideLessonAccess(account, ece, NOW).allowed, true);
+});
+
+// ── passes stack: buying one never removes another ───────────────────────────
+
+function passDoc(passes) {
+  return { passes: passes.map(pass => ({ planId: 'subject_pass', subject: '', programme: '', semester: '', branch: '', ...pass })) };
+}
+
+test('a second subject pass keeps the first one running', () => {
+  const first = mergePasses(null, [{ planId: 'subject_pass', subject: 'Microeconomics', durationDays: 45 }], NOW);
+  const second = mergePasses(first, [{ planId: 'subject_pass', subject: 'Accounting', durationDays: 45 }], NOW + DAY);
+  const account = resolveAccount(second, NOW + DAY);
+  assert.equal(decideLessonAccess(account, lesson({ id: 'm1', subject: 'microeconomics' }), NOW + DAY).allowed, true, 'Microeconomics still open');
+  assert.equal(decideLessonAccess(account, lesson({ id: 'a1', subject: 'accounting' }), NOW + DAY).allowed, true, 'Accounting open too');
+  assert.equal(decideLessonAccess(account, lesson({ id: 'x1', subject: 'Physics' }), NOW + DAY).allowed, false, 'other subjects stay locked');
+});
+
+test('a subject order grants one pass per subject, and the total is priced per subject', () => {
+  const plan = PLANS.subject_pass;
+  const passes = passesForOrder({ subjects: ['Microeconomics', 'Accounting', 'Statistics'] }, plan);
+  assert.equal(passes.length, 3);
+  assert.deepEqual(passes.map(pass => pass.subject), ['Microeconomics', 'Accounting', 'Statistics']);
+  assert.ok(passes.every(pass => pass.durationDays === plan.durationDays));
+});
+
+test('buying a subject you already hold adds time rather than a second clock', () => {
+  const first = mergePasses(null, [{ planId: 'subject_pass', subject: 'Microeconomics', durationDays: 45 }], NOW);
+  const renewed = mergePasses(first, [{ planId: 'subject_pass', subject: 'Microeconomics', durationDays: 45 }], NOW + 10 * DAY);
+  assert.equal(renewed.passes.length, 1);
+  assert.equal(renewed.validUntil.getTime(), NOW + 90 * DAY, 'the pass runs 90 days from the original start');
+});
+
+test('an annual pass is not shortened by a later subject pass', () => {
+  const annual = mergePasses(null, [{ planId: 'annual', durationDays: 365 }], NOW);
+  const withSubject = mergePasses(annual, [{ planId: 'subject_pass', subject: 'Accounting', durationDays: 45 }], NOW + DAY);
+  const account = resolveAccount(withSubject, NOW + DAY);
+  assert.equal(account.planId, 'annual', 'the headline stays the strongest pass');
+  assert.equal(account.validUntil, NOW + 365 * DAY, 'the annual expiry is unchanged');
+  assert.equal(decideLessonAccess(account, lesson({ id: 'p1', subject: 'Physics' }), NOW + DAY).allowed, true, 'annual still covers other subjects');
+});
+
+test('a document written before passes existed keeps its single pass when a new one is bought', () => {
+  const legacy = { plan: 'subject_pass', validFrom: new Date(NOW), validUntil: new Date(NOW + 30 * DAY), scopeSubject: 'Microeconomics' };
+  const merged = mergePasses(legacy, [{ planId: 'subject_pass', subject: 'Accounting', durationDays: 45 }], NOW + DAY);
+  const account = resolveAccount(merged, NOW + DAY);
+  assert.equal(decideLessonAccess(account, lesson({ id: 'm1', subject: 'Microeconomics' }), NOW + DAY).allowed, true, 'the old subject is still open');
+  assert.equal(decideLessonAccess(account, lesson({ id: 'a1', subject: 'Accounting' }), NOW + DAY).allowed, true);
+});
+
+test('lapsed passes are dropped when a purchase is written, and the renew copy still knows the last plan', () => {
+  const old = mergePasses(null, [{ planId: 'subject_pass', subject: 'Microeconomics', durationDays: 45 }], NOW);
+  const later = NOW + 60 * DAY;
+  const lapsedAccount = resolveAccount(old, later);
+  assert.equal(lapsedAccount.planId, 'free');
+  assert.equal(lapsedAccount.expiredPlanId, 'subject_pass', 'the renew prompt still applies');
+  const fresh = mergePasses(old, [{ planId: 'subject_pass', subject: 'Accounting', durationDays: 45 }], later);
+  assert.equal(fresh.passes.length, 1, 'the expired pass is not carried forward');
+});
+
+test('subject lists are trimmed, de-duplicated case-insensitively, and capped', () => {
+  assert.deepEqual(normalizeSubjectList([' Accounting ', 'accounting', '', 'Statistics'], ''), ['Accounting', 'Statistics']);
+  assert.deepEqual(normalizeSubjectList([], 'Microeconomics'), ['Microeconomics'], 'a single subject still works');
+  const many = Array.from({ length: MAX_SUBJECTS_PER_ORDER + 1 }, (_, i) => `Subject ${i}`);
+  assert.throws(() => normalizeSubjectList(many, ''), /Choose up to/);
+});
+
+test('branch-scoped semester passes still filter by branch when several run together', () => {
+  const cse = mergePasses(null, [{ planId: 'semester', programme: 'B.E. / B.Tech', semester: '3', branch: 'CSE', durationDays: 120 }], NOW);
+  const ece = mergePasses(cse, [{ planId: 'semester', programme: 'B.E. / B.Tech', semester: '3', branch: 'ECE', durationDays: 120 }], NOW + DAY);
+  const account = resolveAccount(ece, NOW + DAY);
+  assert.equal(decideLessonAccess(account, lesson({ id: 'c', program: 'B.E. / B.Tech', branch: 'CSE', semester: '3' }), NOW + DAY).allowed, true);
+  assert.equal(decideLessonAccess(account, lesson({ id: 'e', program: 'B.E. / B.Tech', branch: 'EEE', semester: '3' }), NOW + DAY).allowed, false);
 });
