@@ -1182,6 +1182,38 @@ function courseRowHtml(program, course) {
     </li>`;
 }
 
+// The All view's free-lesson sample: one lesson from each group, in this order.
+// Tech is the engineering and computer programmes; non-tech is the commerce,
+// management and arts programmes.
+const SHOWCASE_GROUPS = [
+  { label: 'Non-tech', programmes: ['B.Com', 'BBA', 'BA', 'B.Sc'] },
+  { label: 'Tech', programmes: ['B.E. / B.Tech', 'BCA'] },
+  { label: 'Aptitude', programmes: [APTITUDE_SHELF] },
+];
+
+/** The newest free lesson in each group, skipping a group that has none. */
+function showcaseLessons(lessons) {
+  const free = (Array.isArray(lessons) ? lessons : [])
+    .filter(card => card && card.freePreview)
+    .sort((a, b) => (Number(b.publishedAt) || 0) - (Number(a.publishedAt) || 0));
+  return SHOWCASE_GROUPS
+    .map(group => free.find(card => group.programmes.includes(card.program)))
+    .filter(Boolean);
+}
+
+/** Semester order 1 to 8, published courses before production rows, then name. No-semester courses last. */
+function courseSemesterRank(course) {
+  if (course.production) return Number(course.semester) || Infinity;
+  const semesters = Object.keys(course.bySemester || {}).map(Number).filter(Number.isFinite);
+  return semesters.length ? Math.min(...semesters) : Infinity;
+}
+
+function compareCourseRows(a, b) {
+  return (courseSemesterRank(a) - courseSemesterRank(b))
+    || (Number(Boolean(a.production)) - Number(Boolean(b.production)))
+    || String(a.subject || '').localeCompare(String(b.subject || ''));
+}
+
 /** The browse page: three free lessons, then the course list by programme. */
 function renderCourseIndex() {
   const body = $('catalogueBody');
@@ -1220,14 +1252,19 @@ function renderCourseIndex() {
           courses.push({ ...row, shown: 0 });
         }
       }
+      courses.sort(compareCourseRows);
       const total = courses.reduce((sum, course) => sum + (course.shown || 0), 0);
       return { program: group.program, courses, total };
     })
     .filter(group => group.courses.length);
   // Free lessons are a sample, so All shows them from every programme, engineering
   // included. The course list below stays programme by programme.
-  const featured = (data.featured || [])
-    .filter(card => state.filter === '' || courseScopeAllows(card.program))
+  // The All view shows one free lesson per group. Other views keep the newest
+  // free lessons, narrowed by the chosen programme, branch and semester.
+  const featured = (state.filter === '' && !semesterFilter)
+    ? showcaseLessons(data.lessons)
+    : (data.featured || [])
+      .filter(card => state.filter === '' || courseScopeAllows(card.program))
     .filter(card => !branch || branchKeyOf(card) === branch)
     .filter(card => !semesterFilter || lessonSemester(card) === semesterFilter);
   const courseTotal = groups.reduce((sum, group) => sum + group.courses.filter(course => !course.production).length, 0);
