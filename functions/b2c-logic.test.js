@@ -69,9 +69,9 @@ function paidAccount(planId, overrides = {}) {
 // ── plans ───────────────────────────────────────────────────────────────────
 
 test('plan prices are integers in paise and match the published INR prices', () => {
-  assert.equal(planPricePaise('subject_pass'), 9_900); // ₹99
-  assert.equal(planPricePaise('semester'), 19_900); // ₹199
-  assert.equal(planPricePaise('annual'), 49_900); // ₹499
+  assert.equal(planPricePaise('subject_pass'), 19_900); // ₹199
+  assert.equal(planPricePaise('semester'), 49_900); // ₹499
+  assert.equal(planPricePaise('annual'), 89_900); // ₹899
   assert.equal(PLANS.free.pricePaise, 0);
   for (const plan of Object.values(PLANS)) {
     assert.ok(Number.isInteger(plan.pricePaise), `${plan.id} price must be an integer`);
@@ -88,9 +88,9 @@ test('unknown plans are rejected rather than defaulting to free or annual', () =
 });
 
 test('reverse lookup maps a webhook amount back to exactly one plan', () => {
-  assert.equal(planForPricePaise(9_900).id, 'subject_pass');
-  assert.equal(planForPricePaise(19_900).id, 'semester');
-  assert.equal(planForPricePaise(49_900).id, 'annual');
+  assert.equal(planForPricePaise(19_900).id, 'subject_pass');
+  assert.equal(planForPricePaise(49_900).id, 'semester');
+  assert.equal(planForPricePaise(89_900).id, 'annual');
   assert.equal(planForPricePaise(0), null);
   assert.equal(planForPricePaise('19900'), null, 'strings are not silently coerced');
 });
@@ -457,11 +457,11 @@ test('signature verification fails closed on missing inputs', () => {
 });
 
 test('a payment activates the plan that matches its amount, for a window', () => {
-  const result = planFromPayment({ amount: 19_900, uid: 'uid-1', paymentId: 'pay_1', orderId: 'order_1' }, { now: NOW });
+  const result = planFromPayment({ amount: 49_900, uid: 'uid-1', paymentId: 'pay_1', orderId: 'order_1' }, { now: NOW });
   assert.equal(result.ok, true);
   assert.equal(result.planId, 'semester');
   assert.equal(result.validFrom.getTime(), NOW);
-  assert.equal(result.validUntil.getTime(), addDays(NOW, 150));
+  assert.equal(result.validUntil.getTime(), addDays(NOW, 120));
 });
 
 test('a payment with an unrecognised amount activates nothing', () => {

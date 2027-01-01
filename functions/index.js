@@ -233,6 +233,7 @@ exports.getLesson = b2c.getLesson;
 exports.getMyEntitlement = b2c.getMyEntitlement;
 exports.createPlanOrder = b2c.createPlanOrder;
 exports.razorpayWebhook = b2c.razorpayWebhook;
+exports.submitLessonFeedback = b2c.submitLessonFeedback;
 exports.createAccessCodes = b2c.createAccessCodes;
 exports.saveLearnerProfile = b2c.saveLearnerProfile;
 exports.getMyProfile = b2c.getMyProfile;
