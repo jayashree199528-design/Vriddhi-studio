@@ -24,7 +24,9 @@ function findUnboundedScans(source) {
     const start = source.lastIndexOf('collection(', index);
     if (start === -1 || index - start > 600) continue;
     const chain = source.slice(start, index);
-    if (/\.doc\(/.test(chain) || /\.limit\(/.test(chain)) continue;
+    // An aggregation is not a scan: `count()`/`sum()` bill roughly one read per
+    // 1,000 matched documents because the database adds them up, not the function.
+    if (/\.doc\(/.test(chain) || /\.limit\(/.test(chain) || /\.aggregate\(/.test(chain)) continue;
     const line = source.slice(0, index).split('\n').length;
     found.push({ line, chain: chain.replace(/\s+/g, ' ').slice(-120) });
   }
