@@ -101,6 +101,20 @@ not the dates. Nothing here has been deployed from this checkout.
       touches entitlements, so retract freely — but a learner who paid for a subject you empty out
       still expects the refund policy to apply
 
+### 3b. Checking the live index (after a deploy or a re-seed)
+The Firestore console cannot answer this: it renders `courses` as "Map of ~2100 is
+too large to display", which hides whether that is 245 real courses or stale keys.
+Read the index instead — it writes nothing:
+
+```bash
+node tools/inspect-catalog-index.js --serviceAccount=/path/key.json
+```
+
+Expect: `version 4`, **245 courses**, 5,324 lessons counted and in the buckets,
+7 free cards, 3 featured, 5 code branches, summary ~50 KB, largest bucket ~185 KB
+of the 900 KB cap, and `No structural problems`. A `!` line names the field that
+drifted and the fix for it.
+
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd
