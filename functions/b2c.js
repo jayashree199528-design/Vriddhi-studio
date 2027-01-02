@@ -282,7 +282,18 @@ exports.indexCatalogLesson = onDocumentWritten({
       before,
       after,
     );
-    transaction.set(summaryRef, { version: INDEX_VERSION, courses: next.courses });
+    // Write every part of the summary, not just the course counts: `set` replaces
+    // the document, so listing only `courses` silently deleted the free cards,
+    // the featured strip and the per-branch course codes on the first publish or
+    // retraction after a rebuild. The storefront then lost its free lesson and the
+    // syllabus page lost its ticks until someone rebuilt by hand.
+    transaction.set(summaryRef, {
+      version: INDEX_VERSION,
+      courses: next.courses,
+      showcase: next.showcase,
+      featured: next.featured,
+      codes: next.codes,
+    });
     transaction.set(bucketRef, { lessons: next.lessons });
   });
   clearBrowseCache();
@@ -1242,6 +1253,8 @@ exports.publishLessonToCatalog = callable(async request => {
       ...entry,
       slug,
       version,
+      // Publishing again is a restore: the archive marker must not linger.
+      archived: null,
       publishedByUid: auth.uid,
       updatedAt: FieldValue.serverTimestamp(),
       ...(previous ? {} : { publishedAt: FieldValue.serverTimestamp() }),
@@ -1257,6 +1270,100 @@ exports.publishLessonToCatalog = callable(async request => {
 
   return { catalogId: targetRef.id, slug, version, topic: entry.topic, requireReview: gate.requireReview };
 });
+
+/**
+ * Retract a published lesson, or put it back.
+ *
+ * Archiving is the only honest way to pull bad content: `getLesson` refuses any
+ * status but `published`, and the catalogue trigger drops the lesson from the
+ * browse index on the same write, so it leaves the shelf, the search results and
+ * the free-lesson sample at once. Entitlements are deliberately untouched — a
+ * learner's pass is not refunded or reduced by one lesson going away.
+ *
+ * The slug stays on the document (reserved, never handed to another lesson), so
+ * restoring returns the lesson to the URL learners may already have.
+ */
+async function setLessonStatus(request, status) {
+  const db = getFirestore();
+  const auth = await requireOwner(request, db);
+  const lessonId = text(request.data?.lessonId, 128);
+  const slug = text(request.data?.slug, 160);
+  const reason = text(request.data?.reason, 200);
+  if (!lessonId && !slug) {
+    throw new HttpsError('invalid-argument', 'Give the lesson id or its slug.');
+  }
+
+  let targetRef = null;
+  let snapshot = null;
+  if (lessonId) {
+    const candidate = db.collection(CATALOGUE).doc(lessonId);
+    const candidateSnapshot = await candidate.get();
+    if (candidateSnapshot.exists) {
+      targetRef = candidate;
+      snapshot = candidateSnapshot;
+    }
+  }
+  if (!snapshot && slug) {
+    const hit = await db.collection(CATALOGUE).where('slug', '==', slug).limit(1).get();
+    if (!hit.empty) {
+      targetRef = db.collection(CATALOGUE).doc(hit.docs[0].id);
+      snapshot = hit.docs[0];
+    }
+  }
+  if (!snapshot) throw new HttpsError('not-found', 'No published lesson matches that id or slug.');
+
+  const current = snapshot.data() || {};
+  const lessonSlugValue = text(current.slug, 160);
+  if (current.status === status) {
+    return { ok: true, changed: false, lessonId: snapshot.id, slug: lessonSlugValue, status };
+  }
+  if (status === 'archived' && current.status !== 'published') {
+    throw new HttpsError('failed-precondition', 'Only a published lesson can be retracted.');
+  }
+  if (status === 'published' && current.status !== 'archived') {
+    throw new HttpsError('failed-precondition', 'Only an archived lesson can be restored.');
+  }
+
+  await targetRef.set(
+    status === 'archived'
+      ? {
+        status,
+        archived: { at: FieldValue.serverTimestamp(), byUid: auth.uid, ...(reason ? { reason } : {}) },
+        updatedAt: FieldValue.serverTimestamp(),
+      }
+      : {
+        status,
+        // The archive record is cleared, not deleted: an owner should be able to
+        // see that the lesson was pulled and why, in the audit trail.
+        archived: null,
+        restoredAt: FieldValue.serverTimestamp(),
+        restoredByUid: auth.uid,
+        // Never move a published date: the shelf order is by publishedAt.
+        publishedAt: current.publishedAt || FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+    { merge: true }
+  );
+
+  await db.collection('adminAudit').add({
+    action: status === 'archived' ? 'unpublish_lesson' : 'restore_lesson',
+    lessonId: snapshot.id,
+    slug: lessonSlugValue,
+    from: current.status,
+    to: status,
+    ...(reason ? { reason } : {}),
+    actorUid: auth.uid,
+    at: FieldValue.serverTimestamp(),
+  });
+
+  return { ok: true, changed: true, lessonId: snapshot.id, slug: lessonSlugValue, status };
+}
+
+/** Pull a lesson off the shelf (see `setLessonStatus`). Owner only. */
+exports.unpublishLesson = callable(async request => setLessonStatus(request, 'archived'));
+
+/** Put an archived lesson back on the shelf. Owner only. */
+exports.restoreLesson = callable(async request => setLessonStatus(request, 'published'));
 
 /**
  * Convenience for the dashboard: how many published lessons per subject, so the

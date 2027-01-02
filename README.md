@@ -61,6 +61,7 @@ The owner console is deliberately not a content tool — curation stays in the S
 - **Campus codes**: issue 1–50 at a time for a programme, subject or semester, then copy them one per line. Codes are stored as hashes, so the list is an audit trail and cannot reprint a batch.
 - **Orders**: the ten most recent, with amounts and status. Revenue is **not** summed; the page says so rather than implying a report it never ran.
 - **Prices in force**: read-only, straight from `b2c-logic.js`, so the page and the charge cannot drift.
+- **Retract or restore a lesson**: take a published lesson off the shelf (`unpublishLesson` → `archived`) or put it back (`restoreLesson`). A retracted lesson disappears from browse and `getLesson` returns `not-found`, but its slug stays reserved, its `publishedAt` is kept and **nobody's paid plan changes** — retraction is a content action, not a refund. Both directions are owner-only, idempotent and written to `adminAudit` with an optional reason.
 
 Counting uses Firestore aggregation (`count()`), which bills about one read per 1,000 documents, and every list has a limit. A dashboard that "shows everything" is an invoice with a login form.
 

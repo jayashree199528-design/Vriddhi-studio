@@ -32,8 +32,10 @@ const FEATURED_COUNT = 3;
 // 3: the summary carries the aggregates the course list needs (semester counts,
 //    per-programme free lessons, published course codes), so browsing no longer
 //    has to load every lesson card to draw the course list.
-const INDEX_VERSION = 3;
-const INDEX_BUCKETS = 8;
+// 4: sixteen buckets instead of eight — the current shelf already fills half of
+//    each 900 KB bucket, and the count is part of the layout, so it is versioned.
+const INDEX_VERSION = 4;
+const INDEX_BUCKETS = 16;
 const BUCKET_MAX_BYTES = 900_000; // headroom under the 1 MiB document cap
 
 /** A map key that is safe as a Firestore field name (no dots, no slashes). */

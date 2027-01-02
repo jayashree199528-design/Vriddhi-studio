@@ -41,8 +41,8 @@ Clicking through the product without deploying: `docs/DEMO.md`.
 | Storefront served at `/` | `firebase.json` rewrite | Done |
 | CI gates | `.github/workflows/ci.yml` | Done |
 
-Test totals today: **265 Functions tests** (`npm --prefix functions test`),
-**85 end-to-end funnel checks** (`python3 test_demo_funnel.py --spawn`), plus the
+Test totals today: **292 Functions tests** (`npm --prefix functions test`),
+**92 end-to-end funnel checks** (`python3 test_demo_funnel.py --spawn`), plus the
 frontend, diagram, adapter and catalogue-seed suites. CI runs all of them; the
 numbers move with every test added, so treat CI — not this page — as the count.
 
@@ -95,6 +95,11 @@ not the dates. Nothing here has been deployed from this checkout.
 - [ ] Populate practice banks for at least the 20 most-viewed lessons (`generatePracticeBank` with a reviewed question array — 5 questions each is enough to start)
 - [ ] Generate **500 access codes** (`createAccessCodes`, batch `launch`) for campus ambassadors; store the printed list somewhere safe, they cannot be recovered
 - [ ] Verify every published lesson plays end to end on a real phone, on 4G, in Chrome and Safari
+- [ ] Know the retraction path before you need it: `/admin.html` → "Retract or restore a lesson".
+      Retracting sets `archived`, removes the lesson from browse, makes `getLesson` return `not-found`
+      and keeps the slug reserved; restoring brings back the same slug and `publishedAt`. Neither
+      touches entitlements, so retract freely — but a learner who paid for a subject you empty out
+      still expects the refund policy to apply
 
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
@@ -199,9 +204,9 @@ Being explicit so nobody assumes it exists:
 - **No video.** Playback is the live canvas plus browser narration, which is honest and needs no render pipeline. Server TTS + MP4 is the month-2 upgrade.
 - **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
 - **Offline audio is not built**, and the Annual card no longer claims it.
-- **The catalogue index has a ceiling.** Eight bucket documents, ~441 KB each on the current shelf, capped at 900 KB: browsing breaks loudly at roughly 10,600 lessons. Raise `INDEX_BUCKETS` before the catalogue doubles.
+- **The catalogue index has a ceiling, now twice as high.** Sixteen bucket documents, ~220 KB each on the current shelf, capped at 900 KB: browsing breaks loudly at roughly 21,000 lessons. It was eight buckets / ~10,600 lessons until the retraction release bumped `INDEX_BUCKETS` to 16 and `INDEX_VERSION` to 4 (a live v3 index rebuilds itself on the next browse). Raise `INDEX_BUCKETS` again before the catalogue doubles.
 - **The CSP is report-only.** `firebase.json` ships `Content-Security-Policy-Report-Only` and already lists `accounts.google.com`, `www.google.com` (App Check reCAPTCHA) and Razorpay, so it can be promoted to an enforcing header without breaking sign-in or checkout. Promote it only after a week of clean reports.
-- **No unpublish.** A published lesson can be corrected by republishing, but there is no `unpublishLesson` callable and no version rollback. Slugs themselves are now unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
+- **No version rollback.** A published lesson can be retracted — `unpublishLesson` moves it to `archived` (off the shelf, `getLesson` returns `not-found`, slug reserved, paid plans untouched) and `restoreLesson` puts it back on the same slug and `publishedAt`; both are owner-only, audited to `adminAudit` and exposed as the console's "Retract or restore a lesson" card. What is still missing is rolling *back* to a previous version of the content: the only way to replace a deck is to republish over it. Slugs are unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
 - **Nothing is bulk-published.** Production `prepCatalog` is empty until an owner runs `tools/seed-real-catalog.js` (or `publishLessonToCatalog`) on reviewed content. That is the expected state, not a bug — but it means the storefront must be checked with real content before launch, not just with the demo seed.
 
 Two of these are safe to say out loud on the storefront and are already handled

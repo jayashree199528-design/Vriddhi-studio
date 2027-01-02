@@ -428,6 +428,50 @@
     }
   }
 
+  /**
+   * Retract or restore one lesson. The owner pastes what they have — a lesson id
+   * or a slug — because there is no catalogue picker here on purpose: listing
+   * 5,000 lessons in the console would cost a full index read for a control used
+   * once a month.
+   */
+  async function changeLessonStatus(nextStatus, event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const target = text($('retractLesson') && $('retractLesson').value).trim();
+    const reason = text($('retractReason') && $('retractReason').value).trim();
+    if (!target) {
+      status('retractStatus', 'Paste the lesson id or its slug first.', 'error');
+      return;
+    }
+    if (nextStatus === 'archived') {
+      const sure = window.confirm('Take this lesson off the shelf? Learners lose access to it immediately; their plans are unchanged.');
+      if (!sure) return;
+    }
+    const retractButton = $('retractSubmit');
+    const restoreButton = $('restoreSubmit');
+    state.busy = true;
+    if (retractButton) retractButton.disabled = true;
+    if (restoreButton) restoreButton.disabled = true;
+    status('retractStatus', nextStatus === 'archived' ? 'Retracting…' : 'Restoring…');
+    try {
+      // The server resolves the id first and falls back to the slug, so the owner
+      // can paste either without telling the console which one it is.
+      const payload = { lessonId: target, slug: target, ...(reason ? { reason } : {}) };
+      const callable = nextStatus === 'archived' ? 'unpublishLesson' : 'restoreLesson';
+      const result = await call(callable, payload);
+      status('retractStatus', result.changed === false
+        ? `That lesson is already ${result.status}.`
+        : nextStatus === 'archived'
+          ? `Retracted ${result.lessonId || target}. Its URL stays reserved; restore it any time.`
+          : `Restored ${result.lessonId || target}. It is back on the shelf.`);
+    } catch (error) {
+      status('retractStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (retractButton) retractButton.disabled = false;
+      if (restoreButton) restoreButton.disabled = false;
+    }
+  }
+
   async function queueAgentJob(event) {
     if (event && event.preventDefault) event.preventDefault();
     const lessonId = text($('agentLessonId') && $('agentLessonId').value).trim();
@@ -711,6 +755,10 @@
     }
     const gateForm = $('gateForm');
     if (gateForm) gateForm.addEventListener('submit', savePublishGate);
+    const retractForm = $('retractForm');
+    if (retractForm) retractForm.addEventListener('submit', (event) => changeLessonStatus('archived', event));
+    const restoreButton = $('restoreSubmit');
+    if (restoreButton) restoreButton.addEventListener('click', (event) => changeLessonStatus('published', event));
     const pricingForm = $('pricingForm');
     if (pricingForm) pricingForm.addEventListener('submit', savePlanOverrides);
     const loadLeadsButton = $('loadLeads');
@@ -747,6 +795,7 @@
     renderPlans,
     renderAgentJobs,
     savePublishGate,
+    changeLessonStatus,
     queueAgentJob,
     saveStaffRole,
     issueCodes,

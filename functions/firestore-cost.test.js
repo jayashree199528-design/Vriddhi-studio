@@ -316,6 +316,9 @@ const BUDGET = {
   saveLearnerProfile: { reads: 1, writes: 1 },
   // The owner lead list: one capped page of 200 plus the owner role check.
   listLearnerProfiles: { reads: 201, writes: 0 },
+  // Retraction: the role check, the lesson, then the lesson write and one audit row.
+  unpublishLesson: { reads: 2, writes: 2 },
+  restoreLesson: { reads: 2, writes: 2 },
 };
 
 test('listCatalog stays within one page of reads', async () => {
@@ -675,6 +678,30 @@ test('a signup costs one read and one write, and a lead edit never re-dates it',
   const second = fake.store.get('learnerProfiles/learner-1');
   assert.deepEqual(second.createdAt, first.createdAt, 'an edit never moves the signup date');
   assert.equal(second.college, 'New College');
+});
+
+test('retracting a lesson costs two reads and two writes, including its audit row', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+
+  const result = await callableNamed(exports, 'unpublishLesson')({
+    auth: OWNER,
+    data: { lessonId: 'les-a', reason: 'wrong worked example' },
+  });
+  assert.equal(result.status, 'archived');
+  assert.equal(fake.store.get('prepCatalog/les-a').status, 'archived');
+  assert.equal(fake.metrics.reads, BUDGET.unpublishLesson.reads);
+  assert.equal(fake.metrics.writes, BUDGET.unpublishLesson.writes, 'the write plus exactly one audit row');
+
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await callableNamed(exports, 'restoreLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(fake.store.get('prepCatalog/les-a').status, 'published');
+  assert.equal(fake.metrics.reads, BUDGET.restoreLesson.reads);
+  assert.equal(fake.metrics.writes, BUDGET.restoreLesson.writes);
 });
 
 test('the owner lead list reads one capped page, whatever the list size', async () => {
