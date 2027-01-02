@@ -180,7 +180,73 @@ test('the retraction control is wired to the owner-only callables', () => {
   assert.match(script, /plans are unchanged/);
 });
 
+test('the refund control records a refund but never claims to move money', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+
+  for (const id of ['refundForm', 'refundOrderId', 'refundReason', 'refundSubmit', 'refundStatus']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  assert.ok(script.includes("call('refundOrder'"), 'the console calls the owner-only refundOrder callable');
+  // The console cannot refund money; saying otherwise would be the worst kind of lie.
+  assert.match(html, /Refund the money itself in the Razorpay dashboard/);
+  assert.match(script, /Now refund the money in the Razorpay dashboard\./);
+  assert.match(script, /Record this refund and take back the access it paid for\?/);
+  assert.match(script, /another order also paid for it/);
+  assert.equal(/onclick=/.test(html), false, 'the refund card wires with addEventListener');
+});
+
+test('a refund needs an order id before anything is sent to the server', () => {
+  const { sandbox } = loadPage('admin.js');
+  const admin = sandbox.VriddhiAdmin;
+  const calls = [];
+  sandbox.call = async (name) => { calls.push(name); return {}; };
+  sandbox.window.confirm = () => true;
+  return admin.refundOrder({ preventDefault() {} }).then(() => {
+    assert.deepEqual(calls, [], 'no callable ran without an order id');
+  });
+});
+
 // ── learner account ─────────────────────────────────────────────────────────
+
+test('the console shows what students asked for, and can close the loop', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+  for (const id of ['requestsHeading', 'requestRows', 'requestsNote', 'refreshRequests']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  // The row action flips between added and open, so a finished request stops nagging.
+  assert.match(script, /setLessonRequestStatus/);
+  assert.match(script, /data-status/);
+  assert.match(script, /listLessonRequests/);
+  assert.equal(/onclick=/.test(html), false, 'rows are wired by delegation, not inline handlers');
+});
+
+test('the console shows money and says whether the shop can take it', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+  for (const id of ['statRevenueWindow', 'statRevenueAll', 'statRefunded', 'revenueNote', 'checkBilling', 'billingStatus']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  // The tiles show net, because gross counts orders that were refunded.
+  assert.match(script, /windowNetPaise/);
+  assert.match(script, /allTimeNetPaise/);
+  assert.match(script, /refundedPaise/);
+  assert.match(script, /billingStatus/);
+  // A test key must never be described as ready to sell.
+  assert.match(script, /readyForRealMoney/);
+  assert.equal(/onclick=/.test(html), false, 'the check is wired with addEventListener');
+});
+
+test('the account page asks an unverified learner to verify, and can resend', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'account.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'account.js'), 'utf8');
+  for (const id of ['verifyBanner', 'verifyDetail', 'verifyResend']) {
+    assert.ok(html.includes(`id="${id}"`), `account.html must have #${id}`);
+  }
+  assert.ok(script.includes('sendEmailVerification'), 'the resend button actually sends');
+  assert.equal(/onclick=/.test(html), false, 'the banner wires with addEventListener');
+});
 
 test('the plan sentence is honest about free, active and expired plans', () => {
   const { sandbox } = loadPage('account.js');

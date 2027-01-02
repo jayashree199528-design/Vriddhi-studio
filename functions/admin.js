@@ -16,7 +16,7 @@
 //   3. Writes are audited to `adminAudit`, and a role change can never remove
 //      the last owner — a product with no owner has no way back in.
 
-const { FieldValue, getFirestore } = require('firebase-admin/firestore');
+const { AggregateField, FieldValue, getFirestore } = require('firebase-admin/firestore');
 const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const { PLANS, PAID_PLAN_IDS, applyPlanOverrides, validatePlanOverrides } = require('./b2c-logic');
 
@@ -38,6 +38,9 @@ const AUDIT = 'adminAudit';
 const STAFF_PAGE = 50;
 const RECENT_ORDERS = 10;
 const RECENT_CODES = 10;
+// The window the owner actually asks about: "what came in this month". 30 days
+// is the honest answer to that without a calendar library.
+const REVENUE_WINDOW_DAYS = 30;
 
 const STAFF_ROLES = ['author', 'reviewer', 'owner'];
 
@@ -141,15 +144,79 @@ exports.adminOverview = callable(async (request) => {
     });
   });
 
+  // Money, summed by the database rather than by the page. An aggregation query
+  // bills roughly one read per 1,000 matched documents, so this stays cheap even
+  // when the orders collection grows; fetching the rows to add them up would not.
+  const revenue = await readRevenue(db, Date.now());
+
   return {
     counts: { staff, codes, redeemedCodes: redeemed, orders, entitlements, profiles },
     recentOrders,
+    revenue,
     plans: planSummary(overrides),
     planOverridesUpdatedAtMs: overridesSnapshot.exists ? Number(overridesSnapshot.data().updatedAtMs) || 0 : 0,
-    // Said out loud so the page does not imply a revenue report it never ran.
-    revenueNote: `Revenue is not summed here; the ${RECENT_ORDERS} most recent orders are shown instead.`,
   };
 });
+
+/**
+ * What the storefront actually took: gross for the window and for all time, and
+ * what has since been given back. `net` is the number the owner should trust —
+ * a refunded order keeps its amount on the document, so gross alone flatters.
+ *
+ * Refunds are subtracted, never silently dropped: an order refunded inside the
+ * window still counts as refunded here, which is why the three sums are separate.
+ */
+async function readRevenue(db, nowMs) {
+  const since = new Date(nowMs - REVENUE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const orders = db.collection(ORDERS);
+  const sums = { revenuePaise: AggregateField.sum('amountPaise'), count: AggregateField.count() };
+  // `orderBy('paidAt', 'desc')` is what makes the (status, paidAt DESC) composite
+  // index in firestore.indexes.json an exact match. Without an explicit ordering
+  // Firestore defaults the range field to ascending and rejects the query for a
+  // missing index — after deploy, in production, on the owner's revenue tile.
+  const windowQuery = (status) => orders
+    .where('status', '==', status)
+    .where('paidAt', '>=', since)
+    .orderBy('paidAt', 'desc');
+
+  const [windowPaid, allPaid, allRefunded, windowRefunded] = await Promise.all([
+    windowQuery('paid').aggregate(sums).get(),
+    orders.where('status', '==', 'paid').aggregate(sums).get(),
+    orders.where('status', '==', 'refunded').aggregate(sums).get(),
+    windowQuery('refunded').aggregate(sums).get(),
+  ]);
+
+  const read = (snapshot) => {
+    const data = (snapshot && typeof snapshot.data === 'function' ? snapshot.data() : null) || {};
+    return {
+      revenuePaise: Math.max(0, Math.round(Number(data.revenuePaise) || 0)),
+      count: Math.max(0, Math.round(Number(data.count) || 0)),
+    };
+  };
+
+  const window = read(windowPaid);
+  const all = read(allPaid);
+  const refunded = read(allRefunded);
+  const refundedInWindow = read(windowRefunded);
+
+  return {
+    windowDays: REVENUE_WINDOW_DAYS,
+    windowRevenuePaise: window.revenuePaise,
+    windowOrders: window.count,
+    windowRefundedPaise: refundedInWindow.revenuePaise,
+    windowNetPaise: window.revenuePaise - refundedInWindow.revenuePaise,
+    allTimeRevenuePaise: all.revenuePaise,
+    allTimeOrders: all.count,
+    refundedPaise: refunded.revenuePaise,
+    refundedOrders: refunded.count,
+    allTimeNetPaise: all.revenuePaise - refunded.revenuePaise,
+    // An owner reading a zero needs to know whether it is zero because nobody
+    // bought or because the query never ran against real data.
+    note: all.count === 0
+      ? 'No paid orders yet. A purchase appears here the moment Razorpay confirms it.'
+      : 'Summed by Firestore aggregation over every paid order, refunds subtracted.',
+  };
+}
 
 /** Staff allow-list, bounded. Roles are the only thing this console manages. */
 exports.adminListStaff = callable(async (request) => {

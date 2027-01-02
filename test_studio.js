@@ -468,6 +468,15 @@ test('the Studio page is wired to the script and the seed stays out of productio
   assert.match(csp.value, /script-src[^;]*https:\/\/accounts\.google\.com/);
   assert.match(csp.value, /frame-src[^;]*https:\/\/accounts\.google\.com/);
   assert.match(csp.value, /script-src[^;]*https:\/\/www\.google\.com/);
+
+  // Google sign-in runs in a popup. `same-origin` severs the opener that Firebase
+  // needs to finish the handshake, so the popup returns auth/popup-closed-by-user
+  // and nobody can sign in with Google. The allowlist for popups is the fix.
+  const coop = hosting.hosting.headers.flatMap((rule) => rule.headers)
+    .find((header) => header.key === 'Cross-Origin-Opener-Policy');
+  assert.ok(coop, 'COOP header is configured');
+  assert.equal(coop.value, 'same-origin-allow-popups',
+    'signInWithPopup needs same-origin-allow-popups; bare same-origin breaks Google sign-in');
 });
 
 test('the deploy script reads .firebaserc as data and hard-stops on the wrong project', async () => {

@@ -179,6 +179,7 @@ function createHarness({
     reexplainScene: (data) => (reexplainResponse || { error: `unexpected reexplainScene ${data.mode}` }),
     solveDoubt: (data) => (solveDoubtResponse || { error: 'unexpected solveDoubt' }),
     saveLearnerProfile: () => ({ ok: true }),
+    requestLesson: (data) => ({ ok: true, key: 'k', topic: data.topic, count: 1, alreadyAsked: false, status: 'open', remainingToday: 4 }),
     submitLessonFeedback: () => ({ ok: true, duplicate: false }),
   };
 
@@ -914,6 +915,10 @@ const tests = [
   testFreeLessonsShowOnePerGroupAndCoursesSortBySemester,
   testLessonFeedbackSendsARatingAndSuggestion,
   testMobileFieldClampsToTenDigits,
+  testASearchThatFindsNothingAsksInsteadOfApologising,
+  testAskingWhileSignedOutPromptsSignInAndSendsNothing,
+  testAskingWhileSignedInRecordsTheTopicAndSaysHowManyAsked,
+  testGoogleSignInFallsBackToRedirectWhenThePopupIsBlocked,
 ];
 
 const autoScenes = [
@@ -1394,6 +1399,87 @@ async function testGoogleSignInExplainsItselfWhenUnavailable() {
   const message = harness.document.getElementById('authError').textContent;
   assert.match(message, /not available|demo/i, 'a friendly explanation, never a raw Firebase error');
   assert.doesNotMatch(message, /firebase|internal|undefined/i);
+}
+
+async function testASearchThatFindsNothingAsksInsteadOfApologising() {
+  // The dead end is the most valuable moment on the page: it is the one time a
+  // learner says exactly what to write next. "No lessons published yet" read like
+  // a broken site and lost the signal.
+  const catalogue = [{
+    id: 'l1', topic: 'Price elasticity', subject: 'Microeconomics', program: 'B.Com',
+    semester: '3', freePreview: true, sceneCount: 7,
+  }];
+  const harness = createHarness({ catalogue });
+  await flush();
+  harness.document.getElementById('findInput').value = 'marginal costing';
+  harness.window.VriddhiPrep.applyFind();
+  await flush();
+
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(/No lesson for/.test(html), 'the search miss is named');
+  assert.match(html, /id="askForLesson"/, 'and it offers to ask');
+  assert.doesNotMatch(html, /No lessons published yet/, 'a search miss is not an empty catalogue');
+}
+
+async function testAskingWhileSignedOutPromptsSignInAndSendsNothing() {
+  const harness = createHarness({ catalogue: [] });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  api.state.query = 'marginal costing';
+  await api.askForLesson();
+  await flush();
+
+  assert.equal(harness.calls.some((call) => call.name === 'requestLesson'), false,
+    'an unattributable request is not worth recording');
+  assert.equal(harness.document.getElementById('authDialog').classList.contains('open'), true,
+    'the sign-in dialog explains why');
+}
+
+async function testAskingWhileSignedInRecordsTheTopicAndSaysHowManyAsked() {
+  const harness = createHarness({ catalogue: [], user: { uid: 'u1', email: 'learner@example.com' } });
+  await flush();
+  const api = harness.window.VriddhiPrep;
+  harness.responses.requestLesson = (data) => ({
+    ok: true, key: 'any--marginal-costing', topic: data.topic, count: 3, alreadyAsked: false, status: 'open', remainingToday: 4,
+  });
+
+  api.state.query = 'marginal costing';
+  api.state.myProgramme = 'B.Com';
+  api.state.semester = '3';
+  await api.askForLesson();
+  await flush();
+
+  const sent = harness.calls.find((call) => call.name === 'requestLesson');
+  assert.ok(sent, 'the request reaches the server');
+  assert.equal(sent.data.topic, 'marginal costing');
+  assert.equal(sent.data.programme, 'B.Com');
+  assert.equal(sent.data.semester, '3');
+  assert.match(harness.document.getElementById('askNote').textContent, /3 students have asked for this/);
+}
+
+async function testGoogleSignInFallsBackToRedirectWhenThePopupIsBlocked() {
+  const harness = createHarness({ catalogue: [] });
+  await flush();
+  const calls = [];
+  const state = harness.window.VriddhiPrep.state;
+  state.auth = {
+    // jscpd:ignore-start
+    signInWithPopup: async () => {
+      const error = new Error('popup blocked');
+      error.code = 'auth/popup-blocked';
+      throw error;
+    },
+    signInWithRedirect: async () => { calls.push('redirect'); },
+    // jscpd:ignore-end
+  };
+  state.demo = false;
+  harness.window.firebase = {
+    auth: { GoogleAuthProvider: function GoogleAuthProvider() { this.setCustomParameters = () => {}; } },
+  };
+  await harness.window.VriddhiPrep.signInWithGoogle();
+  await flush();
+  assert.deepEqual(calls, ['redirect'], 'a blocked popup hands over to the redirect flow');
+  assert.doesNotMatch(harness.document.getElementById('authError').textContent, /firebase|undefined/i);
 }
 
 async function testPreviewParamForcesDemoOnAProductionHost() {

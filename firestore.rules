@@ -80,20 +80,35 @@ service cloud.firestore {
 
     // ── Vriddhi Lesson Studio — B2C module ───────────────────────────────────────────
 
-    // The public catalogue is readable by anyone, signed in or not: it is the
-    // shop window and the surface search engines index.
+    // Server-only. This collection DOES contain the full deck — `toCatalogEntry`
+    // writes every scene body and narration — so a readable `prepCatalog` is a
+    // readable paid product. It used to be world-readable "as the shop window",
+    // which handed 7,169 complete lessons to anyone with the public web API key
+    // and a `where('status','==','published')` query, no account needed.
     //
-    // Writes are denied outright. Publishing happens through
-    // `publishLessonToCatalog`, so an approved lesson can only reach customers
-    // via an audited staff action — never from a browser.
+    // The shop window is the callable surface instead: getCatalogIndex,
+    // getCatalogLessons, listCatalog and getLessonPreview all run
+    // publicCatalogView(), which strips `scenes` and keeps three teaser scenes.
+    // Nothing in the browser reads Firestore directly (prep.html and account.html
+    // load only auth and functions), so denying reads here breaks no client.
     //
-    // Note what is NOT in this document: the internal review state, author and
-    // reviewer emails, and the full deck. `toCatalogEntry` whitelists the
-    // fields, and the deck is served by the `getLesson` callable only after an
-    // entitlement check.
+    // Keep it denied. A public copy of the deck belongs in its own collection with
+    // no bodies, never in this one.
     match /prepCatalog/{lessonId} {
-      allow read: if resource.data.status == 'published';
-      allow write: if false;
+      allow read, write: if false;
+    }
+
+    // "I could not find this lesson" requests, and the per-learner daily counter
+    // that stops one account filling the list. Owner-only in both directions:
+    // the storefront writes them through `requestLesson`, which dedupes askers
+    // and enforces the limit, and the console reads them through
+    // `listLessonRequests`. A readable collection here would be a list of who
+    // wants what, for free.
+    match /lessonRequests/{key} {
+      allow read, write: if false;
+    }
+    match /lessonRequestQuota/{uid} {
+      allow read, write: if false;
     }
 
     // A learner may read their own plan so the UI can show days remaining.

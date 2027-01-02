@@ -41,7 +41,7 @@ Clicking through the product without deploying: `docs/DEMO.md`.
 | Storefront served at `/` | `firebase.json` rewrite | Done |
 | CI gates | `.github/workflows/ci.yml` | Done |
 
-Test totals today: **292 Functions tests** (`npm --prefix functions test`),
+Test totals today: **317 Functions tests** (`npm --prefix functions test`),
 **92 end-to-end funnel checks** (`python3 test_demo_funnel.py --spawn`), plus the
 frontend, diagram, adapter and catalogue-seed suites. CI runs all of them; the
 numbers move with every test added, so treat CI — not this page — as the count.
@@ -100,6 +100,70 @@ not the dates. Nothing here has been deployed from this checkout.
       and keeps the slug reserved; restoring brings back the same slug and `publishedAt`. Neither
       touches entitlements, so retract freely — but a learner who paid for a subject you empty out
       still expects the refund policy to apply
+
+### 3b. Checking the live index (after a deploy or a re-seed)
+The Firestore console cannot answer this: it renders `courses` as "Map of ~2100 is
+too large to display", which hides whether that is 245 real courses or stale keys.
+Read the index instead — it writes nothing:
+
+```bash
+node tools/inspect-catalog-index.js --serviceAccount=/path/key.json
+```
+
+Expect: `version 4`, **245 courses**, 5,324 lessons counted and in the buckets,
+7 free cards, 3 featured, 5 code branches, summary ~50 KB, largest bucket ~185 KB
+of the 900 KB cap, and `No structural problems`. A `!` line names the field that
+drifted and the fix for it.
+
+### 3d. Before the first real payment
+- [ ] **Deploy the rules.** `./deploy.sh` ships `firestore.rules` before functions. The rule that matters:
+      `prepCatalog` is now **server-only**. Its documents contain the full lesson deck, and the old rule served
+      them to anyone holding the public web API key — that was the paywall, gone. Nothing in the browser reads
+      Firestore directly, so the storefront, Studio, account page and console are unaffected
+- [ ] **Prove it**, before and after: run the anonymous REST probe in `docs/AUDIT-B2C-2027-01-02.md` §1. Before
+      the deploy it returns the field names of a published lesson, `scenes` included. After it returns HTTP 403
+- [ ] **Verify your own email.** The unlimited-free exemption now requires `email_verified: true` on the token, so
+      an account can no longer claim a listed address. Open `/account.html` while signed in: an unverified account
+      shows a "Verify your email" banner with a resend button (`sendEmailVerification`). Click the mail, reload, and
+      confirm the storefront still says "unlimited free lessons". For anyone else, set a custom claim instead of editing
+      `UNLIMITED_FREE_EMAILS`:
+      ```bash
+      # one-off, with your service-account key — never commit the key
+      node -e "const a=require('./functions/node_modules/firebase-admin');a.initializeApp({credential:a.cert(require('./key.json'))});a.auth().setCustomUserClaims('<uid>',{unlimitedFree:true}).then(()=>console.log('claim set'))"
+      ```
+      The claim only counts on a **verified** address, so verify first, then set it
+- [ ] **Know the refund path.** `/admin.html` → "Refund an order": paste the order id, give a reason, confirm. That
+      marks the order `refunded`, removes the passes that order paid for, writes `adminAudit`, and tells you if a
+      pass was kept because another order also paid for it. **It does not move money** — refund in the Razorpay
+      dashboard against the same `razorpayOrderId`, then keep the two in step
+- [ ] **Decide the GST sentence** at `terms.html:114` before the first charge, and issue a receipt: there is no
+      invoice anywhere in the codebase, and "prices include GST" is either a registration you must invoice for or
+      a claim you cannot make
+- [ ] A learner may hold **40 running passes**; buying past that is refused at order creation with an explicit
+      message, instead of the old behaviour where the 41st pass was dropped after payment
+- [ ] **Press "Check now" in the console's "Can this shop take money?" card.** It reports the key mode (live or
+      test), whether the webhook secret is set, and whether Razorpay actually answered for those keys. Test keys in
+      the production project are indistinguishable from a working shop until a learner taps Pay — this is the one
+      check that catches it. Fix with: `firebase functions:secrets:set RAZORPAY_KEY_ID` /
+      `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`, then redeploy
+- [ ] **Read the money tiles** after the first sale: *net, last 30 days*, *net, all time*, *refunded*. They are
+      summed by Firestore aggregation over every paid order with refunds subtracted, so they should agree with the
+      Razorpay dashboard minus what you have given back
+
+### 3e. The demand list ("ask for this lesson")
+
+- [ ] A learner who searches for something absent is offered **Ask for this lesson** instead of "No lessons
+      published yet". Signing in is required — an unattributable request cannot be weighed — and each account may
+      ask five times a day. Asking twice for the same topic still counts once
+- [ ] Read the list at `/admin.html` → **What students asked for**, most-asked first. Build down it in the Studio;
+      press **Mark added** when the lesson is published so the row closes, **Reopen** if it is retracted
+- [ ] Nothing is generated from this list. `agent.js` writes drafts for a human to review and never reaches a
+      learner, and a request only costs one document write — no AI spend
+- [ ] `lessonRequests` and `lessonRequestQuota` are server-only in `firestore.rules`; the storefront writes them
+      through `requestLesson` only. `functions/firestore-rules-contract.test.js` fails the build if that changes
+- [ ] Optional, later: instant generation for paid learners. The estimator puts a full lesson at ~₹1.15 on
+      `gemini-2.5-flash`, so cost is not the obstacle — review, delivery outside the public catalogue, and
+      per-learner quotas are. Do not ship it before a demand list exists to prove what is worth generating
 
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
@@ -204,7 +268,8 @@ Being explicit so nobody assumes it exists:
 - **No video.** Playback is the live canvas plus browser narration, which is honest and needs no render pipeline. Server TTS + MP4 is the month-2 upgrade.
 - **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
 - **Offline audio is not built**, and the Annual card no longer claims it.
-- **The catalogue index has a ceiling, now twice as high.** Sixteen bucket documents, ~220 KB each on the current shelf, capped at 900 KB: browsing breaks loudly at roughly 21,000 lessons. It was eight buckets / ~10,600 lessons until the retraction release bumped `INDEX_BUCKETS` to 16 and `INDEX_VERSION` to 4 (a live v3 index rebuilds itself on the next browse). Raise `INDEX_BUCKETS` again before the catalogue doubles.
+- **The catalogue index has a ceiling, now twice as high.** Sixteen bucket documents capped at 900 KB each. Measured on the live shelf after the 2 Jan deploy: **7,169 published lessons, 4,645 KB of buckets, largest bucket 338 KB** (`lessons-12`, which carries a third of the traffic a uniform spread would) — so browsing breaks loudly at roughly **19,000 lessons** with today's spread, ~22,000 if the cards were evenly distributed. It was eight buckets / ~10,600 lessons until the retraction release bumped `INDEX_BUCKETS` to 16 and `INDEX_VERSION` to 4 (a live v3 index rebuilds itself on the next browse). Raise `INDEX_BUCKETS` again before the catalogue doubles.
+- **The repository's seed files no longer reproduce production.** The 12 files in `content/seed/` build 5,324 lessons and 245 courses; the live index holds **7,169 lessons across 307 courses**, 62 more engineering courses than the seeds contain. Either production was seeded from a larger source, or lessons were published through the Studio. Nobody should run a destructive re-seed until that is settled — and if those 1,845 extra lessons came from generated candidates, they are on the shelf unreviewed.
 - **The CSP is report-only.** `firebase.json` ships `Content-Security-Policy-Report-Only` and already lists `accounts.google.com`, `www.google.com` (App Check reCAPTCHA) and Razorpay, so it can be promoted to an enforcing header without breaking sign-in or checkout. Promote it only after a week of clean reports.
 - **No version rollback.** A published lesson can be retracted — `unpublishLesson` moves it to `archived` (off the shelf, `getLesson` returns `not-found`, slug reserved, paid plans untouched) and `restoreLesson` puts it back on the same slug and `publishedAt`; both are owner-only, audited to `adminAudit` and exposed as the console's "Retract or restore a lesson" card. What is still missing is rolling *back* to a previous version of the content: the only way to replace a deck is to republish over it. Slugs are unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
 - **Nothing is bulk-published.** Production `prepCatalog` is empty until an owner runs `tools/seed-real-catalog.js` (or `publishLessonToCatalog`) on reviewed content. That is the expected state, not a bug — but it means the storefront must be checked with real content before launch, not just with the demo seed.

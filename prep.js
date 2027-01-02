@@ -925,6 +925,53 @@ function clearFind() {
 }
 
 /**
+ * "I could not find this" — recorded, deduped and counted on the server.
+ *
+ * The page never generates a lesson. Writing one needs a reviewed draft and a
+ * human decision, so the honest promise is "it is on the list", and the promise
+ * is only made when the write actually succeeded.
+ */
+async function askForLesson() {
+  const topic = String(state.query || '').trim();
+  const note = $('askNote');
+  const button = $('askForLesson');
+  if (!topic) return;
+  if (!state.user) {
+    // A request nobody can attribute is a request nobody can weigh.
+    openAuth('Sign in so we can count your request, then tap Ask again.');
+    if (note) note.textContent = 'Sign in, then tap “Ask for this lesson” again.';
+    return;
+  }
+  if (button) button.disabled = true;
+  if (note) note.textContent = 'Sending…';
+  try {
+    const result = await call('requestLesson', {
+      topic,
+      programme: state.myProgramme || (state.filter === BRANCH_PROGRAMME ? state.courseProgramme : state.filter) || '',
+      subject: state.course || '',
+      semester: state.semester || '',
+    });
+    if (note) {
+      if (result.status === 'added') {
+        note.textContent = 'This lesson exists now — clear the search to see it.';
+      } else if (result.alreadyAsked && result.count <= 1) {
+        note.textContent = 'On the list. We work down it in order of how many students asked.';
+      } else {
+        const students = Number(result.count) || 1;
+        note.textContent = `On the list — ${students} student${students === 1 ? ' has' : 's have'} asked for this.`;
+      }
+    }
+    if (button) {
+      button.textContent = 'Asked';
+      button.disabled = true;
+    }
+  } catch (error) {
+    if (note) note.textContent = friendlyError(error);
+    if (button) button.disabled = false;
+  }
+}
+
+/**
  * Search on a course view runs over the course index (one read, already
  * loaded for the browse page), not over every lesson. Hits become the shelf's
  * lessons, so the cards keep their badges.
@@ -939,6 +986,19 @@ function searchHits() {
   return index.filter(lesson => (state.filter === '' || courseScopeAllows(lesson.program))
     && (!branch || branchKeyOf(lesson) === branch)
     && matchesQuery(lesson, state.query));
+}
+
+/**
+ * The same query across every programme, ignoring the chip and branch filters.
+ * Used only to tell "you are looking in the wrong shelf" apart from "we do not
+ * have this lesson", because only the second one is worth asking the owner for.
+ */
+function globalSearchHits() {
+  const index = Array.isArray(state.catalogueLessons)
+    ? state.catalogueLessons
+    : (state.index && Array.isArray(state.index.lessons) ? state.index.lessons : []);
+  if (!state.query) return [];
+  return index.filter(lesson => matchesQuery(lesson, state.query));
 }
 
 function refreshSearch() {
@@ -1756,6 +1816,31 @@ function renderCatalogue() {
 
   if (!visible.length) {
     renderCatalogueInfo(0);
+    // A search that found nothing at all is the most valuable moment on the page:
+    // it is the one time a learner tells us exactly what to write next. The old
+    // page answered it with "No lessons published yet", which read like a broken
+    // site. Ask instead — but only when the lesson is genuinely absent, not just
+    // hidden behind the programme chip.
+    if (state.query && !state.lessons.length) {
+      if (globalSearchHits().length) {
+        body.innerHTML = courseBackHtml() + `
+          <div class="state">
+            <strong>“${esc(state.query)}” belongs to another programme.</strong>
+            <p>Choose <button class="btn btn-ghost btn-sm" type="button" onclick="setFilter('')" style="min-height:0;padding:0 4px;text-decoration:underline">All programmes</button> to see it.</p>
+          </div>`;
+        more.hidden = true;
+        return;
+      }
+      body.innerHTML = courseBackHtml() + `
+        <div class="state">
+          <strong>No lesson for “${esc(state.query)}” yet.</strong>
+          <p>We write lessons in the order students ask for them. Ask, and it goes on the list with your programme and semester.</p>
+          <button class="btn btn-primary" id="askForLesson" type="button" onclick="askForLesson()">Ask for this lesson</button>
+          <p class="note" id="askNote"></p>
+        </div>`;
+      more.hidden = true;
+      return;
+    }
     if (state.query && state.lessons.length) {
       body.innerHTML = courseBackHtml() + `
         <div class="state">
@@ -2810,13 +2895,25 @@ async function signInWithGoogle() {
     $('authError').textContent = 'Sign-in is not available right now.';
     return;
   }
+  const provider = new providerCtor();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    const provider = new providerCtor();
-    provider.setCustomParameters({ prompt: 'select_account' });
     await state.auth.signInWithPopup(provider);
     closeAuth();
     // The auth-state observer re-opens the lesson the visitor was reading.
   } catch (error) {
+    // A blocked popup is the one failure the learner can escape without changing
+    // browser settings: hand the flow to the redirect, which finishes on this page
+    // and is picked up by the same auth-state observer.
+    if (error && error.code === 'auth/popup-blocked' && typeof state.auth.signInWithRedirect === 'function') {
+      try {
+        await state.auth.signInWithRedirect(provider);
+        return;
+      } catch (redirectError) {
+        $('authError').textContent = authErrorCopy(redirectError);
+        return;
+      }
+    }
     $('authError').textContent = authErrorCopy(error);
   }
 }
@@ -4035,6 +4132,8 @@ window.VriddhiPrep = {
   applyProfileSemester,
   renderSceneRoadmap,
   matchesQuery,
+  globalSearchHits,
+  askForLesson,
   applyFind,
   clearFind,
   openTeaser,

@@ -142,6 +142,111 @@
     }
   }
 
+  function formatRupees(paise) {
+    const rupees = (Number(paise) || 0) / 100;
+    return `₹${rupees.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  }
+
+  /**
+   * What actually came in. Gross flatters — a refunded order keeps its amount on
+   * the document — so the tiles show net, and the refunded total beside it so the
+   * two can be reconciled against the Razorpay dashboard.
+   */
+  function renderRevenue(revenue) {
+    const money = revenue && typeof revenue === 'object' ? revenue : {};
+    const map = {
+      statRevenueWindow: formatRupees(money.windowNetPaise),
+      statRevenueAll: formatRupees(money.allTimeNetPaise),
+      statRefunded: formatRupees(money.refundedPaise),
+    };
+    for (const [id, value] of Object.entries(map)) {
+      const node = $(id);
+      if (node) node.textContent = value;
+    }
+    const note = $('revenueNote');
+    if (note) {
+      const orders = Number(money.allTimeOrders) || 0;
+      note.textContent = money.note
+        ? `${money.note} ${orders ? `${orders} paid order${orders === 1 ? '' : 's'} all time.` : ''}`.trim()
+        : '';
+    }
+  }
+
+  /**
+   * The check that separates "a key is configured" from "a payment can be created".
+   * Says test keys out loud: that is the failure that looks like a working shop.
+   */
+  async function checkBilling() {
+    const out = $('billingStatus');
+    const button = $('checkBilling');
+    if (button) button.disabled = true;
+    try {
+      const status = await call('billingStatus');
+      if (out) {
+        if (status.mode === 'live' && status.readyForRealMoney) {
+          out.textContent = `Live keys ending ${status.keyIdTail}, webhook secret set, Razorpay answered. Ready for real money.`;
+        } else if (status.mode === 'live') {
+          out.textContent = `Live keys ending ${status.keyIdTail}. ${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
+        } else {
+          out.textContent = `${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
+        }
+      }
+    } catch (error) {
+      if (out) out.textContent = 'Could not read the payment settings just now.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  /**
+   * Demand, not guesses. The storefront writes one document per distinct ask, so
+   * this table is the content roadmap in the order students actually want it.
+   */
+  function renderRequests(payload) {
+    const body = $('requestRows');
+    const note = $('requestsNote');
+    const rows = payload && Array.isArray(payload.requests) ? payload.requests : [];
+    if (note) note.textContent = payload && payload.note ? payload.note : '';
+    if (!body) return;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="muted">Nothing asked yet. A row appears the moment a learner searches for a lesson that does not exist.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map((row) => {
+      const added = row.status === 'added';
+      const next = added ? 'open' : 'added';
+      return `
+        <tr>
+          <td>${esc(row.topic)}</td>
+          <td>${esc(row.subject) || '—'}</td>
+          <td>${esc(row.programme) || '—'}</td>
+          <td>${Number(row.count) || 0}</td>
+          <td>${esc(row.status) || 'open'}</td>
+          <td><button class="ghost" type="button" data-request="${esc(row.key)}" data-status="${next}">${added ? 'Reopen' : 'Mark added'}</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  async function loadRequests() {
+    try {
+      renderRequests(await call('listLessonRequests'));
+    } catch (error) {
+      status('requestsNote', friendlyError(error), 'error');
+    }
+  }
+
+  async function markRequest(button) {
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await call('setLessonRequestStatus', { key: button.dataset.request, status: button.dataset.status });
+      await loadRequests();
+    } catch (error) {
+      status('requestsNote', friendlyError(error), 'error');
+      button.disabled = false;
+    }
+  }
+
   function renderOrders(overview) {
     const body = $('orderRows');
     if (!body) return;
@@ -335,6 +440,7 @@
     const overview = await call('adminOverview');
     state.overview = overview;
     renderTiles(overview.counts || {});
+    renderRevenue(overview.revenue);
     renderOrders(overview);
     renderPlans(overview);
     renderChrome();
@@ -472,6 +578,47 @@
     }
   }
 
+  /**
+   * Record a refund: the order becomes `refunded` and the access it granted is
+   * removed in the same transaction. The money moves in Razorpay — this console
+   * cannot and should not be able to — so the message says so instead of implying
+   * the learner has been paid.
+   */
+  async function refundOrder(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const orderId = text($('refundOrderId') && $('refundOrderId').value).trim();
+    const reason = text($('refundReason') && $('refundReason').value).trim();
+    if (!orderId) {
+      status('refundStatus', 'Paste the order id first — it is in the orders list above.', 'error');
+      return;
+    }
+    const sure = window.confirm('Record this refund and take back the access it paid for? Refund the money itself in the Razorpay dashboard.');
+    if (!sure) return;
+
+    const button = $('refundSubmit');
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('refundStatus', 'Recording…');
+    try {
+      const result = await call('refundOrder', { orderId, ...(reason ? { reason } : {}) });
+      if (result.changed === false) {
+        status('refundStatus', `Order ${orderId} was already refunded. Nothing changed.`);
+      } else {
+        const shared = Number(result.sharedPasses) || 0;
+        status('refundStatus', `Order ${orderId} marked refunded (₹${(Number(result.amountPaise) || 0) / 100}). `
+          + `${result.removedPasses} pass${result.removedPasses === 1 ? '' : 'es'} removed`
+          + (shared ? `; ${shared} kept because another order also paid for it — check that one by hand.` : '.')
+          + ' Now refund the money in the Razorpay dashboard.');
+      }
+      await loadOverview();
+    } catch (error) {
+      status('refundStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
   async function queueAgentJob(event) {
     if (event && event.preventDefault) event.preventDefault();
     const lessonId = text($('agentLessonId') && $('agentLessonId').value).trim();
@@ -539,6 +686,7 @@
     try {
       await loadOverview();
       await Promise.all([loadStaff(), loadCodes()]);
+      await loadRequests();
       await Promise.all([loadAgentQueue(), loadPublishGate()]).catch((error) => {
         status('agentStatus', friendlyError(error), 'error');
       });
@@ -729,6 +877,17 @@
   }
 
   function bind() {
+    const billing = $('checkBilling');
+    if (billing) billing.addEventListener('click', checkBilling);
+    const refreshRequests = $('refreshRequests');
+    if (refreshRequests) refreshRequests.addEventListener('click', loadRequests);
+    const requestRows = $('requestRows');
+    if (requestRows) {
+      requestRows.addEventListener('click', (event) => {
+        const button = event.target && event.target.closest ? event.target.closest('button[data-request]') : null;
+        if (button) markRequest(button);
+      });
+    }
     const form = $('signInForm');
     if (form) form.addEventListener('submit', signIn);
     const out = $('signOutButton');
@@ -755,6 +914,8 @@
     }
     const gateForm = $('gateForm');
     if (gateForm) gateForm.addEventListener('submit', savePublishGate);
+    const refundForm = $('refundForm');
+    if (refundForm) refundForm.addEventListener('submit', refundOrder);
     const retractForm = $('retractForm');
     if (retractForm) retractForm.addEventListener('submit', (event) => changeLessonStatus('archived', event));
     const restoreButton = $('restoreSubmit');
@@ -796,6 +957,11 @@
     renderAgentJobs,
     savePublishGate,
     changeLessonStatus,
+    refundOrder,
+    checkBilling,
+    renderRevenue,
+    loadRequests,
+    renderRequests,
     queueAgentJob,
     saveStaffRole,
     issueCodes,

@@ -161,7 +161,22 @@
       <div class="tile"><strong id="statRedeemed">0</strong><span>codes redeemed</span></div>
       <div class="tile"><strong id="statOrders">0</strong><span>orders</span></div>
       <div class="tile"><strong id="statEntitlements">0</strong><span>active plans</span></div>
+      <div class="tile"><strong id="statRevenueWindow">₹0</strong><span>net, last 30 days</span></div>
+      <div class="tile"><strong id="statRevenueAll">₹0</strong><span>net, all time</span></div>
+      <div class="tile"><strong id="statRefunded">₹0</strong><span>refunded</span></div>
     </div>
+    <p class="note" id="revenueNote" role="status"></p>
+
+    <section class="card" aria-labelledby="billingHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="billingHeading">Can this shop take money?</h2>
+          <p class="note">Live keys, a webhook secret, and an account Razorpay answers for. Nothing here reveals a key.</p>
+        </div>
+        <button class="ghost" id="checkBilling" type="button">Check now</button>
+      </div>
+      <p class="status" id="billingStatus" role="status"></p>
+    </section>
 
     <section class="card" aria-labelledby="staffHeading">
       <div class="section-head">
@@ -252,6 +267,21 @@
         <tbody id="codeRows"></tbody>
       </table>
       <p class="note" id="codesNote"></p>
+    </section>
+
+    <section class="card" aria-labelledby="requestsHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="requestsHeading">What students asked for</h2>
+          <p class="note">A learner searched, found nothing, and asked. Ranked by how many different students asked — build down this list.</p>
+        </div>
+        <button class="ghost" id="refreshRequests" type="button">Refresh</button>
+      </div>
+      <p class="note" id="requestsNote" role="status"></p>
+      <table>
+        <thead><tr><th>Topic</th><th>Subject</th><th>Programme</th><th>Asked by</th><th>Status</th><th></th></tr></thead>
+        <tbody id="requestRows"></tbody>
+      </table>
     </section>
 
     <section class="card" aria-labelledby="ordersHeading">
@@ -368,6 +398,25 @@
         </div>
       </form>
       <p class="status" id="retractStatus" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="refundHeading">
+      <h2 id="refundHeading">Refund an order</h2>
+      <p class="note">Records a refund and takes back the access that order paid for, in one write, so the books and the money agree. Refund the money itself in the Razorpay dashboard — this console cannot move money. A pass that another order also paid for is left in place and reported, so nothing a learner still owns is taken away.</p>
+      <form class="inline" id="refundForm" novalidate>
+        <div>
+          <label for="refundOrderId">Order id</label>
+          <input id="refundOrderId" type="text" autocomplete="off" spellcheck="false" placeholder="the Firestore id from the orders list above">
+        </div>
+        <div>
+          <label for="refundReason">Why (kept in the audit log)</label>
+          <input id="refundReason" type="text" maxlength="200" autocomplete="off" placeholder="within 7 days, 2 lessons opened">
+        </div>
+        <div>
+          <button class="primary" id="refundSubmit" type="submit">Record refund</button>
+        </div>
+      </form>
+      <p class="status" id="refundStatus" role="status"></p>
     </section>
 
     <section class="card" aria-labelledby="moreHeading">
