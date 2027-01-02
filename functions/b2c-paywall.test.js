@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { paywallFor, validatePlanOverrides, applyPlanOverrides } = require('./b2c.js');
+const { normalizePlanName } = require('./b2c-logic');
 const { PLANS } = require('./b2c-logic');
 
 // paywallFor is the single source of paywall copy. The semester branch matters
@@ -80,6 +81,33 @@ test('validatePlanOverrides accepts valid partial overrides', () => {
   // keeps 1.5 paise style input from crashing a later Firestore write.
   assert.deepEqual(validatePlanOverrides({ annual: { pricePaise: 49_900.4, durationDays: 365.6 } }),
     { annual: { pricePaise: 49_900, durationDays: 366 } });
+});
+
+test('the owner can rename a plan, with the id and scope left alone', () => {
+  // The plan id is what every order, entitlement and activation is keyed by, so a
+  // rename must be copy only -- a student must never see a plan whose id changed.
+  const merged = applyPlanOverrides(PLANS, {
+    semester: { pricePaise: 49_900, durationDays: 120, name: '  Semester Pass  ' },
+  });
+  assert.equal(merged.semester.name, 'Semester Pass', 'the name is trimmed');
+  assert.equal(merged.semester.id, 'semester', 'the id never moves');
+  assert.equal(merged.semester.scope, PLANS.semester.scope, 'nor does the scope');
+  assert.equal(merged.semester.pricePaise, 49_900);
+
+  // No name sent = the code default stays in force, never a blank card.
+  const unnamed = applyPlanOverrides(PLANS, { semester: { pricePaise: 49_900, durationDays: 120 } });
+  assert.equal(unnamed.semester.name, PLANS.semester.name);
+  assert.equal(validatePlanOverrides({ semester: { pricePaise: 100, durationDays: 30, name: '   ' } }).semester.name,
+    undefined, 'whitespace is not a name');
+});
+
+test('a plan name that cannot go on a card is rejected', () => {
+  assert.throws(() => normalizePlanName('A'), /at least 2 characters/);
+  assert.throws(() => normalizePlanName('x'.repeat(41)), /40 characters or fewer/);
+  assert.throws(() => normalizePlanName(42), /must be text/);
+  assert.equal(normalizePlanName('Semester   Pass'), 'Semester Pass', 'runs of spaces collapse');
+  assert.equal(normalizePlanName(''), '', 'empty means "keep the default"');
+  assert.equal(normalizePlanName(null), '');
 });
 
 test('applyPlanOverrides merges over defaults without mutating them', () => {

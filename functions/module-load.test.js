@@ -52,6 +52,8 @@ test('the B2C module exposes every callable the storefront calls', () => {
     'getMyProgress',
     'setPlanOverrides',
     'listLearnerProfiles',
+    'ensureMyLead',
+    'importExistingLeads',
     'getMyProfile',
   ];
   for (const name of expected) {

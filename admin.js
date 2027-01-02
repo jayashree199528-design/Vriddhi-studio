@@ -183,13 +183,20 @@
     try {
       const status = await call('billingStatus');
       if (out) {
-        if (status.mode === 'live' && status.readyForRealMoney) {
-          out.textContent = `Live keys ending ${status.keyIdTail}, webhook secret set, Razorpay answered. Ready for real money.`;
-        } else if (status.mode === 'live') {
-          out.textContent = `Live keys ending ${status.keyIdTail}. ${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
-        } else {
-          out.textContent = `${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
+        const lines = [status.note];
+        if (status.readyForRealMoney) {
+          lines.push(`Live keys ending ${status.keyIdTail}, webhook secret set, Razorpay answered.`);
+        } else if (Array.isArray(status.missing) && status.missing.length) {
+          lines.push(`Missing: ${status.missing.join('; ')}.`);
+          // Secrets are mounted when the functions are BUILT. A key saved after
+          // this revision started is not in this process, which is exactly the
+          // "but I set them already" trap: say so instead of repeating the check.
+          if (status.runningSinceMs) {
+            const runningSince = new Date(status.runningSinceMs).toLocaleString();
+            lines.push(`This code has been running since ${runningSince}. If the keys were set after that, redeploy the functions — a saved secret only reaches the code on the next deploy.`);
+          }
         }
+        out.textContent = lines.filter(Boolean).join(' ');
       }
     } catch (error) {
       if (out) out.textContent = 'Could not read the payment settings just now.';
@@ -283,13 +290,22 @@
       }
       const rupees = Math.round(Number(plan.pricePaise || 0) / 100);
       return `<tr>
-        <td>${esc(plan.name)}<br><span class="muted">${esc(plan.scope)}</span></td>
+        <td>
+          <input id="name-${esc(plan.id)}" type="text" maxlength="40" value="${esc(plan.name)}" aria-label="${esc(plan.id)} plan name">
+          <div class="muted">${esc(plan.scope)} · ${esc(plan.id)}</div>
+        </td>
         <td><input id="price-${esc(plan.id)}" type="number" min="1" max="100000" step="1" value="${rupees}" aria-label="${esc(plan.name)} price in rupees"></td>
         <td><input id="days-${esc(plan.id)}" type="number" min="1" max="3650" step="1" value="${esc(plan.durationDays)}" aria-label="${esc(plan.name)} duration in days"></td>
         <td>${plan.custom ? '<span class="chip">custom</span>' : '<span class="muted">default</span>'}</td>
       </tr>`;
     }).join('');
     const note = $('pricingNote');
+    if (overview.planOverridesError) {
+      // A stored override the server can no longer validate must not hide the
+      // table: the defaults are shown, and saving rewrites the doc cleanly.
+      if (note) note.textContent = `${overview.planOverridesError} Showing the default prices — save to replace them.`;
+      return;
+    }
     if (note && overview.planOverridesUpdatedAtMs) {
       note.textContent = `Last saved ${new Date(overview.planOverridesUpdatedAtMs).toLocaleString()}.`;
     }
@@ -315,11 +331,23 @@
         if (note) note.textContent = `Enter a valid duration for ${plan.name} (1 to 3650 days).`;
         return;
       }
-      overrides[plan.id] = { pricePaise: Math.round(rupees * 100), durationDays: Math.round(days) };
+      // The name is copy, so it travels with the price but changes nothing else:
+      // the plan id, its scope and every stored order stay exactly as they are.
+      const nameInput = $(`name-${plan.id}`);
+      const name = String((nameInput && nameInput.value) || '').replace(/\s+/g, ' ').trim();
+      if (nameInput && (name.length < 2 || name.length > 40)) {
+        if (note) note.textContent = `Give ${plan.id} a name of 2 to 40 characters.`;
+        return;
+      }
+      overrides[plan.id] = {
+        pricePaise: Math.round(rupees * 100),
+        durationDays: Math.round(days),
+        ...(name && name !== plan.name ? { name } : {}),
+      };
     }
     try {
       await call('setPlanOverrides', { overrides });
-      if (note) note.textContent = 'Prices saved — the storefront shows them on its next page load.';
+      if (note) note.textContent = 'Prices and names saved — the storefront shows them on its next page load.';
       await loadOverview();
     } catch (error) {
       if (note) note.textContent = friendlyError(error);
@@ -349,13 +377,15 @@
             <td>${esc(lead.college || '—')}</td>
             <td>${esc(lead.branch || '—')}</td>
             <td>${esc(String(lead.semester || '—'))}</td>
+            <td>${lead.profileComplete ? '<span class="chip">complete</span>' : '<span class="muted">no details yet</span>'}</td>
             <td class="muted">${lead.createdAtMs ? new Date(lead.createdAtMs).toLocaleDateString() : '—'}</td>
           </tr>`).join('')
-        : '<tr><td colspan="7" class="muted">No signup profiles yet. Every signup captures email, phone, programme, college, branch and semester.</td></tr>';
+        : `<tr><td colspan="8" class="muted">No accounts yet. Every account gets a row the first time it signs in, and the signup form fills in the phone, college, branch and semester. If accounts exist in Firebase and this is empty, press <b>Import existing accounts</b>.</td></tr>`;
     }
+    const withProfile = Number(payload && payload.withProfile);
     if (note) note.textContent = profiles.length
-      ? `${profiles.length} profile${profiles.length === 1 ? '' : 's'}${payload.truncated ? ' (capped at 200)' : ''} — showing the 8 newest here; the CSV has them all.`
-      : 'No signup profiles yet.';
+      ? `${profiles.length} account${profiles.length === 1 ? '' : 's'}, ${Number.isFinite(withProfile) ? withProfile : profiles.filter((lead) => lead.profileComplete).length} with a full profile${payload.truncated ? ' (capped at 200)' : ''} — showing the 8 newest here; the CSV has them all.`
+      : 'No accounts yet.';
     if (download) download.hidden = profiles.length === 0;
   }
 
@@ -366,6 +396,31 @@
       renderLeads(await call('listLearnerProfiles'));
     } catch (error) {
       if (note) note.textContent = friendlyError(error);
+    }
+  }
+
+  /**
+   * Accounts created before the lead row existed — every Google sign-in and every
+   * test signup — are invisible to a collection nobody wrote to. This reads them
+   * from Firebase Auth once and writes the missing rows; it never touches a
+   * profile a student already completed.
+   */
+  async function importLeads() {
+    const note = $('leadsNote');
+    const button = $('importLeads');
+    if (note) note.textContent = 'Reading the account list…';
+    if (button) button.disabled = true;
+    try {
+      const result = await call('importExistingLeads');
+      const parts = [`${result.created} account${result.created === 1 ? '' : 's'} added`];
+      if (result.existingKept) parts.push(`${result.existingKept} already had a profile and were kept`);
+      if (result.truncated || result.moreAccounts) parts.push('more accounts remain — press again');
+      if (note) note.textContent = `${parts.join(' · ')}.`;
+      await loadLeads();
+    } catch (error) {
+      if (note) note.textContent = friendlyError(error);
+    } finally {
+      if (button) button.disabled = false;
     }
   }
 
@@ -879,6 +934,8 @@
   function bind() {
     const billing = $('checkBilling');
     if (billing) billing.addEventListener('click', checkBilling);
+    const importLeadsButton = $('importLeads');
+    if (importLeadsButton) importLeadsButton.addEventListener('click', importLeads);
     const refreshRequests = $('refreshRequests');
     if (refreshRequests) refreshRequests.addEventListener('click', loadRequests);
     const requestRows = $('requestRows');
