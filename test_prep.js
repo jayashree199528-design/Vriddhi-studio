@@ -914,6 +914,7 @@ const tests = [
   testFreeLessonsShowOnePerGroupAndCoursesSortBySemester,
   testLessonFeedbackSendsARatingAndSuggestion,
   testMobileFieldClampsToTenDigits,
+  testGoogleSignInFallsBackToRedirectWhenThePopupIsBlocked,
 ];
 
 const autoScenes = [
@@ -1394,6 +1395,31 @@ async function testGoogleSignInExplainsItselfWhenUnavailable() {
   const message = harness.document.getElementById('authError').textContent;
   assert.match(message, /not available|demo/i, 'a friendly explanation, never a raw Firebase error');
   assert.doesNotMatch(message, /firebase|internal|undefined/i);
+}
+
+async function testGoogleSignInFallsBackToRedirectWhenThePopupIsBlocked() {
+  const harness = createHarness({ catalogue: [] });
+  await flush();
+  const calls = [];
+  const state = harness.window.VriddhiPrep.state;
+  state.auth = {
+    // jscpd:ignore-start
+    signInWithPopup: async () => {
+      const error = new Error('popup blocked');
+      error.code = 'auth/popup-blocked';
+      throw error;
+    },
+    signInWithRedirect: async () => { calls.push('redirect'); },
+    // jscpd:ignore-end
+  };
+  state.demo = false;
+  harness.window.firebase = {
+    auth: { GoogleAuthProvider: function GoogleAuthProvider() { this.setCustomParameters = () => {}; } },
+  };
+  await harness.window.VriddhiPrep.signInWithGoogle();
+  await flush();
+  assert.deepEqual(calls, ['redirect'], 'a blocked popup hands over to the redirect flow');
+  assert.doesNotMatch(harness.document.getElementById('authError').textContent, /firebase|undefined/i);
 }
 
 async function testPreviewParamForcesDemoOnAProductionHost() {

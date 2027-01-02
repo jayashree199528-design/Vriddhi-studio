@@ -2810,13 +2810,25 @@ async function signInWithGoogle() {
     $('authError').textContent = 'Sign-in is not available right now.';
     return;
   }
+  const provider = new providerCtor();
+  provider.setCustomParameters({ prompt: 'select_account' });
   try {
-    const provider = new providerCtor();
-    provider.setCustomParameters({ prompt: 'select_account' });
     await state.auth.signInWithPopup(provider);
     closeAuth();
     // The auth-state observer re-opens the lesson the visitor was reading.
   } catch (error) {
+    // A blocked popup is the one failure the learner can escape without changing
+    // browser settings: hand the flow to the redirect, which finishes on this page
+    // and is picked up by the same auth-state observer.
+    if (error && error.code === 'auth/popup-blocked' && typeof state.auth.signInWithRedirect === 'function') {
+      try {
+        await state.auth.signInWithRedirect(provider);
+        return;
+      } catch (redirectError) {
+        $('authError').textContent = authErrorCopy(redirectError);
+        return;
+      }
+    }
     $('authError').textContent = authErrorCopy(error);
   }
 }
