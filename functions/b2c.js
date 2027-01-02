@@ -1923,6 +1923,189 @@ exports.setPlanOverrides = callable(async request => {
   return { ok: true, applied, plans: publicPlanSummary(plans) };
 }, { memory: '256MiB' });
 
+// ── what students asked for ─────────────────────────────────────────────────
+//
+// A learner searches, finds nothing, and that dead end used to be the end of the
+// visit: the page said "no lesson matches" and there was nowhere to go. Now the
+// dead end is a demand signal. Nothing is generated here — writing a lesson needs
+// a reviewed draft and a human decision — but the ask is recorded, deduped and
+// counted, so the owner builds what students actually wanted in the order they
+// wanted it.
+//
+// Rules this section keeps:
+//   1. A request costs one document write, not an AI call.
+//   2. The same learner asking twice is still one ask.
+//   3. A learner gets five asks a day, so a bot cannot fill the collection.
+
+const LESSON_REQUESTS = 'lessonRequests';
+// The per-learner daily counter lives in its own document so the request itself
+// stays a pure count of *students*, not of taps.
+const LESSON_REQUEST_QUOTA = 'lessonRequestQuota';
+const REQUESTS_PER_DAY = 5;
+const REQUEST_ASKER_LIMIT = 200;
+const REQUEST_EXAMPLE_LIMIT = 5;
+const REQUESTS_PAGE = 50;
+const REQUEST_STATUSES = ['open', 'planned', 'added', 'declined'];
+
+/**
+ * "Marginal  costing" and "marginal costing" from two B.Com students are one
+ * request. Programme is part of the key because the same topic is a different
+ * lesson on a different syllabus.
+ */
+function requestKeyFor({ programme, topic }) {
+  const normalise = (value) => String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return `${normalise(programme) || 'any'}--${normalise(topic) || 'topic'}`;
+}
+
+/**
+ * A learner asks for a lesson that is not on the shelf.
+ *
+ * Idempotent per learner: asking twice counts once, and does not spend the daily
+ * allowance the second time. Refusals are explicit rather than silent, because a
+ * request the learner believes was made and was not is worse than a message.
+ */
+exports.requestLesson = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  const data = request.data && typeof request.data === 'object' ? request.data : {};
+
+  const topic = text(data.topic, 120).replace(/\s+/g, ' ').trim();
+  if (topic.replace(/[^A-Za-z0-9]/g, '').length < 3) {
+    throw new HttpsError('invalid-argument', 'Type at least three characters so we know what to write.');
+  }
+  const programme = text(data.programme, 60);
+  const subject = text(data.subject, 120);
+  const semester = text(data.semester, 10);
+  const key = requestKeyFor({ programme, topic });
+
+  const now = Date.now();
+  const dayKey = new Date(now).toISOString().slice(0, 10);
+  const requestRef = db.collection(LESSON_REQUESTS).doc(key);
+  const quotaRef = db.collection(LESSON_REQUEST_QUOTA).doc(auth.uid);
+
+  return db.runTransaction(async transaction => {
+    const quotaSnapshot = await transaction.get(quotaRef);
+    const quota = quotaSnapshot.exists ? quotaSnapshot.data() || {} : {};
+    const usedToday = quota.dayKey === dayKey ? Math.max(0, Number(quota.used) || 0) : 0;
+
+    const requestSnapshot = await transaction.get(requestRef);
+    const existing = requestSnapshot.exists ? requestSnapshot.data() || {} : null;
+    const askers = Array.isArray(existing?.uids) ? existing.uids.map(String) : [];
+    const alreadyAsked = askers.includes(auth.uid);
+
+    if (existing && existing.status === 'added') {
+      return { ok: true, key, topic: existing.topic || topic, count: Number(existing.count) || 0, alreadyAsked: true, status: 'added', remainingToday: Math.max(0, REQUESTS_PER_DAY - usedToday) };
+    }
+    if (!alreadyAsked && usedToday >= REQUESTS_PER_DAY) {
+      throw new HttpsError(
+        'resource-exhausted',
+        `You have asked for ${REQUESTS_PER_DAY} lessons today. They are written in the order students ask for them — try again tomorrow.`
+      );
+    }
+
+    const examples = Array.isArray(existing?.examples) ? existing.examples.map(String) : [];
+    const topicExamples = examples.includes(topic) || examples.length >= REQUEST_EXAMPLE_LIMIT
+      ? examples
+      : [...examples, topic];
+    // The asker list is capped so one popular request cannot grow without bound.
+    // Past the cap the count still rises; only the exact identity window closes.
+    const nextAskers = alreadyAsked || askers.length >= REQUEST_ASKER_LIMIT ? askers : [...askers, auth.uid];
+    const count = existing
+      ? (alreadyAsked ? Number(existing.count) || 1 : (Number(existing.count) || 0) + 1)
+      : 1;
+
+    const record = {
+      key,
+      topic: existing?.topic || topic,
+      subject: existing?.subject || subject,
+      programme: existing?.programme || programme,
+      semester: existing?.semester || semester,
+      examples: topicExamples,
+      count,
+      uids: nextAskers,
+      status: existing?.status && existing.status !== 'declined' ? existing.status : 'open',
+      firstAskedAtMs: existing?.firstAskedAtMs || now,
+      lastAskedAtMs: now,
+    };
+    transaction.set(requestRef, record, { merge: true });
+    // A repeat of the same ask does not spend the daily allowance.
+    if (!alreadyAsked) {
+      transaction.set(quotaRef, { dayKey, used: usedToday + 1, updatedAtMs: now }, { merge: true });
+    }
+    return {
+      ok: true,
+      key,
+      topic: record.topic,
+      count,
+      alreadyAsked,
+      status: record.status,
+      remainingToday: Math.max(0, REQUESTS_PER_DAY - usedToday - (alreadyAsked ? 0 : 1)),
+    };
+  });
+}, { memory: '256MiB' });
+
+/** Owner-only: the demand list, most-asked first. One bounded read. */
+exports.listLessonRequests = callable(async request => {
+  const db = getFirestore();
+  await requireOwner(request, db);
+  const snapshot = await db.collection(LESSON_REQUESTS)
+    .orderBy('count', 'desc')
+    .limit(REQUESTS_PAGE)
+    .get();
+  const requests = snapshot.docs.map(doc => {
+    const data = doc.data() || {};
+    return {
+      key: doc.id,
+      topic: text(data.topic, 120),
+      subject: text(data.subject, 120),
+      programme: text(data.programme, 60),
+      semester: text(data.semester, 10),
+      count: Number(data.count) || 0,
+      status: text(data.status, 20) || 'open',
+      lastAskedAtMs: Number(data.lastAskedAtMs) || 0,
+      examples: Array.isArray(data.examples) ? data.examples.slice(0, REQUEST_EXAMPLE_LIMIT).map(item => text(item, 120)) : [],
+    };
+  });
+  return {
+    requests,
+    truncated: snapshot.size >= REQUESTS_PAGE,
+    note: requests.length
+      ? 'Ranked by how many different students asked. Build down the list.'
+      : 'Nothing asked yet. A request appears the moment a learner searches for a lesson that does not exist.',
+  };
+}, { memory: '256MiB' });
+
+/** Owner-only: mark progress so the list stops nagging about a lesson that exists. */
+exports.setLessonRequestStatus = callable(async request => {
+  const db = getFirestore();
+  const auth = await requireOwner(request, db);
+  const data = request.data && typeof request.data === 'object' ? request.data : {};
+  const key = text(data.key, 160);
+  const status = text(data.status, 20);
+  if (!key) throw new HttpsError('invalid-argument', 'Which request?');
+  if (!REQUEST_STATUSES.includes(status)) {
+    throw new HttpsError('invalid-argument', `Status must be one of ${REQUEST_STATUSES.join(', ')}.`);
+  }
+  const ref = db.collection(LESSON_REQUESTS).doc(key);
+  const snapshot = await ref.get();
+  if (!snapshot.exists) throw new HttpsError('not-found', 'No request with that key.');
+  const now = Date.now();
+  await ref.set({ status, statusUpdatedAtMs: now, statusUpdatedByUid: auth.uid }, { merge: true });
+  await db.collection('adminAudit').add({
+    action: 'lesson_request_status',
+    key,
+    status,
+    uid: auth.uid,
+    email: auth.token?.email || '',
+    at: now,
+  });
+  return { ok: true, key, status };
+}, { memory: '256MiB' });
+
 /**
  * Owner-only: is this storefront able to take real money right now?
  *
@@ -2035,6 +2218,9 @@ module.exports = Object.assign(module.exports, {
   ACCESS_CODES,
   activateOrder,
   paywallFor,
+  LESSON_REQUESTS,
+  REQUESTS_PER_DAY,
+  requestKeyFor,
   applyPlanOverrides,
   validatePlanOverrides,
 });

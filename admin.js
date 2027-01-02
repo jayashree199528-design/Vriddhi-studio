@@ -198,6 +198,55 @@
     }
   }
 
+  /**
+   * Demand, not guesses. The storefront writes one document per distinct ask, so
+   * this table is the content roadmap in the order students actually want it.
+   */
+  function renderRequests(payload) {
+    const body = $('requestRows');
+    const note = $('requestsNote');
+    const rows = payload && Array.isArray(payload.requests) ? payload.requests : [];
+    if (note) note.textContent = payload && payload.note ? payload.note : '';
+    if (!body) return;
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="6" class="muted">Nothing asked yet. A row appears the moment a learner searches for a lesson that does not exist.</td></tr>';
+      return;
+    }
+    body.innerHTML = rows.map((row) => {
+      const added = row.status === 'added';
+      const next = added ? 'open' : 'added';
+      return `
+        <tr>
+          <td>${esc(row.topic)}</td>
+          <td>${esc(row.subject) || '—'}</td>
+          <td>${esc(row.programme) || '—'}</td>
+          <td>${Number(row.count) || 0}</td>
+          <td>${esc(row.status) || 'open'}</td>
+          <td><button class="ghost" type="button" data-request="${esc(row.key)}" data-status="${next}">${added ? 'Reopen' : 'Mark added'}</button></td>
+        </tr>`;
+    }).join('');
+  }
+
+  async function loadRequests() {
+    try {
+      renderRequests(await call('listLessonRequests'));
+    } catch (error) {
+      status('requestsNote', friendlyError(error), 'error');
+    }
+  }
+
+  async function markRequest(button) {
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await call('setLessonRequestStatus', { key: button.dataset.request, status: button.dataset.status });
+      await loadRequests();
+    } catch (error) {
+      status('requestsNote', friendlyError(error), 'error');
+      button.disabled = false;
+    }
+  }
+
   function renderOrders(overview) {
     const body = $('orderRows');
     if (!body) return;
@@ -637,6 +686,7 @@
     try {
       await loadOverview();
       await Promise.all([loadStaff(), loadCodes()]);
+      await loadRequests();
       await Promise.all([loadAgentQueue(), loadPublishGate()]).catch((error) => {
         status('agentStatus', friendlyError(error), 'error');
       });
@@ -829,6 +879,15 @@
   function bind() {
     const billing = $('checkBilling');
     if (billing) billing.addEventListener('click', checkBilling);
+    const refreshRequests = $('refreshRequests');
+    if (refreshRequests) refreshRequests.addEventListener('click', loadRequests);
+    const requestRows = $('requestRows');
+    if (requestRows) {
+      requestRows.addEventListener('click', (event) => {
+        const button = event.target && event.target.closest ? event.target.closest('button[data-request]') : null;
+        if (button) markRequest(button);
+      });
+    }
     const form = $('signInForm');
     if (form) form.addEventListener('submit', signIn);
     const out = $('signOutButton');
@@ -901,6 +960,8 @@
     refundOrder,
     checkBilling,
     renderRevenue,
+    loadRequests,
+    renderRequests,
     queueAgentJob,
     saveStaffRole,
     issueCodes,

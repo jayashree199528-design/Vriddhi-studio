@@ -209,6 +209,19 @@ test('a refund needs an order id before anything is sent to the server', () => {
 
 // ── learner account ─────────────────────────────────────────────────────────
 
+test('the console shows what students asked for, and can close the loop', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+  for (const id of ['requestsHeading', 'requestRows', 'requestsNote', 'refreshRequests']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  // The row action flips between added and open, so a finished request stops nagging.
+  assert.match(script, /setLessonRequestStatus/);
+  assert.match(script, /data-status/);
+  assert.match(script, /listLessonRequests/);
+  assert.equal(/onclick=/.test(html), false, 'rows are wired by delegation, not inline handlers');
+});
+
 test('the console shows money and says whether the shop can take it', () => {
   const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
   const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');

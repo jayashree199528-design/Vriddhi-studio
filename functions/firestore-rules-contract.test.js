@@ -74,6 +74,8 @@ const SERVER_ONLY = [
   'catalogAudit',
   'adminAudit',
   'internalLessons',
+  'lessonRequests',    // which students want what, and how many
+  'lessonRequestQuota', // per-learner daily ask counter
 ];
 
 test('every server-only collection denies browser reads outright', () => {

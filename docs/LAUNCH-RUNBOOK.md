@@ -150,6 +150,21 @@ drifted and the fix for it.
       summed by Firestore aggregation over every paid order with refunds subtracted, so they should agree with the
       Razorpay dashboard minus what you have given back
 
+### 3e. The demand list ("ask for this lesson")
+
+- [ ] A learner who searches for something absent is offered **Ask for this lesson** instead of "No lessons
+      published yet". Signing in is required — an unattributable request cannot be weighed — and each account may
+      ask five times a day. Asking twice for the same topic still counts once
+- [ ] Read the list at `/admin.html` → **What students asked for**, most-asked first. Build down it in the Studio;
+      press **Mark added** when the lesson is published so the row closes, **Reopen** if it is retracted
+- [ ] Nothing is generated from this list. `agent.js` writes drafts for a human to review and never reaches a
+      learner, and a request only costs one document write — no AI spend
+- [ ] `lessonRequests` and `lessonRequestQuota` are server-only in `firestore.rules`; the storefront writes them
+      through `requestLesson` only. `functions/firestore-rules-contract.test.js` fails the build if that changes
+- [ ] Optional, later: instant generation for paid learners. The estimator puts a full lesson at ~₹1.15 on
+      `gemini-2.5-flash`, so cost is not the obstacle — review, delivery outside the public catalogue, and
+      per-learner quotas are. Do not ship it before a demand list exists to prove what is worth generating
+
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd

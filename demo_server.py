@@ -2766,6 +2766,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/confirmCheckoutPayment": self.confirm_payment,
             "/api/redeemAccessCode": self.redeem_code,
             "/api/translateLesson": self.translate_lesson,
+            "/api/requestLesson": self.request_lesson,
         }
         handler = handlers.get(path)
         if not handler:
@@ -3249,6 +3250,46 @@ class Handler(BaseHTTPRequestHandler):
             }
             order["status"] = "paid"
         self.send_json(200, {"ok": True, "planId": order["planId"]})
+
+    def request_lesson(self, data):
+        """Mirrors `requestLesson`: signed in, counted once per learner, no AI."""
+        uid = self.bearer_uid()
+        if not uid:
+            self.send_json(401, {"error": "Sign in to ask for a lesson."})
+            return
+        topic = " ".join(str(data.get("topic", "")).split())[:120]
+        if len("".join(ch for ch in topic if ch.isalnum())) < 3:
+            self.send_json(400, {"error": "Type at least three characters so we know what to write."})
+            return
+        programme = " ".join(str(data.get("programme", "")).split())[:60]
+        with LOCK:
+            requests = STATE.setdefault("lesson_requests", {})
+            quota = STATE.setdefault("lesson_request_quota", {})
+            today = quota.get(uid, {})
+            used = int(today.get("used", 0))
+            key = f"{(programme or 'any').lower()}--{topic.lower()}"
+            record = requests.get(key)
+            already = bool(record and uid in record.get("uids", []))
+            if not already and used >= 5:
+                self.send_json(429, {"error": "You have asked for 5 lessons today. They are written in the order students ask for them — try again tomorrow."})
+                return
+            if record is None:
+                record = {"key": key, "topic": topic, "programme": programme, "count": 1, "uids": [uid], "status": "open"}
+                requests[key] = record
+            elif not already:
+                record["uids"].append(uid)
+                record["count"] = int(record.get("count", 1)) + 1
+            if not already:
+                quota[uid] = {"used": used + 1}
+        self.send_json(200, {
+            "ok": True,
+            "key": key,
+            "topic": record["topic"],
+            "count": record["count"],
+            "alreadyAsked": already,
+            "status": record["status"],
+            "remainingToday": max(0, 5 - quota[uid]["used"]),
+        })
 
     def redeem_code(self, _data):
         self.send_json(400, {

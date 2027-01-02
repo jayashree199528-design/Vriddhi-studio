@@ -98,6 +98,19 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // "I could not find this lesson" requests, and the per-learner daily counter
+    // that stops one account filling the list. Owner-only in both directions:
+    // the storefront writes them through `requestLesson`, which dedupes askers
+    // and enforces the limit, and the console reads them through
+    // `listLessonRequests`. A readable collection here would be a list of who
+    // wants what, for free.
+    match /lessonRequests/{key} {
+      allow read, write: if false;
+    }
+    match /lessonRequestQuota/{uid} {
+      allow read, write: if false;
+    }
+
     // A learner may read their own plan so the UI can show days remaining.
     // They may never write it: `resolveAccount` treats the client as untrusted,
     // and granting a plan requires a verified payment or an owner-issued code.

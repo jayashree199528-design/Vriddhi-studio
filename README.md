@@ -4,7 +4,7 @@ Vriddhi Lesson Studio has two staff surfaces and one student surface, all in thi
 
 - **Content Studio** (`studio.html`) — curriculum catalogue: levels, programmes, specialisations, institutions, curriculum versions, terms, courses, modules, topics and subtopics, with draft/publish versioning and an audit trail.
 - **Lesson builder** (`index.html`) — turns prepared notes into a seven-scene lesson, then routes it through internal authoring and review.
-- **Vriddhi Lesson Studio** (`prep.html`) — the B2C storefront and player: free tier, subject/semester/annual plans, practice, revision and campus access codes.
+- **Vriddhi Lesson Studio** (`prep.html`) — the B2C storefront and player: free tier, subject/semester/annual plans, practice, revision, campus access codes, and "ask for this lesson" when a search finds nothing.
 
 Published content is a copy, not a status flag on a draft: a curriculum is compiled into an immutable snapshot, and a lesson becomes a catalogue entry. Nothing is published from a browser. Gemini may simplify explanations and propose a storyboard; the browser draws animation from safe, built-in vector scenes.
 
@@ -61,6 +61,7 @@ The owner console is deliberately not a content tool — curation stays in the S
 - **Campus codes**: issue 1–50 at a time for a programme, subject or semester, then copy them one per line. Codes are stored as hashes, so the list is an audit trail and cannot reprint a batch.
 - **Orders**: the ten most recent, with amounts and status. Revenue is **not** summed; the page says so rather than implying a report it never ran.
 - **Prices in force**: read-only, straight from `b2c-logic.js`, so the page and the charge cannot drift.
+- **What students asked for**: when a learner searches and the catalogue has nothing, the storefront offers to ask rather than apologising. Requests are deduped by topic and programme, counted once per student, capped at five a day per account, and listed here most-asked first with a *Mark added* button. Nothing is generated: writing a lesson still needs a reviewed draft, so this is the content roadmap in the order students actually want it.
 - **Revenue and payment readiness**: three tiles — net for the last 30 days, net all time, and what has been refunded — summed by Firestore aggregation over every paid order, so the numbers are the database's, not the page's. Beside them, "Can this shop take money?" reports the key mode, whether the webhook secret is set, and whether Razorpay answers for those keys: test keys in production look exactly like a working shop until the first learner taps Pay.
 - **Refund an order**: records the refund, takes back the access that order paid for, writes `adminAudit`, and reports any pass it left alone because a second order also paid for it. It does **not** move money — that stays in the Razorpay dashboard, where the refund is authenticated.
 - **Retract or restore a lesson**: take a published lesson off the shelf (`unpublishLesson` → `archived`) or put it back (`restoreLesson`). A retracted lesson disappears from browse and `getLesson` returns `not-found`, but its slug stays reserved, its `publishedAt` is kept and **nobody's paid plan changes** — retraction is a content action, not a refund. Both directions are owner-only, idempotent and written to `adminAudit` with an optional reason.
