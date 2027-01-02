@@ -12,6 +12,10 @@
 // ── state ───────────────────────────────────────────────────────────────────
 const state = {
   auth: null,
+  // Which account the shelf on screen belongs to. A shared lab machine is the
+  // normal case here, not the exception: the next student must not inherit the
+  // previous one's programme, last lesson or doubt history.
+  accountUid: '',
   functions: null,
   user: null,
   entitlement: null,
@@ -756,6 +760,56 @@ function applyProfileProgramme(profile) {
  * every sign-in. Before this, scoping was applied only at signup, so a later
  * sign-in showed the unscoped shelf.
  */
+/**
+ * localStorage keys that belong to a PERSON, not to the browser.
+ *
+ * A college lab computer is shared, and the storefront used to carry one
+ * student's programme, last opened lesson, doubt history and "profile done" flag
+ * straight into the next one's session. Preferences (language, auto-play) are
+ * device settings and deliberately survive.
+ */
+const DEVICE_KEYS = ['vriddhiProfileDone', 'vriddhiLastLesson', 'vriddhiDoubts', 'vriddhiProgramme', 'vriddhiBranchKey'];
+
+function forgetPersonScopedState() {
+  try {
+    if (window.localStorage && typeof window.localStorage.removeItem === 'function') {
+      for (const key of DEVICE_KEYS) window.localStorage.removeItem(key);
+    }
+  } catch (_) { /* private mode: nothing was stored */ }
+}
+
+/**
+ * The shelf is a person's programme, not the device's. When the account on the
+ * page changes, everything scoped to the previous one is dropped before the new
+ * learner's profile arrives — otherwise a fresh account (Google sign-in carries
+ * no profile at all) landed on whatever shelf the last person had clicked,
+ * "Placement Aptitude" included.
+ *
+ * Returns true when the account actually changed.
+ */
+function adoptAccount(user) {
+  const uid = user ? String(user.uid || '') : '';
+  if (uid === state.accountUid) return false;
+  state.accountUid = uid;
+  forgetPersonScopedState();
+  state.myProgramme = '';
+  state.myBranchKey = '';
+  state.branch = '';
+  state.filter = '';
+  state.semester = '';
+  state.course = '';
+  state.courseProgramme = '';
+  state.courseBranch = '';
+  state.query = '';
+  state.lessons = [];
+  state.cursor = null;
+  state.treeOpen = { sems: {}, mods: {}, subs: {}, groups: {} };
+  const find = $('findInput');
+  if (find) find.value = '';
+  renderFilters();
+  return true;
+}
+
 async function restoreLearnerProfile() {
   if (!state.user || state.authMode === 'profile') return;
   let data;
@@ -2833,6 +2887,9 @@ async function submitSignIn(event) {
       if (!response.ok) throw Object.assign(new Error(payload.error), { code: 'auth/invalid-credential' });
       state.demoToken = payload.token;
       const user = { uid: payload.uid, email: payload.email };
+      // The demo path has no auth observer, so it adopts the account itself --
+      // otherwise a second demo sign-in inherited the first one's shelf too.
+      if (adoptAccount(user) && (state.index || state.lessons.length)) loadCatalogue(true);
       state.user = user;
       renderAuthState();
       await refreshEntitlement();
@@ -2971,6 +3028,9 @@ const LANDING_URL = './index.html';
 async function signOut() {
   stopSpeaking();
   closeSheet();
+  // The page navigates away before the auth observer can run, so clear the
+  // person-scoped keys here or they wait for the next student on this device.
+  forgetPersonScopedState();
   try {
     if (state.demo) {
       state.demoToken = null;
@@ -4055,11 +4115,15 @@ function initBackend() {
     state.auth = window.firebase.auth(app);
     state.functions = app.functions('asia-south1');
     state.auth.onAuthStateChanged((user) => {
+      const switched = adoptAccount(user);
       state.user = user;
       renderAuthState();
       if (user) {
         refreshEntitlement();
         refreshRevisionButton();
+        // The new account's own profile re-scopes the shelf; until it arrives the
+        // page shows the neutral view rather than the last person's.
+        if (switched && (state.index || state.lessons.length)) loadCatalogue(true);
         restoreLearnerProfile();
       }
       else {
@@ -4133,6 +4197,8 @@ window.VriddhiPrep = {
   mergeSyllabusIntoTree,
   normalizeBranchKey,
   clampPhoneInput,
+  adoptAccount,
+  forgetPersonScopedState,
   renderProfileBanner,
   markProfileComplete,
   dismissProfileBanner,
