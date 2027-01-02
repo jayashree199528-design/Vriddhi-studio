@@ -1,6 +1,9 @@
-# Launch Runbook — Vriddhi Prep B2C, 1 January 2027
+# Launch Runbook — Vriddhi Prep B2C
 
-**Owner:** you · **Dry-run date:** 27 Dec 2026 · **Go/no-go:** 29 Dec 2026
+**Owner:** you · **Last reviewed:** 2 Jan 2027 · **Status:** code is launch-ready;
+the open items below are business facts (payments KYC, legal details, content
+review), not engineering gaps. Findings from the current audit live in
+`docs/AUDIT-2027-01-02.md`.
 
 This is the operational checklist, not the strategy. If a step is not done, the storefront can still be *deployed* — it will show an empty catalogue and explain why, which is the honest failure. It must never show a broken paywall.
 
@@ -23,21 +26,25 @@ Clicking through the product without deploying: `docs/DEMO.md`.
 
 ---
 
-## What has been built (this branch)
+## What has been built
 
 | Piece | Where | State |
 |---|---|---|
-| Plan, entitlement and access rules | `functions/b2c-logic.js` | Done · **52 tests pass** |
+| Plan, entitlement and access rules | `functions/b2c-logic.js` | Done |
 | Catalogue, purchase, code-redemption callables | `functions/b2c.js` | Done |
 | Callable wiring | `functions/index.js` | Done |
 | Firestore security rules for B2C | `firestore.rules` | Done |
-| Storefront (public, anonymous) | `prep.html` + `prep.js` | Done · **12 tests pass** |
-| Practice, grading and spaced revision | `functions/practice-logic.js`, `b2c.js` | Done · 31 tests |
-| Razorpay order creation + checkout confirmation | `functions/b2c.js` | Done |
+| Storefront (public, anonymous) | `prep.html` + `prep.js` | Done |
+| Practice, grading and spaced revision | `functions/practice-logic.js`, `b2c.js` | Done |
+| Razorpay order creation + checkout confirmation + signed webhook backstop | `functions/b2c.js` | Done · order-binding and webhook-lookup regression tests in `functions/checkout-signature.test.js` |
+| Student AI explainers and translation | `functions/explain.js`, `translate.js` | Done · off until provider keys are set |
 | Storefront served at `/` | `firebase.json` rewrite | Done |
 | CI gates | `.github/workflows/ci.yml` | Done |
 
-Total: **111 automated tests** covering the paid-access boundary, grading, and the storefront.
+Test totals today: **292 Functions tests** (`npm --prefix functions test`),
+**92 end-to-end funnel checks** (`python3 test_demo_funnel.py --spawn`), plus the
+frontend, diagram, adapter and catalogue-seed suites. CI runs all of them; the
+numbers move with every test added, so treat CI — not this page — as the count.
 
 Two bugs were caught by the new module-load test that `node --check` cannot see, and both would have broken the deploy:
 
@@ -47,23 +54,27 @@ Two bugs were caught by the new module-load test that `node --check` cannot see,
 ### The three rules the module enforces
 
 1. **The server decides the plan.** A client may read its entitlement, never write it. `entitlements/{uid}` is write-denied in rules.
-2. **A plan requires evidence.** A verified Razorpay signature, or a single-use owner-issued access code. There is no "grant myself a plan" callable.
+2. **A plan requires evidence, bound to this order.** A verified Razorpay signature, or a single-use owner-issued access code. There is no "grant myself a plan" callable. The signature is checked against the Razorpay order id *stored on the order*, never one supplied by the browser, and `activateOrder` rejects a payment whose `order_id` is a different Razorpay order — so one genuine payment cannot be replayed across same-price orders (`functions/checkout-signature.test.js`).
 3. **The deck is not public data.** `prepCatalog` holds metadata and teaser scenes; the full seven-scene deck is returned only by `getLesson` after an access check.
 
 ---
 
-## Day-by-day to 1 January
+## Launch sequence
 
-### Week of 15 Dec — infrastructure
+The week labels below are the original plan of record; the order is what matters,
+not the dates. Nothing here has been deployed from this checkout.
+
+### 1. Infrastructure
 - [ ] Deploy rules: `firebase deploy --only firestore:rules --project vriddhi-studio`
 - [ ] Deploy functions: `firebase deploy --only functions --project vriddhi-studio`
 - [ ] Create the composite indexes the catalogue needs (Firebase prints a link on first query):
       `prepCatalog(status ASC, publishedAt DESC)`, and `prepCatalog(status, program, publishedAt)`, `prepCatalog(status, subject, publishedAt)`, plus `prepCatalog(slug ASC)`
-- [ ] Enable **App Check** (reCAPTCHA Enterprise, web) and enforce it on Functions
+- [ ] Enable **App Check** (reCAPTCHA Enterprise, web). The switch is ready: `functions/app-check.js` holds `ENFORCE_APP_CHECK`, read by every browse and AI callable. Register the site key, set `window.APP_CHECK_SITE_KEY` in `firebase-config.js`, then flip the flag and redeploy. Learner and payment endpoints stay ungated on purpose.
 - [ ] Turn on **email/password** sign-in in Auth; set the password-reset email template with a Vriddhi subject line
+- [ ] Turn on **Google** sign-in (`prep.js` already calls `signInWithPopup`); add your production domain to the OAuth consent screen's authorised origins. The Hosting CSP already allows `accounts.google.com` so enforcing it later won't break sign-in
 - [ ] Set a Functions budget alert at ₹1,000 and a hard cap on `maxInstances` (already 10 for B2C callables)
 
-### Week of 22 Dec — money
+### 2. Money (start the KYC first — it is the long pole)
 - [ ] Create a Razorpay account, complete KYC (**start now — this is the long pole, 3–7 working days**)
 - [ ] Create the three plans as Razorpay **Orders** (amounts come from `createPlanOrder`, so no Razorpay "Plan" objects are needed for a one-time purchase)
 - [ ] Store the key id client-side in `firebase-config.js` as `window.RAZORPAY_KEY_ID` (public, like the Firebase config)
@@ -72,14 +83,25 @@ Two bugs were caught by the new module-load test that `node --check` cannot see,
 - [ ] Register the webhook URL in Razorpay: `https://asia-south1-vriddhi-studio.cloudfunctions.net/razorpayWebhook`, events `payment.captured` and `order.paid`
 - [ ] Test the webhook with Razorpay's test keys and the "resend" button; confirm the order flips to `paid` once and only once
 
-### Week of 29 Dec — content
+### 3. Content
 - [ ] Publish at least **50 lessons**; 200 is the honest target for a shelf worth browsing
+      (`node tools/seed-real-catalog.js --serviceAccount=… --write` for the 26 approved Sem 1
+      lessons, or `--branch=CSE --semester=1 --approve-candidates`)
+- [ ] If the shelf was seeded **before** slug uniqueness existed, repair it once:
+      `node tools/repair-catalog-slugs.js --serviceAccount=…` (dry run, prints the plan), then
+      add `--write`, then call `rebuildCatalogIndex`. 1,552 of the 5,324 seeded documents needed
+      this — without it the signed-out teaser can play a sibling lesson's scenes
 - [ ] Per subject, check coverage with `getCatalogCoverage` — a subject with 2 lessons and a ₹99 pass is a refund waiting to happen
 - [ ] Populate practice banks for at least the 20 most-viewed lessons (`generatePracticeBank` with a reviewed question array — 5 questions each is enough to start)
 - [ ] Generate **500 access codes** (`createAccessCodes`, batch `launch`) for campus ambassadors; store the printed list somewhere safe, they cannot be recovered
 - [ ] Verify every published lesson plays end to end on a real phone, on 4G, in Chrome and Safari
+- [ ] Know the retraction path before you need it: `/admin.html` → "Retract or restore a lesson".
+      Retracting sets `archived`, removes the lesson from browse, makes `getLesson` return `not-found`
+      and keeps the slug reserved; restoring brings back the same slug and `publishedAt`. Neither
+      touches entitlements, so retract freely — but a learner who paid for a subject you empty out
+      still expects the refund policy to apply
 
-### 30–31 Dec — rehearsal
+### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd
 - [ ] Confirm re-opening an unlocked lesson does not consume a credit
@@ -89,10 +111,11 @@ Two bugs were caught by the new module-load test that `node --check` cannot see,
 
 ---
 
-## Legal minimum to sell on 1 Jan
+## Legal minimum to sell
 
-The pages are **written and linked**. What remains is filling in your real
-registered details — the text is done, the business facts are yours.
+The pages are **written and linked**, and `python3 check_legal.py` currently
+reports no placeholders. What remains is confirming that the details written in
+them are your real, current business facts — and settling the GST question below.
 
 - [x] **Privacy policy + terms** at `/privacy.html` and `/terms.html`, linked from
       both footers and the paywall. `firebase.json` publishes them.
@@ -102,13 +125,15 @@ registered details — the text is done, the business facts are yours.
 - [x] **Refund policy**: full refund within 7 days if fewer than 5 lessons opened,
       plus automatic refunds for double charges and dead plans, plus the
       Consumer Protection Act 2019 carve-out.
-- [ ] **Fill the placeholders.** `python3 check_legal.py` lists all 18: business
-      name, legal entity type, postal address, privacy/support/grievance emails,
-      grievance officer name and phone, and the court city. **`deploy.sh` refuses
-      to deploy while any remain** — this is the last hard blocker.
-- [ ] **GST**: if turnover crosses the threshold, prices must carry tax. The terms
-      now say "prices include GST" — make that true, or remove the line before
-      publishing.
+- [x] **Placeholders filled.** `python3 check_legal.py` reports "complete and
+      placeholder-free": business name, entity type, postal address,
+      privacy/support/grievance emails, grievance officer and court city are all
+      written. `deploy.sh` still refuses to deploy if a placeholder ever returns.
+- [ ] **GST — owner decision, don't guess.** `terms.html` says prices "include
+      GST". That is only true once you are registered and the ₹99/₹199/₹499/₹999
+      prices actually carry a tax component; if you are not registered, remove
+      the line before publishing. A false tax statement is a consumer-law
+      problem, not a copywriting one.
 - [ ] **Razorpay KYC** in the business name that appears on these pages. If the
       privacy notice names a different entity than the payment account, expect a
       settlement query later.
@@ -125,7 +150,9 @@ counting fake. A change that doubles a read count fails CI.
 
 | Action | Reads | Writes |
 |---|---|---|
-| Browse the catalogue | 21 (one page + lookahead) | 0 |
+| Open the storefront (course list) | **2** (summary + prices) | 0 |
+| First search or purchase sheet in a session | 9 (summary + buckets) | 0 |
+| Browse the catalogue (`listCatalog`) | 21 (one page + lookahead) | 0 |
 | Open a lesson, first time | 2 | 1 |
 | Re-watch a lesson you own | 2 | **0** |
 | Read a practice set | 4 | 0 |
@@ -177,12 +204,19 @@ Being explicit so nobody assumes it exists:
 - **No video.** Playback is the live canvas plus browser narration, which is honest and needs no render pipeline. Server TTS + MP4 is the month-2 upgrade.
 - **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
 - **Offline audio is not built**, and the Annual card no longer claims it.
+- **The catalogue index has a ceiling, now twice as high.** Sixteen bucket documents, ~220 KB each on the current shelf, capped at 900 KB: browsing breaks loudly at roughly 21,000 lessons. It was eight buckets / ~10,600 lessons until the retraction release bumped `INDEX_BUCKETS` to 16 and `INDEX_VERSION` to 4 (a live v3 index rebuilds itself on the next browse). Raise `INDEX_BUCKETS` again before the catalogue doubles.
+- **The CSP is report-only.** `firebase.json` ships `Content-Security-Policy-Report-Only` and already lists `accounts.google.com`, `www.google.com` (App Check reCAPTCHA) and Razorpay, so it can be promoted to an enforcing header without breaking sign-in or checkout. Promote it only after a week of clean reports.
+- **No version rollback.** A published lesson can be retracted — `unpublishLesson` moves it to `archived` (off the shelf, `getLesson` returns `not-found`, slug reserved, paid plans untouched) and `restoreLesson` puts it back on the same slug and `publishedAt`; both are owner-only, audited to `adminAudit` and exposed as the console's "Retract or restore a lesson" card. What is still missing is rolling *back* to a previous version of the content: the only way to replace a deck is to republish over it. Slugs are unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
+- **Nothing is bulk-published.** Production `prepCatalog` is empty until an owner runs `tools/seed-real-catalog.js` (or `publishLessonToCatalog`) on reviewed content. That is the expected state, not a bug — but it means the storefront must be checked with real content before launch, not just with the demo seed.
 
-That last point is the one to fix today: the copy is written for the product you are about to have, and copy is cheaper to change than a refund.
+Two of these are safe to say out loud on the storefront and are already handled
+in copy: no offline audio is claimed, and AI explainers are labelled as
+AI-generated. Say the rest plainly if a learner asks — an honest "not yet" costs
+a support reply, an inflated claim costs a refund.
 
 ---
 
-## The number to check on 8 January
+## The number to check in week 2
 
 Of the accounts created in the first week, how many opened a lesson in week 2?
 

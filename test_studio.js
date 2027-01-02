@@ -455,9 +455,19 @@ test('the Studio page is wired to the script and the seed stays out of productio
   // `.git/**` is not covered by `**/.*`: that pattern matches a dot-prefixed
   // *file name*, so the whole repository history was published with the site
   // (374 files uploaded where 12 were expected).
-  for (const entry of ['content/**', 'tools/**', 'test_studio.js', 'test_lessons.js', 'test_portal.js', 'lesson-visuals.test.js', 'firestore.indexes.json', '.git/**']) {
+  for (const entry of ['content/**', 'tools/**', 'test_studio.js', 'test_lessons.js', 'test_portal.js', 'test_catalog_seeds.js', 'lesson-visuals.test.js', 'firestore.indexes.json', '.git/**', 'deploy.sh', 'image-search/**', '*.py']) {
     assert.ok(ignore.includes(entry), `${entry} must not be served by Hosting`);
   }
+
+  // CSP is report-only today, but when it is enforced it must already allow
+  // Google sign-in (Firebase Auth loads the Google Identity client) and the
+  // reCAPTCHA script used by App Check.
+  const csp = hosting.hosting.headers.flatMap((rule) => rule.headers)
+    .find((header) => header.key === 'Content-Security-Policy-Report-Only');
+  assert.ok(csp, 'CSP header is configured');
+  assert.match(csp.value, /script-src[^;]*https:\/\/accounts\.google\.com/);
+  assert.match(csp.value, /frame-src[^;]*https:\/\/accounts\.google\.com/);
+  assert.match(csp.value, /script-src[^;]*https:\/\/www\.google\.com/);
 });
 
 test('the deploy script reads .firebaserc as data and hard-stops on the wrong project', async () => {

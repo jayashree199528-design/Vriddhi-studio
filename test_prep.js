@@ -1,5 +1,5 @@
 // test_prep.js
-const { allLessons, applyLessonChange, courseList, emptySummary, featuredLessons } = require('./functions/catalog-index-logic');
+const { allLessons, applyLessonChange, courseList, emptySummary, featuredLessons, showcaseCards, publishedCodesIn } = require('./functions/catalog-index-logic');
 // Run: node test_prep.js
 //
 // Exercises prep.js in a minimal DOM/canvas harness. The point is not pixel
@@ -116,21 +116,38 @@ function createHarness({
   let catalogueCalls = 0;
   // The storefront's course index is built from the same fixture with the real
   // index logic, so these tests see the shape the server returns.
-  const indexFixture = () => {
+  // The index the server now returns: courses with their semester histograms, one
+  // free lesson per programme, and the published course codes — no lesson cards.
+  const summaryFixture = () => {
     let summary = emptySummary();
     for (const lesson of catalogue) {
       summary = applyLessonChange(summary, lesson.id, null, { status: 'published', ...lesson, slug: lesson.slug || lesson.id });
     }
+    return summary;
+  };
+  const publishedCodesOf = (summary) => {
+    const out = {};
+    for (const branch of Object.keys((summary && summary.codes) || {})) {
+      const codes = publishedCodesIn(summary, branch);
+      if (codes.length) out[branch] = codes;
+    }
+    return out;
+  };
+  const indexFixture = () => {
+    const summary = summaryFixture();
     return {
       programmes: courseList(summary, ['B.Com', 'B.Sc', 'BBA', 'BA', 'BCA', 'B.E. / B.Tech', 'Placement Aptitude']),
+      showcase: showcaseCards(summary),
       featured: featuredLessons(summary, 3),
-      lessons: allLessons(summary),
+      publishedCodes: publishedCodesOf(summary),
       indexed: true,
       ...(catalogPlans ? { plans: catalogPlans } : {}),
     };
   };
   const responses = {
     getCatalogIndex: () => indexFixture(),
+    // Search and the purchase sheet ask for the cards on demand.
+    getCatalogLessons: () => ({ lessons: allLessons(summaryFixture()), indexed: true }),
     // Teaser scenes are fetched one lesson at a time, by slug, as the server does.
     getLessonPreview: ({ slug } = {}) => {
       const lesson = catalogue.find(item => (item.slug || item.id) === slug);
@@ -334,6 +351,8 @@ async function testCatalogueCardShowsWhatIsInside() {
   // drill-down now), so search to render it.
   document.getElementById('findInput').value = 'elasticity';
   api.applyFind();
+  // Search now fetches the lesson cards on first use, so the grid appears after a tick.
+  await flush();
   const html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('7 scenes'), 'the card must say how many scenes');
   assert.ok(html.includes('5 questions'), 'the card must say there is practice');
@@ -352,6 +371,7 @@ async function testCatalogueCardSaysNothingItDoesNotKnow() {
   const { document, api } = harness;
   document.getElementById('findInput').value = 'Ohm';
   api.applyFind();
+  await flush();
   const html = document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('7 scenes'), 'scene count still shows');
   assert.ok(!html.includes('question'), 'no practice claim when no practice exists');
@@ -1131,6 +1151,7 @@ async function testKeywordSearchNarrowsLoadedLessonsAndClears() {
   await flush();
   harness.document.getElementById('findInput').value = 'elasticity';
   harness.window.VriddhiPrep.applyFind();
+  await flush();
   const html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.match(html, /Price elasticity of demand/);
   assert.doesNotMatch(html, /Depreciation/);
@@ -1222,6 +1243,8 @@ async function testSubjectPickerFiltersTheFullList() {
   await flush();
   const prep = harness.window.VriddhiPrep;
   prep.startPurchase('subject_pass');
+  // The sheet loads the full lesson cards on demand, so the list fills after a tick.
+  await flush();
   const doc = harness.document;
   assert.match(doc.getElementById('purchaseSubject').innerHTML, /Financial Accounting/, 'every subject is offered');
   assert.match(doc.getElementById('purchaseSubject').innerHTML, /Microeconomics/);
@@ -1513,6 +1536,7 @@ async function testShelfMarksLessonsOutsideASemesterPass() {
   await flush();
   harness.document.getElementById('findInput').value = 'a';
   harness.window.VriddhiPrep.applyFind();
+  await flush();
   const html = harness.document.getElementById('catalogueBody').innerHTML;
   assert.ok(html.includes('In your pass'), 'the covered lesson is labelled');
   assert.ok(html.includes('Semester 2 pass'), 'the other-semester lesson says it needs its own pass');

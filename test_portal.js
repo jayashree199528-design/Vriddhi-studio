@@ -159,6 +159,27 @@ test('the console calls the owner-only callables and never writes Firestore dire
   assert.equal(/\.collection\(/.test(source), false, 'the console must not read Firestore from the browser');
 });
 
+test('retracting a lesson needs a target before anything is sent to the server', async () => {
+  const { sandbox, nodes } = loadPage('admin.js');
+  await sandbox.VriddhiAdmin.changeLessonStatus('archived');
+  assert.match(nodes.get('retractStatus').textContent, /lesson id or its slug/i);
+});
+
+test('the retraction control is wired to the owner-only callables', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+  for (const id of ['retractForm', 'retractLesson', 'retractReason', 'retractSubmit', 'restoreSubmit', 'retractStatus']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  assert.match(html, /noindex/, 'the owner console stays out of search');
+  assert.equal(/onclick=/.test(html), false, 'the console wires with addEventListener, not inline handlers');
+  assert.ok(script.includes('unpublishLesson'), 'the console calls unpublishLesson');
+  assert.ok(script.includes('restoreLesson'), 'the console calls restoreLesson');
+  // A destructive action must be confirmed, and must say what it does to a plan.
+  assert.match(script, /Take this lesson off the shelf\?/);
+  assert.match(script, /plans are unchanged/);
+});
+
 // ── learner account ─────────────────────────────────────────────────────────
 
 test('the plan sentence is honest about free, active and expired plans', () => {

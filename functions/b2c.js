@@ -18,6 +18,8 @@ const {
   INDEX_VERSION,
   bucketName,
   bucketOf,
+  showcaseCards,
+  publishedCodesIn,
   buildIndex,
   courseList,
   INDEX_BUCKETS,
@@ -48,6 +50,7 @@ const {
   getPlan,
   hashAccessCode,
   lessonSlug,
+  allocateCatalogSlug,
   normalizeLearnerProfile,
   planPricePaise,
   publicCatalogView,
@@ -66,10 +69,8 @@ const {
 } = require('./b2c-logic');
 
 // App Check: anonymous browse endpoints reject requests without a valid App Check
-// token once this is true. Keep it false until the reCAPTCHA site key is set in
-// firebase-config.js and App Check is registered in the console; enforcing earlier
-// would block the storefront. Every learner and owner endpoint is unchanged.
-const ENFORCE_APP_CHECK = false;
+// token once the shared flag is true. Every learner and owner endpoint is unchanged.
+const { ENFORCE_APP_CHECK } = require('./app-check');
 
 const B2C_CALLABLE_OPTIONS = {
   region: 'asia-south1',
@@ -281,7 +282,18 @@ exports.indexCatalogLesson = onDocumentWritten({
       before,
       after,
     );
-    transaction.set(summaryRef, { version: INDEX_VERSION, courses: next.courses });
+    // Write every part of the summary, not just the course counts: `set` replaces
+    // the document, so listing only `courses` silently deleted the free cards,
+    // the featured strip and the per-branch course codes on the first publish or
+    // retraction after a rebuild. The storefront then lost its free lesson and the
+    // syllabus page lost its ticks until someone rebuilt by hand.
+    transaction.set(summaryRef, {
+      version: INDEX_VERSION,
+      courses: next.courses,
+      showcase: next.showcase,
+      featured: next.featured,
+      codes: next.codes,
+    });
     transaction.set(bucketRef, { lessons: next.lessons });
   });
   clearBrowseCache();
@@ -293,10 +305,12 @@ exports.indexCatalogLesson = onDocumentWritten({
 // that did not make the change; a publish or price change on the same instance
 // clears the cache at once.
 const BROWSE_CACHE_MS = 5 * 60 * 1000;
-let browseCache = null; // { until, body }
+let browseCache = null; // { until, body } — the course list (summary only)
+let lessonsCache = null; // { until, body } — every lesson card (buckets)
 
 function clearBrowseCache() {
   browseCache = null;
+  lessonsCache = null;
 }
 
 // One scan of the catalogue, shared by the owner's rebuild and the first browse
@@ -325,11 +339,18 @@ async function rebuildIndexFromCatalogue(db) {
   return { summary: mergeIndex(summary, buckets), scanned: documents.length };
 }
 
-async function loadIndexSummary(db) {
+/**
+ * The catalogue index. `withLessons: false` reads ONLY the summary document:
+ * courses, semester counts, the per-programme free lessons and the published
+ * course codes — everything the course list draws. The lesson cards live in the
+ * bucket documents and are read only when a learner actually searches.
+ */
+async function loadIndexSummary(db, { withLessons = true } = {}) {
   const index = db.collection(CATALOG_INDEX);
   const snapshot = await index.doc(INDEX_SUMMARY_DOC).get();
   if (snapshot.exists && snapshot.data().version === INDEX_VERSION) {
-    // One read per bucket, in parallel: INDEX_BUCKETS reads per session, cached by the client.
+    if (!withLessons) return { summary: mergeIndex(snapshot.data(), []), built: false };
+    // One read per bucket, in parallel: INDEX_BUCKETS reads, cached by the client.
     const buckets = await Promise.all(
       Array.from({ length: INDEX_BUCKETS }, (_, i) => index.doc(bucketName(i)).get()),
     );
@@ -351,6 +372,17 @@ async function loadIndexSummary(db) {
   return { summary, built: true };
 }
 
+/** `{ CSE: ['BCSE104', …] }` — codes with a published lesson, for the syllabus rows. */
+function publishedCodesByBranch(summary) {
+  const codes = (summary && summary.codes) || {};
+  const out = {};
+  for (const branch of Object.keys(codes)) {
+    const list = publishedCodesIn(summary, branch);
+    if (list.length) out[branch] = list;
+  }
+  return out;
+}
+
 /**
  * The storefront's browse page: the course list and three free lessons, from
  * one document read. Lessons are loaded only when a learner opens a course.
@@ -363,16 +395,40 @@ exports.getCatalogIndex = callable(async request => {
   const now = Date.now();
   if (browseCache && now < browseCache.until) return browseCache.body;
   const db = getFirestore();
-  const { summary } = await loadIndexSummary(db);
+  // Summary only: no lesson cards. At 5,324 published lessons the cards were
+  // 3.3 MB on every cold load, for a screen that draws 245 courses.
+  const { summary } = await loadIndexSummary(db, { withLessons: false });
   const body = {
     programmes: courseList(summary, PROGRAMME_ORDER),
-    featured: featuredLessons(summary, 3),
-    // Every published lesson's card, for search. Same document, so no extra read.
-    lessons: allLessons(summary),
+    // One free lesson per programme; the shelf picks one per group.
+    showcase: showcaseCards(summary),
+    // The newest free lessons overall, for a chip that is not "All".
+    featured: Array.isArray(summary.featured) ? summary.featured : [],
+    // Which syllabus course codes already have a published lesson, per branch.
+    publishedCodes: publishedCodesByBranch(summary),
     indexed: true,
     plans: publicPlanSummary(await effectivePlans(db)),
   };
   browseCache = { until: now + BROWSE_CACHE_MS, body };
+  return body;
+}, { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK });
+
+/**
+ * Every published lesson's card, for search — the half of the old browse
+ * response that was expensive. The storefront asks for it the first time a
+ * learner types in the search box, not on page load.
+ */
+exports.getCatalogLessons = callable(async request => {
+  const now = Date.now();
+  if (lessonsCache && now < lessonsCache.until) return lessonsCache.body;
+  const db = getFirestore();
+  const { summary } = await loadIndexSummary(db);
+  const body = {
+    lessons: allLessons(summary),
+    // The cards a search hit shows, so a hit opens without another read.
+    indexed: true,
+  };
+  lessonsCache = { until: now + BROWSE_CACHE_MS, body };
   return body;
 }, { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK });
 
@@ -799,7 +855,6 @@ exports.confirmCheckoutPayment = callable(async request => {
   const orderId = text(request.data?.orderId, 128);
   const paymentId = text(request.data?.razorpayPaymentId, 128);
   const signature = text(request.data?.razorpaySignature, 256);
-  const razorpayOrderId = text(request.data?.razorpayOrderId, 128);
   if (!orderId || !paymentId || !signature) {
     throw new HttpsError('invalid-argument', 'The payment confirmation is incomplete.');
   }
@@ -810,12 +865,20 @@ exports.confirmCheckoutPayment = callable(async request => {
   const order = orderSnapshot.data();
   if (order.uid !== auth.uid) throw new HttpsError('permission-denied', 'That order belongs to another account.');
 
+  // Never take the Razorpay order id from the browser. The signature must cover
+  // the order id stored on THIS order, otherwise a valid signature from one
+  // paid order could be replayed to activate any other unpaid order of the same
+  // amount (e.g. a second Subject Pass for a different subject).
+  const razorpayOrderId = order.razorpayOrderId;
+  if (!razorpayOrderId) {
+    throw new HttpsError('failed-precondition', 'Payments are not configured yet.');
+  }
   const secret = RAZORPAY_KEY_SECRET.value();
   if (!secret) throw new HttpsError('failed-precondition', 'Payments are not configured yet.');
 
   const expected = crypto
     .createHmac('sha256', secret)
-    .update(`${razorpayOrderId || order.razorpayOrderId}|${paymentId}`)
+    .update(`${razorpayOrderId}|${paymentId}`)
     .digest('hex');
   const provided = signature.trim().toLowerCase();
   const valid = expected.length === provided.length
@@ -826,7 +889,11 @@ exports.confirmCheckoutPayment = callable(async request => {
     throw new HttpsError('permission-denied', 'That payment could not be verified.');
   }
 
-  await activateOrder(db, orderId, { amount: order.amountPaise, id: paymentId });
+  await activateOrder(db, orderId, {
+    amount: order.amountPaise,
+    id: paymentId,
+    order_id: razorpayOrderId,
+  });
   return { ok: true, planId: order.planId };
 }, { secrets: [RAZORPAY_KEY_SECRET] });
 
@@ -881,8 +948,28 @@ exports.razorpayWebhook = require('firebase-functions/v2/https').onRequest(
     }
 
     const db = getFirestore();
-    const orderId = text(payment.order_id, 128);
+    const razorpayOrderId = text(payment.order_id, 128);
+    if (!razorpayOrderId) {
+      res.status(200).send('no-order');
+      return;
+    }
+
+    // The Firestore document id is NOT the Razorpay order id: `createPlanOrder`
+    // mints its own id and stores the Razorpay id on the document. The webhook
+    // used to look the order up by `payment.order_id`, so it never found the
+    // document and the backstop never activated anything. The order id we minted
+    // travels back in the payment notes; fall back to a lookup for older orders.
+    let orderId = text(payment.notes?.orderId, 128);
     if (!orderId) {
+      const found = await db.collection(ORDERS)
+        .where('razorpayOrderId', '==', razorpayOrderId)
+        .limit(1)
+        .get();
+      orderId = found.empty ? '' : found.docs[0].id;
+    }
+    if (!orderId) {
+      // Nothing of ours to activate; acknowledge so Razorpay stops retrying.
+      console.warn('Razorpay webhook for an unknown order');
       res.status(200).send('no-order');
       return;
     }
@@ -911,6 +998,12 @@ async function activateOrder(db, orderId, payment) {
     const order = orderSnapshot.data();
 
     if (order.status === 'paid') return; // already activated
+    if (!order.razorpayOrderId) throw new Error('Order has no Razorpay order id');
+    if (payment.order_id && payment.order_id !== order.razorpayOrderId) {
+      // Both the checkout handshake and the webhook must be tied to the exact
+      // Razorpay order that was created for this Firestore order document.
+      throw new Error('Payment belongs to a different Razorpay order');
+    }
     if (Number(payment.amount) !== Number(order.amountPaise)) {
       throw new Error('Amount mismatch');
     }
@@ -1084,6 +1177,27 @@ exports.setPublishReviewGate = callable(async request => {
 });
 
 /**
+ * A slug no other catalogue document holds. Costs at most two reads and only on
+ * the first publish of a lesson; every later publish reuses the stored slug.
+ */
+async function freeCatalogSlug(db, baseSlug, lessonId) {
+  const catalogue = db.collection(CATALOGUE);
+  const taken = {};
+  const baseHit = await catalogue.where('slug', '==', baseSlug).limit(1).get();
+  if (!baseHit.empty) taken[baseSlug] = baseHit.docs[0].id;
+  let slug = allocateCatalogSlug(baseSlug, lessonId, taken);
+  if (slug === baseSlug) return slug;
+  // The 6-character suffix is a hash of the lesson id, so a clash means another
+  // lesson already claimed it; extend the suffix rather than overwrite a URL.
+  const suffixHit = await catalogue.where('slug', '==', slug).limit(1).get();
+  if (!suffixHit.empty && suffixHit.docs[0].id !== lessonId) {
+    taken[slug] = suffixHit.docs[0].id;
+    slug = allocateCatalogSlug(baseSlug, lessonId, taken);
+  }
+  return slug;
+}
+
+/**
  * Turn an internal lesson into the public catalogue entry. Callable by
  * an owner so publishing stays a deliberate, audited act on launch day.
  * The two-person review step is a setting (see readPublishGate), not a
@@ -1113,21 +1227,39 @@ exports.publishLessonToCatalog = callable(async request => {
     throw new HttpsError('failed-precondition', error.message);
   }
 
-  // Update in place when the slug already exists, so re-publishing a corrected
-  // lesson keeps its URL and its search ranking.
-  const existing = await db.collection(CATALOGUE).where('slug', '==', entry.slug).limit(1).get();
-  const version = existing.empty ? 1 : (Number(existing.docs[0].data().version) || 1) + 1;
-  const targetRef = existing.empty ? db.collection(CATALOGUE).doc() : existing.docs[0].ref;
+  // One catalogue document per lesson, keyed by the lesson id, so re-publishing a
+  // corrected lesson updates the same document instead of hunting by slug. The
+  // old slug lookup was ambiguous: sibling subtopics share a base slug, so a
+  // publish could land on an unrelated lesson and overwrite it.
+  const catalogue = db.collection(CATALOGUE);
+  let targetRef = lesson.catalogId ? catalogue.doc(String(lesson.catalogId)) : catalogue.doc(lessonId);
+  let existing = await targetRef.get();
+  if (!existing.exists && lesson.catalogId) {
+    // The catalogue doc was deleted (or never written): fall back to the stable id.
+    targetRef = catalogue.doc(lessonId);
+    existing = await targetRef.get();
+  }
+
+  // Keep the published slug forever once it exists; otherwise take the free base
+  // slug, or the stable suffixed one when another lesson already owns the base.
+  const previous = existing.exists ? existing.data() : null;
+  const slug = (previous && previous.slug)
+    ? previous.slug
+    : await freeCatalogSlug(db, entry.slug, lessonId);
+  const version = previous ? (Number(previous.version) || 1) + 1 : 1;
 
   await targetRef.set(
     {
       ...entry,
+      slug,
       version,
+      // Publishing again is a restore: the archive marker must not linger.
+      archived: null,
       publishedByUid: auth.uid,
       updatedAt: FieldValue.serverTimestamp(),
-      ...(existing.empty ? { publishedAt: FieldValue.serverTimestamp() } : {}),
+      ...(previous ? {} : { publishedAt: FieldValue.serverTimestamp() }),
     },
-    { merge: !existing.empty }
+    { merge: Boolean(previous) }
   );
 
   await lessonRef.update({
@@ -1136,8 +1268,102 @@ exports.publishLessonToCatalog = callable(async request => {
     catalogPublishedAt: FieldValue.serverTimestamp(),
   });
 
-  return { catalogId: targetRef.id, slug: entry.slug, version, topic: entry.topic, requireReview: gate.requireReview };
+  return { catalogId: targetRef.id, slug, version, topic: entry.topic, requireReview: gate.requireReview };
 });
+
+/**
+ * Retract a published lesson, or put it back.
+ *
+ * Archiving is the only honest way to pull bad content: `getLesson` refuses any
+ * status but `published`, and the catalogue trigger drops the lesson from the
+ * browse index on the same write, so it leaves the shelf, the search results and
+ * the free-lesson sample at once. Entitlements are deliberately untouched — a
+ * learner's pass is not refunded or reduced by one lesson going away.
+ *
+ * The slug stays on the document (reserved, never handed to another lesson), so
+ * restoring returns the lesson to the URL learners may already have.
+ */
+async function setLessonStatus(request, status) {
+  const db = getFirestore();
+  const auth = await requireOwner(request, db);
+  const lessonId = text(request.data?.lessonId, 128);
+  const slug = text(request.data?.slug, 160);
+  const reason = text(request.data?.reason, 200);
+  if (!lessonId && !slug) {
+    throw new HttpsError('invalid-argument', 'Give the lesson id or its slug.');
+  }
+
+  let targetRef = null;
+  let snapshot = null;
+  if (lessonId) {
+    const candidate = db.collection(CATALOGUE).doc(lessonId);
+    const candidateSnapshot = await candidate.get();
+    if (candidateSnapshot.exists) {
+      targetRef = candidate;
+      snapshot = candidateSnapshot;
+    }
+  }
+  if (!snapshot && slug) {
+    const hit = await db.collection(CATALOGUE).where('slug', '==', slug).limit(1).get();
+    if (!hit.empty) {
+      targetRef = db.collection(CATALOGUE).doc(hit.docs[0].id);
+      snapshot = hit.docs[0];
+    }
+  }
+  if (!snapshot) throw new HttpsError('not-found', 'No published lesson matches that id or slug.');
+
+  const current = snapshot.data() || {};
+  const lessonSlugValue = text(current.slug, 160);
+  if (current.status === status) {
+    return { ok: true, changed: false, lessonId: snapshot.id, slug: lessonSlugValue, status };
+  }
+  if (status === 'archived' && current.status !== 'published') {
+    throw new HttpsError('failed-precondition', 'Only a published lesson can be retracted.');
+  }
+  if (status === 'published' && current.status !== 'archived') {
+    throw new HttpsError('failed-precondition', 'Only an archived lesson can be restored.');
+  }
+
+  await targetRef.set(
+    status === 'archived'
+      ? {
+        status,
+        archived: { at: FieldValue.serverTimestamp(), byUid: auth.uid, ...(reason ? { reason } : {}) },
+        updatedAt: FieldValue.serverTimestamp(),
+      }
+      : {
+        status,
+        // The archive record is cleared, not deleted: an owner should be able to
+        // see that the lesson was pulled and why, in the audit trail.
+        archived: null,
+        restoredAt: FieldValue.serverTimestamp(),
+        restoredByUid: auth.uid,
+        // Never move a published date: the shelf order is by publishedAt.
+        publishedAt: current.publishedAt || FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+    { merge: true }
+  );
+
+  await db.collection('adminAudit').add({
+    action: status === 'archived' ? 'unpublish_lesson' : 'restore_lesson',
+    lessonId: snapshot.id,
+    slug: lessonSlugValue,
+    from: current.status,
+    to: status,
+    ...(reason ? { reason } : {}),
+    actorUid: auth.uid,
+    at: FieldValue.serverTimestamp(),
+  });
+
+  return { ok: true, changed: true, lessonId: snapshot.id, slug: lessonSlugValue, status };
+}
+
+/** Pull a lesson off the shelf (see `setLessonStatus`). Owner only. */
+exports.unpublishLesson = callable(async request => setLessonStatus(request, 'archived'));
+
+/** Put an archived lesson back on the shelf. Owner only. */
+exports.restoreLesson = callable(async request => setLessonStatus(request, 'published'));
 
 /**
  * Convenience for the dashboard: how many published lessons per subject, so the
@@ -1447,12 +1673,20 @@ exports.saveLearnerProfile = callable(async request => {
   } catch (error) {
     throw new HttpsError('invalid-argument', error.message || 'Check the profile fields.');
   }
-  await db.collection('learnerProfiles').doc(auth.uid).set({
-    uid: auth.uid,
-    email: auth.token?.email || '',
-    ...profile,
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  // `createdAt` drives "newest first" in listLearnerProfiles and the CSV date.
+  // Set it once, on the first profile save, so later edits never move a lead.
+  const ref = db.collection('learnerProfiles').doc(auth.uid);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const now = FieldValue.serverTimestamp();
+    transaction.set(ref, {
+      uid: auth.uid,
+      email: auth.token?.email || '',
+      ...(snapshot.exists ? {} : { createdAt: now }),
+      ...profile,
+      updatedAt: now,
+    }, { merge: true });
+  });
   return { ok: true };
 });
 
@@ -1564,9 +1798,10 @@ exports.listLearnerProfiles = callable(async request => {
   const db = getFirestore();
   // The latest 200 leads. Each row is a read, so the dashboard shows recent
   // sign-ups rather than the whole list on every open.
+  const LEADS_PAGE = 200;
   const snapshot = await db.collection('learnerProfiles')
     .orderBy('createdAt', 'desc')
-    .limit(200)
+    .limit(LEADS_PAGE)
     .get();
   const profiles = snapshot.docs.map((doc) => {
     const data = doc.data() || {};
@@ -1586,7 +1821,7 @@ exports.listLearnerProfiles = callable(async request => {
       createdAtMs: created,
     };
   });
-  return { profiles, truncated: snapshot.size >= 1000 };
+  return { profiles, truncated: snapshot.size >= LEADS_PAGE };
 }, { memory: '256MiB' });
 
 // Note: the callables are attached with `exports.<name>` above, so this object

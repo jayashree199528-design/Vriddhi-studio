@@ -614,10 +614,79 @@ function slugify(value, max = 80) {
 /**
  * URL slug for a lesson. Deterministic so a re-publish updates the same page
  * instead of creating a duplicate at a new URL and losing the search ranking.
+ *
+ * This is the BASE slug and it is not unique on its own: `topic` is a module
+ * level label, so every subtopic of one module produces the same base. Every
+ * writer must pass it through `planCatalogSlugs` (bulk) or `allocateCatalogSlug`
+ * (one lesson) before storing it.
  */
 function lessonSlug({ program, subject, topic }) {
   const parts = [program, subject, topic].map((part) => slugify(part, 60)).filter(Boolean);
   return parts.join('-').slice(0, 160) || 'lesson';
+}
+
+const SLUG_MAX_LENGTH = 160;
+const SLUG_SUFFIX_LENGTH = 6;
+
+/**
+ * Stable 6-character suffix derived from the lesson id. Deterministic, so the
+ * same lesson always gets the same slug: repair, re-seed and re-publish cannot
+ * disagree, and a URL never moves once published.
+ */
+function catalogSlugSuffix(lessonId) {
+  return crypto.createHash('sha1').update(String(lessonId ?? '')).digest('hex').slice(0, SLUG_SUFFIX_LENGTH);
+}
+
+/** `base-<hash>` inside the 160-character cap, trimming the base, never the suffix. */
+function suffixedCatalogSlug(baseSlug, lessonId) {
+  const suffix = `-${catalogSlugSuffix(lessonId)}`;
+  const base = String(baseSlug || 'lesson')
+    .slice(0, SLUG_MAX_LENGTH - suffix.length)
+    .replace(/-+$/, '');
+  return `${base || 'lesson'}${suffix}`;
+}
+
+/**
+ * One unique slug per lesson, for a whole batch at once.
+ *
+ * Within a group that shares a base slug, the lesson with the lowest id keeps
+ * the bare slug and every other lesson gets the stable hash suffix. The rule is
+ * pure and order-independent, so the seed tool, `publishLessonToCatalog` and
+ * `tools/repair-catalog-slugs.js` all produce the same answer — and running the
+ * repair twice writes nothing the second time.
+ */
+function planCatalogSlugs(entries) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const base = String(entry?.slug || 'lesson');
+    if (!groups.has(base)) groups.set(base, []);
+    groups.get(base).push(entry);
+  }
+  const plan = new Map();
+  for (const [base, members] of groups) {
+    const ordered = [...members].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    ordered.forEach((entry, index) => {
+      plan.set(String(entry.id), index === 0 ? base : suffixedCatalogSlug(base, entry.id));
+    });
+  }
+  return plan;
+}
+
+/**
+ * One slug for one lesson, given the base and the slugs already published.
+ * Keeps the bare slug when it is free (or already this lesson's) and falls back
+ * to the hash suffix otherwise, extending the suffix length on the rare clash.
+ */
+function allocateCatalogSlug(baseSlug, lessonId, taken = {}) {
+  const owner = taken[baseSlug];
+  if (!owner || String(owner) === String(lessonId)) return baseSlug;
+  for (let length = SLUG_SUFFIX_LENGTH; length <= 16; length += 2) {
+    const digest = crypto.createHash('sha1').update(String(lessonId ?? '')).digest('hex').slice(0, length);
+    const candidate = `${String(baseSlug).slice(0, SLUG_MAX_LENGTH - digest.length - 1).replace(/-+$/, '')}-${digest}`;
+    const holder = taken[candidate];
+    if (!holder || String(holder) === String(lessonId)) return candidate;
+  }
+  throw new Error('Could not allocate a unique lesson slug');
 }
 
 /**
@@ -1019,6 +1088,10 @@ module.exports = {
   isPaidPlan,
   lessonScope,
   lessonSlug,
+  planCatalogSlugs,
+  allocateCatalogSlug,
+  suffixedCatalogSlug,
+  catalogSlugSuffix,
   normalizeLearnerProfile,
   periodKey,
   planCoversLesson,

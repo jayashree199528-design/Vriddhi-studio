@@ -61,6 +61,7 @@ The owner console is deliberately not a content tool — curation stays in the S
 - **Campus codes**: issue 1–50 at a time for a programme, subject or semester, then copy them one per line. Codes are stored as hashes, so the list is an audit trail and cannot reprint a batch.
 - **Orders**: the ten most recent, with amounts and status. Revenue is **not** summed; the page says so rather than implying a report it never ran.
 - **Prices in force**: read-only, straight from `b2c-logic.js`, so the page and the charge cannot drift.
+- **Retract or restore a lesson**: take a published lesson off the shelf (`unpublishLesson` → `archived`) or put it back (`restoreLesson`). A retracted lesson disappears from browse and `getLesson` returns `not-found`, but its slug stays reserved, its `publishedAt` is kept and **nobody's paid plan changes** — retraction is a content action, not a refund. Both directions are owner-only, idempotent and written to `adminAudit` with an optional reason.
 
 Counting uses Firestore aggregation (`count()`), which bills about one read per 1,000 documents, and every list has a limit. A dashboard that "shows everything" is an invoice with a login form.
 
@@ -155,12 +156,35 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 
 `prep.html` and `prep.js` are the student-facing storefront. Students browse the catalogue, open free lessons, and buy access.
 
-- **Browse:** `getCatalogIndex` returns the course list, one free lesson per group, and every lesson card for search, from a small index (`catalogIndex`). It is cached on each function instance for five minutes, and in the browser for ten.
+- **Browse:** `getCatalogIndex` returns the course list with its semester histograms, one free lesson per programme, the three newest free cards and the published course codes — from the index summary alone, so a cold load is ~51 KB and two document reads. `getCatalogLessons` returns every lesson card (3.3 MB on the current shelf) and is fetched the first time a learner searches or opens the purchase sheet, never on page load. Both are cached on each function instance for five minutes, and in the browser for ten.
 - **Lessons:** `getLesson` returns a lesson's full deck only after an entitlement check. Lesson lists load when a course is opened.
+- **Sign-in:** email/password and Google (`signInWithPopup` in `prep.js`). Google sign-in needs the provider enabled in Firebase Auth and `accounts.google.com` allowed by the Hosting CSP (see `firebase.json`).
 - **Plans:** Subject Pass, Semester and Annual. Prices come from `functions/b2c-logic.js`, and owners can change them with `setPlanOverrides`. The browser never sets a price.
-- **Payments:** Razorpay orders are created on the server, and `confirmCheckoutPayment` plus the signed webhook activate the plan. Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set as function secrets, purchases show a "Payments are being switched on" message.
+- **Payments:** Razorpay orders are created on the server, and `confirmCheckoutPayment` plus the signed webhook activate the plan. Both verify the signature against the Razorpay order id **stored on the Firestore order**, and `activateOrder` refuses a payment whose `order_id` is not that order, so one paid order cannot activate another unpaid order of the same price (`functions/checkout-signature.test.js`). Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set as function secrets, purchases show a "Payments are being switched on" message.
 - **Access codes:** owners issue campus codes with `createAccessCodes`. Codes are stored hashed.
 - **Cost:** `functions/firestore-cost.test.js` asserts per-endpoint read and write budgets. Run it before adding any Firestore read to a browse or learner path.
+
+### Student AI, on top of the verified shelf
+
+Three callables sit in front of the catalogue and never write to it:
+
+| Callable | What the learner gets | Guardrail that makes it affordable |
+|---|---|---|
+| `reexplainScene` (`functions/explain.js`) | One scene of an approved lesson re-explained simpler/deeper/in exam view | Facts come from the stored lesson, not the prompt; result cached by content hash |
+| `solveDoubt` (`functions/explain.js`) | A three-scene mini-lesson for any typed question, labelled in the UI as AI-generated | Per-UID daily cap, junk detection, shared USD budget |
+| `translateLesson` (`functions/translate.js`) | The whole deck in Kannada, Hindi, Tamil, Telugu or Malayalam | Cached per lesson + language by source hash, so one learner pays and everyone after is free |
+
+All three share one `agentBudget` USD ceiling with the internal authoring agent, the same four-provider fallback chain (Gemini → Groq → DeepSeek → OpenAI) and per-UID daily caps. If every provider is unavailable they return an honest "unavailable" rather than a worse answer. Labelling is deliberate: `solveDoubt` is AI-generated and says so; the catalogue is human-checked.
+
+They are also the endpoints App Check protects first. `functions/app-check.js` holds the single `ENFORCE_APP_CHECK` flag; every browse and AI callable reads it, and learner, owner and payment callables are deliberately left ungated so a lost App Check token can never block a paying learner. Flip it only after registering a reCAPTCHA Enterprise site key and setting `window.APP_CHECK_SITE_KEY` in `firebase-config.js`.
+
+### One URL per lesson
+
+A slug is built from programme + subject + the **module-level** topic, so every sibling subtopic of a module produces the same base slug — 5,324 seeded lessons would share 3,772 slugs, and `getLessonPreview` resolves a slug to one arbitrary document, so the signed-out teaser could play a different lesson than the card. The rule is now: inside a group sharing a base slug, the lowest lesson id keeps the bare slug and every other lesson gets a stable `-<6 hex of sha1(lesson id)>` suffix (`planCatalogSlugs` / `allocateCatalogSlug` in `functions/b2c-logic.js`). It is deterministic, so the seed tool, `publishLessonToCatalog` and the repair script cannot disagree, and a published URL never moves. A shelf seeded before this rule ran is repaired once with `node tools/repair-catalog-slugs.js --serviceAccount=… [--write]`.
+
+### Getting lessons onto the shelf
+
+Content lands as seed files (`content/seed/*.json`, 5,324 lessons) and is published to `prepCatalog` by the owner-only `publishLessonToCatalog` callable — via `tools/seed-real-catalog.js`, not from any browser button. A seed lesson is `candidate` until reviewed; `outline-only` lessons say on the card that a subject reviewer must supply the verified formulas first. Nothing is published automatically, which is why an empty production catalogue is the expected, honest state until someone reviews content.
 
 Deploy the storefront with functions and hosting together:
 

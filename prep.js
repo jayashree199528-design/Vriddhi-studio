@@ -40,6 +40,10 @@ const state = {
   course: '',
   courseProgramme: '',
   courseBranch: '',
+  // Every published lesson card, fetched from getCatalogLessons the first time
+  // a learner searches or opens the purchase sheet. Null until then: the course
+  // list does not need them, and at 5,000+ lessons they were 3 MB on load.
+  catalogueLessons: null,
   // Course list and free lessons from getCatalogIndex (one document read).
   index: null,
   // Branch chip (B.E. / B.Tech only). Empty means the learner's branch.
@@ -926,7 +930,9 @@ function clearFind() {
  * lessons, so the cards keep their badges.
  */
 function searchHits() {
-  const index = state.index && Array.isArray(state.index.lessons) ? state.index.lessons : [];
+  const index = Array.isArray(state.catalogueLessons)
+    ? state.catalogueLessons
+    : (state.index && Array.isArray(state.index.lessons) ? state.index.lessons : []);
   // On All, search reaches every programme (engineering included, since a
   // search hit names its programme). Other chips keep their own scope.
   const branch = state.filter === BRANCH_PROGRAMME ? activeBranch() : '';
@@ -941,8 +947,19 @@ function refreshSearch() {
     state.lessons = [];
     return;
   }
-  if (state.index) {
+  if (Array.isArray(state.catalogueLessons)) {
     state.lessons = searchHits();
+    return;
+  }
+  if (state.index) {
+    // The course list arrived without the lesson cards: fetch them now, once.
+    state.lessons = searchHits();
+    const query = state.query;
+    loadCatalogLessons().then(() => {
+      if (state.query !== query || state.course || !isCourseView()) return;
+      state.lessons = searchHits();
+      renderCatalogue();
+    }).catch(() => {});
     return;
   }
   const query = state.query;
@@ -951,6 +968,12 @@ function refreshSearch() {
     state.index = data;
     state.lessons = searchHits();
     renderCatalogue();
+    // The course list has no lesson cards; search does. Fetch them once.
+    return loadCatalogLessons().then(() => {
+      if (state.query !== query || state.course || !isCourseView()) return;
+      state.lessons = searchHits();
+      renderCatalogue();
+    });
   }).catch(() => {});
 }
 
@@ -1007,6 +1030,27 @@ function loadCatalogIndex() {
   catalogIndexCache = { at: Date.now(), promise };
   promise.catch(() => {
     if (catalogIndexCache && catalogIndexCache.promise === promise) catalogIndexCache = null;
+  });
+  return promise;
+}
+
+// Every lesson card, for search and the purchase sheet's subject list. Fetched
+// on demand and cached for the session: the browse page itself never needs it.
+const CATALOGUE_LESSONS_TTL_MS = 10 * 60 * 1000;
+let catalogLessonsCache = null;
+
+function loadCatalogLessons() {
+  if (Array.isArray(state.catalogueLessons)) return Promise.resolve(state.catalogueLessons);
+  if (catalogLessonsCache && Date.now() - catalogLessonsCache.at < CATALOGUE_LESSONS_TTL_MS) return catalogLessonsCache.promise;
+  const promise = call('getCatalogLessons', {})
+    .then((data) => {
+      const lessons = Array.isArray(data.lessons) ? data.lessons : [];
+      state.catalogueLessons = lessons;
+      return lessons;
+    });
+  catalogLessonsCache = { at: Date.now(), promise };
+  promise.catch(() => {
+    if (catalogLessonsCache && catalogLessonsCache.promise === promise) catalogLessonsCache = null;
   });
   return promise;
 }
@@ -1138,17 +1182,19 @@ function courseBackHtml() {
  * Semester counts per course, read from the lesson cards the index already
  * carries: { "program\u0000subject" -> { "3": 2, "4": 1 } }. No extra read.
  */
-function courseSemesterCounts(lessons) {
+/**
+ * Semester histogram per course, straight from the index's course rows — the
+ * server keeps the counts alongside the course, so the shelf does not need every
+ * lesson card to know how many lessons Semester 3 has.
+ */
+function courseSemesterCounts(groups) {
   const counts = new Map();
-  for (const lesson of lessons || []) {
-    // Same rule as the lesson view: the semester field, or the module label when
-    // the field is absent (older lessons carry it only in the module text).
-    const semester = lessonSemester(lesson);
-    if (!semester) continue;
-    const key = courseIdentity(lesson.program, branchKeyOf(lesson), lesson.subject);
-    if (!counts.has(key)) counts.set(key, {});
-    const bySemester = counts.get(key);
-    bySemester[semester] = (bySemester[semester] || 0) + 1;
+  for (const group of groups || []) {
+    for (const course of group.courses || []) {
+      const bySemester = course.bySemester && typeof course.bySemester === 'object' ? course.bySemester : {};
+      if (!Object.keys(bySemester).length) continue;
+      counts.set(courseIdentity(group.program, course.branch, course.subject), bySemester);
+    }
   }
   return counts;
 }
@@ -1191,10 +1237,14 @@ const SHOWCASE_GROUPS = [
   { label: 'Aptitude', programmes: [APTITUDE_SHELF] },
 ];
 
-/** The newest free lesson in each group, skipping a group that has none. */
-function showcaseLessons(lessons) {
-  const free = (Array.isArray(lessons) ? lessons : [])
-    .filter(card => card && card.freePreview)
+/**
+ * The newest free lesson in each group, skipping a group that has none. The
+ * server sends one free card per programme (the newest of each), so this picks
+ * the group's newest from those without shipping every lesson to the browser.
+ */
+function showcaseLessons(cards) {
+  const free = (Array.isArray(cards) ? cards : [])
+    .filter(card => card && card.freePreview !== false)
     .sort((a, b) => (Number(b.publishedAt) || 0) - (Number(a.publishedAt) || 0));
   return SHOWCASE_GROUPS
     .map(group => free.find(card => group.programmes.includes(card.program)))
@@ -1234,7 +1284,7 @@ function renderCourseIndex() {
   const branch = state.filter === BRANCH_PROGRAMME ? activeBranch() : '';
   // Production rows follow the chosen branch, or CSE (the live branch) when none is chosen.
   const productionBranch = branch || (state.filter === BRANCH_PROGRAMME ? 'CSE' : '');
-  const semesterCounts = courseSemesterCounts(data.lessons);
+  const semesterCounts = courseSemesterCounts(data.programmes);
   const groups = (data.programmes || [])
     .filter(group => courseScopeAllows(group.program))
     .map(group => {
@@ -1247,7 +1297,7 @@ function renderCourseIndex() {
         .filter(course => !semesterFilter || course.shown > 0)
         .filter(course => !branch || course.branch === branch);
       if (group.program === BRANCH_PROGRAMME && productionBranch) {
-        for (const row of productionCourseRows(productionBranch, data.lessons)) {
+        for (const row of productionCourseRows(productionBranch, data.publishedCodes)) {
           if (semesterFilter && row.semester !== semesterFilter) continue;
           courses.push({ ...row, shown: 0 });
         }
@@ -1262,7 +1312,7 @@ function renderCourseIndex() {
   // The All view shows one free lesson per group. Other views keep the newest
   // free lessons, narrowed by the chosen programme, branch and semester.
   const featured = (state.filter === '' && !semesterFilter)
-    ? showcaseLessons(data.lessons)
+    ? showcaseLessons(data.showcase)
     : (data.featured || [])
       .filter(card => state.filter === '' || courseScopeAllows(card.program))
     .filter(card => !branch || branchKeyOf(card) === branch)
@@ -1466,15 +1516,13 @@ function syllabusForBranch(branchKey = '') {
  * "In production" course rows for one engineering branch: skeleton courses with
  * no published lesson yet. Codes are read from the lesson modules in the index.
  */
-function productionCourseRows(branchKey, lessons) {
+function productionCourseRows(branchKey, publishedCodes) {
   const syllabus = syllabusForBranch(branchKey);
   if (!syllabus || !Array.isArray(syllabus.semesters)) return [];
-  const published = new Set();
-  for (const lesson of lessons || []) {
-    if (String(lesson.program || '') !== BRANCH_PROGRAMME || branchKeyOf(lesson) !== branchKey) continue;
-    const match = /\(([^)]+)\)\s*$/.exec(String(lesson.module || ''));
-    if (match) published.add(courseKey(match[1]));
-  }
+  // The server sends the course codes that already have a published lesson, per
+  // branch, so the syllabus skeleton needs no lesson cards at all.
+  const codes = (publishedCodes && publishedCodes[branchKey]) || [];
+  const published = new Set((Array.isArray(codes) ? codes : []).map(code => courseKey(code)));
   const rows = [];
   for (const entry of syllabus.semesters) {
     for (const course of entry.courses || []) {
@@ -1987,8 +2035,14 @@ function lessonById(id) {
 
 /** Every lesson card on hand: the open course, and the index (free lessons and search). */
 function knownLessons() {
-  const index = state.index && Array.isArray(state.index.lessons) ? state.index.lessons : [];
-  return state.lessons.concat(index);
+  const index = state.index || {};
+  const cards = [
+    ...(Array.isArray(index.featured) ? index.featured : []),
+    ...(Array.isArray(index.showcase) ? index.showcase : []),
+    ...(Array.isArray(index.lessons) ? index.lessons : []),
+    ...(Array.isArray(state.catalogueLessons) ? state.catalogueLessons : []),
+  ];
+  return state.lessons.concat(cards);
 }
 
 async function openFirstFreeLesson() {
@@ -2983,6 +3037,13 @@ function startPurchase(planId, hints = {}) {
         renderPurchaseSubjects();
       }).catch(() => {});
     }
+    // The subject list must name every subject on the shelf, so it needs the
+    // lesson cards — fetched here, once, rather than on page load.
+    loadCatalogLessons().then((lessons) => {
+      if (!Array.isArray(lessons) || !lessons.length) return;
+      purchaseSubjectList = [...new Set(lessons.map((lesson) => lesson.subject).filter(Boolean))].sort();
+      renderPurchaseSubjects();
+    }).catch(() => {});
   }
   if (needsSemester) {
     $('purchaseProgramme').innerHTML = programmes
@@ -3209,9 +3270,11 @@ async function launchCheckout(order) {
       // if the learner closes the tab before this resolves.
       toast('Payment received. Activating your plan…');
       try {
+        // The server verifies the signature against the Razorpay order id it
+        // stored when it created this order; the browser sends only the
+        // checkout handshake.
         await call('confirmCheckoutPayment', {
           orderId: order.orderId,
-          razorpayOrderId: response.razorpay_order_id,
           razorpayPaymentId: response.razorpay_payment_id,
           razorpaySignature: response.razorpay_signature,
         });

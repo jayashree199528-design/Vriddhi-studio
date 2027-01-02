@@ -1,7 +1,24 @@
 # Content Studio — schema and implementation plan
 
 **Date:** 2026-12-10 · Branch `arena/5d6deb94-vriddhi-studio` at `c790dd7` (clean)
-**Status:** proposal only — no application code changed, nothing deployed.
+**Status:** design document, largely shipped — the taxonomy/curriculum model, the
+Studio callables and the seven-scene lesson publish path all exist today. Treat the
+plan sections as history; treat the "still open" items below as the live backlog.
+
+> **What is still open from this plan (verified 2 Jan 2027):**
+> - `unpublishLesson` and version rollback — not built.
+> - Slug uniqueness — **done** (2027-01-02): `planCatalogSlugs` in `b2c-logic.js`,
+>   `publishLessonToCatalog` keyed by lesson id, and `tools/repair-catalog-slugs.js`
+>   for the already-seeded shelf. No `catalogSlugs` collection is needed: the
+>   suffix is a hash of the lesson id, so uniqueness needs no registry.
+> - `publishLessonToCatalog` is callable by an owner through the API, not wired to
+>   a Studio button; publishing today goes through `tools/seed-real-catalog.js`.
+> - Question-authoring UI for practice banks (M2) — banks are uploaded per lesson.
+> - Level/course navigation and the coverage dashboard (M3).
+>
+> Everything claimed in §9 was built; the counting-fake budgets in
+> `functions/firestore-cost.test.js` and `functions/studio.test.js` are the
+> enforcement, and they run in CI.
 
 This document is the design gate the brief asked for: inspect the existing content schema and
 Firebase security, then propose the curriculum model and the Content Studio build before touching

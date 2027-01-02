@@ -312,6 +312,13 @@ const BUDGET = {
   // Three reads, then a transaction that reads two and writes two.
   submitPracticeAttempt: { reads: 5, writes: 2 },
   getMyProgress: { reads: 2, writes: 0 },
+  // One read to learn whether this is a first signup, one write either way.
+  saveLearnerProfile: { reads: 1, writes: 1 },
+  // The owner lead list: one capped page of 200 plus the owner role check.
+  listLearnerProfiles: { reads: 201, writes: 0 },
+  // Retraction: the role check, the lesson, then the lesson write and one audit row.
+  unpublishLesson: { reads: 2, writes: 2 },
+  restoreLesson: { reads: 2, writes: 2 },
 };
 
 test('listCatalog stays within one page of reads', async () => {
@@ -643,6 +650,78 @@ test('the free-credit write is tiny, because this is the hot path', async () => 
   assert.equal(data.usedThisMonth, 1);
 });
 
+test('a signup costs one read and one write, and a lead edit never re-dates it', async () => {
+  const fake = createFirestore({ allowedUsers: { 'owner-1': { role: 'owner' } } });
+  const { exports } = loadB2c(fake);
+  const profile = {
+    name: 'Ananya Rao', phone: '9876543210', programme: 'B.Com', college: 'Mysore College',
+    branch: 'Commerce', semester: 3,
+  };
+
+  await callableNamed(exports, 'saveLearnerProfile')({
+    auth: { uid: 'learner-1', token: { email: 'ananya@example.com' } },
+    data: profile,
+  });
+  assert.equal(fake.metrics.reads, BUDGET.saveLearnerProfile.reads);
+  assert.equal(fake.metrics.writes, BUDGET.saveLearnerProfile.writes);
+  const first = fake.store.get('learnerProfiles/learner-1');
+  assert.ok(first.createdAt, 'the signup date exists, or the console shows a dash for every lead');
+
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await callableNamed(exports, 'saveLearnerProfile')({
+    auth: { uid: 'learner-1', token: { email: 'ananya@example.com' } },
+    data: { ...profile, college: 'New College' },
+  });
+  assert.equal(fake.metrics.reads, BUDGET.saveLearnerProfile.reads);
+  assert.equal(fake.metrics.writes, BUDGET.saveLearnerProfile.writes);
+  const second = fake.store.get('learnerProfiles/learner-1');
+  assert.deepEqual(second.createdAt, first.createdAt, 'an edit never moves the signup date');
+  assert.equal(second.college, 'New College');
+});
+
+test('retracting a lesson costs two reads and two writes, including its audit row', async () => {
+  const fake = createFirestore({
+    prepCatalog: { 'les-a': publishedLesson('les-a') },
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+
+  const result = await callableNamed(exports, 'unpublishLesson')({
+    auth: OWNER,
+    data: { lessonId: 'les-a', reason: 'wrong worked example' },
+  });
+  assert.equal(result.status, 'archived');
+  assert.equal(fake.store.get('prepCatalog/les-a').status, 'archived');
+  assert.equal(fake.metrics.reads, BUDGET.unpublishLesson.reads);
+  assert.equal(fake.metrics.writes, BUDGET.unpublishLesson.writes, 'the write plus exactly one audit row');
+
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await callableNamed(exports, 'restoreLesson')({ auth: OWNER, data: { lessonId: 'les-a' } });
+  assert.equal(fake.store.get('prepCatalog/les-a').status, 'published');
+  assert.equal(fake.metrics.reads, BUDGET.restoreLesson.reads);
+  assert.equal(fake.metrics.writes, BUDGET.restoreLesson.writes);
+});
+
+test('the owner lead list reads one capped page, whatever the list size', async () => {
+  const profiles = {};
+  for (let index = 0; index < 260; index += 1) {
+    profiles[`u${index}`] = { email: `u${index}@example.com`, createdAt: 1_700_000_000_000 + index };
+  }
+  const fake = createFirestore({
+    learnerProfiles: profiles,
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+
+  const page = await callableNamed(exports, 'listLearnerProfiles')({ data: {}, auth: OWNER });
+  assert.equal(page.profiles.length, 200, 'the page is 200 rows');
+  assert.equal(page.truncated, true, 'a page this size means there are more');
+  assert.equal(fake.metrics.reads, BUDGET.listLearnerProfiles.reads, 'one capped page, not the collection');
+  assert.equal(fake.metrics.writes, BUDGET.listLearnerProfiles.writes, 'reading leads never writes');
+});
+
 test('no callable writes before it has authorised the caller', async () => {
   const fake = createFirestore({ prepCatalog: { 'les-a': publishedLesson('les-a') } });
   const { exports } = loadB2c(fake);
@@ -708,14 +787,21 @@ test('a missing index rebuilds once, then browsing reads only the index', async 
 
   const first = await browse({ data: {} });
   assert.equal(first.indexed, true);
-  assert.equal(first.lessons.length, 30, 'the rebuild indexed every lesson');
+  assert.equal(first.programmes[0].courses[0].count, 30, 'the rebuild counted every lesson');
   assert.equal(first.featured.length, 3);
   assert.ok(fake.metrics.reads >= 30, 'the first browse paid for the one-time build');
 
   fake.metrics.reads = 0;
   await browse({ data: {} });
-  const budget = 1 + INDEX_BUCKETS + 1;
-  assert.ok(fake.metrics.reads <= budget, `a later browse read ${fake.metrics.reads}; budget is ${budget} (summary, buckets, plans)`);
+  // The course list is the summary plus the price document. No buckets.
+  const budget = 1 + 1;
+  assert.ok(fake.metrics.reads <= budget, `a later browse read ${fake.metrics.reads}; budget is ${budget} (summary, plans)`);
+
+  fake.metrics.reads = 0;
+  const search = await callableNamed(exports, 'getCatalogLessons')({ data: {} });
+  assert.equal(search.lessons.length, 30, 'search still sees every lesson');
+  const searchBudget = 1 + INDEX_BUCKETS;
+  assert.ok(fake.metrics.reads <= searchBudget, `search read ${fake.metrics.reads}; budget is ${searchBudget} (summary, buckets)`);
 });
 
 test('the browse page reads one index document, not the catalogue', async () => {
@@ -726,16 +812,18 @@ test('the browse page reads one index document, not the catalogue', async () => 
     lessons[`les-${index}`] = publishedLesson(`les-${index}`, { subject: `Subject ${index % 5}`, freePreview: index < 4 });
   }
   const { bucketName, bucketOf } = require('./catalog-index-logic');
+  const card = { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 };
   const fake = createFirestore({
     prepCatalog: lessons,
     catalogIndex: {
       summary: {
         version: INDEX_VERSION,
-        courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12 } },
+        courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12, bySemester: { 1: 12 } } },
+        showcase: { 'B.Com': card },
+        featured: [card],
+        codes: { CSE: { BCSE104: 1 } },
       },
-      [bucketName(bucketOf('les-0'))]: {
-        lessons: { 'les-0': { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 } },
-      },
+      [bucketName(bucketOf('les-0'))]: { lessons: { 'les-0': card } },
     },
   });
   const { exports } = loadB2c(fake);
@@ -743,11 +831,20 @@ test('the browse page reads one index document, not the catalogue', async () => 
   const index = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
   assert.equal(index.indexed, true);
   assert.equal(index.programmes[0].program, 'B.Com', 'the course list comes from the index');
+  assert.equal(index.programmes[0].courses[0].bySemester[1], 12, 'semester counts ride along with the course');
   assert.equal(index.featured.length, 1, 'the free lessons come from the index');
-  assert.equal(index.lessons.length, 1, 'search reads the same index document');
-  const budget = 1 + INDEX_BUCKETS + 1;
+  assert.equal(index.showcase.length, 1);
+  assert.deepEqual(index.publishedCodes, { CSE: ['BCSE104'] });
+  assert.equal(index.lessons, undefined, 'the browse page no longer ships every lesson card');
+  // Summary + the price document. The bucket documents are never touched.
+  const budget = 1 + 1;
   assert.ok(fake.metrics.reads <= budget, `browse read ${fake.metrics.reads} documents; budget is ${budget}`);
   assert.equal(fake.metrics.writes, 0, 'browsing never writes');
+
+  fake.metrics.reads = 0;
+  const search = await callableNamed(exports, 'getCatalogLessons')({ data: {} });
+  assert.equal(search.lessons.length, 1, 'search reads the buckets on demand');
+  assert.ok(fake.metrics.reads <= 1 + INDEX_BUCKETS, 'and only when it is asked for');
 });
 
 test('an index built by an older version is rebuilt on the next browse', async () => {
@@ -763,7 +860,7 @@ test('an index built by an older version is rebuilt on the next browse', async (
   });
   const { exports } = loadB2c(fake);
   const result = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
-  assert.equal(result.lessons.length, 6, 'the stale summary was not served');
+  assert.equal(result.programmes[0].courses[0].count, 6, 'the stale summary was not served');
   assert.equal(fake.store.get('catalogIndex/summary').version, INDEX_VERSION);
 });
 
@@ -861,16 +958,16 @@ test('a repeat browse within five minutes reads nothing, and a publish clears it
   const trigger = exports.indexCatalogLesson.__handler;
 
   const first = await browse({ data: {} });
-  assert.equal(first.lessons.length, 5);
+  assert.equal(first.programmes[0].courses[0].count, 5);
 
   fake.metrics.reads = 0;
   const second = await browse({ data: {} });
   assert.equal(fake.metrics.reads, 0, 'the repeat browse is served from the instance cache');
-  assert.equal(second.lessons.length, 5);
+  assert.equal(second.programmes[0].courses[0].count, 5);
 
   const added = publishedLesson('c-new', { subject: 'Subject', freePreview: false });
   fake.store.set('prepCatalog/c-new', added);
   await trigger({ params: { lessonId: 'c-new' }, data: { before: null, after: { data: () => added, exists: true } } });
   const third = await browse({ data: {} });
-  assert.equal(third.lessons.length, 6, 'a publish on this instance shows on the next browse');
+  assert.equal(third.programmes[0].courses[0].count, 6, 'a publish on this instance shows on the next browse');
 });

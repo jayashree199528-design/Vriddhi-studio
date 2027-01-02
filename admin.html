@@ -350,6 +350,26 @@
       <p class="status" id="gateStatus" role="status"></p>
     </section>
 
+    <section class="card" aria-labelledby="retractHeading">
+      <h2 id="retractHeading">Retract or restore a lesson</h2>
+      <p class="note">Retracting takes a lesson off the shelf, out of search and out of the free-lesson row on the same write, and keeps its URL reserved so restoring puts it back where it was. Learner plans are never changed by one lesson leaving. Paste the lesson id or its slug — both are on the storefront card's link and in the catalogue.</p>
+      <form class="inline" id="retractForm" novalidate>
+        <div>
+          <label for="retractLesson">Lesson id or slug</label>
+          <input id="retractLesson" type="text" autocomplete="off" spellcheck="false" placeholder="bcse104-m4-t1 or b-e-b-tech-problem-solving">
+        </div>
+        <div>
+          <label for="retractReason">Why (optional, kept in the audit log)</label>
+          <input id="retractReason" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div>
+          <button class="primary" id="retractSubmit" type="submit">Retract lesson</button>
+          <button class="ghost" id="restoreSubmit" type="button">Restore lesson</button>
+        </div>
+      </form>
+      <p class="status" id="retractStatus" role="status"></p>
+    </section>
+
     <section class="card" aria-labelledby="moreHeading">
       <h2 id="moreHeading">Where the rest lives</h2>
       <p class="note">
