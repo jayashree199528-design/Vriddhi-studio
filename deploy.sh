@@ -87,6 +87,18 @@ node test_prep.js >/tmp/vriddhi-prep.log 2>&1 || { cat /tmp/vriddhi-prep.log; fa
 tail -2 /tmp/vriddhi-prep.log | head -1
 ok "storefront tests"
 
+step "Company prep tests"
+node --check companies.js
+# The page reads a generated pack; a stale one would show an old pattern with a
+# fresh "checked on" date, so the generator must reproduce it byte for byte.
+python3 tools/make-company-prep.py >/tmp/vriddhi-company-gen.log 2>&1 \
+  || { cat /tmp/vriddhi-company-gen.log; fail "the company-prep pack did not generate"; }
+git diff --quiet -- company-prep-2026.js \
+  || fail "company-prep-2026.js is stale — commit the regenerated file"
+node test_companies.js >/tmp/vriddhi-company.log 2>&1 \
+  || { cat /tmp/vriddhi-company.log; fail "company-prep tests failed"; }
+ok "company prep pack and page"
+
 step "Studio playback tests"
 node test_app.js >/tmp/vriddhi-app.log 2>&1 || { cat /tmp/vriddhi-app.log; fail "app tests failed"; }
 ok "studio playback tests"

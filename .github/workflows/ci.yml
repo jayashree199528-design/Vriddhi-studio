@@ -99,6 +99,9 @@ jobs:
       - name: Test owner console and account page
         run: node test_portal.js
 
+      - name: Company prep pack and page
+        run: python3 tools/make-company-prep.py && git diff --exit-code company-prep-2026.js && node test_companies.js
+
       # Firestore bills per document read and write. This suite runs the real
       # callables against a counting fake and fails if any endpoint starts
       # reading in a loop or writing on a read path.
