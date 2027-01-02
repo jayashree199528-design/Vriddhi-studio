@@ -177,6 +177,10 @@ All three share one `agentBudget` USD ceiling with the internal authoring agent,
 
 They are also the endpoints App Check protects first. `functions/app-check.js` holds the single `ENFORCE_APP_CHECK` flag; every browse and AI callable reads it, and learner, owner and payment callables are deliberately left ungated so a lost App Check token can never block a paying learner. Flip it only after registering a reCAPTCHA Enterprise site key and setting `window.APP_CHECK_SITE_KEY` in `firebase-config.js`.
 
+### One URL per lesson
+
+A slug is built from programme + subject + the **module-level** topic, so every sibling subtopic of a module produces the same base slug — 5,324 seeded lessons would share 3,772 slugs, and `getLessonPreview` resolves a slug to one arbitrary document, so the signed-out teaser could play a different lesson than the card. The rule is now: inside a group sharing a base slug, the lowest lesson id keeps the bare slug and every other lesson gets a stable `-<6 hex of sha1(lesson id)>` suffix (`planCatalogSlugs` / `allocateCatalogSlug` in `functions/b2c-logic.js`). It is deterministic, so the seed tool, `publishLessonToCatalog` and the repair script cannot disagree, and a published URL never moves. A shelf seeded before this rule ran is repaired once with `node tools/repair-catalog-slugs.js --serviceAccount=… [--write]`.
+
 ### Getting lessons onto the shelf
 
 Content lands as seed files (`content/seed/*.json`, 5,324 lessons) and is published to `prepCatalog` by the owner-only `publishLessonToCatalog` callable — via `tools/seed-real-catalog.js`, not from any browser button. A seed lesson is `candidate` until reviewed; `outline-only` lessons say on the card that a subject reviewer must supply the verified formulas first. Nothing is published automatically, which is why an empty production catalogue is the expected, honest state until someone reviews content.

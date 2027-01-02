@@ -48,6 +48,7 @@ const {
   getPlan,
   hashAccessCode,
   lessonSlug,
+  allocateCatalogSlug,
   normalizeLearnerProfile,
   planPricePaise,
   publicCatalogView,
@@ -1119,6 +1120,27 @@ exports.setPublishReviewGate = callable(async request => {
 });
 
 /**
+ * A slug no other catalogue document holds. Costs at most two reads and only on
+ * the first publish of a lesson; every later publish reuses the stored slug.
+ */
+async function freeCatalogSlug(db, baseSlug, lessonId) {
+  const catalogue = db.collection(CATALOGUE);
+  const taken = {};
+  const baseHit = await catalogue.where('slug', '==', baseSlug).limit(1).get();
+  if (!baseHit.empty) taken[baseSlug] = baseHit.docs[0].id;
+  let slug = allocateCatalogSlug(baseSlug, lessonId, taken);
+  if (slug === baseSlug) return slug;
+  // The 6-character suffix is a hash of the lesson id, so a clash means another
+  // lesson already claimed it; extend the suffix rather than overwrite a URL.
+  const suffixHit = await catalogue.where('slug', '==', slug).limit(1).get();
+  if (!suffixHit.empty && suffixHit.docs[0].id !== lessonId) {
+    taken[slug] = suffixHit.docs[0].id;
+    slug = allocateCatalogSlug(baseSlug, lessonId, taken);
+  }
+  return slug;
+}
+
+/**
  * Turn an internal lesson into the public catalogue entry. Callable by
  * an owner so publishing stays a deliberate, audited act on launch day.
  * The two-person review step is a setting (see readPublishGate), not a
@@ -1148,21 +1170,37 @@ exports.publishLessonToCatalog = callable(async request => {
     throw new HttpsError('failed-precondition', error.message);
   }
 
-  // Update in place when the slug already exists, so re-publishing a corrected
-  // lesson keeps its URL and its search ranking.
-  const existing = await db.collection(CATALOGUE).where('slug', '==', entry.slug).limit(1).get();
-  const version = existing.empty ? 1 : (Number(existing.docs[0].data().version) || 1) + 1;
-  const targetRef = existing.empty ? db.collection(CATALOGUE).doc() : existing.docs[0].ref;
+  // One catalogue document per lesson, keyed by the lesson id, so re-publishing a
+  // corrected lesson updates the same document instead of hunting by slug. The
+  // old slug lookup was ambiguous: sibling subtopics share a base slug, so a
+  // publish could land on an unrelated lesson and overwrite it.
+  const catalogue = db.collection(CATALOGUE);
+  let targetRef = lesson.catalogId ? catalogue.doc(String(lesson.catalogId)) : catalogue.doc(lessonId);
+  let existing = await targetRef.get();
+  if (!existing.exists && lesson.catalogId) {
+    // The catalogue doc was deleted (or never written): fall back to the stable id.
+    targetRef = catalogue.doc(lessonId);
+    existing = await targetRef.get();
+  }
+
+  // Keep the published slug forever once it exists; otherwise take the free base
+  // slug, or the stable suffixed one when another lesson already owns the base.
+  const previous = existing.exists ? existing.data() : null;
+  const slug = (previous && previous.slug)
+    ? previous.slug
+    : await freeCatalogSlug(db, entry.slug, lessonId);
+  const version = previous ? (Number(previous.version) || 1) + 1 : 1;
 
   await targetRef.set(
     {
       ...entry,
+      slug,
       version,
       publishedByUid: auth.uid,
       updatedAt: FieldValue.serverTimestamp(),
-      ...(existing.empty ? { publishedAt: FieldValue.serverTimestamp() } : {}),
+      ...(previous ? {} : { publishedAt: FieldValue.serverTimestamp() }),
     },
-    { merge: !existing.empty }
+    { merge: Boolean(previous) }
   );
 
   await lessonRef.update({
@@ -1171,7 +1209,7 @@ exports.publishLessonToCatalog = callable(async request => {
     catalogPublishedAt: FieldValue.serverTimestamp(),
   });
 
-  return { catalogId: targetRef.id, slug: entry.slug, version, topic: entry.topic, requireReview: gate.requireReview };
+  return { catalogId: targetRef.id, slug, version, topic: entry.topic, requireReview: gate.requireReview };
 });
 
 /**

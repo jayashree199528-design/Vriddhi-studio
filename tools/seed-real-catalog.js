@@ -182,7 +182,7 @@ function main(argv) {
   }
 
   // 2. Seed data, validated by the same server logic that guards publishing.
-  const { toCatalogEntry } = require(path.join(ROOT, 'functions', 'b2c-logic'));
+  const { toCatalogEntry, planCatalogSlugs } = require(path.join(ROOT, 'functions', 'b2c-logic'));
   const { normalizeQuestions } = require(path.join(ROOT, 'functions', 'practice-logic'));
 
   let lessons;
@@ -216,6 +216,17 @@ function main(argv) {
     entries.push({ entry, bank, lesson });
   }
 
+  // One unique slug per lesson: sibling subtopics of a module share the base slug
+  // (the slug is built from the module-level topic), and two lessons with one
+  // slug means the signed-out teaser can play the wrong deck.
+  const slugPlan = planCatalogSlugs(entries.map(({ entry }) => ({ id: entry.id, slug: entry.slug })));
+  let suffixed = 0;
+  for (const { entry } of entries) {
+    const planned = slugPlan.get(entry.id) || entry.slug;
+    if (planned !== entry.slug) suffixed += 1;
+    entry.slug = planned;
+  }
+
   const quality = { approved: 0, 'detailed-candidate': 0, 'outline-only': 0 };
   for (const { lesson } of entries) {
     const key = lesson.status === 'approved' ? 'approved'
@@ -227,6 +238,7 @@ function main(argv) {
   console.log(`Validated ${entries.length} lesson(s):`);
   console.log(`  approved: ${quality.approved} · detailed candidate: ${quality['detailed-candidate']} · outline-only candidate: ${quality['outline-only']}`);
   console.log(`  branches: ${[...branches.entries()].map(([key, count]) => `${key} ${count}`).join(', ')}`);
+  console.log(`  unique slugs: ${new Set(entries.map(({ entry }) => entry.slug)).size} (${suffixed} lesson(s) needed a stable suffix)`);
   if (entries.length <= 30) {
     for (const { entry, bank } of entries) {
       console.log(`  ${entry.id} · ${entry.topic} · ${entry.subject} · Sem ${entry.semester || '?'} · ${entry.durationLabel} · slug ${entry.slug} · ${bank.questions.length} questions`);

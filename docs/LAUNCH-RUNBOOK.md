@@ -85,6 +85,12 @@ not the dates. Nothing here has been deployed from this checkout.
 
 ### 3. Content
 - [ ] Publish at least **50 lessons**; 200 is the honest target for a shelf worth browsing
+      (`node tools/seed-real-catalog.js --serviceAccount=… --write` for the 26 approved Sem 1
+      lessons, or `--branch=CSE --semester=1 --approve-candidates`)
+- [ ] If the shelf was seeded **before** slug uniqueness existed, repair it once:
+      `node tools/repair-catalog-slugs.js --serviceAccount=…` (dry run, prints the plan), then
+      add `--write`, then call `rebuildCatalogIndex`. 1,552 of the 5,324 seeded documents needed
+      this — without it the signed-out teaser can play a sibling lesson's scenes
 - [ ] Per subject, check coverage with `getCatalogCoverage` — a subject with 2 lessons and a ₹99 pass is a refund waiting to happen
 - [ ] Populate practice banks for at least the 20 most-viewed lessons (`generatePracticeBank` with a reviewed question array — 5 questions each is enough to start)
 - [ ] Generate **500 access codes** (`createAccessCodes`, batch `launch`) for campus ambassadors; store the printed list somewhere safe, they cannot be recovered
@@ -192,7 +198,7 @@ Being explicit so nobody assumes it exists:
 - **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
 - **Offline audio is not built**, and the Annual card no longer claims it.
 - **The CSP is report-only.** `firebase.json` ships `Content-Security-Policy-Report-Only` and already lists `accounts.google.com`, `www.google.com` (App Check reCAPTCHA) and Razorpay, so it can be promoted to an enforcing header without breaking sign-in or checkout. Promote it only after a week of clean reports.
-- **No unpublish.** A published lesson can be corrected by republishing, but there is no `unpublishLesson` callable and no unique-slug registry, so two lessons can claim one slug. Fix before the catalogue is large.
+- **No unpublish.** A published lesson can be corrected by republishing, but there is no `unpublishLesson` callable and no version rollback. Slugs themselves are now unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
 - **Nothing is bulk-published.** Production `prepCatalog` is empty until an owner runs `tools/seed-real-catalog.js` (or `publishLessonToCatalog`) on reviewed content. That is the expected state, not a bug — but it means the storefront must be checked with real content before launch, not just with the demo seed.
 
 Two of these are safe to say out loud on the storefront and are already handled
