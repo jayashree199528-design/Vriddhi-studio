@@ -2185,7 +2185,12 @@ exports.billingStatus = callable(async request => {
       ? 'Live keys, a secret, and a webhook secret: this shop can take real money.'
       : `Cannot take real money yet: ${missing.join('; ')}.`,
   };
-}, { memory: '256MiB', timeoutSeconds: 30 });
+  // The secrets MUST be declared here, not merely read: a function that reads a
+  // param it never mounts gets whatever version the deploy pinned (or nothing),
+  // so the panel could report a stale key and send the owner chasing the wrong
+  // answer. `firebase functions:secrets:set` warns about stale versions for
+  // exactly this reason.
+}, { memory: '256MiB', timeoutSeconds: 30, secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET] });
 
 /**
  * Owner downloads the signup lead list (the calling sheet): email, +91 phone,
