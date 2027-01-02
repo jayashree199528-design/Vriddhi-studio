@@ -184,6 +184,18 @@ carries the full name and 24 of the 25 maths lessons.
 - [ ] `lessonSemester()` reads the semester from the module label when the field is missing, so those lessons still
       land under Semester 1 — the missing field is not what breaks the display, the subject spelling is
 
+### 3g. Two students, one computer
+
+The storefront runs on shared college-lab machines, so "the account" is not the same thing as "the browser".
+
+- [ ] Sign in as student A, open a lesson, ask a doubt, switch the shelf to Placement Aptitude. Sign out.
+- [ ] Sign in as **student B** — including via **Google**, which carries no profile at all. B must land on the neutral
+      shelf (or their own programme once their profile arrives), never on A's, and must be asked for their own
+      profile: `vriddhiProfileDone`, `vriddhiLastLesson`, `vriddhiDoubts`, `vriddhiProgramme` and
+      `vriddhiBranchKey` are cleared when the account changes (`adoptAccount`). Language and auto-play are device
+      preferences and deliberately survive
+- [ ] A token refresh for the SAME account must change nothing — that is the other half of the rule, and it is tested
+
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd

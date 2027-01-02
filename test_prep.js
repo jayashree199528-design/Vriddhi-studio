@@ -219,6 +219,7 @@ function createHarness({
       _map: {},
       getItem(key) { return Object.prototype.hasOwnProperty.call(this._map, key) ? this._map[key] : null; },
       setItem(key, value) { this._map[key] = String(value); },
+      removeItem(key) { delete this._map[key]; },
     },
     location: { href: `https://${hostname}/prep.html${search}`, hostname, search },
   };
@@ -899,6 +900,8 @@ const tests = [
   testProgrammeScopingFiltersTheShelfToOneProgramme,
   testPaidLearnersLoseTheLoudPlansButton,
   testSyllabusRegistryPicksTheLearnersBranch,
+  testANewAccountDoesNotInheritThePreviousStudentsShelf,
+  testSigningInAgainAsTheSameAccountKeepsTheShelf,
   testACourseOpensStraightIntoItsModules,
   testSiblingCoursesAreNotAdvertisedInsideACourse,
   testBranchChipsScopeTheShelfToOneBranch,
@@ -2164,6 +2167,54 @@ async function testSyllabusRegistryPicksTheLearnersBranch() {
   assert.ok(html.includes('Signals &amp; Systems'), 'an ECE learner sees the ECE skeleton (escaped & in HTML)');
   assert.ok(!html.includes('ECE-BEC303'), 'course codes are not shown');
   assert.ok(!html.includes('Pointers and arrays'), 'a CSE lesson is not shown on the ECE shelf');
+}
+
+async function testANewAccountDoesNotInheritThePreviousStudentsShelf() {
+  // Owner report: a brand-new student landed on "Placement Aptitude". The shelf
+  // belongs to a person, and this storefront is opened on shared college machines:
+  // whatever the last visitor had clicked was still on screen. Google sign-in
+  // carries no profile, so nothing re-scoped it.
+  const harness = createHarness({ catalogue: [], user: { uid: 'student-a', email: 'a@example.com' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const store = harness.window.localStorage;
+
+  prep.state.filter = 'Placement Aptitude';
+  prep.state.myProgramme = 'B.E. / B.Tech';
+  prep.state.semester = '3';
+  store.setItem('vriddhiLastLesson', 'les-private');
+  store.setItem('vriddhiDoubts', '[{"doubt":"mine"}]');
+  store.setItem('vriddhiProfileDone', '1');
+  store.setItem('vriddhiLanguage', 'kn');
+  store.setItem('vriddhiAutoPlay', '0');
+
+  const switched = prep.adoptAccount({ uid: 'student-b', email: 'b@example.com' });
+
+  assert.equal(switched, true, 'a different uid is a different person');
+  assert.equal(prep.state.filter, '', 'the new student starts unscoped, not on the last shelf');
+  assert.equal(prep.state.myProgramme, '', 'and not scoped to the last programme');
+  assert.equal(prep.state.semester, '', 'the semester filter is the last student\'s too');
+  assert.equal(store.getItem('vriddhiLastLesson'), null, 'the last opened lesson is not the next student\'s');
+  assert.equal(store.getItem('vriddhiDoubts'), null, 'nor their doubt history');
+  assert.equal(store.getItem('vriddhiProfileDone'), null, 'and the new student is asked for their own profile');
+  // Device preferences are not a person's: they stay.
+  assert.equal(store.getItem('vriddhiLanguage'), 'kn', 'a language preference is the device\'s');
+  assert.equal(store.getItem('vriddhiAutoPlay'), '0', 'so is auto-play');
+}
+
+async function testSigningInAgainAsTheSameAccountKeepsTheShelf() {
+  const harness = createHarness({ catalogue: [], user: { uid: 'student-a', email: 'a@example.com' } });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const store = harness.window.localStorage;
+  prep.state.filter = 'B.Com';
+  store.setItem('vriddhiLastLesson', 'les-1');
+
+  const switched = prep.adoptAccount({ uid: 'student-a', email: 'a@example.com' });
+
+  assert.equal(switched, false, 'a token refresh is not a new person');
+  assert.equal(prep.state.filter, 'B.Com', 'their shelf is untouched');
+  assert.equal(store.getItem('vriddhiLastLesson'), 'les-1', 'and so is their place in a lesson');
 }
 
 async function testACourseOpensStraightIntoItsModules() {
