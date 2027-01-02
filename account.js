@@ -266,6 +266,7 @@
         state.user = user;
         const out = $('signOutButton');
         if (out) out.hidden = !user;
+        renderVerifyBanner(user);
         if (!user) {
           showGate('');
           return;
@@ -279,7 +280,38 @@
     }
   }
 
+  /**
+   * The unlimited-free exemption on the server needs a VERIFIED address: an
+   * unverified email is a claim anyone can make by registering it. So the page has
+   * to say so, and offer the resend — otherwise a comp account silently drops to
+   * three lessons a month with no way to fix it.
+   */
+  function renderVerifyBanner(user) {
+    const banner = $('verifyBanner');
+    if (!banner) return;
+    banner.hidden = !user || user.emailVerified !== false;
+  }
+
+  async function resendVerification() {
+    const button = $('verifyResend');
+    const detail = $('verifyDetail');
+    const user = state.user;
+    if (!user || !user.sendEmailVerification) return;
+    if (button) button.disabled = true;
+    try {
+      await user.sendEmailVerification();
+      if (detail) detail.textContent = `Sent to ${user.email}. Open it on any device and the banner disappears on your next visit.`;
+    } catch (error) {
+      if (detail) detail.textContent = 'Could not send it just now. Try again in a minute.';
+      console.error('Verification email failed', error && error.code);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function bind() {
+    const verifyButton = $('verifyResend');
+    if (verifyButton) verifyButton.addEventListener('click', resendVerification);
     const form = $('signInForm');
     if (form) form.addEventListener('submit', signIn);
     const out = $('signOutButton');
@@ -298,6 +330,8 @@
     esc,
     formatPaise,
     planSentence,
+    renderVerifyBanner,
+    resendVerification,
     scopeSentence,
     friendlyError,
     renderPlan,

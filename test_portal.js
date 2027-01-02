@@ -209,6 +209,16 @@ test('a refund needs an order id before anything is sent to the server', () => {
 
 // ── learner account ─────────────────────────────────────────────────────────
 
+test('the account page asks an unverified learner to verify, and can resend', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'account.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'account.js'), 'utf8');
+  for (const id of ['verifyBanner', 'verifyDetail', 'verifyResend']) {
+    assert.ok(html.includes(`id="${id}"`), `account.html must have #${id}`);
+  }
+  assert.ok(script.includes('sendEmailVerification'), 'the resend button actually sends');
+  assert.equal(/onclick=/.test(html), false, 'the banner wires with addEventListener');
+});
+
 test('the plan sentence is honest about free, active and expired plans', () => {
   const { sandbox } = loadPage('account.js');
   const account = sandbox.VriddhiAccount;

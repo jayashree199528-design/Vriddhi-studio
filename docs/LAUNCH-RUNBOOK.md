@@ -123,8 +123,9 @@ drifted and the fix for it.
 - [ ] **Prove it**, before and after: run the anonymous REST probe in `docs/AUDIT-B2C-2027-01-02.md` §1. Before
       the deploy it returns the field names of a published lesson, `scenes` included. After it returns HTTP 403
 - [ ] **Verify your own email.** The unlimited-free exemption now requires `email_verified: true` on the token, so
-      an account can no longer claim a listed address. Sign in, click the verification mail, and confirm the
-      storefront still says "unlimited free lessons". For anyone else, set a custom claim instead of editing
+      an account can no longer claim a listed address. Open `/account.html` while signed in: an unverified account
+      shows a "Verify your email" banner with a resend button (`sendEmailVerification`). Click the mail, reload, and
+      confirm the storefront still says "unlimited free lessons". For anyone else, set a custom claim instead of editing
       `UNLIMITED_FREE_EMAILS`:
       ```bash
       # one-off, with your service-account key — never commit the key
