@@ -1594,6 +1594,12 @@ function productionCourseRows(branchKey, publishedCodes) {
 }
 
 function mergeSyllabusIntoTree(tree, branchKey = '') {
+  // One course is open: its own modules are the whole page. The syllabus merge
+  // below adds a row for every course of the semester that is not in THIS block,
+  // which inside a course meant advertising its siblings -- including courses that
+  // are already written, shown as "In production" while their 25 lessons sat one
+  // click away on the course list.
+  if (state.course) return [...tree].sort(compareTreeBlocks);
   // A view that holds only placement-aptitude groups has no semester skeleton:
   // adding production semesters there would bury the subject groups.
   if (tree.length && tree.every((block) => block.subjectGroup)) return [...tree].sort(compareTreeBlocks);
@@ -1732,6 +1738,10 @@ function groupShell(key, title, count, body) {
 
 /** Engineering: B.E. / B.Tech → branch (CSE, ECE, EEE, MECH, CIVIL) → semester → module → topic. */
 function renderBranchGroups(lessons, unlocked, prefix, showEmpty) {
+  // Inside one course the branch is already written in the header, and there is
+  // only ever one of them here, so the accordion was a click that revealed a
+  // single block -- the course looked empty until you pressed it.
+  if (state.course) return renderSemesterTree(lessons, unlocked, `${prefix}course|`, state.courseBranch);
   const byBranch = new Map();
   for (const lesson of lessons) {
     const key = String(lesson.branch || '').toUpperCase() || 'Other';
