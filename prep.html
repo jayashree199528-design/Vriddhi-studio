@@ -541,6 +541,14 @@
       padding: 0 12px; background: var(--surface); font-size: 14px;
     }
     .find-input { flex: 1 1 240px; min-width: 0; }
+    .shelf-offer {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--gold);
+      border-radius: var(--radius); padding: 14px 18px; margin: 0 0 14px; box-shadow: var(--shadow-sm);
+    }
+    .shelf-offer b { font-family: var(--serif); font-size: 16px; }
+    .shelf-offer p { margin: 4px 0 0; font-size: 14px; color: var(--ink-soft); max-width: 62ch; }
+    .shelf-offer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .catalogue-info { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
     .credit-pill {
       font-size: 11.5px; font-weight: 700; color: var(--forest-dark);
@@ -624,6 +632,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1"/></svg>
       </button>
       <button class="btn btn-ghost btn-sm" id="planButton" type="button" onclick="scrollToPlans()">Plans</button>
+      <a class="btn btn-ghost btn-sm" id="companyPrepLink" href="./companies.html" title="Company-wise placement patterns and practice">Company prep</a>
       <a class="btn btn-ghost btn-sm" id="accountLink" href="./account.html">Account</a>
       <button class="btn btn-primary btn-sm" id="authButton" type="button" onclick="openAuth()">Sign in</button>
     </div>
@@ -717,6 +726,7 @@
       <button class="btn btn-primary" type="submit">Find lessons</button>
     </form>
     <div class="filters" id="filters" role="group" aria-label="Filter by programme"></div>
+    <div class="shelf-offer" id="shelfOffer" hidden></div>
     <p class="catalogue-info" id="catalogueInfo" aria-live="polite"></p>
     <div class="pass-banner" id="passBanner" hidden aria-live="polite"></div>
     <div id="catalogueBody" aria-live="polite">
@@ -1016,6 +1026,7 @@
       <a href="./privacy.html">Privacy</a>
       <a href="./terms.html">Terms and refunds</a>
       <a href="./staff-login.html">Lesson builder (staff)</a>
+      <a href="./companies.html">Company prep</a>
       <a href="./studio.html">Content Studio (staff)</a>
       <span>Support: help@vriddhi.studio</span>
     </div>

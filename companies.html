@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company prep — placement patterns, eligibility and practice | Vriddhi Lesson Studio</title>
+<meta name="description" content="Company-specific placement preparation for UG, PG and B.E./B.Tech students: the latest test pattern, eligibility criteria, how to apply, and a direct practice link into the aptitude lessons each round tests.">
+<meta name="theme-color" content="#315b49">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23315b49'/><text x='50' y='68' font-size='54' font-family='Georgia,serif' fill='%23f7f5ef' text-anchor='middle'>V</text></svg>">
+<style>
+  :root {
+    --paper: #f7f5ef;
+    --paper-deep: #f0eee6;
+    --surface: #fffefa;
+    --surface-muted: #f4f2eb;
+    --ink: #26372f;
+    --ink-soft: #43574b;
+    --muted: #58635c;
+    --line: #e2ded4;
+    --forest: #315b49;
+    --forest-dark: #254736;
+    --forest-soft: #e8efe8;
+    --terracotta: #a8553b;
+    --gold: #b8934d;
+    --danger: #9c3d2f;
+    --shadow-sm: 0 5px 18px rgba(40, 53, 44, .06);
+    --shadow-md: 0 18px 48px rgba(40, 53, 44, .1);
+    --focus: 0 0 0 3px rgba(83, 133, 104, .28);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.6 var(--sans);
+  }
+  a { color: var(--forest-dark); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 72px; }
+  header.site {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 0 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .brand span.mark {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--forest); color: var(--paper);
+    display: grid; place-items: center; font-family: var(--serif); font-size: 19px;
+  }
+  .brand b { font-family: var(--serif); font-size: 17px; letter-spacing: .2px; }
+  .brand small { display: block; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  nav.site { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.site a {
+    text-decoration: none; color: var(--ink-soft); padding: 7px 12px; border-radius: 999px;
+    border: 1px solid transparent; font-size: 14px;
+  }
+  nav.site a:hover { border-color: var(--line); background: var(--surface); }
+  nav.site a[aria-current="page"] { background: var(--forest); color: var(--paper); }
+
+  .lede { padding: 34px 0 8px; max-width: 760px; }
+  .eyebrow { font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  h1 { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 8px 0 10px; }
+  .lede p { color: var(--ink-soft); margin: 0 0 8px; }
+  .checked { font-size: 13px; color: var(--muted); }
+
+  .sections { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 8px; }
+  .section-tab {
+    display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 16px; cursor: pointer; font: inherit; color: var(--ink); text-align: left;
+    box-shadow: var(--shadow-sm);
+  }
+  .section-tab[aria-pressed="true"] { background: var(--forest); color: var(--paper); border-color: var(--forest); }
+  .section-tab[aria-pressed="true"] .tab-sub { color: rgba(247,245,239,.78); }
+  .section-tab b { font-size: 15px; }
+  .tab-sub { font-size: 12px; color: var(--muted); }
+
+  .section-intro {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; margin: 14px 0 22px; box-shadow: var(--shadow-sm);
+  }
+  .section-intro h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 6px; }
+  .section-intro p { margin: 0 0 8px; color: var(--ink-soft); }
+  .section-intro .shared { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: 14px; }
+  .company {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px;
+    text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  }
+  .company:hover { box-shadow: var(--shadow-md); border-color: #cfd8cf; }
+  .company h3 { font-family: var(--serif); font-size: 18px; margin: 0; }
+  .company .kind { font-size: 12.5px; color: var(--muted); }
+  .company .roles { font-size: 13.5px; color: var(--ink-soft); }
+  .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 3px 9px;
+    border-radius: 999px; background: var(--surface-muted); color: var(--ink-soft); border: 1px solid var(--line);
+  }
+  .chip.diff-easy { background: #eef4ec; border-color: #cfe0cd; color: #2f5a37; }
+  .chip.diff-moderate { background: #f7f1e3; border-color: #e6d9b8; color: #7a5f22; }
+  .chip.diff-hard { background: #f8ece7; border-color: #e7cbbb; color: #8d4327; }
+  .chip.diff-very.hard, .chip.diff-veryhard { background: #f6e3e0; border-color: #e0bcb6; color: #8a2f22; }
+
+  /* ── detail ─────────────────────────────────────────────────────────── */
+  #detail { margin-top: 26px; }
+  .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .detail-head h2 { font-family: var(--serif); font-size: clamp(24px, 3.4vw, 32px); margin: 0 0 4px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+  }
+  .card h3 { font-family: var(--serif); font-size: 18px; margin: 0 0 10px; }
+  .card h4 { font-size: 14px; margin: 14px 0 6px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 10px 7px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--muted); width: 34%; }
+  .round { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .round:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .round-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .round-head b { font-size: 15px; }
+  .round-head .fmt { font-size: 12.5px; color: var(--muted); }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .topic {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    font-size: 12.5px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-muted); color: var(--ink);
+  }
+  .topic:hover { border-color: var(--forest); background: var(--forest-soft); }
+  .topic .n { color: var(--muted); font-size: 11.5px; }
+  .note-line { font-size: 13px; color: var(--ink-soft); margin: 8px 0 0; }
+  ol.steps { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: var(--ink-soft); }
+  ol.steps li { margin-bottom: 5px; }
+  .sources { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; padding-left: 18px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
+    background: var(--forest); color: var(--paper); border: 1px solid var(--forest);
+    padding: 10px 16px; border-radius: 10px; font: inherit; font-size: 14.5px; font-weight: 600;
+  }
+  .btn:hover { background: var(--forest-dark); }
+  .btn.ghost { background: transparent; color: var(--forest-dark); border-color: var(--line); font-weight: 500; }
+  .flag { font-size: 13px; color: var(--ink-soft); background: var(--surface-muted); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 8px; }
+  .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; color: var(--muted); }
+  footer.site { border-top: 1px solid var(--line); margin-top: 34px; padding-top: 16px; font-size: 13px; color: var(--muted); }
+  @media print { nav.site, .btn { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="prep.html">
+      <span class="mark">V</span>
+      <span><b>Vriddhi Lesson Studio</b><small>Concept explainers</small></span>
+    </a>
+    <nav class="site" aria-label="Sections">
+      <a href="prep.html">Lesson shelf</a>
+      <a href="companies.html" aria-current="page">Company prep</a>
+      <a href="account.html">Account</a>
+      <a href="index.html">Plans</a>
+    </nav>
+  </header>
+
+  <section class="lede">
+    <span class="eyebrow">Placement preparation</span>
+    <h1>Company prep, with the pattern in front of you</h1>
+    <p>Two sections, one shared aptitude shelf. Pick your programme to see the companies that hire from it, their latest test pattern, eligibility, how to apply, and the exact lessons each round tests.</p>
+    <p class="checked" id="checkedOn"></p>
+  </section>
+
+  <div class="sections" id="sectionTabs" role="group" aria-label="Choose your section"></div>
+  <section class="section-intro" id="sectionIntro" aria-live="polite"></section>
+  <div class="grid" id="companyGrid"></div>
+
+  <section id="detail" aria-live="polite"></section>
+
+  <footer class="site">
+    <p>Patterns are drawn from each company's official page where one exists, and from candidate-reported patterns otherwise — every card says which, and the date it was checked. Companies change their process between drives, so the official careers page always wins.</p>
+    <p>Practice links open the lesson shelf with the right aptitude module already filtered. Lessons are shared between both sections; only the difficulty of the round changes.</p>
+  </footer>
+</div>
+<script src="company-prep-2026.js"></script>
+<script src="companies.js"></script>
+</body>
+</html>

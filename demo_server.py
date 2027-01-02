@@ -44,8 +44,9 @@ PORT = int(os.environ.get("PORT", "8080"))
 WEB_ROOT_FILES = {
     "index.html", "prep.html", "offline.html", "privacy.html", "terms.html",
     "staff-login.html", "studio.html", "admin.html", "account.html",
-    "app.js", "prep.js", "studio.js", "admin.js", "account.js",
-    "lesson-visuals.js", "syllabus-2026.js", "firebase-config.js",
+    "companies.html",
+    "app.js", "prep.js", "studio.js", "admin.js", "account.js", "companies.js",
+    "lesson-visuals.js", "syllabus-2026.js", "company-prep-2026.js", "firebase-config.js",
     "manifest.webmanifest", "sw.js",
 }
 

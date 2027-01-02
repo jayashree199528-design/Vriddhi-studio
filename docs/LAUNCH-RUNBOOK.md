@@ -223,7 +223,21 @@ swallowed, so a real student could exist in Firebase and be invisible in the con
       rows, keeping every profile already on file. It is bounded (200 new rows per press) and audited.
 - [ ] Complete a profile from the banner: the same row fills in and the Profile column turns to "complete".
 
-### 3j. Prices and names
+### 3j. Company prep
+
+- [ ] Open `/companies.html`. Two tabs: **UG & PG** and **B.E. / B.Tech**. Each lists the companies
+      that hire from it, with a difficulty chip and how many minutes of tests the pattern puts on a clock.
+- [ ] Open a company (e.g. TCS NQT → B.E./B.Tech). The rounds show their minutes and the aptitude modules each
+      one tests; clicking a module opens the shelf already filtered to that module, on the Placement Aptitude
+      shelf, **even when the signed-in learner belongs to another programme**.
+- [ ] The detail view names its sources with check dates and says whether the pattern is `official` or
+      `reported`. If a company's page was updated in the last 90 days, the pack is current; if a drive has been
+      announced since, update the JSON and regenerate.
+- [ ] On the lesson shelf, switch to **Placement Aptitude**: the offer bar appears with the whole-shelf and
+      single-subject prices from the console. Buying the whole shelf must open the purchase dialog scoped to
+      `Placement Aptitude` with no branch field.
+
+### 3k. Prices and names
 
 - [ ] Rename a paid plan in *Prices in force*, save, and reload the storefront: the card, the purchase dialog and
       the Razorpay description all use the new name. The plan id never changes, so existing orders and passes keep

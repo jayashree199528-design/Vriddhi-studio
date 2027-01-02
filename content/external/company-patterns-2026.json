@@ -1,0 +1,2312 @@
+{
+ "version": 1,
+ "checkedOn": "2027-01-02",
+ "about": "Company-specific placement patterns, eligibility and application routes. Structures are drawn from the official pages where they exist, and from candidate-reported patterns otherwise; every company records which it is and the date it was checked. Patterns change every drive — the official portal always wins.",
+ "sections": [
+  {
+   "id": "ugpg",
+   "label": "Company prep · UG & PG",
+   "audiences": "B.Com, BBA, BA, B.Sc, BCA, M.Com, MBA",
+   "headline": "Same aptitude, different bar.",
+   "blurb": "Commerce, arts and science graduates sit a shorter, more accuracy-driven paper: numerical ability, verbal ability and reasoning, usually followed by a communication round and an interview. Coding appears only in a few roles.",
+   "difficultyBias": "moderate",
+   "sharedNote": "Every aptitude lesson on this shelf is shared with the B.E./B.Tech section. The difficulty label on each round tells you how hard to push."
+  },
+  {
+   "id": "bebtech",
+   "label": "Company prep · B.E. / B.Tech",
+   "audiences": "B.E./B.Tech, M.Tech, MCA, M.Sc",
+   "headline": "Same aptitude, a harder cut.",
+   "blurb": "Engineering drives add an advanced section, coding problems, technical MCQs and, at several companies, spoken English. The aptitude sections overlap with the UG/PG section — the same lessons, pushed to a harder difficulty.",
+   "difficultyBias": "hard",
+   "sharedNote": "The aptitude content is the same pack. What changes is the difficulty of the round, which is shown on every card."
+  }
+ ],
+ "topics": {
+  "quant": "Quantitative Aptitude",
+  "lr": "Logical Reasoning",
+  "verbal": "Verbal Ability & Reading Skills"
+ },
+ "companies": [
+  {
+   "id": "tcs-nqt",
+   "name": "TCS NQT",
+   "kind": "Mass recruiter · IT services",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Ninja",
+      "Digital",
+      "Prime"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech, M.E./M.Tech, MCA, M.Sc/M.S (any specialisation)",
+      "marks": "60% aggregate in 10th, 12th, diploma (if any), UG and PG",
+      "backlogs": "no pending backlog",
+      "gap": "declared, total ≤ 24 months",
+      "batch": "2024–2026 pass-outs",
+      "age": "18–28",
+      "extra": "Full-time courses only; up to 2 years of work experience allowed."
+     },
+     "rounds": [
+      {
+       "name": "Foundation (Part A)",
+       "minutes": 75,
+       "format": "online, in-centre",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          1,
+          2,
+          5,
+          6,
+          8,
+          9,
+          12,
+          13,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          5,
+          8,
+          10,
+          12
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "easy"
+        }
+       ]
+      },
+      {
+       "name": "Advanced (Part B)",
+       "minutes": 115,
+       "format": "online, in-centre",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          16,
+          18,
+          19,
+          21,
+          24
+         ],
+         "difficulty": "hard"
+        },
+        {
+         "note": "Advanced Coding — 2 to 3 problems, about 90 of the 115 minutes",
+         "difficulty": "very hard"
+        }
+       ]
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "One integrated 190-minute sitting decides Ninja, Digital or Prime. Advanced is mandatory for Digital/Prime — a strong Foundation alone cannot buy those offers.",
+     "practicePlan": "Start with Foundation arithmetic and reasoning at speed, then move to Advanced-level equations, P&C, probability and DI. Coding is a separate 90-minute block: two problems, partial marks.",
+     "shelfNote": "Ninja-level questions sit in Quantitative Aptitude modules 1–14 and Logical Reasoning 1–12. Digital/Prime additionally needs modules 16–24."
+    },
+    "ugpg": {
+     "roles": [
+      "TCS iON paid NQT → participating recruiters",
+      "TCS BPS / B.Sc & BCA route"
+     ],
+     "eligibility": {
+      "degrees": "Any stream for the paid iON NQT; B.Sc/BCA/B.Voc for the Ignite/Smart drive",
+      "marks": "iON NQT: open to 2022–2028 pass-outs; B.Sc/BCA drive: 50% aggregate",
+      "backlogs": "none pending at the test",
+      "gap": "declare all gaps",
+      "batch": "2022–2028 (paid NQT)",
+      "age": "18–28 for the hiring drive",
+      "extra": "The B.Sc/BCA route uses a shorter 120-minute test with an optional coding section and a lower cut-off."
+     },
+     "rounds": [
+      {
+       "name": "iON NQT (paid, any stream)",
+       "minutes": 190,
+       "format": "online, in-centre",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          1,
+          3,
+          5,
+          6,
+          9,
+          12,
+          13,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          5,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "easy"
+        }
+       ]
+      },
+      {
+       "name": "B.Sc / BCA Ignite & Smart test",
+       "minutes": 120,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          9
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "note": "Optional coding section",
+         "difficulty": "moderate"
+        }
+       ],
+       "optional": true,
+       "note": "Alternative route for B.Sc/BCA graduates — sit this instead of the paid NQT."
+      },
+      {
+       "name": "Interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Two separate routes, not two tests. B.Com/BBA/BA take the paid any-stream NQT; B.Sc/BCA graduates can take the shorter Ignite/Smart paper with a 50% cut-off. Pick one.",
+     "practicePlan": "Quantitative Aptitude modules 3, 5, 6, 9 and 12, Logical Reasoning series and syllogisms, then two full verbal sets."
+    }
+   },
+   "apply": {
+    "portal": "https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring",
+    "steps": [
+     "Create a profile on the TCS NextStep portal.",
+     "Choose the IT category (not BPS) and click Apply For Drive — skipping this step drops you from the process.",
+     "Pick three preferred test centres; the allocation depends on availability.",
+     "Sit the in-centre test at a TCS iON centre; carry the admit card and photo ID."
+    ],
+    "feeFree": true,
+    "note": "Candidates who already hold a TCS offer are not eligible for the off-campus drive."
+   },
+   "patternConfidence": "official",
+   "sources": [
+    {
+     "title": "TCS All India NQT Hiring (official)",
+     "url": "https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring",
+     "checkedOn": "2026-12-01"
+    }
+   ],
+   "verifyNote": "Durations are official; question counts are candidate-reported. Dates change every drive."
+  },
+  {
+   "id": "infosys",
+   "name": "Infosys",
+   "kind": "IT services · SE / DSE / SP tracks",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "System Engineer (SE)",
+      "Digital Specialist Engineer (DSE)",
+      "Specialist Programmer (SP)"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech, M.E./M.Tech, MCA, M.Sc (CS/IT/Maths)",
+      "marks": "60% or 6.0 CGPA in 10th and 12th; 60–68% in graduation depending on track",
+      "backlogs": "no active backlogs",
+      "gap": "≤ 2 years, declared",
+      "batch": "drive-specific (usually 2024–2026)",
+      "extra": "Do not apply again within 6 months of a previous attempt."
+     },
+     "rounds": [
+      {
+       "name": "Online assessment",
+       "minutes": 100,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          12,
+          13,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          5,
+          8,
+          10,
+          12
+         ],
+         "difficulty": "hard"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Pseudocode (5 MCQs) — trace output, no compiler",
+         "difficulty": "hard"
+        },
+        {
+         "note": "Puzzle solving (4–6 questions)",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "Sectional cut-offs decide everything: a brilliant coding score cannot rescue a missed reasoning cut-off. One solved coding problem usually clears the coding bar.",
+     "practicePlan": "Relentless work on seating arrangement, puzzles and syllogisms (Logical Reasoning 8–12), plus timed arithmetic sets. Pseudocode is tracing, not syntax."
+    },
+    "ugpg": {
+     "roles": [
+      "B.Sc / BCA entry roles (Infosys Springboard route)"
+     ],
+     "eligibility": {
+      "degrees": "B.Sc, BCA and similar three-year degrees via the B.Sc/BCA drive",
+      "marks": "60% aggregate",
+      "backlogs": "none active",
+      "gap": "≤ 2 years",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Online assessment",
+       "minutes": 95,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          9,
+          12
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Same three aptitude sections, no coding and no puzzles block. Verbal carries the most questions — read two passages a day.",
+     "practicePlan": "Quantitative Aptitude 3–13 at 90 seconds a question, then Reading Comprehension and error spotting."
+    }
+   },
+   "apply": {
+    "portal": "https://career.infosys.com",
+    "steps": [
+     "Create a profile on career.infosys.com.",
+     "Apply under Entry Level / Off Campus for your pass-out year.",
+     "Watch for the assessment invite by email (usually 2–6 weeks).",
+     "Run the system check 48 hours before the test, not the night before."
+    ],
+    "feeFree": true,
+    "note": "The official portal is the only authoritative source for eligibility and dates."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Infosys off-campus guide 2026",
+     "url": "https://faceprep.in/article/infosys-off-campus-placement-training/",
+     "checkedOn": "2026-05-07"
+    }
+   ],
+   "verifyNote": "Section timings are reported, not published by Infosys; the SE test is often described as ~100 minutes with 54 questions."
+  },
+  {
+   "id": "wipro",
+   "name": "Wipro (Elite / NTH)",
+   "kind": "IT services · national talent hunt",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Project Engineer (Elite NTH)"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (all branches except a few listed exclusions), M.E./M.Tech, MCA, M.Sc CS/IT",
+      "marks": "60% in 10th and 12th; 60–65% in graduation",
+      "backlogs": "zero active backlogs",
+      "gap": "≤ 1 year",
+      "batch": "usually the current final-year batch"
+     },
+     "rounds": [
+      {
+       "name": "Aptitude & reasoning",
+       "minutes": 48,
+       "format": "online (AMCAT)",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          12,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Written communication (essay)",
+       "minutes": 20,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "verbal",
+         "modules": [
+          14
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Coding",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "note": "2 problems — C, C++, Java, Python or JavaScript",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "About 128 minutes of screen time in three timed blocks. The essay is scored, not just noted — practise a 20-minute structured paragraph.",
+     "practicePlan": "Aptitude by speed first, then the essay (Email Writing & Essay module), then two coding problems a week."
+    },
+    "ugpg": {
+     "roles": [
+      "Wipro WILP / graduate trainee (B.Sc, BCA)"
+     ],
+     "eligibility": {
+      "degrees": "B.Sc, BCA (WILP-style work-integrated programme)",
+      "marks": "60% aggregate",
+      "backlogs": "none",
+      "gap": "≤ 1 year",
+      "batch": "current batch"
+     },
+     "rounds": [
+      {
+       "name": "Aptitude test",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          9
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "easy"
+        }
+       ]
+      },
+      {
+       "name": "Communication + interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "easy",
+     "focus": "Aptitude plus communication, no coding block. Clear speech and correct grammar carry the interview.",
+     "practicePlan": "Short timed arithmetic sets, then reading aloud and comprehension."
+    }
+   },
+   "apply": {
+    "portal": "https://careers.wipro.com",
+    "steps": [
+     "Register on the Wipro careers site or through your placement cell.",
+     "Watch for the Elite/NTH invitation with your test slot (AMCAT platform).",
+     "Keep a webcam and stable connection; run the system check early.",
+     "Carry the admit card to any in-centre stage."
+    ],
+    "feeFree": true,
+    "note": "NTH and NLTH are the same test under different names across cycles."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Wipro NLTH 2026 pattern",
+     "url": "https://faceprep.in/article/wipro-nlth-2026-registration-dates-and-test-pattern/",
+     "checkedOn": "2026-08-10"
+    }
+   ],
+   "verifyNote": "Some drives run a shorter 60-minute format (aptitude + essay, no coding). Your admit card is the authority."
+  },
+  {
+   "id": "accenture",
+   "name": "Accenture",
+   "kind": "Consulting & technology · ASE / AASE",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Associate Software Engineer (ASE)",
+      "Advanced ASE (AASE)"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech, M.E./M.Tech, MCA, M.Sc (CS/IT)",
+      "marks": "65% or 6.5 CGPA in graduation/post-graduation",
+      "backlogs": "no active backlogs",
+      "gap": "≤ 1 year after 10th",
+      "batch": "drive-specific",
+      "extra": "Not more than 11 months of experience; not appeared for Accenture in the last 3 months."
+     },
+     "rounds": [
+      {
+       "name": "Cognitive & technical assessment",
+       "minutes": 90,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          12,
+          13,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          3,
+          8,
+          10,
+          15
+         ],
+         "difficulty": "hard"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Pseudocode logic, MS Office and cloud/network security MCQs",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Coding",
+       "minutes": 45,
+       "format": "online IDE",
+       "sections": [
+        {
+         "note": "2 problems — C, C++, Java, Python or .NET",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Communication assessment",
+       "minutes": 30,
+       "format": "AI-graded spoken English"
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "Every module inside the 90-minute assessment has its own cut-off. Abstract reasoning and pseudocode are where most candidates lose the paper.",
+     "practicePlan": "Logical Reasoning 3, 8, 10 and 15 (non-verbal) plus timed quant. Then pseudocode tracing and two easy-medium coding problems."
+    },
+    "ugpg": {
+     "roles": [
+      "Operations / business-process roles (commerce & arts graduates)"
+     ],
+     "eligibility": {
+      "degrees": "Any three-year degree for operations and BPO roles; check each posting",
+      "marks": "60% aggregate typically",
+      "backlogs": "none active",
+      "gap": "≤ 1 year",
+      "batch": "current batch",
+      "extra": "Rotational shifts are common — decide before applying."
+     },
+     "rounds": [
+      {
+       "name": "Cognitive assessment",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Communication assessment",
+       "minutes": 30,
+       "format": "AI-graded spoken English"
+      },
+      {
+       "name": "HR / operations interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "No coding for this track. Spoken English is a scored round, not a formality.",
+     "practicePlan": "Data interpretation and percentages, then two comprehension sets a day and 10 minutes of reading aloud."
+    }
+   },
+   "apply": {
+    "portal": "https://www.accenture.com/in-en/careers",
+    "steps": [
+     "Apply on the Accenture careers site or through your campus placement cell.",
+     "Keep your resume and marksheets ready — the form asks for exact percentages.",
+     "Take the assessments in the order invited; each stage is eliminatory.",
+     "Interviews follow the communication assessment within days."
+    ],
+    "feeFree": true,
+    "note": "Accenture never charges a fee for hiring."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Accenture recruitment process 2027",
+     "url": "https://unstop.com/blog/accenture-recruitment-process",
+     "checkedOn": "2026-12-01"
+    }
+   ],
+   "verifyNote": "Question counts differ by source; the 90-minute cognitive + technical window and sectional cut-offs are consistent."
+  },
+  {
+   "id": "cognizant",
+   "name": "Cognizant GenC",
+   "kind": "IT services · GenC / GenC Next",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "GenC",
+      "GenC Next",
+      "GenC Elevate"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (all branches), MCA, M.Sc (CS/IT)",
+      "marks": "60% throughout",
+      "backlogs": "no active arrears at joining",
+      "gap": "≤ 2 years",
+      "batch": "2024–2026",
+      "extra": "Willingness to work in any location and shift."
+     },
+     "rounds": [
+      {
+       "name": "Communication assessment",
+       "minutes": 35,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "verbal",
+         "modules": [
+          13,
+          14
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Aptitude assessment",
+       "minutes": 100,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          12,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10,
+          12
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical assessment (GenC Next)",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "note": "Programming MCQs plus 2 coding problems",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "The aptitude paper is long (about 80 questions) but the questions are standard. The technical round is what separates GenC from GenC Next.",
+     "practicePlan": "Two full 100-minute aptitude mocks, then arrays, strings and SQL for the technical round."
+    },
+    "ugpg": {
+     "roles": [
+      "GenC for three-year degrees (B.Com, BBA, B.Sc, BCA, BA)"
+     ],
+     "eligibility": {
+      "degrees": "BCA, B.Sc, BA, B.Com, BBA, BMS and similar three-year degrees",
+      "marks": "60% or 6.0 CGPA",
+      "backlogs": "none active at onboarding",
+      "gap": "≤ 2 years",
+      "batch": "current batch"
+     },
+     "rounds": [
+      {
+       "name": "Communication assessment",
+       "minutes": 35,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "verbal",
+         "modules": [
+          13,
+          14
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Aptitude assessment",
+       "minutes": 90,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Same aptitude shape without the coding round. Spoken English is scored first and eliminates early.",
+     "practicePlan": "Arithmetic fundamentals and reading comprehension; practise speaking answers aloud."
+    }
+   },
+   "apply": {
+    "portal": "https://careers.cognizant.com",
+    "steps": [
+     "Register on the Cognizant careers site (or your college's Superset link).",
+     "Choose the track: GenC or GenC Next.",
+     "Complete the assessments in the order invited — all three are needed to reach the interview.",
+     "Keep marksheets ready: eligibility is verified before onboarding."
+    ],
+    "feeFree": true,
+    "note": "Registration is free; GenC Next needs the extra technical/coding round."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Cognizant GenC assessment pattern",
+     "url": "https://heynatively.com/interview-questions/cognizant-genc-assessment",
+     "checkedOn": "2026-12-01"
+    }
+   ],
+   "verifyNote": "Cognizant runs the drive in separate assessments (communication, aptitude, technical) rather than one sitting."
+  },
+  {
+   "id": "capgemini",
+   "name": "Capgemini",
+   "kind": "Consulting & technology · Analyst / Senior Analyst",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Analyst",
+      "Senior Analyst"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech, M.E./M.Tech (all branches), MCA/M.Sc (CS/IT)",
+      "marks": "60% throughout 10th, 12th and graduation",
+      "backlogs": "none active",
+      "gap": "≤ 1 year",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Technical MCQs + pseudocode",
+       "minutes": 40,
+       "format": "online",
+       "sections": [
+        {
+         "note": "Pseudocode tracing, loops, recursion, bitwise operators",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Written English (WET)",
+       "minutes": 30,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Game-based cognitive",
+       "minutes": 30,
+       "format": "online games",
+       "sections": [
+        {
+         "note": "4 games drawn from a pool of 24 — memory, numerical speed, logic, spatial",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Coding (Senior Analyst only)",
+       "minutes": 45,
+       "format": "online IDE",
+       "sections": [
+        {
+         "note": "2 problems — C, C++ or Java",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Spoken English assessment",
+       "format": "virtual, eliminatory"
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "Capgemini replaced the classic quant section with game-based cognitive tests, so arithmetic practice alone will not carry this paper. Pseudocode is the biggest single block.",
+     "practicePlan": "Train arithmetic for speed anyway (it powers the games), then pseudocode tracing daily. The games reward accuracy over depth.",
+     "shelfNote": "Quant and reasoning practice still pays: the games score numerical speed and logical accuracy, not trivia."
+    }
+   },
+   "apply": {
+    "portal": "https://www.capgemini.com/in-en/careers/life-at-capgemini/students-and-graduates/",
+    "steps": [
+     "Apply through the Capgemini careers site or your campus drive.",
+     "Take the assessments in the invited order; the spoken English round eliminates.",
+     "Senior Analyst is not a separate application — a high Assessment-1 score routes you to coding.",
+     "Keep your ID and marksheets ready for verification."
+    ],
+    "feeFree": true,
+    "note": "No negative marking in any section; unanswered questions score zero."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Capgemini exam pattern 2026",
+     "url": "https://faceprep.in/article/capegemini-exam-pattern/",
+     "checkedOn": "2026-05-10"
+    }
+   ],
+   "verifyNote": "Capgemini changes its assessment shape often. Game counts and section times vary by drive."
+  },
+  {
+   "id": "deloitte",
+   "name": "Deloitte USI (NLA)",
+   "kind": "Consulting & audit · national level assessment",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Analyst Trainee (engineering & MCA)"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (CS, IT, AI/DS or circuit branches), M.E./M.Tech, MCA",
+      "marks": "60% or 6.5 CGPA in the current degree",
+      "backlogs": "none active",
+      "batch": "current pass-out batch",
+      "extra": "No Deloitte US-India application in the last 6 months."
+     },
+     "rounds": [
+      {
+       "name": "National Level Assessment",
+       "minutes": 90,
+       "format": "adaptive online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          8,
+          9,
+          12,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          8,
+          10,
+          12
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Technical MCQs (about 30 of 65) — DBMS, OOP, OS, networks",
+         "difficulty": "hard"
+        },
+        {
+         "note": "2 coding problems",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Online interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "Almost half the MCQs are technical. Candidates who only practise quant and puzzles lose the paper before the coding questions start.",
+     "practicePlan": "Revise DBMS, OOP, OS and networking alongside three quant/reasoning sets a week."
+    },
+    "ugpg": {
+     "roles": [
+      "Associate Analyst (Commerce / Science tracks)"
+     ],
+     "eligibility": {
+      "degrees": "B.Com (3-year), BBA, BBM, BMS, BFS for commerce; B.Sc CS/IT/Cyber or BCA for science",
+      "marks": "60% aggregate or equivalent CGPA",
+      "backlogs": "none active",
+      "batch": "current pass-out batch",
+      "extra": "Same 6-month re-application rule."
+     },
+     "rounds": [
+      {
+       "name": "National Level Assessment",
+       "minutes": 90,
+       "format": "adaptive online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Technical MCQs for the commerce track (accounting, Excel, business basics)",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Online interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "The commerce track replaces the programming sections with business and Excel MCQs. English and reasoning still decide the cut-off.",
+     "practicePlan": "Quant + reasoning daily, reading comprehension twice a week, and Excel/accounting basics for the technical MCQs."
+    }
+   },
+   "apply": {
+    "portal": "https://usrecruiting.deloitte.com",
+    "steps": [
+     "Register on the Deloitte US-India recruiting site.",
+     "Pick the track that matches your degree (Analyst vs Associate Analyst).",
+     "Watch for the NLA window — it usually opens a few weeks before the assessment.",
+     "Sit the assessment, then the online interview if shortlisted."
+    ],
+    "feeFree": true,
+    "note": "Selected candidates join as apprentices with a probation year — ask what changes after it."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Deloitte NLA 2027 pattern and eligibility",
+     "url": "https://unstop.com/blog/deloitte-nla-preparation",
+     "checkedOn": "2026-12-16"
+    },
+    {
+     "title": "Deloitte NLA registration status",
+     "url": "https://jobseekerapp.com/guides/deloitte-nla",
+     "checkedOn": "2026-12-29"
+    }
+   ],
+   "verifyNote": "The 2026 cycle closed in January; the next window is expected around December–January. Confirm before planning."
+  },
+  {
+   "id": "ey",
+   "name": "EY (incl. GDS)",
+   "kind": "Assurance, tax & consulting · GDS technology",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "GDS technology analyst",
+      "Consulting / assurance associate"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (CSE, IT, ECE, EEE), MCA, MBA for some hybrid roles",
+      "marks": "60% across 10th, 12th and graduation (some GDS roles ask 70%)",
+      "backlogs": "none active",
+      "gap": "≤ 1 year",
+      "batch": "2024–2026 typically"
+     },
+     "rounds": [
+      {
+       "name": "Online aptitude test",
+       "minutes": 65,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          8,
+          9,
+          12,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          5,
+          8
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Technical MCQs for GDS tech roles",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion / case (some drives)",
+       "format": "group"
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "No negative marking in most drives and time is strictly sectional — attempt everything, but never carry unused minutes forward.",
+     "practicePlan": "Three-section mocks at 65 minutes, then Java/Python and SQL basics for the technical MCQs."
+    },
+    "ugpg": {
+     "roles": [
+      "Assurance / tax / advisory associate (commerce graduates)"
+     ],
+     "eligibility": {
+      "degrees": "B.Com, BBA, BA, B.Sc for assurance, tax and advisory lines",
+      "marks": "60% aggregate",
+      "backlogs": "none active",
+      "gap": "≤ 1 year",
+      "batch": "current batch",
+      "extra": "Some service lines ask 65–70% — read the posting."
+     },
+     "rounds": [
+      {
+       "name": "Online aptitude test",
+       "minutes": 60,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Situational strength test (consulting/assurance tracks)",
+         "difficulty": "easy"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion / case",
+       "format": "group"
+      },
+      {
+       "name": "Interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "The situational strength section has no wrong answers but is scored on consistency. Communication matters as much as arithmetic.",
+     "practicePlan": "Arithmetic and DI at pace, comprehension daily, and two GD topics a week."
+    }
+   },
+   "apply": {
+    "portal": "https://www.ey.com/en_in/careers/students",
+    "steps": [
+     "Apply on the EY India student careers portal or your campus placement cell.",
+     "Shortlisting is largely academic percentage, branch and batch.",
+     "Name your final-year project and internship explicitly on the resume.",
+     "The assessment invite arrives by email with a fixed slot."
+    ],
+    "feeFree": true,
+    "note": "EY recruits through both core service lines and GDS; the test shape differs by role."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "EY aptitude test pattern 2026",
+     "url": "https://faceprep.in/article/ey-aptitude-test-pattern-and-preparation-2026/",
+     "checkedOn": "2026-07-19"
+    }
+   ],
+   "verifyNote": "Section counts vary by college batch and service line; read the instruction screen on the day."
+  },
+  {
+   "id": "kpmg",
+   "name": "KPMG India",
+   "kind": "Audit, tax & advisory · campus and off-campus",
+   "audiences": {
+    "ugpg": {
+     "roles": [
+      "Analyst (GRCS, risk, vetting)",
+      "Associate in tax/audit support"
+     ],
+     "eligibility": {
+      "degrees": "B.Com, BBA, BMS, BBM, BA, BCA, B.Sc — many postings say any bachelor's degree",
+      "marks": "60% in 10th, 12th and graduation",
+      "backlogs": "none active",
+      "gap": "not usually constrained",
+      "batch": "often current plus one or two prior years",
+      "extra": "Rotational shifts are common in delivery and security roles."
+     },
+     "rounds": [
+      {
+       "name": "Online test",
+       "minutes": 40,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          8,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion (when the pool is large)",
+       "format": "group"
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR / partner interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "64 questions in 40 minutes is roughly 37 seconds each — pace is the whole test. Two sections only: numerical ability and verbal.",
+     "practicePlan": "Timed arithmetic sprints (30 questions in 15 minutes), then verbal sets. Reasoning appears inside the numerical section."
+    },
+    "bebtech": {
+     "roles": [
+      "Analyst / technology consulting (engineering eligible in many postings)"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (all branches), M.E./M.Tech",
+      "marks": "60% throughout",
+      "backlogs": "none active (some drives allow one historical backlog)",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Online test",
+       "minutes": 40,
+       "format": "proctored online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          8,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion",
+       "format": "group"
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Same paper as the commerce track — KPMG screens on speed and articulation, then decides tracks in the interview.",
+     "practicePlan": "Numerical and verbal sprints; rehearse structured answers and a 90-second GD entry."
+    }
+   },
+   "apply": {
+    "portal": "https://kpmg.com/in/en/home/careers.html",
+    "steps": [
+     "Apply on the KPMG India careers portal, filtering by Entry Level or Campus.",
+     "Or register through your placement cell for a campus drive.",
+     "Enter academic details exactly as printed on the marksheets.",
+     "Expect a GD or case only when the shortlist is large."
+    ],
+    "feeFree": true,
+    "note": "A commerce graduate should not filter out postings that sound technical — read the eligibility line."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "KPMG campus recruitment 2026",
+     "url": "https://faceprep.in/article/kpmg-recruitment-process-kpmg-campus-recruitment-face-prep/",
+     "checkedOn": "2026-05-07"
+    },
+    {
+     "title": "KPMG India hiring trends 2026",
+     "url": "https://www.jobaaj.com/blog/kpmg-india-recruitment-process-for-freshers",
+     "checkedOn": "2026-09-02"
+    }
+   ],
+   "verifyNote": "KPMG's criteria vary genuinely between requisitions; the posting overrides any general guide."
+  },
+  {
+   "id": "pwc",
+   "name": "PwC India",
+   "kind": "Assurance, tax & consulting · campus and GDC",
+   "audiences": {
+    "ugpg": {
+     "roles": [
+      "Analyst / associate (assurance, tax, advisory)"
+     ],
+     "eligibility": {
+      "degrees": "B.Com, BBA, BA, B.Sc, and engineering for technology tracks",
+      "marks": "60% or 6.0 CGPA in 10th, 12th and graduation (some GDC roles 65%)",
+      "backlogs": "none active",
+      "gap": "not usually constrained",
+      "batch": "final-year and recent graduates"
+     },
+     "rounds": [
+      {
+       "name": "Online aptitude test",
+       "minutes": 75,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          6,
+          8,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion",
+       "minutes": 25,
+       "format": "group",
+       "sections": [
+        {
+         "note": "Current affairs and business topics",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical interview",
+       "minutes": 40,
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "minutes": 25,
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Usually no negative marking, and the GD carries real weight. A quiet candidate is eliminated even with a strong paper.",
+     "practicePlan": "Aptitude mocks plus a weekly GD drill on a business topic in the news."
+    },
+    "bebtech": {
+     "roles": [
+      "Technology consulting / GDC analyst"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech, M.Tech, MCA, MBA (some drives)",
+      "marks": "60% or 6.0 CGPA (65% for some technology drives)",
+      "backlogs": "none active",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Online assessment",
+       "minutes": 90,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          8,
+          9,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Technical MCQs and, in some drives, 2 short coding questions",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Group discussion",
+       "minutes": 25,
+       "format": "group"
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "Technology and GDC drives add technical MCQs and sometimes a partner round. The aptitude bar is the same.",
+     "practicePlan": "Aptitude plus SQL, OOP and your project narrative."
+    }
+   },
+   "apply": {
+    "portal": "https://www.pwc.in/careers.html",
+    "steps": [
+     "Apply on the PwC India careers site, or through Superset / your placement cell.",
+     "Read the posting for the line of service — the rounds differ.",
+     "Complete the online assessment within the window you are given.",
+     "GD and interviews usually follow within two to three weeks."
+    ],
+    "feeFree": true,
+    "note": "Patterns differ by country, line of service and drive."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "PwC placement papers 2026",
+     "url": "https://placementpapers.app/pwc/",
+     "checkedOn": "2026-07-29"
+    }
+   ],
+   "verifyNote": "PwC candidature reports vary widely in question count. Treat the shape as the guide, not the numbers."
+  },
+  {
+   "id": "ibm",
+   "name": "IBM India",
+   "kind": "Technology & consulting · Associate System Engineer",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Associate System Engineer",
+      "Associate Developer",
+      "Consulting Associate"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (CSE, IT and related), M.E./M.Tech, MCA, M.Sc",
+      "marks": "60% or 6.0 CGPA throughout",
+      "backlogs": "none active",
+      "gap": "1–2 years with documentation",
+      "batch": "2024–2026 (some listings 2027)"
+     },
+     "rounds": [
+      {
+       "name": "Cognitive ability assessment",
+       "minutes": 30,
+       "format": "game-based + English",
+       "sections": [
+        {
+         "note": "Timed games for numerical, logical and attention skills, then English proficiency",
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Coding assessment",
+       "minutes": 55,
+       "format": "online IDE",
+       "sections": [
+        {
+         "note": "1–2 problems, easy to medium, hidden test cases",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "The games have no syllabus and are timed per item — do not sink a minute into one hard item. Hidden test cases in the coding round reward edge-case handling.",
+     "practicePlan": "Speed drills for arithmetic and logic, English comprehension, then easies with empty and negative inputs."
+    },
+    "ugpg": {
+     "roles": [
+      "Consulting associate and business-operations roles (commerce graduates)"
+     ],
+     "eligibility": {
+      "degrees": "Any degree for business-operation and consulting support roles; MBA and commerce accepted for consulting",
+      "marks": "60% or 6.0 CGPA",
+      "backlogs": "none active",
+      "gap": "1–2 years with documentation",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Cognitive ability assessment",
+       "minutes": 30,
+       "format": "game-based + English",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          9
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Situational judgement / interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "easy",
+     "focus": "Consulting-track candidates meet a situational judgement test instead of coding. Consistency and clear English score best.",
+     "practicePlan": "Short daily accuracy sprints and English comprehension; practise stating a decision plus a reason."
+    }
+   },
+   "apply": {
+    "portal": "https://www.ibm.com/careers/search",
+    "steps": [
+     "Go to the IBM careers site and filter by India and Entry Level.",
+     "Search Associate System Engineer or Consulting Associate.",
+     "Apply with an updated resume; the assessment link arrives by email.",
+     "IBM does not charge any fee to apply."
+    ],
+    "feeFree": true,
+    "note": "IBM posts rolling openings rather than one annual drive — check every few weeks."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "IBM off-campus 2026",
+     "url": "https://www.weekday.works/post/ibm-off-campus-drive-2026",
+     "checkedOn": "2026-10-27"
+    },
+    {
+     "title": "IBM rounds 2026",
+     "url": "https://careerclutch.in/companies/ibm",
+     "checkedOn": "2026-11-23"
+    }
+   ],
+   "verifyNote": "IBM's use of the games assessment varies by listing; some drives are coding + English only."
+  },
+  {
+   "id": "hcltech",
+   "name": "HCLTech (AMP)",
+   "kind": "IT services · Ascend / Momentum / Polaris",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Ascend (₹4.5 LPA)",
+      "Momentum (₹6 LPA)",
+      "Polaris (₹10 LPA)"
+     ],
+     "eligibility": {
+      "degrees": "Engineering degree in any branch, or MCA",
+      "marks": "70% throughout 10th, 12th and graduation (65% for Lucknow, Nagpur, Vijayawada, Madurai)",
+      "backlogs": "none active",
+      "batch": "current or immediately prior year"
+     },
+     "rounds": [
+      {
+       "name": "Cognitive test",
+       "minutes": 90,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          1,
+          2,
+          5,
+          6,
+          8,
+          9,
+          12,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Coding / technical test",
+       "minutes": 75,
+       "format": "online IDE",
+       "sections": [
+        {
+         "note": "Technical MCQs and coding",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Versant English",
+       "minutes": 20,
+       "format": "spoken + listening",
+       "sections": [
+        {
+         "note": "B1 level, roughly 46–56",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Technical interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "The 70% academic bar is the highest of the mass recruiters — check it before you spend weeks preparing. Ascend is the entry offer; the top 10% can be upgraded after evaluation.",
+     "practicePlan": "Timed cognitive sets, then two coding problems a week, then spoken English practice against a B1 bar."
+    },
+    "ugpg": {
+     "roles": [
+      "Graduate trainee (BA, BBA, B.Com, BCA, B.Sc, B.Pharma)"
+     ],
+     "eligibility": {
+      "degrees": "BA, BBA, B.Com, BCA, B.Sc, B.Pharma for graduate-trainee roles",
+      "marks": "60% aggregate (posting-specific)",
+      "backlogs": "none active",
+      "batch": "drive-specific"
+     },
+     "rounds": [
+      {
+       "name": "Aptitude test",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          6,
+          9
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Versant English",
+       "format": "spoken + listening",
+       "sections": [
+        {
+         "note": "B1 level spoken English",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "moderate",
+     "focus": "Spoken English is a gate even for non-voice roles. The aptitude paper is short and gentle.",
+     "practicePlan": "Daily reading aloud, 20-minute arithmetic sets, comprehension twice a week."
+    }
+   },
+   "apply": {
+    "portal": "https://freshers.hcltech.com",
+    "steps": [
+     "Register on freshers.hcltech.com with a personal email, or through your placement cell.",
+     "Watch for the AMP invite and test slot.",
+     "Off-campus candidates complete mandatory pre-joining training with an assessment.",
+     "HCLTech writes only from @hcltech.com and never asks for money."
+    ],
+    "feeFree": true,
+    "note": "Report fake offers to foi@hcltech.com."
+   },
+   "patternConfidence": "official",
+   "sources": [
+    {
+     "title": "HCLTech fresher hiring (official programme page, read 2026-12-23)",
+     "url": "https://freshers.hcltech.com",
+     "checkedOn": "2026-12-23"
+    }
+   ],
+   "verifyNote": "Marks bar and levels are published; question counts are reported."
+  },
+  {
+   "id": "ltimindtree",
+   "name": "LTIMindtree",
+   "kind": "IT services · Graduate Engineer Trainee",
+   "audiences": {
+    "bebtech": {
+     "roles": [
+      "Graduate Engineer Trainee"
+     ],
+     "eligibility": {
+      "degrees": "B.E./B.Tech (all branches), M.E./M.Tech, MCA, M.Sc 5-year integrated CS/IT",
+      "marks": "60% in 10th, 12th, diploma, UG and PG",
+      "backlogs": "none active",
+      "gap": "≤ 2 years",
+      "batch": "drive-specific",
+      "extra": "PAN card needed at joining; no bond."
+     },
+     "rounds": [
+      {
+       "name": "Aptitude + technical",
+       "minutes": 60,
+       "format": "online",
+       "sections": [
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "quant",
+         "modules": [
+          5,
+          8,
+          9,
+          12,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "note": "Technical MCQs — DSA, OOP, DBMS, OS",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Coding",
+       "minutes": 120,
+       "format": "online IDE",
+       "sections": [
+        {
+         "note": "4 problems in tiered rounds — implementation, DSA and advanced algorithms",
+         "difficulty": "very hard"
+        }
+       ]
+      },
+      {
+       "name": "Technical + HR interview",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "very hard",
+     "focus": "Three of six reported sections are coding-only. A blank coding sheet disqualifies you no matter how good the aptitude is.",
+     "practicePlan": "Two coding problems a week minimum, starting with strings and arrays, plus daily aptitude sets."
+    }
+   },
+   "apply": {
+    "portal": "https://www.ltimindtree.com/careers/",
+    "steps": [
+     "Apply through the LTIMindtree careers site or your campus drive.",
+     "Complete the online assessment within the 24-hour window when one is offered.",
+     "Coding performance decides your package tier in later rounds.",
+     "Flexibility to work in any location is expected."
+    ],
+    "feeFree": true,
+    "note": "LTIMindtree does not publish its campus pattern; sections vary by drive."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "LTIMindtree online assessment",
+     "url": "https://copilotinterview.com/blog/ltimindtree-online-assessment",
+     "checkedOn": "2026-11-12"
+    }
+   ],
+   "verifyNote": "Reported drives ranged from 95 to 180 minutes with four to six sections. Expect coding."
+  },
+  {
+   "id": "genpact",
+   "name": "Genpact",
+   "kind": "Business process & finance operations",
+   "audiences": {
+    "ugpg": {
+     "roles": [
+      "Process Associate",
+      "Management Trainee",
+      "Customer Service Associate"
+     ],
+     "eligibility": {
+      "degrees": "Any graduate — B.Com, BBA, B.Sc, BA, M.Com, MBA preferred for finance roles",
+      "marks": "no fixed cut-off for many roles; 60% helps",
+      "backlogs": "none active",
+      "batch": "current or recent graduates",
+      "extra": "Shift work is normal; strong Excel and accounting basics help."
+     },
+     "rounds": [
+      {
+       "name": "Online assessment",
+       "minutes": 45,
+       "format": "online (often AMCAT)",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          3,
+          5,
+          9,
+          24
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          10
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          13
+         ],
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Communication / Versant (voice processes)",
+       "format": "spoken",
+       "sections": [
+        {
+         "note": "Voice and accent, JAM, typing test",
+         "difficulty": "moderate"
+        }
+       ]
+      },
+      {
+       "name": "Operations interview",
+       "format": "interview"
+      },
+      {
+       "name": "HR discussion",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "easy",
+     "focus": "The barrier is spoken English and shift readiness, not arithmetic. Finance and accounting roles additionally ask about P2P, O2C and R2R basics.",
+     "practicePlan": "Basic arithmetic and comprehension, then process vocabulary and a mock call."
+    }
+   },
+   "apply": {
+    "portal": "https://www.genpact.com/careers",
+    "steps": [
+     "Apply on the Genpact careers site or attend a walk-in drive.",
+     "Filter by Management Trainee or Process Associate in your city.",
+     "Complete the aptitude and communication assessments.",
+     "Genpact never asks applicants to pay as part of hiring."
+    ],
+    "feeFree": true,
+    "note": "Many roles hire continuously rather than in one annual drive."
+   },
+   "patternConfidence": "reported",
+   "sources": [
+    {
+     "title": "Genpact interview guide 2026",
+     "url": "https://www.fundocareer.com/blog/interview-guides/genpact-interview-questions-2026",
+     "checkedOn": "2026-11-14"
+    }
+   ],
+   "verifyNote": "Genpact runs many client processes, so there is no single pattern. Ask the recruiter which assessments apply."
+  },
+  {
+   "id": "tcs-ion-nqt",
+   "name": "TCS iON NQT (paid, any stream)",
+   "kind": "Open test · many participating recruiters",
+   "audiences": {
+    "ugpg": {
+     "roles": [
+      "Open NQT score used by TCS and other participating companies"
+     ],
+     "eligibility": {
+      "degrees": "Any stream or degree",
+      "marks": "no academic cut-off for the test itself",
+      "backlogs": "none",
+      "gap": "declare all gaps",
+      "batch": "2022–2028 pass-outs",
+      "age": "no bar for the test",
+      "extra": "Employers set their own eligibility on top of the score."
+     },
+     "rounds": [
+      {
+       "name": "Integrated NQT",
+       "minutes": 190,
+       "format": "in-centre",
+       "sections": [
+        {
+         "topic": "quant",
+         "modules": [
+          1,
+          3,
+          5,
+          6,
+          9,
+          12,
+          13,
+          24
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "lr",
+         "modules": [
+          1,
+          4,
+          5,
+          8,
+          10
+         ],
+         "difficulty": "moderate"
+        },
+        {
+         "topic": "verbal",
+         "modules": [
+          5,
+          7,
+          11,
+          13
+         ],
+         "difficulty": "easy"
+        },
+        {
+         "note": "Advanced quantitative & reasoning",
+         "difficulty": "hard"
+        },
+        {
+         "note": "Advanced coding (2–3 problems)",
+         "difficulty": "hard"
+        }
+       ]
+      },
+      {
+       "name": "Interview with participating recruiters",
+       "format": "interview"
+      }
+     ],
+     "difficulty": "hard",
+     "focus": "One score, many employers. No negative marking on the paid test, so attempt everything.",
+     "practicePlan": "Full 190-minute mocks; budget the last 90 minutes for coding problems."
+    }
+   },
+   "apply": {
+    "portal": "https://www.tcsion.com/hub/national-qualifier-test/",
+    "steps": [
+     "Register on the TCS iON NQT hub and pay the test fee.",
+     "Choose a slot and centre.",
+     "Sit the integrated test; the score stays valid for participating employers.",
+     "Apply separately to companies that accept the score."
+    ],
+    "feeFree": false,
+    "note": "This is the paid open test, not the TCS hiring drive — the hiring drive has its own eligibility."
+   },
+   "patternConfidence": "official",
+   "sources": [
+    {
+     "title": "TCS iON NQT hub",
+     "url": "https://www.tcsion.com/hub/national-qualifier-test/",
+     "checkedOn": "2026-12-01"
+    }
+   ],
+   "verifyNote": "Open to 2022–2028 pass-outs of any stream; check the current notice for fee and dates."
+  }
+ ]
+}
