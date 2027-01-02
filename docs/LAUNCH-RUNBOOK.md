@@ -41,7 +41,7 @@ Clicking through the product without deploying: `docs/DEMO.md`.
 | Storefront served at `/` | `firebase.json` rewrite | Done |
 | CI gates | `.github/workflows/ci.yml` | Done |
 
-Test totals today: **292 Functions tests** (`npm --prefix functions test`),
+Test totals today: **317 Functions tests** (`npm --prefix functions test`),
 **92 end-to-end funnel checks** (`python3 test_demo_funnel.py --spawn`), plus the
 frontend, diagram, adapter and catalogue-seed suites. CI runs all of them; the
 numbers move with every test added, so treat CI — not this page — as the count.
@@ -114,6 +114,32 @@ Expect: `version 4`, **245 courses**, 5,324 lessons counted and in the buckets,
 7 free cards, 3 featured, 5 code branches, summary ~50 KB, largest bucket ~185 KB
 of the 900 KB cap, and `No structural problems`. A `!` line names the field that
 drifted and the fix for it.
+
+### 3d. Before the first real payment
+- [ ] **Deploy the rules.** `./deploy.sh` ships `firestore.rules` before functions. The rule that matters:
+      `prepCatalog` is now **server-only**. Its documents contain the full lesson deck, and the old rule served
+      them to anyone holding the public web API key — that was the paywall, gone. Nothing in the browser reads
+      Firestore directly, so the storefront, Studio, account page and console are unaffected
+- [ ] **Prove it**, before and after: run the anonymous REST probe in `docs/AUDIT-B2C-2027-01-02.md` §1. Before
+      the deploy it returns the field names of a published lesson, `scenes` included. After it returns HTTP 403
+- [ ] **Verify your own email.** The unlimited-free exemption now requires `email_verified: true` on the token, so
+      an account can no longer claim a listed address. Sign in, click the verification mail, and confirm the
+      storefront still says "unlimited free lessons". For anyone else, set a custom claim instead of editing
+      `UNLIMITED_FREE_EMAILS`:
+      ```bash
+      # one-off, with your service-account key — never commit the key
+      node -e "const a=require('./functions/node_modules/firebase-admin');a.initializeApp({credential:a.cert(require('./key.json'))});a.auth().setCustomUserClaims('<uid>',{unlimitedFree:true}).then(()=>console.log('claim set'))"
+      ```
+      The claim only counts on a **verified** address, so verify first, then set it
+- [ ] **Know the refund path.** `/admin.html` → "Refund an order": paste the order id, give a reason, confirm. That
+      marks the order `refunded`, removes the passes that order paid for, writes `adminAudit`, and tells you if a
+      pass was kept because another order also paid for it. **It does not move money** — refund in the Razorpay
+      dashboard against the same `razorpayOrderId`, then keep the two in step
+- [ ] **Decide the GST sentence** at `terms.html:114` before the first charge, and issue a receipt: there is no
+      invoice anywhere in the codebase, and "prices include GST" is either a registration you must invoice for or
+      a claim you cannot make
+- [ ] A learner may hold **40 running passes**; buying past that is refused at order creation with an explicit
+      message, instead of the old behaviour where the 41st pass was dropped after payment
 
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access

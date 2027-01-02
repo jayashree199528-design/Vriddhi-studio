@@ -228,7 +228,14 @@ const MAX_UNLOCKED = 500;
 // pass in their top-level fields, which allPasses reads as one pass.
 
 const PASS_TIER = { subject_pass: 1, semester: 2, annual: 3 };
-const MAX_PASSES = 40;
+// Storage ceiling. Deliberately far above anything a learner can reach: the
+// purchase-time guard below refuses at MAX_ACTIVE_PASSES, so this number is only
+// here so a corrupted or hand-edited document cannot grow without bound.
+const MAX_PASSES = 200;
+// How many running passes a learner may hold before we stop selling more. Buying
+// past this used to be silent: `mergePasses` sorted by expiry and truncated to
+// 40, so a 41st pass — paid for, order marked `paid` — simply disappeared.
+const MAX_ACTIVE_PASSES = 40;
 const MAX_SUBJECTS_PER_ORDER = 10;
 
 function normalizePass(raw) {
@@ -237,12 +244,19 @@ function normalizePass(raw) {
   const validFrom = toMillis(source.validFrom);
   const validUntil = toMillis(source.validUntil);
   if (!isPaidPlan(planId) || validFrom === null || validUntil === null) return null;
+  // Every order that paid for this pass. Kept so a refund can find what to take
+  // back: a pass bought once and extended once carries two ids, and removing the
+  // pass wholesale would also revoke the part that was not refunded.
+  const orderIds = Array.isArray(source.orderIds)
+    ? source.orderIds.map(id => text(id, 128)).filter(Boolean).slice(0, 20)
+    : [text(source.orderId, 128)].filter(Boolean);
   return {
     planId,
     subject: text(source.subject || source.scopeSubject, 180),
     programme: text(source.programme || source.scopeProgramme, 120),
     semester: text(source.semester || source.scopeSemester, 40),
     branch: text(source.branch || source.scopeBranch, 20),
+    orderIds,
     validFrom,
     validUntil,
   };
@@ -289,12 +303,13 @@ function passKey(pass) {
  */
 function passesForOrder(order, plan) {
   const source = order && typeof order === 'object' ? order : {};
+  const orderId = text(source.orderId || source.id, 128);
   if (plan.scope === 'subject') {
     const subjects = Array.isArray(source.subjects) && source.subjects.length
       ? source.subjects
       : [source.subject];
     return subjects
-      .map(subject => ({ planId: plan.id, subject: text(subject, 180), durationDays: plan.durationDays }))
+      .map(subject => ({ planId: plan.id, subject: text(subject, 180), durationDays: plan.durationDays, orderId }))
       .filter(pass => pass.subject);
   }
   if (plan.scope === 'programme') {
@@ -304,9 +319,10 @@ function passesForOrder(order, plan) {
       semester: text(source.semester, 40),
       branch: text(source.branch, 20),
       durationDays: plan.durationDays,
+      orderId,
     }];
   }
-  return [{ planId: plan.id, durationDays: plan.durationDays }];
+  return [{ planId: plan.id, durationDays: plan.durationDays, orderId }];
 }
 
 /** Distinct, trimmed subjects for one purchase (case-insensitive). */
@@ -335,25 +351,44 @@ function normalizeSubjectList(value, fallback = '') {
  */
 function mergePasses(raw, purchased, now = Date.now()) {
   const passes = allPasses(raw).filter(pass => pass.validUntil > now);
+  const fresh = [];
   for (const item of purchased) {
     const durationMs = Number(item.durationDays) * 86_400_000;
     const match = passes.find(pass => passKey(pass) === passKey(item) && passIsActive(pass, now));
     if (match) {
       match.validUntil += durationMs;
+      // The renewal is now part of this pass too, so a refund of either order can
+      // see that the pass was paid for more than once.
+      const orderId = text(item.orderId, 128);
+      if (orderId && !match.orderIds.includes(orderId) && match.orderIds.length < 20) match.orderIds.push(orderId);
       continue;
     }
-    passes.push({
+    const added = {
       planId: item.planId,
       subject: text(item.subject, 180),
       programme: text(item.programme, 120),
       semester: text(item.semester, 40),
       branch: text(item.branch, 20),
+      orderIds: [text(item.orderId, 128)].filter(Boolean),
       validFrom: now,
       validUntil: now + durationMs,
-    });
+    };
+    passes.push(added);
+    fresh.push(added);
   }
 
-  const kept = passes.sort((a, b) => b.validUntil - a.validUntil).slice(0, MAX_PASSES);
+  // Store most-expiring first, but never let the cap eat something just bought:
+  // the fresh passes are protected, and only older ones are dropped to make room.
+  const ordered = passes.sort((a, b) => b.validUntil - a.validUntil);
+  let kept = ordered;
+  if (ordered.length > MAX_PASSES) {
+    const protectedPasses = new Set(fresh);
+    kept = [];
+    for (const pass of ordered) {
+      if (kept.length >= MAX_PASSES && !protectedPasses.has(pass)) continue;
+      kept.push(pass);
+    }
+  }
   const headline = bestPass(kept.filter(pass => passIsActive(pass, now)));
   return {
     passes: kept.map(pass => ({ ...pass })),
@@ -370,6 +405,53 @@ function mergePasses(raw, purchased, now = Date.now()) {
     usedThisMonth: 0,
     updatedAt: new Date(now),
   };
+}
+
+/**
+ * How many passes are still running. Used before selling another one: buying past
+ * the cap used to truncate silently, so the learner paid for a pass that was
+ * dropped inside the same transaction.
+ */
+function activePassCount(raw, now = Date.now()) {
+  return allPasses(raw).filter(pass => passIsActive(pass, now)).length;
+}
+
+function assertPassCapacity(raw, now = Date.now()) {
+  const active = activePassCount(raw, now);
+  if (active >= MAX_ACTIVE_PASSES) {
+    throw new Error(
+      `Your account already holds ${active} running passes. Contact support before buying another, so nothing is charged for access you cannot use.`
+    );
+  }
+  return active;
+}
+
+/**
+ * The passes left after one order is refunded. A pass paid for by exactly that
+ * order is removed. A pass that several orders paid for (a renewal) is kept, and
+ * reported as `kept`, because removing it would also revoke time the learner
+ * still owns — the owner decides that case by hand.
+ */
+function removePassesForOrder(raw, orderId) {
+  const target = text(orderId, 128);
+  const passes = allPasses(raw);
+  const removed = [];
+  const shared = [];
+  const passes1 = [];
+  for (const pass of passes) {
+    if (!target || !pass.orderIds.includes(target)) {
+      passes1.push(pass);
+      continue;
+    }
+    if (pass.orderIds.length === 1) removed.push(pass);
+    else {
+      // Another order also paid for this pass: shorten what it owes this order,
+      // keep the access, and report it so a human can decide.
+      shared.push(pass);
+      passes1.push({ ...pass, orderIds: pass.orderIds.filter(id => id !== target) });
+    }
+  }
+  return { passes: passes1, removed, shared };
 }
 
 function resolveAccount(raw, now = Date.now()) {
@@ -1111,6 +1193,11 @@ module.exports = {
   PLAN_OVERRIDE_LIMITS,
   isUnlimitedFreeEmail,
   UNLIMITED_FREE_EMAILS,
+  MAX_PASSES,
+  MAX_ACTIVE_PASSES,
+  activePassCount,
+  assertPassCapacity,
+  removePassesForOrder,
   LEARNER_PROGRAMMES,
   ENGINEERING_DEGREES,
 };

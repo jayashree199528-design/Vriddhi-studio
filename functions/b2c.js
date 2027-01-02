@@ -65,6 +65,8 @@ const {
   normalizeSubjectList,
   passesForOrder,
   mergePasses,
+  assertPassCapacity,
+  removePassesForOrder,
   MAX_SUBJECTS_PER_ORDER,
 } = require('./b2c-logic');
 
@@ -545,7 +547,13 @@ exports.getLessonPreview = callable(async request => {
  */
 function resolveAccountForAuth(raw, auth, now = Date.now()) {
   const account = resolveAccount(raw, now);
-  if (auth && isUnlimitedFreeEmail(auth.token && auth.token.email)) {
+  const token = (auth && auth.token) || {};
+  // An email the learner has not proved they own is a claim, not an identity:
+  // anyone can register `someone@example.com` with any password, and a listed
+  // address would then hand them the whole catalogue. Verification, or an owner
+  // custom claim (`unlimitedFree`), is the only way in.
+  const verified = token.email_verified === true;
+  if (verified && (token.unlimitedFree === true || isUnlimitedFreeEmail(token.email))) {
     return { ...account, unlimitedFree: true, monthlyLessonLimit: null, usedThisMonthRatio: 0 };
   }
   return account;
@@ -758,6 +766,14 @@ exports.createPlanOrder = callable(async request => {
   if (quantity > MAX_SUBJECTS_PER_ORDER) {
     throw new HttpsError('invalid-argument', `Choose up to ${MAX_SUBJECTS_PER_ORDER} subjects per purchase.`);
   }
+  // Refuse the sale rather than truncate the pass later: buying past the cap used
+  // to mark the order paid and drop the pass in the same transaction.
+  try {
+    assertPassCapacity((await db.collection(ENTITLEMENTS).doc(auth.uid).get()).data(), Date.now());
+  } catch (error) {
+    throw new HttpsError('failed-precondition', error.message);
+  }
+
   const amountPaise = plan.pricePaise * quantity;
   const orderRef = db.collection(ORDERS).doc();
 
@@ -1017,7 +1033,7 @@ async function activateOrder(db, orderId, payment) {
     const entitlementSnapshot = await transaction.get(entitlementRef);
     const merged = mergePasses(
       entitlementSnapshot.exists ? entitlementSnapshot.data() : null,
-      passesForOrder(order, plan),
+      passesForOrder({ ...order, orderId }, plan),
       now
     );
     transaction.set(entitlementRef, merged, { merge: true });
@@ -1029,6 +1045,113 @@ async function activateOrder(db, orderId, payment) {
       updatedAt: new Date(now),
     });
   });
+}
+
+/**
+ * Owner-only: record a refund and take back what the order granted, in one
+ * transaction. Until this existed the only supported way to honour a refund was
+ * to hand-edit `entitlements` and `prepOrders` in the Firebase console, with no
+ * trail — while `terms.html` promised refunds within 7 days.
+ *
+ * The money movement itself happens in the Razorpay dashboard, because that is
+ * where the refund is authenticated. This callable makes the books agree with the
+ * money: order `refunded`, the passes that order paid for removed, an
+ * `adminAudit` row, and a clear answer about any pass that was left alone.
+ *
+ * Idempotent: refunding twice reports `changed: false` and writes nothing.
+ */
+exports.refundOrder = callable(async request => {
+  const db = getFirestore();
+  const auth = await requireOwner(request, db);
+
+  const orderId = text(request.data?.orderId, 128);
+  const reason = text(request.data?.reason, 200);
+  if (!orderId) throw new HttpsError('invalid-argument', 'Give the order id being refunded.');
+
+  const orderRef = db.collection(ORDERS).doc(orderId);
+
+  const result = await db.runTransaction(async transaction => {
+    const orderSnapshot = await transaction.get(orderRef);
+    if (!orderSnapshot.exists) throw new HttpsError('not-found', 'No order with that id.');
+    const order = orderSnapshot.data();
+
+    if (order.status === 'refunded') {
+      return { changed: false, order, removed: [], shared: [] };
+    }
+    // A refund of an unpaid order is a correction, not a refund: nothing was
+    // granted, so nothing is taken back.
+    if (order.status !== 'paid') {
+      throw new HttpsError('failed-precondition', 'Only a paid order can be refunded.');
+    }
+
+    const entitlementRef = db.collection(ENTITLEMENTS).doc(order.uid);
+    const entitlementSnapshot = await transaction.get(entitlementRef);
+    const raw = entitlementSnapshot.exists ? entitlementSnapshot.data() : null;
+    const { passes, removed, shared } = removePassesForOrder(raw, orderId);
+
+    if (entitlementSnapshot.exists) {
+      const now = Date.now();
+      const active = passes.filter(pass => pass.validUntil > now);
+      const headline = active.sort((a, b) => b.validUntil - a.validUntil)[0] || null;
+      const plan = headline ? getPlan(headline.planId) : null;
+      transaction.set(entitlementRef, {
+        passes,
+        // The headline fields are what older readers use; keep them in step with
+        // whatever is left, or fall back to free.
+        plan: plan ? plan.id : 'free',
+        validFrom: headline ? new Date(headline.validFrom) : null,
+        validUntil: headline ? new Date(headline.validUntil) : null,
+        scopeSubject: headline ? headline.subject : '',
+        scopeProgramme: headline ? headline.programme : '',
+        scopeSemester: headline ? headline.semester : '',
+        scopeBranch: headline ? headline.branch : '',
+        refundedAt: new Date(now),
+        updatedAt: new Date(now),
+      }, { merge: true });
+    }
+
+    transaction.update(orderRef, {
+      status: 'refunded',
+      refundedAt: new Date(),
+      refundedBy: auth.uid,
+      ...(reason ? { refundReason: reason } : {}),
+      updatedAt: new Date(),
+    });
+
+    return { changed: true, order, removed, shared };
+  });
+
+  if (result.changed) {
+    await db.collection('adminAudit').add({
+      action: 'refund_order',
+      orderId,
+      uid: result.order.uid,
+      planId: result.order.planId,
+      amountPaise: result.order.amountPaise,
+      removedPasses: result.removed.map(pass => passKeyForAudit(pass)),
+      ...(reason ? { reason } : {}),
+      actorUid: auth.uid,
+      at: FieldValue.serverTimestamp(),
+    });
+  }
+
+  return {
+    ok: true,
+    changed: result.changed,
+    orderId,
+    status: 'refunded',
+    planId: result.order.planId,
+    amountPaise: result.order.amountPaise,
+    removedPasses: result.removed.length,
+    // Passes another order also paid for stay in place; the owner decides.
+    sharedPasses: result.shared.length,
+    next: 'Refund the money in the Razorpay dashboard — this callable only records it and takes back the access.',
+  };
+});
+
+/** A pass, flattened for the audit trail. */
+function passKeyForAudit(pass) {
+  return [pass.planId, pass.subject, pass.programme, pass.semester, pass.branch].filter(Boolean).join(' · ');
 }
 
 // ── launch-day access codes ──────────────────────────────────────────────────
@@ -1115,13 +1238,25 @@ exports.redeemAccessCode = callable(async request => {
 
     const now = Date.now();
     const entitlementSnapshot = await transaction.get(entitlementRef);
+    try {
+      assertPassCapacity(entitlementSnapshot.exists ? entitlementSnapshot.data() : null, now);
+    } catch (error) {
+      throw new HttpsError('failed-precondition', error.message);
+    }
     transaction.update(codeRef, {
       redeemedByUid: auth.uid,
       redeemedAt: new Date(now),
     });
     const merged = mergePasses(
       entitlementSnapshot.exists ? entitlementSnapshot.data() : null,
-      passesForOrder({ subject: record.subject, programme: record.programme, semester: record.semester }, plan),
+      // A code has no order, so it is stamped with its own provenance: a grant can
+      // still be traced to the batch it came from.
+      passesForOrder({
+        orderId: `accessCode:${codeRef.id}`,
+        subject: record.subject,
+        programme: record.programme,
+        semester: record.semester,
+      }, plan),
       now
     );
     transaction.set(entitlementRef, merged, { merge: true });

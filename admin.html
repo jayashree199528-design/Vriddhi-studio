@@ -370,6 +370,25 @@
       <p class="status" id="retractStatus" role="status"></p>
     </section>
 
+    <section class="card" aria-labelledby="refundHeading">
+      <h2 id="refundHeading">Refund an order</h2>
+      <p class="note">Records a refund and takes back the access that order paid for, in one write, so the books and the money agree. Refund the money itself in the Razorpay dashboard — this console cannot move money. A pass that another order also paid for is left in place and reported, so nothing a learner still owns is taken away.</p>
+      <form class="inline" id="refundForm" novalidate>
+        <div>
+          <label for="refundOrderId">Order id</label>
+          <input id="refundOrderId" type="text" autocomplete="off" spellcheck="false" placeholder="the Firestore id from the orders list above">
+        </div>
+        <div>
+          <label for="refundReason">Why (kept in the audit log)</label>
+          <input id="refundReason" type="text" maxlength="200" autocomplete="off" placeholder="within 7 days, 2 lessons opened">
+        </div>
+        <div>
+          <button class="primary" id="refundSubmit" type="submit">Record refund</button>
+        </div>
+      </form>
+      <p class="status" id="refundStatus" role="status"></p>
+    </section>
+
     <section class="card" aria-labelledby="moreHeading">
       <h2 id="moreHeading">Where the rest lives</h2>
       <p class="note">

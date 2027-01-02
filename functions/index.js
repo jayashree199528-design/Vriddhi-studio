@@ -244,6 +244,7 @@ exports.translateLesson = translate.translateLesson;
 exports.setPlanOverrides = b2c.setPlanOverrides;
 exports.listLearnerProfiles = b2c.listLearnerProfiles;
 exports.redeemAccessCode = b2c.redeemAccessCode;
+exports.refundOrder = b2c.refundOrder;
 exports.publishLessonToCatalog = b2c.publishLessonToCatalog;
 exports.unpublishLesson = b2c.unpublishLesson;
 exports.restoreLesson = b2c.restoreLesson;

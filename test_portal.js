@@ -180,6 +180,33 @@ test('the retraction control is wired to the owner-only callables', () => {
   assert.match(script, /plans are unchanged/);
 });
 
+test('the refund control records a refund but never claims to move money', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+
+  for (const id of ['refundForm', 'refundOrderId', 'refundReason', 'refundSubmit', 'refundStatus']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  assert.ok(script.includes("call('refundOrder'"), 'the console calls the owner-only refundOrder callable');
+  // The console cannot refund money; saying otherwise would be the worst kind of lie.
+  assert.match(html, /Refund the money itself in the Razorpay dashboard/);
+  assert.match(script, /Now refund the money in the Razorpay dashboard\./);
+  assert.match(script, /Record this refund and take back the access it paid for\?/);
+  assert.match(script, /another order also paid for it/);
+  assert.equal(/onclick=/.test(html), false, 'the refund card wires with addEventListener');
+});
+
+test('a refund needs an order id before anything is sent to the server', () => {
+  const { sandbox } = loadPage('admin.js');
+  const admin = sandbox.VriddhiAdmin;
+  const calls = [];
+  sandbox.call = async (name) => { calls.push(name); return {}; };
+  sandbox.window.confirm = () => true;
+  return admin.refundOrder({ preventDefault() {} }).then(() => {
+    assert.deepEqual(calls, [], 'no callable ran without an order id');
+  });
+});
+
 // ── learner account ─────────────────────────────────────────────────────────
 
 test('the plan sentence is honest about free, active and expired plans', () => {

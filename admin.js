@@ -472,6 +472,47 @@
     }
   }
 
+  /**
+   * Record a refund: the order becomes `refunded` and the access it granted is
+   * removed in the same transaction. The money moves in Razorpay — this console
+   * cannot and should not be able to — so the message says so instead of implying
+   * the learner has been paid.
+   */
+  async function refundOrder(event) {
+    if (event && event.preventDefault) event.preventDefault();
+    const orderId = text($('refundOrderId') && $('refundOrderId').value).trim();
+    const reason = text($('refundReason') && $('refundReason').value).trim();
+    if (!orderId) {
+      status('refundStatus', 'Paste the order id first — it is in the orders list above.', 'error');
+      return;
+    }
+    const sure = window.confirm('Record this refund and take back the access it paid for? Refund the money itself in the Razorpay dashboard.');
+    if (!sure) return;
+
+    const button = $('refundSubmit');
+    state.busy = true;
+    if (button) button.disabled = true;
+    status('refundStatus', 'Recording…');
+    try {
+      const result = await call('refundOrder', { orderId, ...(reason ? { reason } : {}) });
+      if (result.changed === false) {
+        status('refundStatus', `Order ${orderId} was already refunded. Nothing changed.`);
+      } else {
+        const shared = Number(result.sharedPasses) || 0;
+        status('refundStatus', `Order ${orderId} marked refunded (₹${(Number(result.amountPaise) || 0) / 100}). `
+          + `${result.removedPasses} pass${result.removedPasses === 1 ? '' : 'es'} removed`
+          + (shared ? `; ${shared} kept because another order also paid for it — check that one by hand.` : '.')
+          + ' Now refund the money in the Razorpay dashboard.');
+      }
+      await loadOverview();
+    } catch (error) {
+      status('refundStatus', friendlyError(error), 'error');
+    } finally {
+      state.busy = false;
+      if (button) button.disabled = false;
+    }
+  }
+
   async function queueAgentJob(event) {
     if (event && event.preventDefault) event.preventDefault();
     const lessonId = text($('agentLessonId') && $('agentLessonId').value).trim();
@@ -755,6 +796,8 @@
     }
     const gateForm = $('gateForm');
     if (gateForm) gateForm.addEventListener('submit', savePublishGate);
+    const refundForm = $('refundForm');
+    if (refundForm) refundForm.addEventListener('submit', refundOrder);
     const retractForm = $('retractForm');
     if (retractForm) retractForm.addEventListener('submit', (event) => changeLessonStatus('archived', event));
     const restoreButton = $('restoreSubmit');
@@ -796,6 +839,7 @@
     renderAgentJobs,
     savePublishGate,
     changeLessonStatus,
+    refundOrder,
     queueAgentJob,
     saveStaffRole,
     issueCodes,
