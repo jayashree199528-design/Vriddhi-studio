@@ -142,6 +142,62 @@
     }
   }
 
+  function formatRupees(paise) {
+    const rupees = (Number(paise) || 0) / 100;
+    return `₹${rupees.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+  }
+
+  /**
+   * What actually came in. Gross flatters — a refunded order keeps its amount on
+   * the document — so the tiles show net, and the refunded total beside it so the
+   * two can be reconciled against the Razorpay dashboard.
+   */
+  function renderRevenue(revenue) {
+    const money = revenue && typeof revenue === 'object' ? revenue : {};
+    const map = {
+      statRevenueWindow: formatRupees(money.windowNetPaise),
+      statRevenueAll: formatRupees(money.allTimeNetPaise),
+      statRefunded: formatRupees(money.refundedPaise),
+    };
+    for (const [id, value] of Object.entries(map)) {
+      const node = $(id);
+      if (node) node.textContent = value;
+    }
+    const note = $('revenueNote');
+    if (note) {
+      const orders = Number(money.allTimeOrders) || 0;
+      note.textContent = money.note
+        ? `${money.note} ${orders ? `${orders} paid order${orders === 1 ? '' : 's'} all time.` : ''}`.trim()
+        : '';
+    }
+  }
+
+  /**
+   * The check that separates "a key is configured" from "a payment can be created".
+   * Says test keys out loud: that is the failure that looks like a working shop.
+   */
+  async function checkBilling() {
+    const out = $('billingStatus');
+    const button = $('checkBilling');
+    if (button) button.disabled = true;
+    try {
+      const status = await call('billingStatus');
+      if (out) {
+        if (status.mode === 'live' && status.readyForRealMoney) {
+          out.textContent = `Live keys ending ${status.keyIdTail}, webhook secret set, Razorpay answered. Ready for real money.`;
+        } else if (status.mode === 'live') {
+          out.textContent = `Live keys ending ${status.keyIdTail}. ${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
+        } else {
+          out.textContent = `${status.note}${status.razorpayError ? ` (${status.razorpayError})` : ''}`;
+        }
+      }
+    } catch (error) {
+      if (out) out.textContent = 'Could not read the payment settings just now.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
   function renderOrders(overview) {
     const body = $('orderRows');
     if (!body) return;
@@ -335,6 +391,7 @@
     const overview = await call('adminOverview');
     state.overview = overview;
     renderTiles(overview.counts || {});
+    renderRevenue(overview.revenue);
     renderOrders(overview);
     renderPlans(overview);
     renderChrome();
@@ -770,6 +827,8 @@
   }
 
   function bind() {
+    const billing = $('checkBilling');
+    if (billing) billing.addEventListener('click', checkBilling);
     const form = $('signInForm');
     if (form) form.addEventListener('submit', signIn);
     const out = $('signOutButton');
@@ -840,6 +899,8 @@
     savePublishGate,
     changeLessonStatus,
     refundOrder,
+    checkBilling,
+    renderRevenue,
     queueAgentJob,
     saveStaffRole,
     issueCodes,

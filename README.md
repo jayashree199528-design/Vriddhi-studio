@@ -50,7 +50,7 @@ Two pages sit either side of the Studio:
 
 | Page | Who | What it does |
 |---|---|---|
-| `/admin.html` | `owner` only | Staff roles, campus codes, recent orders, prices in force |
+| `/admin.html` | `owner` only | Staff roles, campus codes, recent orders, revenue, payment readiness, prices in force |
 | `/account.html` | any learner | Their plan, practice progress, code redemption |
 
 Both are server-gated, not client-gated. `admin.html` calls `adminOverview`; a non-owner gets `permission-denied` and the page says so. `account.html` calls `getMyEntitlement` and `getMyProgress`, which only ever return the caller's own data.
@@ -61,6 +61,7 @@ The owner console is deliberately not a content tool — curation stays in the S
 - **Campus codes**: issue 1–50 at a time for a programme, subject or semester, then copy them one per line. Codes are stored as hashes, so the list is an audit trail and cannot reprint a batch.
 - **Orders**: the ten most recent, with amounts and status. Revenue is **not** summed; the page says so rather than implying a report it never ran.
 - **Prices in force**: read-only, straight from `b2c-logic.js`, so the page and the charge cannot drift.
+- **Revenue and payment readiness**: three tiles — net for the last 30 days, net all time, and what has been refunded — summed by Firestore aggregation over every paid order, so the numbers are the database's, not the page's. Beside them, "Can this shop take money?" reports the key mode, whether the webhook secret is set, and whether Razorpay answers for those keys: test keys in production look exactly like a working shop until the first learner taps Pay.
 - **Refund an order**: records the refund, takes back the access that order paid for, writes `adminAudit`, and reports any pass it left alone because a second order also paid for it. It does **not** move money — that stays in the Razorpay dashboard, where the refund is authenticated.
 - **Retract or restore a lesson**: take a published lesson off the shelf (`unpublishLesson` → `archived`) or put it back (`restoreLesson`). A retracted lesson disappears from browse and `getLesson` returns `not-found`, but its slug stays reserved, its `publishedAt` is kept and **nobody's paid plan changes** — retraction is a content action, not a refund. Both directions are owner-only, idempotent and written to `adminAudit` with an optional reason.
 

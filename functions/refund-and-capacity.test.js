@@ -89,7 +89,7 @@ function createFake(seed = {}) {
   };
 }
 
-function loadB2c(fake) {
+function loadB2c(fake, secrets = {}) {
   const originalLoad = Module._load;
   const has = (request, name) => request === name || request.endsWith(`/${name}`);
   Module._load = function patched(request) {
@@ -119,7 +119,9 @@ function loadB2c(fake) {
       return { onDocumentWritten: (options, handler) => Object.assign(async (event) => handler(event), { __handler: handler }) };
     }
     if (has(request, 'firebase-functions/params')) {
-      return { defineSecret: (name) => ({ name, value: () => '' }) };
+      // Secrets are read through .value(); an unset secret throws in production,
+      // so the fake returns '' for missing names and lets each test choose.
+      return { defineSecret: (name) => ({ name, value: () => secrets[name] ?? '' }), secrets };
     }
     if (has(request, 'firebase-admin/auth')) {
       return { getAuth: () => ({}) };
@@ -395,4 +397,116 @@ test('an owner custom claim grants unlimited free without an email list, still v
     data: {},
   });
   assert.notEqual(unverifiedClaim.unlimitedFree, true, 'the claim does not substitute for verification either');
+});
+
+// ── billing readiness ────────────────────────────────────────────────────────
+//
+// The expensive failure is silent: test keys deployed to production look exactly
+// like a working shop until the first learner taps Pay, and by then the traffic
+// that found the page is gone. `billingStatus` answers the question out loud.
+
+async function withFetch(stub, run) {
+  const original = global.fetch;
+  global.fetch = stub;
+  try {
+    return await run();
+  } finally {
+    global.fetch = original;
+  }
+}
+
+function ownerSeed(extra = {}) {
+  return { allowedUsers: { 'owner-1': { role: 'owner' } }, ...extra };
+}
+
+test('only an owner can read the billing status', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, { RAZORPAY_KEY_ID: 'rzp_live_abc123', RAZORPAY_KEY_SECRET: 'shh' });
+  await assert.rejects(
+    () => b2c.billingStatus({ auth: LEARNER, data: {} }),
+    (error) => error.code === 'permission-denied'
+  );
+});
+
+test('unset keys are reported as unset, not as a working shop', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, {});
+  const result = await withFetch(
+    async () => { throw new Error('fetch must not run without keys'); },
+    () => b2c.billingStatus({ auth: OWNER, data: {} })
+  );
+  assert.equal(result.mode, 'unset');
+  assert.equal(result.readyForRealMoney, false);
+  assert.equal(result.reachable, false);
+  assert.match(result.note, /not live keys/);
+});
+
+test('test keys are called out, because they cannot take real money', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, {
+    RAZORPAY_KEY_ID: 'rzp_test_9f8e7d',
+    RAZORPAY_KEY_SECRET: 'test-secret',
+    RAZORPAY_WEBHOOK_SECRET: 'hook',
+  });
+  const calls = [];
+  const result = await withFetch(
+    async (url, options) => { calls.push({ url, options }); return { ok: true, status: 200 }; },
+    () => b2c.billingStatus({ auth: OWNER, data: {} })
+  );
+  assert.equal(result.mode, 'test');
+  assert.equal(result.readyForRealMoney, false, 'a test key must never be described as sellable');
+  assert.match(result.note, /not live keys/);
+  assert.equal(result.keyIdTail, '9f8e7d'.slice(-4));
+  // The key id travels in a Basic header, and the secret never comes back.
+  assert.ok(calls[0].options.headers.authorization.startsWith('Basic '));
+  assert.equal(JSON.stringify(result).includes('test-secret'), false, 'the secret is never returned');
+});
+
+test('live keys, a webhook secret and a reachable account is the only green state', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, {
+    RAZORPAY_KEY_ID: 'rzp_live_abcd12',
+    RAZORPAY_KEY_SECRET: 'live-secret',
+    RAZORPAY_WEBHOOK_SECRET: 'hook-secret',
+  });
+  const result = await withFetch(
+    async () => ({ ok: true, status: 200 }),
+    () => b2c.billingStatus({ auth: OWNER, data: {} })
+  );
+  assert.equal(result.mode, 'live');
+  assert.equal(result.webhookSecretSet, true);
+  assert.equal(result.reachable, true);
+  assert.equal(result.readyForRealMoney, true);
+  assert.match(result.note, /webhook can be verified/);
+});
+
+test('live keys without a webhook secret are live but not safe to sell on', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, {
+    RAZORPAY_KEY_ID: 'rzp_live_abcd12',
+    RAZORPAY_KEY_SECRET: 'live-secret',
+  });
+  const result = await withFetch(
+    async () => ({ ok: true, status: 200 }),
+    () => b2c.billingStatus({ auth: OWNER, data: {} })
+  );
+  assert.equal(result.mode, 'live');
+  assert.equal(result.webhookSecretSet, false);
+  assert.match(result.note, /no webhook secret/);
+});
+
+test('a rejected key is reported, not swallowed', async () => {
+  const fake = createFake(ownerSeed());
+  const b2c = loadB2c(fake, {
+    RAZORPAY_KEY_ID: 'rzp_live_abcd12',
+    RAZORPAY_KEY_SECRET: 'wrong',
+    RAZORPAY_WEBHOOK_SECRET: 'hook',
+  });
+  const result = await withFetch(
+    async () => ({ ok: false, status: 401 }),
+    () => b2c.billingStatus({ auth: OWNER, data: {} })
+  );
+  assert.equal(result.reachable, false);
+  assert.equal(result.readyForRealMoney, false);
+  assert.match(result.razorpayError, /401/);
 });

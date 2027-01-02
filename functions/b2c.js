@@ -1924,6 +1924,64 @@ exports.setPlanOverrides = callable(async request => {
 }, { memory: '256MiB' });
 
 /**
+ * Owner-only: is this storefront able to take real money right now?
+ *
+ * The failure this prevents is silent and expensive: test keys in the production
+ * project, or a missing webhook secret, look exactly like a working shop until the
+ * first learner taps Pay. Nothing here ever returns key material — only the mode
+ * (live or test), the last four characters of the key id, and whether Razorpay
+ * answered at all.
+ */
+exports.billingStatus = callable(async request => {
+  const db = getFirestore();
+  await requireOwner(request, db);
+
+  const read = (param) => {
+    try {
+      return String(param.value() || '');
+    } catch {
+      // A secret that was never set throws here rather than returning ''.
+      return '';
+    }
+  };
+
+  const keyId = read(RAZORPAY_KEY_ID);
+  const keySecret = read(RAZORPAY_KEY_SECRET);
+  const webhookSecret = read(RAZORPAY_WEBHOOK_SECRET);
+  const mode = !keyId ? 'unset' : keyId.startsWith('rzp_live') ? 'live' : keyId.startsWith('rzp_test') ? 'test' : 'unknown';
+
+  // Ask Razorpay, with the keys, whether the account answers. This is the one
+  // check that separates "a key is configured" from "a payment can be created".
+  let reachable = false;
+  let razorpayError = '';
+  if (keyId && keySecret) {
+    try {
+      const response = await fetch('https://api.razorpay.com/v1/orders?count=1', {
+        headers: { authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}` },
+      });
+      reachable = response.ok;
+      if (!response.ok) razorpayError = `Razorpay answered ${response.status}`;
+    } catch (error) {
+      razorpayError = text(error && error.message, 120) || 'Razorpay was not reachable';
+    }
+  }
+
+  return {
+    mode,
+    keyIdTail: keyId ? keyId.slice(-4) : '',
+    keySecretSet: Boolean(keySecret),
+    webhookSecretSet: Boolean(webhookSecret),
+    reachable,
+    razorpayError,
+    readyForRealMoney: mode === 'live' && Boolean(keySecret) && reachable,
+    checkedAtMs: Date.now(),
+    note: mode === 'live'
+      ? (webhookSecret ? 'Live keys, and the webhook can be verified.' : 'Live keys, but no webhook secret: a learner who closes the tab at the wrong moment pays and gets nothing until Razorpay retries.')
+      : 'These are not live keys, so no real money can be collected. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the live pair before selling.',
+  };
+}, { memory: '256MiB', timeoutSeconds: 30 });
+
+/**
  * Owner downloads the signup lead list (the calling sheet): email, +91 phone,
  * college, branch, semester — captured at signup by saveLearnerProfile.
  * Owner-only, capped, newest first; the CSV is built client-side.

@@ -141,6 +141,14 @@ drifted and the fix for it.
       a claim you cannot make
 - [ ] A learner may hold **40 running passes**; buying past that is refused at order creation with an explicit
       message, instead of the old behaviour where the 41st pass was dropped after payment
+- [ ] **Press "Check now" in the console's "Can this shop take money?" card.** It reports the key mode (live or
+      test), whether the webhook secret is set, and whether Razorpay actually answered for those keys. Test keys in
+      the production project are indistinguishable from a working shop until a learner taps Pay — this is the one
+      check that catches it. Fix with: `firebase functions:secrets:set RAZORPAY_KEY_ID` /
+      `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`, then redeploy
+- [ ] **Read the money tiles** after the first sale: *net, last 30 days*, *net, all time*, *refunded*. They are
+      summed by Firestore aggregation over every paid order with refunds subtracted, so they should agree with the
+      Razorpay dashboard minus what you have given back
 
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access

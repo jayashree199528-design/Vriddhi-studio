@@ -161,7 +161,22 @@
       <div class="tile"><strong id="statRedeemed">0</strong><span>codes redeemed</span></div>
       <div class="tile"><strong id="statOrders">0</strong><span>orders</span></div>
       <div class="tile"><strong id="statEntitlements">0</strong><span>active plans</span></div>
+      <div class="tile"><strong id="statRevenueWindow">₹0</strong><span>net, last 30 days</span></div>
+      <div class="tile"><strong id="statRevenueAll">₹0</strong><span>net, all time</span></div>
+      <div class="tile"><strong id="statRefunded">₹0</strong><span>refunded</span></div>
     </div>
+    <p class="note" id="revenueNote" role="status"></p>
+
+    <section class="card" aria-labelledby="billingHeading">
+      <div class="section-head">
+        <div>
+          <h2 id="billingHeading">Can this shop take money?</h2>
+          <p class="note">Live keys, a webhook secret, and an account Razorpay answers for. Nothing here reveals a key.</p>
+        </div>
+        <button class="ghost" id="checkBilling" type="button">Check now</button>
+      </div>
+      <p class="status" id="billingStatus" role="status"></p>
+    </section>
 
     <section class="card" aria-labelledby="staffHeading">
       <div class="section-head">

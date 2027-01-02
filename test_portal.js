@@ -209,6 +209,22 @@ test('a refund needs an order id before anything is sent to the server', () => {
 
 // ── learner account ─────────────────────────────────────────────────────────
 
+test('the console shows money and says whether the shop can take it', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'admin.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'admin.js'), 'utf8');
+  for (const id of ['statRevenueWindow', 'statRevenueAll', 'statRefunded', 'revenueNote', 'checkBilling', 'billingStatus']) {
+    assert.ok(html.includes(`id="${id}"`), `admin.html must have #${id}`);
+  }
+  // The tiles show net, because gross counts orders that were refunded.
+  assert.match(script, /windowNetPaise/);
+  assert.match(script, /allTimeNetPaise/);
+  assert.match(script, /refundedPaise/);
+  assert.match(script, /billingStatus/);
+  // A test key must never be described as ready to sell.
+  assert.match(script, /readyForRealMoney/);
+  assert.equal(/onclick=/.test(html), false, 'the check is wired with addEventListener');
+});
+
 test('the account page asks an unverified learner to verify, and can resend', () => {
   const html = fs.readFileSync(path.join(ROOT, 'account.html'), 'utf8');
   const script = fs.readFileSync(path.join(ROOT, 'account.js'), 'utf8');

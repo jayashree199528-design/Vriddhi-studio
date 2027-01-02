@@ -18,6 +18,16 @@ function clone(value) {
   return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
 }
 
+/** Firestore hands back Timestamps and accepts Dates; the fake only needs millis. */
+function toMs(value) {
+  if (value === undefined || value === null) return 0;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value.toMillis === 'function') return value.toMillis();
+  if (typeof value.seconds === 'number') return value.seconds * 1000;
+  if (typeof value === 'number') return value;
+  return 0;
+}
+
 function createFirestore(seedDocs = {}) {
   const store = new Map();
   const metrics = { reads: 0, writes: 0, aggregations: 0 };
@@ -37,10 +47,13 @@ function createFirestore(seedDocs = {}) {
     };
   }
 
-  function collectionRef(name) {
-    const filters = [];
-    let order = null;
-    let cap = Infinity;
+  // Queries are immutable in Firestore, so the fake must be too: chaining used to
+  // mutate one shared builder, and a second query inherited the first one's
+  // filters. That made a real bug (two sums sharing a query) invisible.
+  function collectionRef(name, initial = {}) {
+    const filters = initial.filters || [];
+    const order = initial.order || null;
+    const cap = initial.cap === undefined ? Infinity : initial.cap;
 
     function matched() {
       return [...store.entries()]
@@ -49,24 +62,28 @@ function createFirestore(seedDocs = {}) {
         .filter(({ data }) => filters.every(([field, op, value]) => {
           if (op === '==') return data[field] === value;
           if (op === '!=') return data[field] !== undefined && data[field] !== null && data[field] !== value;
+          if (op === '>=') return toMs(data[field]) >= toMs(value);
+          if (op === '>') return toMs(data[field]) > toMs(value);
+          if (op === '<=') return toMs(data[field]) <= toMs(value);
+          if (op === '<') return toMs(data[field]) < toMs(value);
           return true;
         }))
         .sort((a, b) => {
           if (!order) return a.id.localeCompare(b.id);
-          const left = a.data[order.field];
-          const right = b.data[order.field];
-          const leftValue = left && typeof left === 'object' && left.seconds !== undefined ? left.seconds : left;
-          const rightValue = right && typeof right === 'object' && right.seconds !== undefined ? right.seconds : right;
-          const cmp = (leftValue ?? 0) < (rightValue ?? 0) ? -1 : (leftValue ?? 0) > (rightValue ?? 0) ? 1 : 0;
+          const left = toMs(a.data[order.field]);
+          const right = toMs(b.data[order.field]);
+          const cmp = left < right ? -1 : left > right ? 1 : 0;
           return order.direction === 'desc' ? -cmp : cmp;
         })
         .slice(0, cap);
     }
 
-    const ref = {
-      where(field, op, value) { filters.push([field, op, value]); return ref; },
-      orderBy(field, direction = 'asc') { order = { field, direction }; return ref; },
-      limit(value) { cap = value; return ref; },
+    const next = (patch) => collectionRef(name, { filters, order, cap, ...patch });
+
+    return {
+      where(field, op, value) { return next({ filters: [...filters, [field, op, value]] }); },
+      orderBy(field, direction = 'asc') { return next({ order: { field, direction } }); },
+      limit(value) { return next({ cap: value }); },
       async get() {
         const documents = matched();
         metrics.reads += documents.length;
@@ -78,6 +95,22 @@ function createFirestore(seedDocs = {}) {
           })),
           size: documents.length,
           forEach(fn) { documents.forEach(({ id, data }) => fn({ id, data: () => clone(data) })); },
+        };
+      },
+      aggregate(spec) {
+        return {
+          async get() {
+            metrics.aggregations += 1;
+            const documents = matched().map(({ data }) => data || {});
+            const result = {};
+            for (const [name2, field] of Object.entries(spec)) {
+              const values = documents.map((data) => Number(data[field._field]) || 0);
+              result[name2] = field.aggregateType === 'sum'
+                ? values.reduce((total, value) => total + value, 0)
+                : documents.length;
+            }
+            return { data: () => result };
+          },
         };
       },
       count() {
@@ -114,7 +147,6 @@ function createFirestore(seedDocs = {}) {
         return { id };
       },
     };
-    return ref;
   }
 
   const db = { collection: collectionRef, store, metrics };
@@ -138,6 +170,10 @@ function loadAdmin(fake) {
         getFirestore: () => fake.db,
         FieldValue: {
           serverTimestamp: () => '__serverTimestamp__',
+        },
+        AggregateField: {
+          sum: (field) => ({ aggregateType: 'sum', _field: field }),
+          count: () => ({ aggregateType: 'count' }),
         },
       };
     }
@@ -254,9 +290,59 @@ test('the overview counts with aggregation and lists only recent orders', async 
   assert.equal(result.counts.entitlements, 1);
   assert.equal(result.recentOrders.length, 10, 'the order table is bounded at ten rows');
 
-  assert.equal(fake.metrics.aggregations, 6, 'six counters (staff, codes, redeemed, orders, entitlements, profiles), six aggregation reads');
+  assert.equal(fake.metrics.aggregations, 10,
+    'six counters plus four revenue sums, ten aggregation reads');
   assert.ok(fake.metrics.reads <= 1 + 20, `a 25-order workspace must not be scanned (saw ${fake.metrics.reads})`);
-  assert.match(result.revenueNote, /not summed/i);
+  // These 25 seeded orders are paid but carry no `paidAt` (older documents, and
+  // rows written before activateOrder stamped it). All-time still counts them;
+  // the window cannot place them in time, and says so rather than guessing.
+  assert.equal(result.revenue.allTimeRevenuePaise, 25 * 19900);
+  assert.equal(result.revenue.allTimeOrders, 25);
+  assert.equal(result.revenue.windowRevenuePaise, 0);
+  assert.match(result.revenue.note, /Summed by Firestore aggregation/);
+});
+
+test('revenue is summed by the database, refunds subtracted, window bounded', async () => {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const paid = (amountPaise, daysAgo) => ({
+    email: 'x@example.com',
+    amountPaise,
+    status: 'paid',
+    // Firestore returns a Timestamp; the callable compares against a Date.
+    paidAt: { seconds: Math.floor((now - daysAgo * day) / 1000) },
+  });
+  const fake = seedDb({
+    extra: {
+      prepOrders: {
+        recent: paid(49900, 2),
+        recentTwo: paid(19900, 9),
+        old: paid(9900, 200),
+        refundedRecently: { ...paid(49900, 3), status: 'refunded' },
+        refundedLongAgo: { ...paid(19900, 300), status: 'refunded' },
+        abandoned: { amountPaise: 49900, status: 'awaiting_payment' },
+      },
+    },
+  });
+  const admin = loadAdmin(fake);
+
+  const result = await admin.adminOverview(request('owner-1'));
+
+  // Gross inside the 30-day window: 499 + 199 = 698 rupees; the refund made three
+  // days ago still counts as gross, which is why net is reported separately.
+  assert.equal(result.revenue.windowRevenuePaise, 69800);
+  assert.equal(result.revenue.windowOrders, 2);
+  assert.equal(result.revenue.windowRefundedPaise, 49900);
+  assert.equal(result.revenue.windowNetPaise, 19900, 'a refund inside the window comes off the window');
+
+  assert.equal(result.revenue.allTimeRevenuePaise, 69800 + 9900);
+  assert.equal(result.revenue.allTimeOrders, 3);
+  assert.equal(result.revenue.refundedPaise, 49900 + 19900);
+  assert.equal(result.revenue.refundedOrders, 2);
+  assert.equal(result.revenue.allTimeNetPaise, 69800 + 9900 - 49900 - 19900);
+  assert.equal(result.revenue.windowDays, 30);
+  // An unpaid order is not revenue, and the sales it never made must not appear.
+  assert.equal(fake.metrics.reads <= 1 + 20, true, `no order rows were fetched to sum them (saw ${fake.metrics.reads})`);
 });
 
 test('the overview reports the prices actually in force', async () => {
