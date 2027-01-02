@@ -899,6 +899,8 @@ const tests = [
   testProgrammeScopingFiltersTheShelfToOneProgramme,
   testPaidLearnersLoseTheLoudPlansButton,
   testSyllabusRegistryPicksTheLearnersBranch,
+  testACourseOpensStraightIntoItsModules,
+  testSiblingCoursesAreNotAdvertisedInsideACourse,
   testBranchChipsScopeTheShelfToOneBranch,
   testProfileCompletionBannersDialogsAndScopes,
   testSignInRestoresTheSavedProfileBranchAndSemester,
@@ -2162,6 +2164,75 @@ async function testSyllabusRegistryPicksTheLearnersBranch() {
   assert.ok(html.includes('Signals &amp; Systems'), 'an ECE learner sees the ECE skeleton (escaped & in HTML)');
   assert.ok(!html.includes('ECE-BEC303'), 'course codes are not shown');
   assert.ok(!html.includes('Pointers and arrays'), 'a CSE lesson is not shown on the ECE shelf');
+}
+
+async function testACourseOpensStraightIntoItsModules() {
+  // Owner report: opening a course showed "CSE · 25 lessons" and nothing else —
+  // a collapsed branch accordion containing the only branch there is. A learner
+  // had to click a second time to discover the course had any content.
+  const harness = createHarness({
+    repeatCatalogue: true,
+    catalogue: [
+      { id: 'c1', topic: 'Pointers', subject: 'C Programming', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1',
+        module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true, sceneCount: 3 },
+      { id: 'c2', topic: 'Algorithms', subject: 'C Programming', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1',
+        module: 'Semester 1 · Module 1 · Algorithms (CSE-BCSE104)', summary: 's', freePreview: true, sceneCount: 3 },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+
+  await openCourseIn(harness, 'B.E. / B.Tech', 'C Programming');
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+
+  assert.ok(html.includes('Module 1 · Algorithms'), 'the modules are on screen immediately');
+  assert.ok(!html.includes('toggleGroup('), 'no branch accordion to click through first');
+  assert.ok(!html.includes('hidden">'), 'the semester block is expanded, not hidden behind a chevron');
+}
+
+async function testSiblingCoursesAreNotAdvertisedInsideACourse() {
+  // The syllabus merge adds a row for every course of the semester that is missing
+  // from THIS block. Inside one course that meant listing its siblings as
+  // "In production" — including siblings that have published lessons, which made
+  // the page contradict its own course list.
+  const harness = createHarness({
+    repeatCatalogue: true,
+    catalogue: [
+      { id: 'c1', topic: 'Pointers', subject: 'Problem Solving through C Programming', program: 'B.E. / B.Tech',
+        branch: 'CSE', semester: '1', module: 'Semester 1 · Module 4 · Pointers (CSE-BCSE104)', summary: 's', freePreview: true },
+      { id: 'p1', topic: 'Quantum Mechanics', subject: 'Applied Engineering Physics', program: 'B.E. / B.Tech',
+        branch: 'CSE', semester: '1', module: 'Semester 1 · Module 1 · Quantum Mechanics (CSE-BPHY102)', summary: 's', freePreview: true },
+    ],
+  });
+  harness.window.VRIDDHI_SYLLABI = {
+    CSE: { programme: 'B.E. / B.Tech', branch: 'CSE', semesters: [{ semester: 1, courses: [
+      { code: 'CSE-BCSE104', name: 'Problem Solving through C Programming', modules: [{ title: 'Algorithms', subtopics: 5 }] },
+      // Has 25 published lessons in the catalogue above, so it is NOT in production.
+      { code: 'CSE-BPHY102', name: 'Applied Engineering Physics', modules: [{ title: 'Quantum Mechanics', subtopics: 5 }] },
+      { code: 'CSE-BMAT101', name: 'Engineering Mathematics - I', modules: [{ title: 'Matrices', subtopics: 5 }] },
+    ] }] },
+  };
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.setFilter('B.E. / B.Tech');
+  await flush();
+
+  await openCourseIn(harness, 'B.E. / B.Tech', 'Problem Solving through C Programming');
+  const inside = harness.document.getElementById('catalogueBody').innerHTML;
+
+  assert.ok(inside.includes('Module 4 · Pointers'), 'the opened course still shows its own modules');
+  assert.ok(!/In production/i.test(inside), 'no sibling course is advertised inside another course');
+  assert.ok(!inside.includes('Applied Engineering Physics'), 'a written sibling is not called "in production"');
+  assert.ok(!inside.includes('Engineering Mathematics'), 'an unwritten sibling is not advertised here either');
+
+  // The course LIST still shows the skeleton — that is where it belongs.
+  prep.closeCourse();
+  await flush();
+  const list = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(list.includes('Engineering Mathematics - I'), 'the shelf still lists the planned course');
+  assert.match(list, /In production/, 'and still says it is in production');
 }
 
 async function testBranchChipsScopeTheShelfToOneBranch() {

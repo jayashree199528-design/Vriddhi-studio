@@ -170,6 +170,20 @@ drifted and the fix for it.
       `gemini-2.5-flash`, so cost is not the obstacle — review, delivery outside the public catalogue, and
       per-learner quotas are. Do not ship it before a demand list exists to prove what is worth generating
 
+### 3f. One course, one name (catalogue data)
+
+A course's identity on the shelf is its **`subject` string**, so two spellings of the same course become two
+courses. Confirmed in the live catalogue: *Engineering Mathematics - I* (1 lesson) and *Engineering Mathematics - I
+(Calculus & Linear Algebra)* (24 lessons) are both `CSE-BMAT101`, because `content/seed/cse-sem1-lessons.json`
+carries 26 lessons with the short subject and **no `semester` field**, while `content/seed/cse-2026-lessons.json`
+carries the full name and 24 of the 25 maths lessons.
+
+- [ ] Before seeding, decide the canonical course name per code and use it everywhere
+- [ ] That stray file is a delete-then-reseed job, not a code fix: the 26 lessons under the short name need removing
+- [ ] The duplicate is visible to a learner as two rows and, in one of them, "1 lesson"
+- [ ] `lessonSemester()` reads the semester from the module label when the field is missing, so those lessons still
+      land under Semester 1 — the missing field is not what breaks the display, the subject spelling is
+
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd
