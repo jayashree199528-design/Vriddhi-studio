@@ -893,6 +893,9 @@ const tests = [
   testLanguagePickerIsDisabledOnTeaserAndPaywallSheets,
   testLanguagePickerReEnablesInsideAnAllowedLesson,
   testPlanCardsShowThePricesTheServerReports,
+  testPlanCardsShowTheNameTheOwnerSet,
+  testSigningInRecordsALeadEvenWithoutAProfile,
+  testACompleteProfileDoesNotAskForALeadAgain,
   testUnlimitedFreeAccountsSeeAnUnlimitedState,
   testSignedInHeroDiffersAndContinuesTheLastLesson,
   testCatalogueDrillsDownSemesterModuleTopicSubtopic,
@@ -1869,6 +1872,63 @@ async function testPlanCardsShowThePricesTheServerReports() {
   prep.startPurchase('semester', { programme: 'B.E. / B.Tech', semester: '1' });
   const summary = harness.document.getElementById('purchaseSummary').innerHTML;
   assert.ok(summary.includes('₹249'), 'the purchase dialog shows the override price too');
+}
+
+async function testPlanCardsShowTheNameTheOwnerSet() {
+  // The owner renames a plan in the console the same way they reprice it. The
+  // name is copy: the plan id, its scope and every stored order stay put, so the
+  // card must follow the server's name and the purchase dialog must agree.
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [{ id: 'l1', topic: 'Loops', subject: 'C', program: 'B.E. / B.Tech', semester: '1', freePreview: true }],
+    catalogPlans: [
+      { id: 'free', name: 'Free', pricePaise: 0, durationDays: 0, scope: 'none' },
+      { id: 'subject_pass', name: 'One Subject', pricePaise: 19_900, durationDays: 45, scope: 'subject' },
+      { id: 'semester', name: 'Exam Semester Pack', pricePaise: 49_900, durationDays: 120, scope: 'programme' },
+      { id: 'annual', name: 'Annual', pricePaise: 89_900, durationDays: 365, scope: 'all' },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const html = harness.document.getElementById('plansBody').innerHTML;
+  assert.ok(html.includes('One Subject'), 'the renamed subject card uses the owner\'s name');
+  assert.ok(html.includes('Exam Semester Pack'), 'and so does the semester card');
+  assert.ok(!html.includes('<h3>Subject Pass</h3>'), 'the code default is gone once a name is set');
+  assert.ok(html.includes('<h3>Annual</h3>'), 'a plan the owner did not rename keeps its default');
+  assert.equal(prep.planDisplayName('semester'), 'Exam Semester Pack');
+  assert.equal(prep.planDisplayName('annual'), 'Annual', 'the default is the fallback, not a blank card');
+
+  prep.startPurchase('semester', { programme: 'B.E. / B.Tech', semester: '1' });
+  assert.equal(harness.document.getElementById('purchaseTitle').textContent, 'Unlock Exam Semester Pack',
+    'the dialog a learner confirms says the same name');
+  assert.ok(harness.document.getElementById('purchaseSummary').innerHTML.includes('Exam Semester Pack'));
+  // The plan id is what the server charges and what an order stores: it must not
+  // have moved with the copy.
+  assert.equal(prep.state.purchase.planId, 'semester');
+}
+
+async function testSigningInRecordsALeadEvenWithoutAProfile() {
+  // The owner's calling list used to depend on the signup form: a Google account
+  // produced no row at all. Signing in now asks the server to write the row from
+  // the verified token, without inventing a phone number.
+  const harness = createHarness({ user: { uid: 'g-1', email: 'new@example.com' }, learnerProfile: null });
+  await flush();
+  await flush();
+  const calls = harness.calls.filter((entry) => entry.name === 'ensureMyLead');
+  assert.equal(calls.length, 1, 'one idempotent call per account, not one per render');
+  const store = harness.window.localStorage;
+  assert.equal(store.getItem('vriddhiProgramme'), null, 'nothing is scoped from a profile that does not exist');
+}
+
+async function testACompleteProfileDoesNotAskForALeadAgain() {
+  const harness = createHarness({
+    user: { uid: 'u-1', email: 'has@example.com' },
+    learnerProfile: { name: 'Ananya', programme: 'B.Com', branch: 'Commerce', semester: 3 },
+  });
+  await flush();
+  await flush();
+  assert.equal(harness.calls.filter((entry) => entry.name === 'ensureMyLead').length, 0,
+    'an account with a profile is already in the list');
 }
 
 async function testUnlimitedFreeAccountsSeeAnUnlimitedState() {

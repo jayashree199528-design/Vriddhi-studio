@@ -438,7 +438,12 @@ test('unset keys are reported as unset, not as a working shop', async () => {
   assert.equal(result.mode, 'unset');
   assert.equal(result.readyForRealMoney, false);
   assert.equal(result.reachable, false);
-  assert.match(result.note, /not live keys/);
+  assert.match(result.note, /Cannot take real money yet/);
+  assert.equal(result.readyForRealMoney, false);
+  // The panel says what to fix, not just that something is wrong.
+  assert.ok(result.missing.some((row) => /RAZORPAY_KEY_ID/.test(row)), 'names the missing key id');
+  assert.ok(result.missing.some((row) => /RAZORPAY_WEBHOOK_SECRET/.test(row)), 'names the missing webhook secret');
+  assert.equal(typeof result.runningSinceMs, 'number', 'the console can compare a key change against this');
 });
 
 test('test keys are called out, because they cannot take real money', async () => {
@@ -455,7 +460,8 @@ test('test keys are called out, because they cannot take real money', async () =
   );
   assert.equal(result.mode, 'test');
   assert.equal(result.readyForRealMoney, false, 'a test key must never be described as sellable');
-  assert.match(result.note, /not live keys/);
+  assert.match(result.note, /Cannot take real money yet/);
+  assert.ok(result.missing.some((row) => /test key/.test(row)), 'says the key is a test key');
   assert.equal(result.keyIdTail, '9f8e7d'.slice(-4));
   // The key id travels in a Basic header, and the secret never comes back.
   assert.ok(calls[0].options.headers.authorization.startsWith('Basic '));
@@ -477,7 +483,8 @@ test('live keys, a webhook secret and a reachable account is the only green stat
   assert.equal(result.webhookSecretSet, true);
   assert.equal(result.reachable, true);
   assert.equal(result.readyForRealMoney, true);
-  assert.match(result.note, /webhook can be verified/);
+  assert.match(result.note, /can take real money/);
+  assert.deepEqual(result.missing, [], 'nothing is missing in the green state');
 });
 
 test('live keys without a webhook secret are live but not safe to sell on', async () => {
@@ -492,7 +499,11 @@ test('live keys without a webhook secret are live but not safe to sell on', asyn
   );
   assert.equal(result.mode, 'live');
   assert.equal(result.webhookSecretSet, false);
-  assert.match(result.note, /no webhook secret/);
+  assert.match(result.note, /Cannot take real money yet/);
+  // A shop that takes the money but cannot confirm the payment is not ready:
+  // the learner who closes the tab pays and gets nothing.
+  assert.equal(result.readyForRealMoney, false, 'live keys alone are not "ready"');
+  assert.ok(result.missing.some((row) => /RAZORPAY_WEBHOOK_SECRET/.test(row)));
 });
 
 test('a rejected key is reported, not swallowed', async () => {

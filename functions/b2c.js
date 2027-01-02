@@ -85,6 +85,10 @@ const B2C_CALLABLE_OPTIONS = {
 // option is evaluated at module load, so a later `const` would be in its
 // temporal dead zone and crash the whole deploy.
 const RAZORPAY_WEBHOOK_SECRET = defineSecret('RAZORPAY_WEBHOOK_SECRET');
+// When this process (this deployed revision) started. Secrets are read from the
+// environment the revision was built with, so a key saved afterwards is
+// invisible until the functions are redeployed — this lets the console say so.
+const FUNCTION_STARTED_AT = Date.now();
 const RAZORPAY_KEY_ID = defineSecret('RAZORPAY_KEY_ID');
 const RAZORPAY_KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
 // The Apps Script web app that appends feedback rows to the Google Sheet, and its
@@ -2149,6 +2153,23 @@ exports.billingStatus = callable(async request => {
     }
   }
 
+  // Exactly what is missing, in the order it blocks a sale. The owner is told
+  // what to do next, not just that something is wrong.
+  const missing = [];
+  if (!keyId) missing.push('RAZORPAY_KEY_ID is not set at all');
+  else if (mode === 'test') missing.push('the key id is a test key (rzp_test_…), so no real money can move');
+  else if (mode === 'unknown') missing.push('the key id is neither rzp_live_… nor rzp_test_…');
+  if (!keySecret) missing.push('RAZORPAY_KEY_SECRET is not set');
+  else if (keyId && !reachable) missing.push(`Razorpay did not accept this key pair${razorpayError ? ` (${razorpayError})` : ''}`);
+  if (!webhookSecret) missing.push('RAZORPAY_WEBHOOK_SECRET is not set, so a payment cannot be confirmed if the buyer closes the tab');
+
+  // Secrets are mounted when the function is BUILT, not when they are saved: a
+  // key set in the console after this revision started is not in this process.
+  // Reporting how long this code has been running is what turns "I set them
+  // already" into "redeploy the functions".
+  const runningSinceMs = FUNCTION_STARTED_AT;
+  const ready = missing.length === 0;
+
   return {
     mode,
     keyIdTail: keyId ? keyId.slice(-4) : '',
@@ -2156,11 +2177,13 @@ exports.billingStatus = callable(async request => {
     webhookSecretSet: Boolean(webhookSecret),
     reachable,
     razorpayError,
-    readyForRealMoney: mode === 'live' && Boolean(keySecret) && reachable,
+    readyForRealMoney: ready,
+    missing,
+    runningSinceMs,
     checkedAtMs: Date.now(),
-    note: mode === 'live'
-      ? (webhookSecret ? 'Live keys, and the webhook can be verified.' : 'Live keys, but no webhook secret: a learner who closes the tab at the wrong moment pays and gets nothing until Razorpay retries.')
-      : 'These are not live keys, so no real money can be collected. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to the live pair before selling.',
+    note: ready
+      ? 'Live keys, a secret, and a webhook secret: this shop can take real money.'
+      : `Cannot take real money yet: ${missing.join('; ')}.`,
   };
 }, { memory: '256MiB', timeoutSeconds: 30 });
 
@@ -2195,10 +2218,125 @@ exports.listLearnerProfiles = callable(async request => {
       branch: text(data.branch, 120),
       semester: Number(data.semester) || 0,
       createdAtMs: created,
+      // A lead is a real person the owner can ring. An account that was created
+      // (Google sign-in, or a signup that never completed the form) still
+      // deserves a row — it is a student who arrived — but it must be visible
+      // that the phone number is missing rather than looking like a broken row.
+      profileComplete: Boolean(text(data.phone, 20)),
+      source: text(data.source, 40) || (data.phone ? 'signup' : 'account'),
     };
   });
-  return { profiles, truncated: snapshot.size >= LEADS_PAGE };
+  return {
+    profiles,
+    truncated: snapshot.size >= LEADS_PAGE,
+    withProfile: profiles.filter((lead) => lead.profileComplete).length,
+  };
 }, { memory: '256MiB' });
+
+/**
+ * Every signed-in account gets a lead row, even before it fills in the form.
+ *
+ * The lead list used to exist only if the browser successfully called
+ * saveLearnerProfile at signup: Google sign-in never sends that form at all, and
+ * the call was fired-and-forgotten, so a blocked network or a closed tab lost the
+ * student silently. The owner's calling sheet could say "no leads" while the
+ * project held real accounts.
+ *
+ * This writes the row from the VERIFIED token (uid, email, display name) and
+ * merges over it later, so it never invents a phone number and never overwrites a
+ * profile the learner did complete. Idempotent: one read, one write at most.
+ */
+exports.ensureMyLead = callable(async request => {
+  const auth = requireLearner(request);
+  const db = getFirestore();
+  const ref = db.collection('learnerProfiles').doc(auth.uid);
+  const snapshot = await ref.get();
+  if (snapshot.exists) {
+    return { ok: true, created: false, profileComplete: Boolean(snapshot.data()?.phone) };
+  }
+  const now = FieldValue.serverTimestamp();
+  await ref.set({
+    uid: auth.uid,
+    email: text(auth.token?.email, 200),
+    name: text(auth.token?.name, 80),
+    source: 'account',
+    createdAt: now,
+    updatedAt: now,
+  }, { merge: true });
+  return { ok: true, created: true, profileComplete: false };
+}, { memory: '256MiB' });
+
+/**
+ * Owner-only repair: pull the accounts that already exist in Firebase Auth into
+ * the lead list.
+ *
+ * Accounts created before ensureMyLead existed — including every Google sign-in
+ * and every test signup — are invisible to a collection nobody wrote to. This
+ * reads them from Auth itself and writes the missing rows, keeping any profile
+ * already on file. Bounded on purpose: one page of 1000 accounts, 200 new rows
+ * per press, so it cannot turn into an unbounded bill and can simply be pressed
+ * again.
+ */
+const LEAD_IMPORT_PAGE = 1000;
+const LEAD_IMPORT_MAX_CREATES = 200;
+
+exports.importExistingLeads = callable(async request => {
+  const db = getFirestore();
+  const auth = await requireOwner(request, db);
+  const authClient = getAuth();
+  if (!authClient || typeof authClient.listUsers !== 'function') {
+    throw new HttpsError('failed-precondition', 'The account list is not reachable from this deployment.');
+  }
+  let page;
+  try {
+    page = await authClient.listUsers(LEAD_IMPORT_PAGE);
+  } catch (error) {
+    throw new HttpsError('internal', text(error && error.message, 160) || 'Could not read the account list.');
+  }
+  const users = (page && page.users) || [];
+  let created = 0;
+  let existingKept = 0;
+  let truncated = false;
+  for (const user of users) {
+    if (created >= LEAD_IMPORT_MAX_CREATES) {
+      truncated = true;
+      break;
+    }
+    const ref = db.collection('learnerProfiles').doc(user.uid);
+    const snapshot = await ref.get();
+    if (snapshot.exists) {
+      existingKept += 1;
+      continue;
+    }
+    const now = FieldValue.serverTimestamp();
+    await ref.set({
+      uid: user.uid,
+      email: text(user.email, 200),
+      name: text(user.displayName, 80),
+      source: 'account-import',
+      createdAt: now,
+      updatedAt: now,
+    }, { merge: true });
+    created += 1;
+  }
+  await db.collection('adminAudit').add({
+    action: 'import_existing_leads',
+    accounts: users.length,
+    created,
+    existingKept,
+    uid: auth.uid,
+    email: auth.token?.email || '',
+    at: Date.now(),
+  });
+  return {
+    ok: true,
+    accounts: users.length,
+    created,
+    existingKept,
+    truncated,
+    moreAccounts: Boolean(page && page.pageToken),
+  };
+}, { memory: '256MiB', timeoutSeconds: 120 });
 
 // Note: the callables are attached with `exports.<name>` above, so this object
 // must be MERGED into exports, not assigned over it. Replacing `module.exports`

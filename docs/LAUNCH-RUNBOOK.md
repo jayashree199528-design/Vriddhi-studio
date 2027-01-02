@@ -196,6 +196,39 @@ The storefront runs on shared college-lab machines, so "the account" is not the 
       preferences and deliberately survive
 - [ ] A token refresh for the SAME account must change nothing — that is the other half of the rule, and it is tested
 
+### 3h. Live keys are not live until the functions are rebuilt
+
+Secrets are mounted into a function **when it is built**, not when they are saved. Setting the live pair and
+seeing "these are not live keys" afterwards is not a bug: the running revision still carries the values it was
+deployed with.
+
+- [ ] Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` to the **live** values.
+- [ ] **Redeploy the functions** — a deploy that reports every function as "skipped" changed nothing, so the new
+      secret versions never reached the code.
+- [ ] Open the console and press **Check now** in *Can this shop take money?*. It must read "Live keys, a secret,
+      and a webhook secret: this shop can take real money." The card also prints when the running code started, so
+      a key set after that time is visibly one deploy behind.
+- [ ] The card lists what is *missing*, in the order it blocks a sale. Live keys without a webhook secret are
+      **not** ready: without it a payment cannot be confirmed if the buyer closes the tab, so `readyForRealMoney`
+      stays false on purpose.
+
+### 3i. Leads — every account, not every form
+
+The calling list used to depend on the signup form: Google sign-in never sends it, and a failed profile save was
+swallowed, so a real student could exist in Firebase and be invisible in the console.
+
+- [ ] Sign in with a **fresh Google account**. It must appear in *Leads* with a row, "no details yet" in the
+      Profile column, and no invented phone number (`ensureMyLead` writes it from the verified token).
+- [ ] Press **Import existing accounts** once on the live project: it reads Firebase Auth and writes the missing
+      rows, keeping every profile already on file. It is bounded (200 new rows per press) and audited.
+- [ ] Complete a profile from the banner: the same row fills in and the Profile column turns to "complete".
+
+### 3j. Prices and names
+
+- [ ] Rename a paid plan in *Prices in force*, save, and reload the storefront: the card, the purchase dialog and
+      the Razorpay description all use the new name. The plan id never changes, so existing orders and passes keep
+      working — the name is copy, the id is the contract.
+
 ### 4. Rehearsal
 - [ ] Full dry run on the production URL with a test account: free → 3 lessons → paywall → code redemption → paid access
 - [ ] Confirm the paywall appears on the **4th** lesson and not the 3rd

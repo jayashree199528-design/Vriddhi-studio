@@ -108,6 +108,28 @@ function isUnlimitedFreeEmail(email) {
 
 const PLAN_OVERRIDE_LIMITS = { minPaise: 1, maxPaise: 10_000_000, minDays: 1, maxDays: 3_650 };
 
+// Plan names are sold to a student, so they are copy, not identifiers. The
+// owner renames a plan from the console the same way they reprice one -- the
+// plan id stays put, so no order, entitlement or activation ever depends on the
+// words on the card. Bounds keep a pasted novel (or a stray newline) out.
+const PLAN_NAME_MIN = 2;
+const PLAN_NAME_MAX = 40;
+
+/**
+ * Clean an owner-supplied plan name. Returns '' for "no name given" (the code
+ * default stays in force); throws for a name that cannot be shown on a card.
+ */
+function normalizePlanName(raw) {
+  if (raw === null || raw === undefined) return '';
+  if (typeof raw !== 'string') throw new Error('Plan name must be text');
+  // Collapse whitespace so a name never breaks the card layout or a CSV cell.
+  const name = raw.replace(/\s+/g, ' ').trim();
+  if (!name) return '';
+  if (name.length < PLAN_NAME_MIN) throw new Error(`Plan name must be at least ${PLAN_NAME_MIN} characters`);
+  if (name.length > PLAN_NAME_MAX) throw new Error(`Plan name must be ${PLAN_NAME_MAX} characters or fewer`);
+  return name;
+}
+
 function validatePlanOverrides(raw) {
   if (raw === null || raw === undefined) return {}; // nothing sent = reset to defaults
   if (typeof raw !== 'object' || Array.isArray(raw)) {
@@ -120,6 +142,7 @@ function validatePlanOverrides(raw) {
       throw new Error(`Unknown plan: ${planId}`);
     }
     const entry = source[planId] && typeof source[planId] === 'object' ? source[planId] : {};
+    const name = normalizePlanName(entry.name);
     const pricePaise = Math.round(Number(entry.pricePaise));
     const durationDays = Math.round(Number(entry.durationDays));
     if (!Number.isFinite(pricePaise) || pricePaise < PLAN_OVERRIDE_LIMITS.minPaise || pricePaise > PLAN_OVERRIDE_LIMITS.maxPaise) {
@@ -128,7 +151,9 @@ function validatePlanOverrides(raw) {
     if (!Number.isFinite(durationDays) || durationDays < PLAN_OVERRIDE_LIMITS.minDays || durationDays > PLAN_OVERRIDE_LIMITS.maxDays) {
       throw new Error(`${planId}: duration must be between 1 and 3650 days`);
     }
-    clean[planId] = { pricePaise, durationDays };
+    // `name` is only written when the owner actually changed it: an absent name
+    // must leave the code default in force, not blank the card.
+    clean[planId] = { pricePaise, durationDays, ...(name ? { name } : {}) };
   }
   return clean;
 }
@@ -1144,6 +1169,7 @@ function validateLessonFeedback(data) {
 }
 
 module.exports = {
+  normalizePlanName,
   LESSON_SCOPE_FIELDS,
   validateLessonFeedback,
   normalizeBranch,

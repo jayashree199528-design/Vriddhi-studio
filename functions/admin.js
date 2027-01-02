@@ -129,9 +129,19 @@ exports.adminOverview = callable(async (request) => {
     countOf(db.collection('learnerProfiles')),
     db.collection('planConfig').doc('overrides').get(),
   ]);
-  const overrides = overridesSnapshot.exists && overridesSnapshot.data()
-    ? validatePlanOverrides(overridesSnapshot.data().overrides)
-    : {};
+  // A stored override that no longer validates must never take the console down
+  // with it: the same lesson as the revenue query, where one bad read blanked the
+  // page an owner uses to fix things. The console falls back to the code defaults
+  // and says so, and pressing Save rewrites the doc cleanly.
+  let overrides = {};
+  let overridesError = '';
+  if (overridesSnapshot.exists && overridesSnapshot.data()) {
+    try {
+      overrides = validatePlanOverrides(overridesSnapshot.data().overrides);
+    } catch (error) {
+      overridesError = text(error && error.message, 160) || 'The saved price overrides could not be read.';
+    }
+  }
 
   const recentOrdersSnapshot = await db.collection(ORDERS)
     .orderBy('createdAt', 'desc').limit(RECENT_ORDERS).get();
@@ -179,6 +189,7 @@ exports.adminOverview = callable(async (request) => {
     recentOrders,
     revenue,
     plans: planSummary(overrides),
+    ...(overridesError ? { planOverridesError: overridesError } : {}),
     planOverridesUpdatedAtMs: overridesSnapshot.exists ? Number(overridesSnapshot.data().updatedAtMs) || 0 : 0,
   };
 });

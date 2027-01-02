@@ -810,6 +810,27 @@ function adoptAccount(user) {
   return true;
 }
 
+/**
+ * Make sure this account has a lead row, even without a completed profile.
+ *
+ * Best effort and idempotent: the server writes the row from the verified token,
+ * so nothing here can invent a phone number, and calling it on every sign-in
+ * costs one read. A failure is logged rather than shown — a student must never be
+ * blocked from lessons because the owner's calling list is behind.
+ */
+let leadRecordedFor = '';
+async function recordAccountLead() {
+  const uid = (state.user && state.user.uid) || '';
+  if (!uid || leadRecordedFor === uid) return;
+  leadRecordedFor = uid;
+  try {
+    await call('ensureMyLead', {});
+  } catch (error) {
+    console.warn('Lead row not written:', (error && error.message) || error);
+    leadRecordedFor = '';
+  }
+}
+
 async function restoreLearnerProfile() {
   if (!state.user || state.authMode === 'profile') return;
   let data;
@@ -819,7 +840,15 @@ async function restoreLearnerProfile() {
     return;
   }
   const profile = data && data.profile;
-  if (!profile || !profile.programme) return;
+  if (!profile) {
+    // No profile on file: Google sign-in never fills the form, and a signup whose
+    // profile save failed silently leaves nothing behind. The account itself is
+    // real and the owner needs to reach that student, so the lead row is written
+    // from the verified token before anything else.
+    recordAccountLead();
+    return;
+  }
+  if (!profile.programme) return;
   const branchKey = normalizeBranchKey(profile.branch);
   // Reload whenever the shelf on screen is not the saved profile's scope, not
   // only when the stored values differ. A returning learner's remembered values
@@ -2860,7 +2889,10 @@ async function submitSignIn(event) {
       if (!state.demo) {
         try {
           await call('saveLearnerProfile', profile);
-        } catch (_) { /* the profile can be captured later */ }
+        } catch (error) {
+          console.warn('Profile not saved:', (error && error.message) || error);
+          toast('Saved on this device. We will sync it next time you sign in.');
+        }
       }
       markProfileComplete();
       applyProfileProgramme(profile);
@@ -2916,10 +2948,19 @@ async function submitSignIn(event) {
       if (credential.user && credential.user.sendEmailVerification) {
         credential.user.sendEmailVerification().catch(() => {});
       }
-      // Best-effort: a failed profile save must never block the account.
+      // A failed profile save must never block the account -- but it must not be
+      // invisible either: this call IS the owner's lead list. One retry, then the
+      // lead row still exists from the token (recordAccountLead) and the console
+      // shows the account with an incomplete profile instead of nothing at all.
       try {
         await call('saveLearnerProfile', profile);
-      } catch (_) { /* the profile can be captured later */ }
+      } catch (first) {
+        try {
+          await call('saveLearnerProfile', profile);
+        } catch (second) {
+          console.warn('Profile not saved:', (second && second.message) || second);
+        }
+      }
       // The shelf opens on the semester they signed up for, scoped to their
       // programme (owner requests): a CSE student never browses B.Com lessons.
       applyProfileProgramme(profile);
@@ -3113,6 +3154,19 @@ function serverPlan(planId) {
   return state.plans.find((plan) => plan && plan.id === planId) || null;
 }
 
+/**
+ * The plan's name, as the owner set it in the console, or the code default.
+ * Names are copy: the plan id, the scope and every stored order stay the same,
+ * so renaming a plan can never break a purchase already made.
+ */
+function planDisplayName(planId) {
+  const server = serverPlan(planId);
+  const name = server && typeof server.name === 'string' ? server.name.trim() : '';
+  if (name) return name;
+  const copy = PLAN_COPY[planId];
+  return copy ? copy.name : planId;
+}
+
 function planPriceLabel(planId) {
   const server = serverPlan(planId);
   if (server && Number.isFinite(server.pricePaise)) {
@@ -3135,7 +3189,7 @@ function renderPlans() {
     return `
     <div class="plan${id === featured ? ' featured' : ''}">
       ${id === featured ? '<span class="plan-badge">Most students pick this</span>' : ''}
-      <h3>${esc(plan.name)}</h3>
+      <h3>${esc(planDisplayName(id))}</h3>
       <div class="price">${esc(label.price)} <small>${esc(label.unit)}</small></div>
       ${plan.note ? `<p class="plan-note">${esc(plan.note)}</p>` : ''}
       <ul>${plan.features.map((feature) => `
@@ -3173,9 +3227,9 @@ function startPurchase(planId, hints = {}) {
 
   const label = planPriceLabel(planId);
   state.purchase = { planId, hints };
-  $('purchaseTitle').textContent = `Unlock ${plan.name}`;
+  $('purchaseTitle').textContent = `Unlock ${planDisplayName(planId)}`;
   const summary = $('purchaseSummary');
-  summary.innerHTML = `<b>${esc(plan.name)} · ${esc(label.price)} ${esc(label.unit)}</b>${esc(plan.note)}`;
+  summary.innerHTML = `<b>${esc(planDisplayName(planId))} · ${esc(label.price)} ${esc(label.unit)}</b>${esc(plan.note)}`;
   $('purchaseError').textContent = '';
 
   const known = knownLessons();
@@ -4198,6 +4252,7 @@ window.VriddhiPrep = {
   normalizeBranchKey,
   clampPhoneInput,
   adoptAccount,
+  recordAccountLead,
   forgetPersonScopedState,
   renderProfileBanner,
   markProfileComplete,
@@ -4236,5 +4291,6 @@ window.VriddhiPrep = {
   removePurchaseSubject,
   renderPurchaseCart,
   PLAN_COPY,
+  planDisplayName,
   TEMPLATE_PALETTES,
 };
