@@ -145,7 +145,9 @@ counting fake. A change that doubles a read count fails CI.
 
 | Action | Reads | Writes |
 |---|---|---|
-| Browse the catalogue | 21 (one page + lookahead) | 0 |
+| Open the storefront (course list) | **2** (summary + prices) | 0 |
+| First search or purchase sheet in a session | 9 (summary + buckets) | 0 |
+| Browse the catalogue (`listCatalog`) | 21 (one page + lookahead) | 0 |
 | Open a lesson, first time | 2 | 1 |
 | Re-watch a lesson you own | 2 | **0** |
 | Read a practice set | 4 | 0 |
@@ -197,6 +199,7 @@ Being explicit so nobody assumes it exists:
 - **No video.** Playback is the live canvas plus browser narration, which is honest and needs no render pipeline. Server TTS + MP4 is the month-2 upgrade.
 - **Practice banks are not generated automatically.** The callables, grading, scheduling and UI all exist and are tested, but a bank has to be supplied per lesson through `generatePracticeBank`. Generate offline (or from the reviewed script), review, then upload in batches — the callable deliberately does not call a model, so nothing unreviewed reaches a learner.
 - **Offline audio is not built**, and the Annual card no longer claims it.
+- **The catalogue index has a ceiling.** Eight bucket documents, ~441 KB each on the current shelf, capped at 900 KB: browsing breaks loudly at roughly 10,600 lessons. Raise `INDEX_BUCKETS` before the catalogue doubles.
 - **The CSP is report-only.** `firebase.json` ships `Content-Security-Policy-Report-Only` and already lists `accounts.google.com`, `www.google.com` (App Check reCAPTCHA) and Razorpay, so it can be promoted to an enforcing header without breaking sign-in or checkout. Promote it only after a week of clean reports.
 - **No unpublish.** A published lesson can be corrected by republishing, but there is no `unpublishLesson` callable and no version rollback. Slugs themselves are now unique by construction (`planCatalogSlugs` in `b2c-logic.js`), so the "two lessons, one URL" bug is closed.
 - **Nothing is bulk-published.** Production `prepCatalog` is empty until an owner runs `tools/seed-real-catalog.js` (or `publishLessonToCatalog`) on reviewed content. That is the expected state, not a bug — but it means the storefront must be checked with real content before launch, not just with the demo seed.

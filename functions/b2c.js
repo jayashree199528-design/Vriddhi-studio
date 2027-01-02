@@ -18,6 +18,8 @@ const {
   INDEX_VERSION,
   bucketName,
   bucketOf,
+  showcaseCards,
+  publishedCodesIn,
   buildIndex,
   courseList,
   INDEX_BUCKETS,
@@ -292,10 +294,12 @@ exports.indexCatalogLesson = onDocumentWritten({
 // that did not make the change; a publish or price change on the same instance
 // clears the cache at once.
 const BROWSE_CACHE_MS = 5 * 60 * 1000;
-let browseCache = null; // { until, body }
+let browseCache = null; // { until, body } — the course list (summary only)
+let lessonsCache = null; // { until, body } — every lesson card (buckets)
 
 function clearBrowseCache() {
   browseCache = null;
+  lessonsCache = null;
 }
 
 // One scan of the catalogue, shared by the owner's rebuild and the first browse
@@ -324,11 +328,18 @@ async function rebuildIndexFromCatalogue(db) {
   return { summary: mergeIndex(summary, buckets), scanned: documents.length };
 }
 
-async function loadIndexSummary(db) {
+/**
+ * The catalogue index. `withLessons: false` reads ONLY the summary document:
+ * courses, semester counts, the per-programme free lessons and the published
+ * course codes — everything the course list draws. The lesson cards live in the
+ * bucket documents and are read only when a learner actually searches.
+ */
+async function loadIndexSummary(db, { withLessons = true } = {}) {
   const index = db.collection(CATALOG_INDEX);
   const snapshot = await index.doc(INDEX_SUMMARY_DOC).get();
   if (snapshot.exists && snapshot.data().version === INDEX_VERSION) {
-    // One read per bucket, in parallel: INDEX_BUCKETS reads per session, cached by the client.
+    if (!withLessons) return { summary: mergeIndex(snapshot.data(), []), built: false };
+    // One read per bucket, in parallel: INDEX_BUCKETS reads, cached by the client.
     const buckets = await Promise.all(
       Array.from({ length: INDEX_BUCKETS }, (_, i) => index.doc(bucketName(i)).get()),
     );
@@ -350,6 +361,17 @@ async function loadIndexSummary(db) {
   return { summary, built: true };
 }
 
+/** `{ CSE: ['BCSE104', …] }` — codes with a published lesson, for the syllabus rows. */
+function publishedCodesByBranch(summary) {
+  const codes = (summary && summary.codes) || {};
+  const out = {};
+  for (const branch of Object.keys(codes)) {
+    const list = publishedCodesIn(summary, branch);
+    if (list.length) out[branch] = list;
+  }
+  return out;
+}
+
 /**
  * The storefront's browse page: the course list and three free lessons, from
  * one document read. Lessons are loaded only when a learner opens a course.
@@ -362,16 +384,40 @@ exports.getCatalogIndex = callable(async request => {
   const now = Date.now();
   if (browseCache && now < browseCache.until) return browseCache.body;
   const db = getFirestore();
-  const { summary } = await loadIndexSummary(db);
+  // Summary only: no lesson cards. At 5,324 published lessons the cards were
+  // 3.3 MB on every cold load, for a screen that draws 245 courses.
+  const { summary } = await loadIndexSummary(db, { withLessons: false });
   const body = {
     programmes: courseList(summary, PROGRAMME_ORDER),
-    featured: featuredLessons(summary, 3),
-    // Every published lesson's card, for search. Same document, so no extra read.
-    lessons: allLessons(summary),
+    // One free lesson per programme; the shelf picks one per group.
+    showcase: showcaseCards(summary),
+    // The newest free lessons overall, for a chip that is not "All".
+    featured: Array.isArray(summary.featured) ? summary.featured : [],
+    // Which syllabus course codes already have a published lesson, per branch.
+    publishedCodes: publishedCodesByBranch(summary),
     indexed: true,
     plans: publicPlanSummary(await effectivePlans(db)),
   };
   browseCache = { until: now + BROWSE_CACHE_MS, body };
+  return body;
+}, { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK });
+
+/**
+ * Every published lesson's card, for search — the half of the old browse
+ * response that was expensive. The storefront asks for it the first time a
+ * learner types in the search box, not on page load.
+ */
+exports.getCatalogLessons = callable(async request => {
+  const now = Date.now();
+  if (lessonsCache && now < lessonsCache.until) return lessonsCache.body;
+  const db = getFirestore();
+  const { summary } = await loadIndexSummary(db);
+  const body = {
+    lessons: allLessons(summary),
+    // The cards a search hit shows, so a hit opens without another read.
+    indexed: true,
+  };
+  lessonsCache = { until: now + BROWSE_CACHE_MS, body };
   return body;
 }, { timeoutSeconds: 120, memory: '1GiB', enforceAppCheck: ENFORCE_APP_CHECK });
 

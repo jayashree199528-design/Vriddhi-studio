@@ -155,7 +155,7 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 
 `prep.html` and `prep.js` are the student-facing storefront. Students browse the catalogue, open free lessons, and buy access.
 
-- **Browse:** `getCatalogIndex` returns the course list, one free lesson per group, and every lesson card for search, from a small index (`catalogIndex`). It is cached on each function instance for five minutes, and in the browser for ten.
+- **Browse:** `getCatalogIndex` returns the course list with its semester histograms, one free lesson per programme, the three newest free cards and the published course codes — from the index summary alone, so a cold load is ~51 KB and two document reads. `getCatalogLessons` returns every lesson card (3.3 MB on the current shelf) and is fetched the first time a learner searches or opens the purchase sheet, never on page load. Both are cached on each function instance for five minutes, and in the browser for ten.
 - **Lessons:** `getLesson` returns a lesson's full deck only after an entitlement check. Lesson lists load when a course is opened.
 - **Sign-in:** email/password and Google (`signInWithPopup` in `prep.js`). Google sign-in needs the provider enabled in Firebase Auth and `accounts.google.com` allowed by the Hosting CSP (see `firebase.json`).
 - **Plans:** Subject Pass, Semester and Annual. Prices come from `functions/b2c-logic.js`, and owners can change them with `setPlanOverrides`. The browser never sets a price.

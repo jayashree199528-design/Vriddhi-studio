@@ -36,6 +36,8 @@ test('the B2C module exposes every callable the storefront calls', () => {
     'redeemAccessCode',
     'publishLessonToCatalog',
     'getCatalogCoverage',
+    'getCatalogIndex',
+    'getCatalogLessons',
     'getLessonPractice',
     'submitPracticeAttempt',
     'getRevisionQueue',

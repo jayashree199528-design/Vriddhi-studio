@@ -249,6 +249,7 @@ exports.getPublishReviewGate = b2c.getPublishReviewGate;
 exports.setPublishReviewGate = b2c.setPublishReviewGate;
 exports.getCatalogCoverage = b2c.getCatalogCoverage;
 exports.getCatalogIndex = b2c.getCatalogIndex;
+exports.getCatalogLessons = b2c.getCatalogLessons;
 exports.rebuildCatalogIndex = b2c.rebuildCatalogIndex;
 exports.indexCatalogLesson = b2c.indexCatalogLesson;
 exports.confirmCheckoutPayment = b2c.confirmCheckoutPayment;

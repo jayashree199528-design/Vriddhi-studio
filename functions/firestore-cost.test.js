@@ -760,14 +760,21 @@ test('a missing index rebuilds once, then browsing reads only the index', async 
 
   const first = await browse({ data: {} });
   assert.equal(first.indexed, true);
-  assert.equal(first.lessons.length, 30, 'the rebuild indexed every lesson');
+  assert.equal(first.programmes[0].courses[0].count, 30, 'the rebuild counted every lesson');
   assert.equal(first.featured.length, 3);
   assert.ok(fake.metrics.reads >= 30, 'the first browse paid for the one-time build');
 
   fake.metrics.reads = 0;
   await browse({ data: {} });
-  const budget = 1 + INDEX_BUCKETS + 1;
-  assert.ok(fake.metrics.reads <= budget, `a later browse read ${fake.metrics.reads}; budget is ${budget} (summary, buckets, plans)`);
+  // The course list is the summary plus the price document. No buckets.
+  const budget = 1 + 1;
+  assert.ok(fake.metrics.reads <= budget, `a later browse read ${fake.metrics.reads}; budget is ${budget} (summary, plans)`);
+
+  fake.metrics.reads = 0;
+  const search = await callableNamed(exports, 'getCatalogLessons')({ data: {} });
+  assert.equal(search.lessons.length, 30, 'search still sees every lesson');
+  const searchBudget = 1 + INDEX_BUCKETS;
+  assert.ok(fake.metrics.reads <= searchBudget, `search read ${fake.metrics.reads}; budget is ${searchBudget} (summary, buckets)`);
 });
 
 test('the browse page reads one index document, not the catalogue', async () => {
@@ -778,16 +785,18 @@ test('the browse page reads one index document, not the catalogue', async () => 
     lessons[`les-${index}`] = publishedLesson(`les-${index}`, { subject: `Subject ${index % 5}`, freePreview: index < 4 });
   }
   const { bucketName, bucketOf } = require('./catalog-index-logic');
+  const card = { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 };
   const fake = createFirestore({
     prepCatalog: lessons,
     catalogIndex: {
       summary: {
         version: INDEX_VERSION,
-        courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12 } },
+        courses: { B_Com__Subject_0: { program: 'B.Com', subject: 'Subject 0', count: 12, bySemester: { 1: 12 } } },
+        showcase: { 'B.Com': card },
+        featured: [card],
+        codes: { CSE: { BCSE104: 1 } },
       },
-      [bucketName(bucketOf('les-0'))]: {
-        lessons: { 'les-0': { id: 'les-0', topic: 'Lesson 0', subject: 'Subject 0', program: 'B.Com', summary: 's', freePreview: true, publishedAt: 5 } },
-      },
+      [bucketName(bucketOf('les-0'))]: { lessons: { 'les-0': card } },
     },
   });
   const { exports } = loadB2c(fake);
@@ -795,11 +804,20 @@ test('the browse page reads one index document, not the catalogue', async () => 
   const index = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
   assert.equal(index.indexed, true);
   assert.equal(index.programmes[0].program, 'B.Com', 'the course list comes from the index');
+  assert.equal(index.programmes[0].courses[0].bySemester[1], 12, 'semester counts ride along with the course');
   assert.equal(index.featured.length, 1, 'the free lessons come from the index');
-  assert.equal(index.lessons.length, 1, 'search reads the same index document');
-  const budget = 1 + INDEX_BUCKETS + 1;
+  assert.equal(index.showcase.length, 1);
+  assert.deepEqual(index.publishedCodes, { CSE: ['BCSE104'] });
+  assert.equal(index.lessons, undefined, 'the browse page no longer ships every lesson card');
+  // Summary + the price document. The bucket documents are never touched.
+  const budget = 1 + 1;
   assert.ok(fake.metrics.reads <= budget, `browse read ${fake.metrics.reads} documents; budget is ${budget}`);
   assert.equal(fake.metrics.writes, 0, 'browsing never writes');
+
+  fake.metrics.reads = 0;
+  const search = await callableNamed(exports, 'getCatalogLessons')({ data: {} });
+  assert.equal(search.lessons.length, 1, 'search reads the buckets on demand');
+  assert.ok(fake.metrics.reads <= 1 + INDEX_BUCKETS, 'and only when it is asked for');
 });
 
 test('an index built by an older version is rebuilt on the next browse', async () => {
@@ -815,7 +833,7 @@ test('an index built by an older version is rebuilt on the next browse', async (
   });
   const { exports } = loadB2c(fake);
   const result = await callableNamed(exports, 'getCatalogIndex')({ data: {} });
-  assert.equal(result.lessons.length, 6, 'the stale summary was not served');
+  assert.equal(result.programmes[0].courses[0].count, 6, 'the stale summary was not served');
   assert.equal(fake.store.get('catalogIndex/summary').version, INDEX_VERSION);
 });
 
@@ -913,16 +931,16 @@ test('a repeat browse within five minutes reads nothing, and a publish clears it
   const trigger = exports.indexCatalogLesson.__handler;
 
   const first = await browse({ data: {} });
-  assert.equal(first.lessons.length, 5);
+  assert.equal(first.programmes[0].courses[0].count, 5);
 
   fake.metrics.reads = 0;
   const second = await browse({ data: {} });
   assert.equal(fake.metrics.reads, 0, 'the repeat browse is served from the instance cache');
-  assert.equal(second.lessons.length, 5);
+  assert.equal(second.programmes[0].courses[0].count, 5);
 
   const added = publishedLesson('c-new', { subject: 'Subject', freePreview: false });
   fake.store.set('prepCatalog/c-new', added);
   await trigger({ params: { lessonId: 'c-new' }, data: { before: null, after: { data: () => added, exists: true } } });
   const third = await browse({ data: {} });
-  assert.equal(third.lessons.length, 6, 'a publish on this instance shows on the next browse');
+  assert.equal(third.programmes[0].courses[0].count, 6, 'a publish on this instance shows on the next browse');
 });

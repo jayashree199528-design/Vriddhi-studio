@@ -2755,6 +2755,7 @@ class Handler(BaseHTTPRequestHandler):
             "/api/demo/reset": self.reset,
             "/api/listCatalog": self.list_catalog,
             "/api/getCatalogIndex": self.get_catalog_index,
+            "/api/getCatalogLessons": self.get_catalog_lessons,
             "/api/getMyEntitlement": self.get_entitlement,
             "/api/getLesson": self.get_lesson,
             "/api/getLessonPractice": self.get_practice,
@@ -2845,25 +2846,77 @@ class Handler(BaseHTTPRequestHandler):
             return out
 
         cards = [card(e) for e in entries]
-        courses = {}
-        for c in cards:
-            key = (c["program"], c["subject"])
-            courses[key] = courses.get(key, 0) + 1
         order = ["B.Com", "B.Sc", "BBA", "BA", "BCA", "B.E. / B.Tech", "Placement Aptitude"]
+
+        # Course rows carry their semester histogram, so the shelf never needs the
+        # lesson cards to draw the course list (the live index does the same).
+        rows = {}
+        for entry, c in zip(entries, cards):
+            key = (c["program"], c["subject"], str(c.get("branch") or "").upper())
+            row = rows.setdefault(key, {"program": c["program"], "subject": c["subject"],
+                                        "branch": str(c.get("branch") or "").upper(),
+                                        "count": 0, "bySemester": {}})
+            row["count"] += 1
+            semester = str(entry.get("semester") or "").strip()
+            if semester.isdigit():
+                row["bySemester"][str(int(semester))] = row["bySemester"].get(str(int(semester)), 0) + 1
+
         programmes = {}
-        for (program, subject), count in courses.items():
-            programmes.setdefault(program, []).append({"program": program, "subject": subject, "count": count, "key": f"{program}__{subject}"})
+        for row in rows.values():
+            programmes.setdefault(row["program"], []).append(row)
         groups = []
         for program in sorted(programmes, key=lambda p: (order.index(p) if p in order else len(order), p)):
-            items = sorted(programmes[program], key=lambda c: c["subject"])
+            items = sorted(programmes[program], key=lambda c: (c["branch"], c["subject"]))
             groups.append({"program": program, "total": sum(c["count"] for c in items), "courses": items})
-        featured = sorted((c for c in cards if c["freePreview"]), key=lambda c: c["publishedAt"], reverse=True)[:3]
+
+        free = sorted((c for c in cards if c["freePreview"]), key=lambda c: c["publishedAt"], reverse=True)
+        showcase = {}
+        for c in free:
+            showcase.setdefault(c["program"], c)
+        codes = {}
+        for entry in entries:
+            branch = str(entry.get("branch") or "").upper()
+            module = str(entry.get("module") or "")
+            if not branch:
+                continue
+            if module.endswith(")") and "(" in module:
+                code = module[module.rfind("(") + 1:-1].strip().upper()
+                if code:
+                    codes.setdefault(branch, [])
+                    if code not in codes[branch]:
+                        codes[branch].append(code)
+
         self.send_json(200, {
             "programmes": groups,
-            "featured": featured,
-            "lessons": cards,
+            "showcase": list(showcase.values()),
+            "featured": free[:3],
+            "publishedCodes": codes,
             "indexed": True,
         })
+
+    def get_catalog_lessons(self, _data):
+        """Mirror of getCatalogLessons: every published card, fetched on demand.
+
+        The browse page draws its course list without these; the storefront asks
+        for them the first time a learner searches or opens the purchase sheet.
+        """
+        with LOCK:
+            entries = [e for e in STATE["catalog"].values() if e.get("status") == "published"]
+        cards = [{
+            "id": e.get("id", ""),
+            "slug": e.get("slug", ""),
+            "topic": e.get("topic", ""),
+            "subject": e.get("subject", ""),
+            "program": e.get("program", ""),
+            "branch": e.get("branch", ""),
+            "semester": str(e.get("semester") or ""),
+            "module": str(e.get("module") or "")[:200],
+            "durationLabel": str(e.get("durationLabel") or ""),
+            "summary": str(e.get("summary") or "")[:120],
+            "freePreview": e.get("freePreview") is True,
+            "publishedAt": e.get("publishedAt") or 0,
+        } for e in entries]
+        self.send_json(200, {"lessons": cards, "indexed": True})
 
     def list_catalog(self, data):
         """Catalogue listing, mirroring listCatalog's filter semantics.

@@ -121,6 +121,20 @@ def run(base: str) -> None:
     check("teaser scenes are provided", all(len(l["previewScenes"]) == 3 for l in lessons))
     check("every card has a duration", all(l["durationLabel"] for l in lessons))
 
+    print("\n1a. the browse page is small and the search cards load on demand")
+    index = anonymous.post("/api/getCatalogIndex")
+    check("the course list arrives without every lesson card", "lessons" not in index)
+    check("courses carry their semester counts",
+          all(isinstance(c.get("bySemester"), dict) for g in index["programmes"] for c in g["courses"]))
+    check("one free lesson per programme is on offer", len(index["showcase"]) >= 1)
+    check("the free-lesson row is capped at three", len(index["featured"]) <= 3)
+    cards = anonymous.post("/api/getCatalogLessons")
+    check("search asks for the cards separately", len(cards["lessons"]) >= 4)
+    check("and they are the same lessons", {c["id"] for c in cards["lessons"]} >= {l["id"] for l in lessons})
+    check("the browse response is far smaller than the cards",
+          len(json.dumps(index)) < len(json.dumps(cards)),
+          f'{len(json.dumps(index))} vs {len(json.dumps(cards))}')
+
     print("\n1b. the catalogue filters actually filter")
     for label, body, expect in [
         ("by program", {"program": "B.Com"}, "B.Com"),
