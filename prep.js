@@ -16,6 +16,8 @@ const state = {
   // normal case here, not the exception: the next student must not inherit the
   // previous one's programme, last lesson or doubt history.
   accountUid: '',
+  // Set when a company-prep link pinned the shelf; cleared on any chip click.
+  shelfPinned: false,
   functions: null,
   user: null,
   entitlement: null,
@@ -698,6 +700,44 @@ function renderUgChips() {
     + UG_PROGRAMS.map((programme) => programChip(programme, programme, current === programme)).join('');
 }
 
+/**
+ * Placement Aptitude is browsable by every programme, and it used to be the one
+ * shelf a student could read but never buy: the subject list existed inside the
+ * purchase dialog, but nothing on the aptitude shelf said "unlock this" (owner
+ * report). This bar is that sentence, with both honest options on it.
+ */
+function renderShelfOffer() {
+  const el = $('shelfOffer');
+  if (!el) return;
+  if (state.filter !== APTITUDE_SHELF) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const subjects = new Set();
+  for (const lesson of knownLessons()) {
+    if (lesson.program === APTITUDE_SHELF && lesson.subject) subjects.add(lesson.subject);
+  }
+  const count = knownLessons().filter((lesson) => lesson.program === APTITUDE_SHELF).length;
+  const all = planPriceLabel('semester');
+  const one = planPriceLabel('subject_pass');
+  const shape = count
+    ? `${subjects.size || 3} subjects · ${count} lessons`
+    : 'Quantitative, reasoning and verbal';
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="shelf-offer-copy">
+      <b>Placement Aptitude — ${esc(shape)}</b>
+      <p>Open to every programme. Unlock the whole shelf with the ${esc(planDisplayName('semester'))}
+      (${esc(all.price)} ${esc(all.unit)}), or take one subject with the ${esc(planDisplayName('subject_pass'))}
+      (${esc(one.price)} ${esc(one.unit)}).</p>
+    </div>
+    <div class="shelf-offer-actions">
+      <button class="btn btn-sm" type="button" onclick="startPurchase('semester', { programme: ${esc(JSON.stringify(APTITUDE_SHELF))} })">Unlock all aptitude</button>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="startPurchase('subject_pass')">One subject</button>
+    </div>`;
+}
+
 function renderFilters() {
   const el = $('filters');
   const aptitudeChip = `<button class="chip" type="button" aria-pressed="${state.filter === APTITUDE_SHELF}" title="Quantitative, reasoning and verbal aptitude. Open to every programme." onclick="setFilter(${esc(JSON.stringify(APTITUDE_SHELF))})">${esc(APTITUDE_SHELF)}</button>`;
@@ -710,6 +750,7 @@ function renderFilters() {
       + aptitudeChip
       + `<span class="scope-note">${onAptitude ? 'Open to every programme' : 'Showing your programme only'}</span>`
       + (!onAptitude && state.myProgramme === BRANCH_PROGRAMME ? renderBranchChips() : '');
+    renderShelfOffer();
     return;
   }
   const onUg = state.filter === UG_GROUP || UG_PROGRAMS.includes(state.filter);
@@ -720,6 +761,7 @@ function renderFilters() {
     + aptitudeChip
     + (onUg ? renderUgChips() : '')
     + (state.filter === BRANCH_PROGRAMME ? renderBranchChips() : '');
+  renderShelfOffer();
 }
 
 /**
@@ -745,7 +787,9 @@ function applyProfileProgramme(profile) {
   try {
     if (window.localStorage) window.localStorage.setItem('vriddhiProgramme', programme);
   } catch (_) { /* private mode: the scoping lives for the session */ }
-  state.filter = programme;
+  // A company-prep link pinned the shelf deliberately; the profile must not
+  // yank the student back to their own programme mid-practice.
+  if (!state.shelfPinned) state.filter = programme;
   state.course = '';
   state.courseProgramme = '';
   state.courseBranch = '';
@@ -795,7 +839,9 @@ function adoptAccount(user) {
   state.myProgramme = '';
   state.myBranchKey = '';
   state.branch = '';
-  state.filter = '';
+  // A company-prep link pinned the shelf on purpose; signing in must not undo the
+  // page the student deliberately opened.
+  if (!state.shelfPinned) state.filter = '';
   state.semester = '';
   state.course = '';
   state.courseProgramme = '';
@@ -860,6 +906,7 @@ async function restoreLearnerProfile() {
 
 function setFilter(value) {
   state.filter = value;
+  state.shelfPinned = false;
   state.course = '';
   state.courseProgramme = '';
   state.courseBranch = '';
@@ -1417,6 +1464,7 @@ function renderCourseIndex() {
   if (!data) {
     body.innerHTML = '<div class="state"><strong>Loading the catalogue…</strong><p>Fetching courses.</p></div>';
     renderCatalogueInfo(0);
+    renderShelfOffer();
     return;
   }
   // The semester dropdown narrows the course list too. Placement aptitude has no
@@ -4022,6 +4070,7 @@ function boot() {
     const branch = window.localStorage ? window.localStorage.getItem('vriddhiBranchKey') : '';
     if (branch) state.myBranchKey = branch;
   } catch (_) { /* private mode */ }
+  applyShelfDeepLink();
   const phoneInput = $('authPhone');
   if (phoneInput) {
     phoneInput.addEventListener('input', () => {
@@ -4059,7 +4108,12 @@ function boot() {
   // state even though everything is fine.
   initBackend();
 
-  loadCatalogue(true);
+  // A company-prep link arrives with a search already typed. The query can only
+  // run once the catalogue is on the page (Firestore has no substring query), so
+  // it is applied after the first load rather than before it.
+  Promise.resolve(loadCatalogue(true))
+    .then(() => { if (state.query) refreshSearch(); })
+    .catch(() => {});
 
   $('sheetPlay').addEventListener('click', speakScene);
 
@@ -4108,6 +4162,40 @@ function isLocalPreview() {
   if (!host) return false;
   if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return true;
   return /(^|\.)e2b\.app$/.test(host) || /\.local$/.test(host);
+}
+
+/**
+ * Deep links from the company-prep page: `?shelf=Placement Aptitude&q=Percentages`.
+ *
+ * A company's round links to the exact module it tests. Without this the link
+ * could only open the shelf and leave the student to find the module by hand —
+ * and if the shelf happened to be scoped to their own programme, the search would
+ * come back empty for a lesson that is definitely published.
+ *
+ * Only values the storefront already knows are honoured, so a hand-edited URL can
+ * never scope the page to a programme that does not exist.
+ */
+function applyShelfDeepLink() {
+  let params;
+  try {
+    params = new URLSearchParams(window.location ? window.location.search : '');
+  } catch (_) {
+    return;
+  }
+  const shelf = String(params.get('shelf') || '').trim();
+  if (shelf && (shelf === APTITUDE_SHELF || PROGRAMS.includes(shelf))) {
+    state.filter = shelf;
+    // An explicit shelf is a deliberate request: it outranks the remembered
+    // programme for this page load, but the next visit without the parameter
+    // still uses the learner's own scope.
+    state.shelfPinned = true;
+  }
+  const find = String(params.get('q') || '').trim();
+  if (find) {
+    state.query = find;
+    const input = $('findInput');
+    if (input) input.value = find;
+  }
 }
 
 /**
@@ -4252,6 +4340,8 @@ window.VriddhiPrep = {
   normalizeBranchKey,
   clampPhoneInput,
   adoptAccount,
+  applyShelfDeepLink,
+  renderShelfOffer,
   recordAccountLead,
   forgetPersonScopedState,
   renderProfileBanner,

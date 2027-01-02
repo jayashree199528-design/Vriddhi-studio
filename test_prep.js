@@ -894,6 +894,10 @@ const tests = [
   testLanguagePickerReEnablesInsideAnAllowedLesson,
   testPlanCardsShowThePricesTheServerReports,
   testPlanCardsShowTheNameTheOwnerSet,
+  testACompanyPrepLinkOpensTheModuleItTests,
+  testAShelfPinnedByALinkSurvivesTheProfileArriving,
+  testTheAptitudeShelfOffersAPurchaseInsteadOfJustBrowsing,
+  testBuyingAptitudeScopesTheOrderToTheAptitudeShelf,
   testSigningInRecordsALeadEvenWithoutAProfile,
   testACompleteProfileDoesNotAskForALeadAgain,
   testUnlimitedFreeAccountsSeeAnUnlimitedState,
@@ -1904,6 +1908,107 @@ async function testPlanCardsShowTheNameTheOwnerSet() {
   assert.ok(harness.document.getElementById('purchaseSummary').innerHTML.includes('Exam Semester Pack'));
   // The plan id is what the server charges and what an order stores: it must not
   // have moved with the copy.
+  assert.equal(prep.state.purchase.planId, 'semester');
+}
+
+async function testACompanyPrepLinkOpensTheModuleItTests() {
+  // companies.html links to `?shelf=Placement Aptitude&q=<module>`. Without the
+  // shelf parameter a CSE student's own scope answers "no lesson matches" for a
+  // lesson that is published and free to preview.
+  const harness = createHarness({
+    search: '?shelf=Placement%20Aptitude&q=Percentages',
+    repeatCatalogue: true,
+    catalogue: [
+      { id: 'a1', topic: 'Percentages — base and successive change', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', semester: '', freePreview: true },
+      { id: 'b1', topic: 'Loops', subject: 'Problem Solving through C Programming', program: 'B.E. / B.Tech', branch: 'CSE', semester: '1', freePreview: true },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  assert.equal(prep.state.filter, 'Placement Aptitude', 'the link pins the aptitude shelf');
+  assert.equal(prep.state.query, 'Percentages', 'and the module search it names');
+  assert.equal(harness.document.getElementById('findInput').value, 'Percentages', 'the search box shows what is being searched');
+  await flush(); await flush();
+  const html = harness.document.getElementById('catalogueBody').innerHTML;
+  assert.ok(html.includes('Percentages'), 'the matching module is on screen');
+  assert.ok(!html.includes('Loops'), 'and the rest of the catalogue is filtered out');
+}
+
+async function testAShelfPinnedByALinkSurvivesTheProfileArriving() {
+  const harness = createHarness({
+    search: '?shelf=Placement%20Aptitude&q=Percentages',
+    repeatCatalogue: true,
+    user: { uid: 'u-cse', email: 'cse@example.com' },
+    learnerProfile: { name: 'Ravi', programme: 'B.E. / B.Tech', branch: 'CSE', semester: 1 },
+    catalogue: [
+      { id: 'a1', topic: 'Percentages — base', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', semester: '', freePreview: true },
+    ],
+  });
+  await flush();
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  assert.equal(prep.state.filter, 'Placement Aptitude',
+    'practice from a company page must not be interrupted by the learner\'s own programme');
+  assert.equal(prep.state.myProgramme, 'B.E. / B.Tech', 'their programme is still known for the chips');
+
+  // A chip click is a deliberate change of mind and releases the pin.
+  prep.setFilter('B.E. / B.Tech');
+  assert.equal(prep.state.shelfPinned, false);
+}
+
+async function testTheAptitudeShelfOffersAPurchaseInsteadOfJustBrowsing() {
+  // Owner report: aptitude was visible to everyone and impossible to buy from
+  // where it was visible. The offer bar is the fix, and it must name real prices.
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    repeatCatalogue: true,
+    catalogue: [
+      { id: 'a1', topic: 'Percentages', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', semester: '', freePreview: true },
+      { id: 'a2', topic: 'Syllogisms', subject: 'Logical Reasoning', program: 'Placement Aptitude', semester: '', freePreview: true },
+    ],
+    catalogPlans: [
+      { id: 'free', name: 'Free', pricePaise: 0, durationDays: 0, scope: 'none' },
+      { id: 'subject_pass', name: 'Subject Pass', pricePaise: 19_900, durationDays: 45, scope: 'subject' },
+      { id: 'semester', name: 'Semester', pricePaise: 49_900, durationDays: 120, scope: 'programme' },
+      { id: 'annual', name: 'Annual', pricePaise: 89_900, durationDays: 365, scope: 'all' },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  const offer = harness.document.getElementById('shelfOffer');
+
+  assert.equal(offer.hidden, true, 'no offer on the default shelf');
+
+  prep.setFilter('Placement Aptitude');
+  await flush();
+  assert.equal(offer.hidden, false, 'the aptitude shelf sells itself');
+  assert.ok(offer.innerHTML.includes('₹499'), 'the whole-shelf price comes from the server, not from copy');
+  assert.ok(offer.innerHTML.includes('₹199'), 'and so does the single-subject price');
+  assert.match(offer.innerHTML, /\d+ subjects · \d+ lessons/, 'it counts what is actually on the shelf');
+  assert.ok(offer.innerHTML.includes('Unlock all aptitude'));
+  assert.ok(offer.innerHTML.includes('One subject'));
+}
+
+async function testBuyingAptitudeScopesTheOrderToTheAptitudeShelf() {
+  const harness = createHarness({
+    user: { uid: 'u1' },
+    catalogue: [
+      { id: 'a1', topic: 'Percentages', subject: 'Quantitative Aptitude', program: 'Placement Aptitude', semester: '', freePreview: true },
+    ],
+    catalogPlans: [
+      { id: 'free', name: 'Free', pricePaise: 0, durationDays: 0, scope: 'none' },
+      { id: 'subject_pass', name: 'Subject Pass', pricePaise: 19_900, durationDays: 45, scope: 'subject' },
+      { id: 'semester', name: 'Semester', pricePaise: 49_900, durationDays: 120, scope: 'programme' },
+      { id: 'annual', name: 'Annual', pricePaise: 89_900, durationDays: 365, scope: 'all' },
+    ],
+  });
+  await flush();
+  const prep = harness.window.VriddhiPrep;
+  prep.startPurchase('semester', { programme: 'Placement Aptitude' });
+  const programme = harness.document.getElementById('purchaseProgramme');
+  assert.equal(programme.value, 'Placement Aptitude', 'the order is scoped to the aptitude shelf');
+  assert.equal(harness.document.getElementById('purchaseBranchField').hidden, true,
+    'aptitude has no branches, so the branch field must not appear');
   assert.equal(prep.state.purchase.planId, 'semester');
 }
 
