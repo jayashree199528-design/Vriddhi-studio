@@ -62,10 +62,12 @@ function createFirestore(seedDocs = {}) {
         .filter(({ data }) => filters.every(([field, op, value]) => {
           if (op === '==') return data[field] === value;
           if (op === '!=') return data[field] !== undefined && data[field] !== null && data[field] !== value;
-          if (op === '>=') return toMs(data[field]) >= toMs(value);
-          if (op === '>') return toMs(data[field]) > toMs(value);
-          if (op === '<=') return toMs(data[field]) <= toMs(value);
-          if (op === '<') return toMs(data[field]) < toMs(value);
+          // A range filter never matches a document that lacks the field; that is
+          // how `paidAt >= epoch` means "was paid" rather than "was created".
+          if (op === '>=') return data[field] !== undefined && data[field] !== null && toMs(data[field]) >= toMs(value);
+          if (op === '>') return data[field] !== undefined && data[field] !== null && toMs(data[field]) > toMs(value);
+          if (op === '<=') return data[field] !== undefined && data[field] !== null && toMs(data[field]) <= toMs(value);
+          if (op === '<') return data[field] !== undefined && data[field] !== null && toMs(data[field]) < toMs(value);
           return true;
         }))
         .sort((a, b) => {
@@ -293,24 +295,31 @@ test('the overview counts with aggregation and lists only recent orders', async 
   assert.equal(fake.metrics.aggregations, 10,
     'six counters plus four revenue sums, ten aggregation reads');
   assert.ok(fake.metrics.reads <= 1 + 20, `a 25-order workspace must not be scanned (saw ${fake.metrics.reads})`);
-  // These 25 seeded orders are paid but carry no `paidAt` (older documents, and
-  // rows written before activateOrder stamped it). All-time still counts them;
-  // the window cannot place them in time, and says so rather than guessing.
-  assert.equal(result.revenue.allTimeRevenuePaise, 25 * 19900);
-  assert.equal(result.revenue.allTimeOrders, 25);
-  assert.equal(result.revenue.windowRevenuePaise, 0);
-  assert.match(result.revenue.note, /Summed by Firestore aggregation/);
+  // These 25 seeded orders are marked paid but carry no `paidAt`. Money is summed
+  // by `paidAt` and `refundedAt` -- the timestamps activation and refunds write --
+  // so a row that claims a status but has no timestamp is not counted as revenue.
+  // That is deliberate: it means nothing without those fields could ever inflate
+  // the number the owner reads.
+  assert.equal(result.revenue.allTimeRevenuePaise, 0);
+  assert.equal(result.revenue.allTimeOrders, 0);
+  assert.match(result.revenue.note, /No paid orders yet/);
 });
 
-test('revenue is summed by the database, refunds subtracted, window bounded', async () => {
+test('revenue is summed from payment timestamps, with refunds subtracted', async () => {
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
+  const stamp = (daysAgo) => ({ seconds: Math.floor((now - daysAgo * day) / 1000) });
   const paid = (amountPaise, daysAgo) => ({
     email: 'x@example.com',
     amountPaise,
     status: 'paid',
     // Firestore returns a Timestamp; the callable compares against a Date.
-    paidAt: { seconds: Math.floor((now - daysAgo * day) / 1000) },
+    paidAt: stamp(daysAgo),
+  });
+  const refunded = (amountPaise, paidDaysAgo, refundedDaysAgo) => ({
+    ...paid(amountPaise, paidDaysAgo),
+    status: 'refunded',
+    refundedAt: stamp(refundedDaysAgo),
   });
   const fake = seedDb({
     extra: {
@@ -318,8 +327,9 @@ test('revenue is summed by the database, refunds subtracted, window bounded', as
         recent: paid(49900, 2),
         recentTwo: paid(19900, 9),
         old: paid(9900, 200),
-        refundedRecently: { ...paid(49900, 3), status: 'refunded' },
-        refundedLongAgo: { ...paid(19900, 300), status: 'refunded' },
+        refundedRecently: refunded(49900, 3, 3),
+        refundedLongAgo: refunded(19900, 300, 300),
+        // Never paid: no paidAt, so it can never be counted as money.
         abandoned: { amountPaise: 49900, status: 'awaiting_payment' },
       },
     },
@@ -328,21 +338,60 @@ test('revenue is summed by the database, refunds subtracted, window bounded', as
 
   const result = await admin.adminOverview(request('owner-1'));
 
-  // Gross inside the 30-day window: 499 + 199 = 698 rupees; the refund made three
-  // days ago still counts as gross, which is why net is reported separately.
-  assert.equal(result.revenue.windowRevenuePaise, 69800);
-  assert.equal(result.revenue.windowOrders, 2);
+  // Billed inside the 30-day window: 499 + 199 + 499 (the refund still counts as
+  // money that was taken) = 1197 rupees, then 499 given back = 698 net.
+  assert.equal(result.revenue.windowRevenuePaise, 119700);
+  assert.equal(result.revenue.windowOrders, 3);
   assert.equal(result.revenue.windowRefundedPaise, 49900);
-  assert.equal(result.revenue.windowNetPaise, 19900, 'a refund inside the window comes off the window');
+  assert.equal(result.revenue.windowNetPaise, 69800, 'a refund inside the window comes off the window');
 
-  assert.equal(result.revenue.allTimeRevenuePaise, 69800 + 9900);
-  assert.equal(result.revenue.allTimeOrders, 3);
-  assert.equal(result.revenue.refundedPaise, 49900 + 19900);
+  // All time: 499 + 199 + 99 + 499 + 199 = 1495 billed, 698 refunded, 797 net.
+  assert.equal(result.revenue.allTimeRevenuePaise, 149500);
+  assert.equal(result.revenue.allTimeOrders, 5);
+  assert.equal(result.revenue.refundedPaise, 69800);
   assert.equal(result.revenue.refundedOrders, 2);
-  assert.equal(result.revenue.allTimeNetPaise, 69800 + 9900 - 49900 - 19900);
+  assert.equal(result.revenue.allTimeNetPaise, 79700);
   assert.equal(result.revenue.windowDays, 30);
-  // An unpaid order is not revenue, and the sales it never made must not appear.
-  assert.equal(fake.metrics.reads <= 1 + 20, true, `no order rows were fetched to sum them (saw ${fake.metrics.reads})`);
+  assert.equal(fake.metrics.reads <= 1 + 20, true,
+    `no order rows were fetched to sum them (saw ${fake.metrics.reads})`);
+});
+
+test('a failed revenue query cannot lock the owner out of the console', async () => {
+  // This is what happened in production: the revenue query needed an index that
+  // was not there, the whole adminOverview threw, and the owner lost refunds,
+  // codes and the payment check because a summary failed.
+  const fake = seedDb();
+  const admin = loadAdmin(fake);
+  const originalCollection = fake.db.collection;
+  fake.db.collection = (name) => {
+    if (name === 'prepOrders') {
+      return {
+        where() { return this; },
+        orderBy() { return this; },
+        limit() { return this; },
+        async get() { return { docs: [], size: 0 }; },
+        count() { return { async get() { return { data: () => ({ count: 0 }) }; } }; },
+        aggregate() {
+          return {
+            async get() {
+              throw new Error('FAILED_PRECONDITION: The query requires an index.');
+            },
+          };
+        },
+      };
+    }
+    return originalCollection(name);
+  };
+
+  const result = await admin.adminOverview(request('owner-1'));
+
+  assert.equal(result.revenue.allTimeNetPaise, 0);
+  assert.match(result.revenue.error, /requires an index/);
+  assert.match(result.revenue.note, /this is the summary only/);
+  // Everything the owner actually operates still works.
+  assert.equal(result.counts.staff, 1);
+  assert.equal(Array.isArray(result.recentOrders), true);
+  assert.ok(Array.isArray(result.plans) && result.plans.length > 0, 'prices still load');
 });
 
 test('the overview reports the prices actually in force', async () => {

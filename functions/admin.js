@@ -9,8 +9,11 @@
 // whether the prices on the page match what Razorpay will charge.
 //
 // Three rules hold the cost line:
-//   1. Counting uses Firestore aggregation (`count()`), which bills roughly one
-//      read per 1,000 matched documents instead of one per document.
+//   1. Counting and money use Firestore aggregation (`count()`, `sum()`), which
+//      bills roughly one read per 1,000 matched documents instead of one per
+//      document -- and every such filter ranges over a single field, because a
+//      composite index that is missing turns a summary into a 500 for the whole
+//      console (it did, once).
 //   2. Every list is bounded. An owner console that "shows everything" is an
 //      invoice with a login form.
 //   3. Writes are audited to `adminAudit`, and a role change can never remove
@@ -147,7 +150,29 @@ exports.adminOverview = callable(async (request) => {
   // Money, summed by the database rather than by the page. An aggregation query
   // bills roughly one read per 1,000 matched documents, so this stays cheap even
   // when the orders collection grows; fetching the rows to add them up would not.
-  const revenue = await readRevenue(db, Date.now());
+  let revenue;
+  try {
+    revenue = await readRevenue(db, Date.now());
+  } catch (error) {
+    // Refunds, code issuance and the payment check all live on this page. A
+    // summary query failing must not lock the owner out of the operations that
+    // handle money, so the overview still answers and says what went wrong.
+    console.error('Revenue read failed:', (error && (error.message || error)) || 'unknown');
+    revenue = {
+      windowDays: REVENUE_WINDOW_DAYS,
+      windowRevenuePaise: 0,
+      windowOrders: 0,
+      windowRefundedPaise: 0,
+      windowNetPaise: 0,
+      allTimeRevenuePaise: 0,
+      allTimeOrders: 0,
+      refundedPaise: 0,
+      refundedOrders: 0,
+      allTimeNetPaise: 0,
+      error: text(error && error.message, 200) || 'Revenue could not be read.',
+      note: 'Revenue could not be read just now. Orders and refunds still work — this is the summary only.',
+    };
+  }
 
   return {
     counts: { staff, codes, redeemedCodes: redeemed, orders, entitlements, profiles },
@@ -168,22 +193,24 @@ exports.adminOverview = callable(async (request) => {
  */
 async function readRevenue(db, nowMs) {
   const since = new Date(nowMs - REVENUE_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  // Every filter below ranges over ONE field, which Firestore indexes
+  // automatically. Filtering on `status` as well would have needed a composite
+  // index -- and a missing one returned a 500 that took the whole owner console
+  // down in production, refunds included. A report must never be able to do that.
+  //
+  // `paidAt >= epoch` means "this order was paid at some point": activation always
+  // stamps paidAt, and an order nobody paid has no paidAt to match. A refunded
+  // order keeps its paidAt and gains refundedAt, so money in and money back are
+  // two separate single-field sums instead of one status-dependent query.
+  const EPOCH = new Date(0);
   const orders = db.collection(ORDERS);
   const sums = { revenuePaise: AggregateField.sum('amountPaise'), count: AggregateField.count() };
-  // `orderBy('paidAt', 'desc')` is what makes the (status, paidAt DESC) composite
-  // index in firestore.indexes.json an exact match. Without an explicit ordering
-  // Firestore defaults the range field to ascending and rejects the query for a
-  // missing index — after deploy, in production, on the owner's revenue tile.
-  const windowQuery = (status) => orders
-    .where('status', '==', status)
-    .where('paidAt', '>=', since)
-    .orderBy('paidAt', 'desc');
 
-  const [windowPaid, allPaid, allRefunded, windowRefunded] = await Promise.all([
-    windowQuery('paid').aggregate(sums).get(),
-    orders.where('status', '==', 'paid').aggregate(sums).get(),
-    orders.where('status', '==', 'refunded').aggregate(sums).get(),
-    windowQuery('refunded').aggregate(sums).get(),
+  const [billedAllTime, refundedAllTime, billedWindow, refundedWindow] = await Promise.all([
+    orders.where('paidAt', '>=', EPOCH).aggregate(sums).get(),
+    orders.where('refundedAt', '>=', EPOCH).aggregate(sums).get(),
+    orders.where('paidAt', '>=', since).aggregate(sums).get(),
+    orders.where('refundedAt', '>=', since).aggregate(sums).get(),
   ]);
 
   const read = (snapshot) => {
@@ -194,27 +221,27 @@ async function readRevenue(db, nowMs) {
     };
   };
 
-  const window = read(windowPaid);
-  const all = read(allPaid);
-  const refunded = read(allRefunded);
-  const refundedInWindow = read(windowRefunded);
+  const all = read(billedAllTime);
+  const refunded = read(refundedAllTime);
+  const windowBilled = read(billedWindow);
+  const windowRefunded = read(refundedWindow);
 
   return {
     windowDays: REVENUE_WINDOW_DAYS,
-    windowRevenuePaise: window.revenuePaise,
-    windowOrders: window.count,
-    windowRefundedPaise: refundedInWindow.revenuePaise,
-    windowNetPaise: window.revenuePaise - refundedInWindow.revenuePaise,
+    windowRevenuePaise: windowBilled.revenuePaise,
+    windowOrders: windowBilled.count,
+    windowRefundedPaise: windowRefunded.revenuePaise,
+    windowNetPaise: windowBilled.revenuePaise - windowRefunded.revenuePaise,
     allTimeRevenuePaise: all.revenuePaise,
     allTimeOrders: all.count,
     refundedPaise: refunded.revenuePaise,
     refundedOrders: refunded.count,
     allTimeNetPaise: all.revenuePaise - refunded.revenuePaise,
     // An owner reading a zero needs to know whether it is zero because nobody
-    // bought or because the query never ran against real data.
+    // bought, or because the query never ran against real data.
     note: all.count === 0
       ? 'No paid orders yet. A purchase appears here the moment Razorpay confirms it.'
-      : 'Summed by Firestore aggregation over every paid order, refunds subtracted.',
+      : 'Billed by Firestore aggregation over every paid order, with refunds subtracted.',
   };
 }
 

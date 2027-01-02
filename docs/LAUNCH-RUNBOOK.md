@@ -147,8 +147,13 @@ drifted and the fix for it.
       check that catches it. Fix with: `firebase functions:secrets:set RAZORPAY_KEY_ID` /
       `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET`, then redeploy
 - [ ] **Read the money tiles** after the first sale: *net, last 30 days*, *net, all time*, *refunded*. They are
-      summed by Firestore aggregation over every paid order with refunds subtracted, so they should agree with the
-      Razorpay dashboard minus what you have given back
+      summed by Firestore aggregation from `paidAt` and `refundedAt` — single-field filters only, so no composite
+      index stands between the owner and the console. They should agree with the Razorpay dashboard minus what you
+      have given back
+- [ ] **If the money tiles ever show "Revenue could not be read"**, the console still works — refunds, codes and the
+      payment check are unaffected. The reason is printed in the card and in the `adminOverview` logs. Money is
+      summed from `paidAt` (written by activation) and `refundedAt` (written by a refund), so an order with neither
+      is not money
 
 ### 3e. The demand list ("ask for this lesson")
 
