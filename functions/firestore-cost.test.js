@@ -312,6 +312,10 @@ const BUDGET = {
   // Three reads, then a transaction that reads two and writes two.
   submitPracticeAttempt: { reads: 5, writes: 2 },
   getMyProgress: { reads: 2, writes: 0 },
+  // One read to learn whether this is a first signup, one write either way.
+  saveLearnerProfile: { reads: 1, writes: 1 },
+  // The owner lead list: one capped page of 200 plus the owner role check.
+  listLearnerProfiles: { reads: 201, writes: 0 },
 };
 
 test('listCatalog stays within one page of reads', async () => {
@@ -641,6 +645,54 @@ test('the free-credit write is tiny, because this is the hot path', async () => 
   const [, data] = written[0];
   assert.ok(data.unlockedLessonIds.includes('les-a'), 'the unlock is recorded once and reused for every re-watch');
   assert.equal(data.usedThisMonth, 1);
+});
+
+test('a signup costs one read and one write, and a lead edit never re-dates it', async () => {
+  const fake = createFirestore({ allowedUsers: { 'owner-1': { role: 'owner' } } });
+  const { exports } = loadB2c(fake);
+  const profile = {
+    name: 'Ananya Rao', phone: '9876543210', programme: 'B.Com', college: 'Mysore College',
+    branch: 'Commerce', semester: 3,
+  };
+
+  await callableNamed(exports, 'saveLearnerProfile')({
+    auth: { uid: 'learner-1', token: { email: 'ananya@example.com' } },
+    data: profile,
+  });
+  assert.equal(fake.metrics.reads, BUDGET.saveLearnerProfile.reads);
+  assert.equal(fake.metrics.writes, BUDGET.saveLearnerProfile.writes);
+  const first = fake.store.get('learnerProfiles/learner-1');
+  assert.ok(first.createdAt, 'the signup date exists, or the console shows a dash for every lead');
+
+  fake.metrics.reads = 0;
+  fake.metrics.writes = 0;
+  await callableNamed(exports, 'saveLearnerProfile')({
+    auth: { uid: 'learner-1', token: { email: 'ananya@example.com' } },
+    data: { ...profile, college: 'New College' },
+  });
+  assert.equal(fake.metrics.reads, BUDGET.saveLearnerProfile.reads);
+  assert.equal(fake.metrics.writes, BUDGET.saveLearnerProfile.writes);
+  const second = fake.store.get('learnerProfiles/learner-1');
+  assert.deepEqual(second.createdAt, first.createdAt, 'an edit never moves the signup date');
+  assert.equal(second.college, 'New College');
+});
+
+test('the owner lead list reads one capped page, whatever the list size', async () => {
+  const profiles = {};
+  for (let index = 0; index < 260; index += 1) {
+    profiles[`u${index}`] = { email: `u${index}@example.com`, createdAt: 1_700_000_000_000 + index };
+  }
+  const fake = createFirestore({
+    learnerProfiles: profiles,
+    allowedUsers: { 'owner-1': { role: 'owner' } },
+  });
+  const { exports } = loadB2c(fake);
+
+  const page = await callableNamed(exports, 'listLearnerProfiles')({ data: {}, auth: OWNER });
+  assert.equal(page.profiles.length, 200, 'the page is 200 rows');
+  assert.equal(page.truncated, true, 'a page this size means there are more');
+  assert.equal(fake.metrics.reads, BUDGET.listLearnerProfiles.reads, 'one capped page, not the collection');
+  assert.equal(fake.metrics.writes, BUDGET.listLearnerProfiles.writes, 'reading leads never writes');
 });
 
 test('no callable writes before it has authorised the caller', async () => {

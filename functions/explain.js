@@ -35,6 +35,7 @@ const { requestGroqJson } = require('./providers/groq');
 const { requestDeepseekJson } = require('./providers/deepseek');
 const { requestOpenaiJson } = require('./providers/openai');
 const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY } = require('./params');
+const { ENFORCE_APP_CHECK } = require('./app-check');
 
 if (!getApps().length) initializeApp();
 
@@ -336,7 +337,7 @@ exports.reexplainScene = callableExplain(async request => {
   };
   await cacheRef.set(payload, { merge: true });
   return { ...payload, cached: false };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY], enforceAppCheck: ENFORCE_APP_CHECK });
 
 exports.solveDoubt = callableExplain(async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to get your doubt explained.');
@@ -376,7 +377,7 @@ exports.solveDoubt = callableExplain(async request => {
   };
   await cacheRef.set(payload, { merge: true });
   return { ...payload, cached: false };
-}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY] });
+}, { secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY], enforceAppCheck: ENFORCE_APP_CHECK });
 
 // test/inspection seams (no behaviour)
 exports._internals = {

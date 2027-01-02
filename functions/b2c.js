@@ -66,10 +66,8 @@ const {
 } = require('./b2c-logic');
 
 // App Check: anonymous browse endpoints reject requests without a valid App Check
-// token once this is true. Keep it false until the reCAPTCHA site key is set in
-// firebase-config.js and App Check is registered in the console; enforcing earlier
-// would block the storefront. Every learner and owner endpoint is unchanged.
-const ENFORCE_APP_CHECK = false;
+// token once the shared flag is true. Every learner and owner endpoint is unchanged.
+const { ENFORCE_APP_CHECK } = require('./app-check');
 
 const B2C_CALLABLE_OPTIONS = {
   region: 'asia-south1',
@@ -799,7 +797,6 @@ exports.confirmCheckoutPayment = callable(async request => {
   const orderId = text(request.data?.orderId, 128);
   const paymentId = text(request.data?.razorpayPaymentId, 128);
   const signature = text(request.data?.razorpaySignature, 256);
-  const razorpayOrderId = text(request.data?.razorpayOrderId, 128);
   if (!orderId || !paymentId || !signature) {
     throw new HttpsError('invalid-argument', 'The payment confirmation is incomplete.');
   }
@@ -810,12 +807,20 @@ exports.confirmCheckoutPayment = callable(async request => {
   const order = orderSnapshot.data();
   if (order.uid !== auth.uid) throw new HttpsError('permission-denied', 'That order belongs to another account.');
 
+  // Never take the Razorpay order id from the browser. The signature must cover
+  // the order id stored on THIS order, otherwise a valid signature from one
+  // paid order could be replayed to activate any other unpaid order of the same
+  // amount (e.g. a second Subject Pass for a different subject).
+  const razorpayOrderId = order.razorpayOrderId;
+  if (!razorpayOrderId) {
+    throw new HttpsError('failed-precondition', 'Payments are not configured yet.');
+  }
   const secret = RAZORPAY_KEY_SECRET.value();
   if (!secret) throw new HttpsError('failed-precondition', 'Payments are not configured yet.');
 
   const expected = crypto
     .createHmac('sha256', secret)
-    .update(`${razorpayOrderId || order.razorpayOrderId}|${paymentId}`)
+    .update(`${razorpayOrderId}|${paymentId}`)
     .digest('hex');
   const provided = signature.trim().toLowerCase();
   const valid = expected.length === provided.length
@@ -826,7 +831,11 @@ exports.confirmCheckoutPayment = callable(async request => {
     throw new HttpsError('permission-denied', 'That payment could not be verified.');
   }
 
-  await activateOrder(db, orderId, { amount: order.amountPaise, id: paymentId });
+  await activateOrder(db, orderId, {
+    amount: order.amountPaise,
+    id: paymentId,
+    order_id: razorpayOrderId,
+  });
   return { ok: true, planId: order.planId };
 }, { secrets: [RAZORPAY_KEY_SECRET] });
 
@@ -881,8 +890,28 @@ exports.razorpayWebhook = require('firebase-functions/v2/https').onRequest(
     }
 
     const db = getFirestore();
-    const orderId = text(payment.order_id, 128);
+    const razorpayOrderId = text(payment.order_id, 128);
+    if (!razorpayOrderId) {
+      res.status(200).send('no-order');
+      return;
+    }
+
+    // The Firestore document id is NOT the Razorpay order id: `createPlanOrder`
+    // mints its own id and stores the Razorpay id on the document. The webhook
+    // used to look the order up by `payment.order_id`, so it never found the
+    // document and the backstop never activated anything. The order id we minted
+    // travels back in the payment notes; fall back to a lookup for older orders.
+    let orderId = text(payment.notes?.orderId, 128);
     if (!orderId) {
+      const found = await db.collection(ORDERS)
+        .where('razorpayOrderId', '==', razorpayOrderId)
+        .limit(1)
+        .get();
+      orderId = found.empty ? '' : found.docs[0].id;
+    }
+    if (!orderId) {
+      // Nothing of ours to activate; acknowledge so Razorpay stops retrying.
+      console.warn('Razorpay webhook for an unknown order');
       res.status(200).send('no-order');
       return;
     }
@@ -911,6 +940,12 @@ async function activateOrder(db, orderId, payment) {
     const order = orderSnapshot.data();
 
     if (order.status === 'paid') return; // already activated
+    if (!order.razorpayOrderId) throw new Error('Order has no Razorpay order id');
+    if (payment.order_id && payment.order_id !== order.razorpayOrderId) {
+      // Both the checkout handshake and the webhook must be tied to the exact
+      // Razorpay order that was created for this Firestore order document.
+      throw new Error('Payment belongs to a different Razorpay order');
+    }
     if (Number(payment.amount) !== Number(order.amountPaise)) {
       throw new Error('Amount mismatch');
     }
@@ -1447,12 +1482,20 @@ exports.saveLearnerProfile = callable(async request => {
   } catch (error) {
     throw new HttpsError('invalid-argument', error.message || 'Check the profile fields.');
   }
-  await db.collection('learnerProfiles').doc(auth.uid).set({
-    uid: auth.uid,
-    email: auth.token?.email || '',
-    ...profile,
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { merge: true });
+  // `createdAt` drives "newest first" in listLearnerProfiles and the CSV date.
+  // Set it once, on the first profile save, so later edits never move a lead.
+  const ref = db.collection('learnerProfiles').doc(auth.uid);
+  await db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const now = FieldValue.serverTimestamp();
+    transaction.set(ref, {
+      uid: auth.uid,
+      email: auth.token?.email || '',
+      ...(snapshot.exists ? {} : { createdAt: now }),
+      ...profile,
+      updatedAt: now,
+    }, { merge: true });
+  });
   return { ok: true };
 });
 
@@ -1564,9 +1607,10 @@ exports.listLearnerProfiles = callable(async request => {
   const db = getFirestore();
   // The latest 200 leads. Each row is a read, so the dashboard shows recent
   // sign-ups rather than the whole list on every open.
+  const LEADS_PAGE = 200;
   const snapshot = await db.collection('learnerProfiles')
     .orderBy('createdAt', 'desc')
-    .limit(200)
+    .limit(LEADS_PAGE)
     .get();
   const profiles = snapshot.docs.map((doc) => {
     const data = doc.data() || {};
@@ -1586,7 +1630,7 @@ exports.listLearnerProfiles = callable(async request => {
       createdAtMs: created,
     };
   });
-  return { profiles, truncated: snapshot.size >= 1000 };
+  return { profiles, truncated: snapshot.size >= LEADS_PAGE };
 }, { memory: '256MiB' });
 
 // Note: the callables are attached with `exports.<name>` above, so this object

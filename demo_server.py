@@ -38,6 +38,17 @@ SERVE_DIR = ROOT
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8080"))
 
+# The demo server's document root is the repository root, so an unrestricted
+# static handler would serve .git/config, .env, service-account keys and content
+# seeds next to the storefront. Ship only the files the web app actually needs.
+WEB_ROOT_FILES = {
+    "index.html", "prep.html", "offline.html", "privacy.html", "terms.html",
+    "staff-login.html", "studio.html", "admin.html", "account.html",
+    "app.js", "prep.js", "studio.js", "admin.js", "account.js",
+    "lesson-visuals.js", "syllabus-2026.js", "firebase-config.js",
+    "manifest.webmanifest", "sw.js",
+}
+
 # The demo bridge: a thin Node shim over the real logic modules, so the sandbox
 # cannot drift from what the deployed functions do.
 BRIDGE = r"""
@@ -2725,7 +2736,16 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/"):
             self.send_json(404, {"error": "unknown route"})
             return
-        self.send_file(SERVE_DIR / path.lstrip("/"))
+        rel = path.lstrip("/")
+        root = SERVE_DIR.resolve()
+        target = (SERVE_DIR / rel).resolve()
+        allowed = rel in WEB_ROOT_FILES or (
+            rel.startswith("art/") and all(part not in ("..", ".") for part in rel.split("/"))
+        )
+        if not allowed or not target.is_relative_to(root):
+            self.send_json(404, {"error": "not found"})
+            return
+        self.send_file(target)
 
     def do_POST(self):
         path = urlparse(self.path).path

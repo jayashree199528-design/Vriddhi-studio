@@ -157,10 +157,29 @@ The callables use Firebase's callable CORS handling by default. A Hosting-only d
 
 - **Browse:** `getCatalogIndex` returns the course list, one free lesson per group, and every lesson card for search, from a small index (`catalogIndex`). It is cached on each function instance for five minutes, and in the browser for ten.
 - **Lessons:** `getLesson` returns a lesson's full deck only after an entitlement check. Lesson lists load when a course is opened.
+- **Sign-in:** email/password and Google (`signInWithPopup` in `prep.js`). Google sign-in needs the provider enabled in Firebase Auth and `accounts.google.com` allowed by the Hosting CSP (see `firebase.json`).
 - **Plans:** Subject Pass, Semester and Annual. Prices come from `functions/b2c-logic.js`, and owners can change them with `setPlanOverrides`. The browser never sets a price.
-- **Payments:** Razorpay orders are created on the server, and `confirmCheckoutPayment` plus the signed webhook activate the plan. Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set as function secrets, purchases show a "Payments are being switched on" message.
+- **Payments:** Razorpay orders are created on the server, and `confirmCheckoutPayment` plus the signed webhook activate the plan. Both verify the signature against the Razorpay order id **stored on the Firestore order**, and `activateOrder` refuses a payment whose `order_id` is not that order, so one paid order cannot activate another unpaid order of the same price (`functions/checkout-signature.test.js`). Without `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` set as function secrets, purchases show a "Payments are being switched on" message.
 - **Access codes:** owners issue campus codes with `createAccessCodes`. Codes are stored hashed.
 - **Cost:** `functions/firestore-cost.test.js` asserts per-endpoint read and write budgets. Run it before adding any Firestore read to a browse or learner path.
+
+### Student AI, on top of the verified shelf
+
+Three callables sit in front of the catalogue and never write to it:
+
+| Callable | What the learner gets | Guardrail that makes it affordable |
+|---|---|---|
+| `reexplainScene` (`functions/explain.js`) | One scene of an approved lesson re-explained simpler/deeper/in exam view | Facts come from the stored lesson, not the prompt; result cached by content hash |
+| `solveDoubt` (`functions/explain.js`) | A three-scene mini-lesson for any typed question, labelled in the UI as AI-generated | Per-UID daily cap, junk detection, shared USD budget |
+| `translateLesson` (`functions/translate.js`) | The whole deck in Kannada, Hindi, Tamil, Telugu or Malayalam | Cached per lesson + language by source hash, so one learner pays and everyone after is free |
+
+All three share one `agentBudget` USD ceiling with the internal authoring agent, the same four-provider fallback chain (Gemini → Groq → DeepSeek → OpenAI) and per-UID daily caps. If every provider is unavailable they return an honest "unavailable" rather than a worse answer. Labelling is deliberate: `solveDoubt` is AI-generated and says so; the catalogue is human-checked.
+
+They are also the endpoints App Check protects first. `functions/app-check.js` holds the single `ENFORCE_APP_CHECK` flag; every browse and AI callable reads it, and learner, owner and payment callables are deliberately left ungated so a lost App Check token can never block a paying learner. Flip it only after registering a reCAPTCHA Enterprise site key and setting `window.APP_CHECK_SITE_KEY` in `firebase-config.js`.
+
+### Getting lessons onto the shelf
+
+Content lands as seed files (`content/seed/*.json`, 5,324 lessons) and is published to `prepCatalog` by the owner-only `publishLessonToCatalog` callable — via `tools/seed-real-catalog.js`, not from any browser button. A seed lesson is `candidate` until reviewed; `outline-only` lessons say on the card that a subject reviewer must supply the verified formulas first. Nothing is published automatically, which is why an empty production catalogue is the expected, honest state until someone reviews content.
 
 Deploy the storefront with functions and hosting together:
 

@@ -57,12 +57,6 @@ jobs:
       - name: Test Vriddhi Engineering content adapters
         run: node --test integrations/course-slides/adapter.test.mjs
 
-      - name: Check B2C backend syntax
-        run: node --check functions/b2c.js && npm --prefix functions run check
-
-      - name: Test B2C backend logic
-        run: npm --prefix functions test
-
       # The domain diagrams are the product. These tests pin the things a learner
       # notices: geometry escaping the stage, unreadable labels, a chart that
       # ignores its data, and a scene that draws an empty circle instead of

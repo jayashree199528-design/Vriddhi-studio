@@ -249,7 +249,7 @@
         : '<tr><td colspan="7" class="muted">No signup profiles yet. Every signup captures email, phone, programme, college, branch and semester.</td></tr>';
     }
     if (note) note.textContent = profiles.length
-      ? `${profiles.length} profile${profiles.length === 1 ? '' : 's'}${payload.truncated ? ' (capped at 1000)' : ''} — showing the 8 newest here; the CSV has them all.`
+      ? `${profiles.length} profile${profiles.length === 1 ? '' : 's'}${payload.truncated ? ' (capped at 200)' : ''} — showing the 8 newest here; the CSV has them all.`
       : 'No signup profiles yet.';
     if (download) download.hidden = profiles.length === 0;
   }

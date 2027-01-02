@@ -29,6 +29,7 @@ const { requestGroqJson } = require('./providers/groq');
 const { requestDeepseekJson } = require('./providers/deepseek');
 const { requestOpenaiJson } = require('./providers/openai');
 const { GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY } = require('./params');
+const { ENFORCE_APP_CHECK } = require('./app-check');
 const {
   LANGUAGES,
   LANG_CODES,
@@ -147,6 +148,7 @@ exports.translateLesson = onCall({
   memory: '512MiB',
   maxInstances: 4,
   secrets: [GEMINI_API_KEY, GROQ_API_KEY, DEEPSEEK_API_KEY, OPENAI_API_KEY],
+  enforceAppCheck: ENFORCE_APP_CHECK,
 }, async request => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in to read this lesson in your language.');
   const db = getFirestore();

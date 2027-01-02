@@ -27,6 +27,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 
 # Windows consoles default to a legacy codec (cp1252) that cannot print the
 # arrows and middle dots used in check names — the funnel must never die on
@@ -73,6 +74,24 @@ class Client:
         if status != expect:
             raise AssertionError(f"{path} returned {status}, expected {expect}: {payload}")
         return payload
+
+
+def raw_get(base: str, path: str) -> tuple[int, str]:
+    """Send an un-normalized GET path (urllib collapses `..` before sending)."""
+    parsed = urllib.parse.urlsplit(base)
+    with socket.create_connection((parsed.hostname, parsed.port or 80), timeout=5) as sock:
+        sock.sendall(
+            f"GET {path} HTTP/1.1\r\nHost: {parsed.netloc}\r\nConnection: close\r\n\r\n".encode("ascii")
+        )
+        chunks = []
+        while True:
+            chunk = sock.recv(4096)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    data = b"".join(chunks).decode("utf-8", errors="replace")
+    status = int(data.split(" ", 2)[1]) if data.startswith("HTTP/") else 0
+    return status, data
 
 
 PASSED: list[str] = []
@@ -281,6 +300,18 @@ def run(base: str) -> None:
     check("the lesson still opens while translation is off", bad_lang["allowed"] is True)
     anonymous_translation = anonymous.post("/api/translateLesson", {"lessonId": "les-loops-fundamentals", "lang": "kn"}, expect=401)
     check("translation requires sign-in", "Sign in" in anonymous_translation["error"])
+
+    print("\n12. the demo server serves only public web assets")
+    for path in (
+        "/../../../etc/passwd", "/.git/config", "/.firebaserc",
+        "/demo_server.py", "/content/seed/cse-sem1-lessons.json",
+    ):
+        status, body = raw_get(base, path)
+        check(f"refuses {path}", status == 404 and "not found" in body.lower(), f"HTTP {status}")
+    status, body = raw_get(base, "/prep.html")
+    check("still serves the storefront", status == 200 and "<!doctype html>" in body.lower())
+    status, _ = raw_get(base, "/art/brand/icon-192.png")
+    check("still serves art assets", status == 200)
 
 
 def main() -> int:

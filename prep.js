@@ -3209,9 +3209,11 @@ async function launchCheckout(order) {
       // if the learner closes the tab before this resolves.
       toast('Payment received. Activating your plan…');
       try {
+        // The server verifies the signature against the Razorpay order id it
+        // stored when it created this order; the browser sends only the
+        // checkout handshake.
         await call('confirmCheckoutPayment', {
           orderId: order.orderId,
-          razorpayOrderId: response.razorpay_order_id,
           razorpayPaymentId: response.razorpay_payment_id,
           razorpaySignature: response.razorpay_signature,
         });
