@@ -9,7 +9,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-const { summariseIndex } = require('../tools/inspect-catalog-index.js');
+const { summariseIndex, parseArgs } = require('../tools/inspect-catalog-index.js');
 
 function course(program, subject, count, branch = '') {
   return { program, subject, branch, count, bySemester: { 1: count } };
@@ -106,4 +106,11 @@ test('a summary near the 1 MiB document limit is warned about before it fails a 
 
   assert.ok(result.summaryBytes > 800 * 1024);
   assert.match(result.problems.join(' '), /within sight of the 1 MiB document limit/);
+});
+
+test('the inspector refuses an unknown flag instead of silently ignoring it', () => {
+  assert.throws(() => parseArgs(['--servicAccount=typo.json']), /Unknown argument: --servicAccount=typo\.json/);
+  assert.equal(parseArgs(['--serviceAccount=C:\\keys\\k.json']).serviceAccount, 'C:\\keys\\k.json');
+  assert.equal(parseArgs(['--top=0']).top, 15, 'a nonsense --top falls back to the default rather than printing nothing');
+  assert.equal(parseArgs(['--top=25']).top, 25);
 });

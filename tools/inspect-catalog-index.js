@@ -181,11 +181,25 @@ async function main(argv) {
     return 1;
   }
 
+  // Distinguish "wrong path" from "wrong contents": both used to print the same
+  // message, which sent the reader looking for a corrupt key that was not there.
+  if (!fs.existsSync(options.serviceAccount)) {
+    console.error(`No file at ${options.serviceAccount}`);
+    console.error('Point --serviceAccount= at the service-account JSON: Firebase console → Project settings → Service accounts → Generate new private key.');
+    return 1;
+  }
+  let rawKey;
+  try {
+    rawKey = fs.readFileSync(options.serviceAccount, 'utf8');
+  } catch (error) {
+    console.error(`Could not read ${options.serviceAccount} (${error.code || error.name || 'error'}).`);
+    return 1;
+  }
   let serviceAccount;
   try {
-    serviceAccount = JSON.parse(fs.readFileSync(options.serviceAccount, 'utf8'));
+    serviceAccount = JSON.parse(rawKey);
   } catch (_) {
-    console.error('The key file is not valid JSON. Download it again from Firebase console → Project settings → Service accounts.');
+    console.error(`${options.serviceAccount} is not JSON. A service-account key is a .json download, not the console page — generate a new private key and save it as a file.`);
     return 1;
   }
   if (!(serviceAccount.private_key && /BEGIN PRIVATE KEY/.test(String(serviceAccount.private_key)))) {
